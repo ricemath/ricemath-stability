@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: ltb
 module: ltb
-status: planned
+status: implemented
 row: LATERAL-TORSIONAL
 items: [ltb_moment, ltb_length]
 signatures: |
