@@ -1,0 +1,6 @@
+STAB-FN-DOCS-LINT-CHECK: check public function rustdoc sections in the gate
+
+Add tools/lint/check_fn_docs.py (Usage, Examples, See also, Errors for Result) and a gate step.
+Add the missing sections to 5 public functions. cargo doc with -D warnings was already in the gate.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
