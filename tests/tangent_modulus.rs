@@ -30,7 +30,7 @@ fn replay<T: Float>(text: &str) {
         if f[5] != "-" {
             match result.unwrap_err() {
                 Error::InvalidInput { name, .. } => {
-                    assert_eq!(f[5], format!("InvalidInput:{name}"))
+                    assert_eq!(f[5], format!("InvalidInput:{name}"));
                 }
                 Error::NotFinite => assert_eq!(f[5], "NotFinite"),
                 Error::NotConverged { .. } => assert_eq!(f[5], "NotConverged"),
