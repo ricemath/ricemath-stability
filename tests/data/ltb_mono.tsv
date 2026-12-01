@@ -140,10 +140,9 @@ ltb_moment_monosymmetric	-	invalid131	200000.0,80000.0,1000000.0,10000.0,-1.0,0.
 ltb_moment_monosymmetric	-	invalid132	200000.0,80000.0,1000000.0,10000.0,10000000000.0,nan,3000.0	0	InvalidInput:beta_x	-	-	-	-
 ltb_moment_monosymmetric	-	invalid133	200000.0,80000.0,1000000.0,10000.0,10000000000.0,inf,3000.0	0	InvalidInput:beta_x	-	-	-	-
 ltb_moment_monosymmetric	-	invalid134	200000.0,80000.0,1000000.0,10000.0,10000000000.0,-inf,3000.0	0	InvalidInput:beta_x	-	-	-	-
-ltb_moment_monosymmetric	-	invalid135	200000.0,80000.0,1000000.0,10000.0,10000000000.0,-1.0,3000.0	0	InvalidInput:beta_x	-	-	-	-
-ltb_moment_monosymmetric	-	invalid136	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,nan	0	InvalidInput:l	-	-	-	-
-ltb_moment_monosymmetric	-	invalid137	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,inf	0	InvalidInput:l	-	-	-	-
-ltb_moment_monosymmetric	-	invalid138	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,-inf	0	InvalidInput:l	-	-	-	-
-ltb_moment_monosymmetric	-	invalid139	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,-1.0	0	InvalidInput:l	-	-	-	-
-ltb_moment_monosymmetric	-	invalid140	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,0.0	0	InvalidInput:l	-	-	-	-
+ltb_moment_monosymmetric	-	invalid135	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,nan	0	InvalidInput:l	-	-	-	-
+ltb_moment_monosymmetric	-	invalid136	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,inf	0	InvalidInput:l	-	-	-	-
+ltb_moment_monosymmetric	-	invalid137	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,-inf	0	InvalidInput:l	-	-	-	-
+ltb_moment_monosymmetric	-	invalid138	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,-1.0	0	InvalidInput:l	-	-	-	-
+ltb_moment_monosymmetric	-	invalid139	200000.0,80000.0,1000000.0,10000.0,10000000000.0,0.2,0.0	0	InvalidInput:l	-	-	-	-
 ltb_moment_monosymmetric	-	overflow	1.7976931348623157e+308,80000.0,1000000.0,10000.0,10000000000.0,0.2,1.0	0	NotFinite	-	-	-	-

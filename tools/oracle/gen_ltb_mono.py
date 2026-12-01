@@ -61,8 +61,9 @@ def write(dtype: type, date: str) -> None:
                 rows.append(["ltb_moment_monosymmetric","-",f"p{len(rows)}",",".join(map(repr,args)),"0","-",repr(o),repr(scale),repr(k),repr(x)])
     names = ["e","g","iy","j","cw","beta_x","l"]
     for i,name in enumerate(names):
-        values = [math.nan, math.inf, -math.inf, -1.0]
-        if name in ["e","g","iy","j","l"]: values.append(0.0)
+        values = [math.nan, math.inf, -math.inf]
+        if name in ["e","g","iy","j","l"]: values.extend([-1.0, 0.0])
+        elif name == "cw": values.append(-1.0)
         for v in values:
             args = [200_000.0,80_000.0,1e6,1e4,1e10,.2,3_000.0]
             args[i] = v
