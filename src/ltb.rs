@@ -141,18 +141,28 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 /// `a = beta_x/2`, `c = cw/iy + g*j/py`, then `py*(a + sqrt(a*a+c))` for nonnegative `a`;
 /// for negative `a`, use `py*c/(sqrt(a*a+c)-a)` to avoid cancellation.
 ///
+/// # Usage
+///
+/// Call it for an I-section with unequal flanges. Set `beta_x` to zero for a doubly symmetric
+/// section.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the argument name for invalid inputs and `NotFinite` if the
 /// result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::ltb::ltb_moment_monosymmetric;
 /// let m = ltb_moment_monosymmetric(2e5_f64, 8e4, 1e6, 1e4, 1e10, 0.0, 3000.0).unwrap();
 /// assert!(m > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`ltb_moment`]: the doubly symmetric section with effective length factors.
+/// - [`ltb_length`]: the length for a given moment.
 pub fn ltb_moment_monosymmetric<T: Float>(
     e: T,
     g: T,
