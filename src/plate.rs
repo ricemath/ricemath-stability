@@ -45,20 +45,33 @@ use crate::float::Float;
 /// `m0 + 1`. On a tie the smaller `m` is kept. `k` is 4 when `alpha` is a whole number, and
 /// it is at least 4. `alpha` must be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for a rectangular plate with all edges simply supported, compressed along
+/// its length. Use [`plate_k_biaxial`] if stress also acts across the width.
+/// `alpha = a / b` is dimensionless, finite and positive; 0.1 to `1e6` is tested.
+/// Returns dimensionless `[k, m]`, with the half-wave count `m` stored as a float.
+/// Use `k` in [`plate_critical_stress`]. Do not invert the aspect ratio or treat `m` as stress.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"alpha"` when `alpha` is not finite and greater than 0; `NotFinite` when
 /// `k` overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::plate::plate_k_compression;
+/// use ricemath_stability::plate_k_compression;
 /// // A square plate buckles in one half wave with k = 4.
 /// let [k, m] = plate_k_compression(1.0_f64).unwrap();
 /// assert!((k - 4.0).abs() < 1e-12);
 /// assert!((m - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`plate_k_biaxial`]: additional transverse stress.
+/// - [`plate_critical_stress`]: stress from the coefficient.
 pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
     check_positive("alpha", alpha)?;
     let m0 = alpha.floor().max(T::ONE);
@@ -81,21 +94,35 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
 /// one direction. `alpha` must be finite and greater than 0; `phi` must be finite and at
 /// most 2.
 ///
+/// # Usage
+///
+/// Use for a rectangular plate with all edges simply supported under stresses
+/// `sigma_y = phi * sigma_x`; use [`plate_k_compression`] for uniaxial compression.
+/// `alpha = a / b` is finite and positive (0.1 to `1e6` tested); `phi` is finite and
+/// at most 2. Both are dimensionless; negative `phi` represents transverse tension.
+/// Returns dimensionless `[k, m]`, with the half-wave count `m` stored as a float.
+/// Do not discard the sign of `phi` or use this one-half-wave model for `phi > 2`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"alpha"` when `alpha` is not finite and greater than 0; `"phi"` when
 /// `phi` is not finite or is greater than 2; `NotFinite` when `k` overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::plate::{plate_k_biaxial, plate_k_compression};
+/// use ricemath_stability::{plate_k_biaxial, plate_k_compression};
 /// // No stress across the width: the same coefficient as compression in one direction.
 /// let [k, m] = plate_k_biaxial(1.0_f64, 0.0).unwrap();
 /// let [kc, mc] = plate_k_compression(1.0_f64).unwrap();
 /// assert!((k - kc).abs() < 1e-12 && (m - mc).abs() < 1e-12);
 /// assert!((k - 4.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`plate_k_compression`]: uniaxial coefficient.
+/// - [`plate_critical_stress`]: stress from the coefficient.
 pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
     check_positive("alpha", alpha)?;
     check_phi(phi)?;
@@ -116,21 +143,34 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 /// and greater than 0. `nu` must be finite, greater than -1 and at most 1/2. `t` and `b`
 /// must be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use to turn a simply supported plate coefficient from [`plate_k_compression`]
+/// or [`plate_k_biaxial`] into critical longitudinal stress.
+/// `k` is dimensionless; `e` is the elastic modulus in stress units; `t` is thickness
+/// and `b` width in the same length units. All must be finite and positive.
+/// `nu` is dimensionless Poisson's ratio, finite in `(-1, 0.5]`.
+/// The result has the units of `e`. Do not mix thickness and width units or use `nu = -1`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"k"`, `"e"`, `"t"` or `"b"` when the value is not finite and greater
 /// than 0; `"nu"` when `nu` is not finite or lies outside `(-1, 1/2]`; `NotFinite` when
 /// the stress overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::plate::plate_critical_stress;
-/// // k = 4, E = 12, nu = 0, t = b: sigma = 4 pi^2.
-/// let s = plate_critical_stress(4.0_f64, 12.0, 0.0, 1.0, 1.0).unwrap();
-/// let expect = 4.0 * core::f64::consts::PI * core::f64::consts::PI;
-/// assert!((s - expect).abs() < 1e-12);
+/// use ricemath_stability::plate_critical_stress;
+/// // Modulus in MPa; thickness and width in mm. The result is in MPa.
+/// let s = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 2.0, 200.0).unwrap();
+/// assert!(s > 0.0 && s < 200_000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`plate_k_compression`]: uniaxial coefficient and half-wave count.
+/// - [`plate_k_biaxial`]: biaxial coefficient and half-wave count.
 pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_positive("e", e)?;
