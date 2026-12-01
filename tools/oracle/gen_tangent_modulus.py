@@ -37,14 +37,14 @@ def reference(name: str, args: list[float]) -> tuple[float, float]:
     else:
         target = mp.pi**2 / v**2
         hi = min(e * target, sy * (target / (a * n)) ** (1 / n))
-        o = fo.bisect(lambda t: t / e + a * n * (t / sy) ** n - target, mp.mpf(0), hi)
+        o = fo.bisect(lambda t: t / e + a * n * (t / sy) ** n - target, mp.mpf(0), 2 * hi)
         s = mp.findroot(lambda t: t - mp.pi**2 * e
                         / (1 + a * n * e / sy * (t / sy) ** (n - 1)) / v**2,
                         (o * mp.mpf("0.999"), o * mp.mpf("1.001")))
         ef, sf, nf, vf = args
         tf = math.pi**2 / vf**2
         x = brentq(lambda t: t / ef + 0.002 * nf * (t / sf) ** nf - tf,
-                   0, float(hi), xtol=1e-300, rtol=4 * np.finfo(float).eps)
+                   0, float(2 * hi), xtol=1e-300, rtol=4 * np.finfo(float).eps)
     assert abs(o - s) <= mp.mpf("1e-45") * max(abs(o), 1), (name, args, o, s)
     return float(o), float(x)
 
