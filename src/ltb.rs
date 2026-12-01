@@ -44,18 +44,33 @@ use crate::float::Float;
 /// All inputs must be finite and positive, except `cw`, which may also be zero.
 /// Inputs are checked in argument order.
 ///
+/// # Usage
+///
+/// Use for a doubly symmetric beam under uniform moment; use [`ltb_length`] to
+/// find the span for a target moment with `k = kw = 1`.
+/// `e`, `g` are moduli (stress); `iy`, `j` have units of length to the fourth power;
+/// `cw` has units of length to the sixth power; `l` is the span between lateral supports.
+/// `k`, `kw` are dimensionless lateral and warping effective length factors.
+/// All inputs must be finite and positive, except `cw >= 0`; the result is force times length.
+/// Use consistent units; do not confuse the warping constant with the torsion constant.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the argument name for a nonfinite input or an input outside
 /// its domain. Returns `NotFinite` when the computed result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::ltb::ltb_moment;
+/// use ricemath_stability::ltb_moment;
 /// let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
 /// assert!(m > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`ltb_length`]: inverse span for unit effective length factors.
+/// - [`crate::torsional_load`]: axial torsional buckling load.
 pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -78,19 +93,32 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 /// `j` the torsion constant, and `cw` the warping constant. All inputs must be finite and
 /// positive, except `cw`, which may also be zero. Inputs are checked in argument order.
 ///
+/// # Usage
+///
+/// Use to invert [`ltb_moment`] for a doubly symmetric beam under uniform moment,
+/// with lateral and warping factors both 1. Use the forward function for other factors.
+/// `e`, `g` are moduli (stress); `iy`, `j` have units of length to the fourth power;
+/// `cw` has units of length to the sixth power; `m` is a moment (force times length).
+/// All inputs must be finite and positive, except `cw >= 0`; the result is a length.
+/// Keep units consistent and do not apply this inverse to arbitrary effective length factors.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the argument name for a nonfinite input or an input outside
 /// its domain. Returns `NotFinite` when the computed result is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::ltb::{ltb_length, ltb_moment};
+/// use ricemath_stability::{ltb_length, ltb_moment};
 /// let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
 /// let span = ltb_length(2e5, 8e4, 1e6, 1e4, 1e10, m).unwrap();
 /// assert!((span - 3000.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`ltb_moment`]: forward critical moment with effective length factors.
 pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;

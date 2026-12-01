@@ -40,20 +40,33 @@ use crate::float::Float;
 ///
 /// Inputs: `yield_stress` finite and > 0, then `e` finite and > 0.
 ///
+/// # Usage
+///
+/// Use to locate the dimensionless slenderness where the Johnson parabola joins
+/// the Euler curve; use [`johnson_stress`] for the stress itself.
+/// `yield_stress` and `e` (elastic modulus) must be finite and positive, with the
+/// same stress units. Do not mix Pa and MPa or substitute a length for the result.
+/// Use `f64` if the transition calculation overflows `f32`; it returns `NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"yield_stress"` or `"e"` when the value is not finite and > 0; `NotFinite`
 /// when `lambda_t` overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::johnson::{johnson_stress, johnson_transition};
+/// use ricemath_stability::{johnson_stress, johnson_transition};
 /// let sy = 250.0_f64;
 /// let lt = johnson_transition(sy, 200_000.0).unwrap();
 /// let s = johnson_stress(sy, 200_000.0, lt).unwrap();
 /// assert!((s - sy / 2.0).abs() <= 8.0 * f64::EPSILON * sy);
 /// ```
+///
+/// # See also
+///
+/// - [`johnson_stress`]: stress on either side of the transition.
+/// - [`crate::euler_slenderness`]: slenderness at a target Euler stress.
 pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
@@ -69,17 +82,33 @@ pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
 /// Inputs, in order: `yield_stress` finite and > 0, `e` finite and > 0, `slenderness` finite
 /// and >= 0.
 ///
+/// # Usage
+///
+/// Use for the Johnson parabola with its Euler continuation; use [`rankine_stress`]
+/// for the Rankine-Gordon relation instead. This formula supplies no design factors.
+/// `yield_stress` and `e` (elastic modulus) must be finite and positive, in the same
+/// stress units; the result uses those units. `slenderness = L_eff / r` is finite,
+/// dimensionless and nonnegative. Zero returns the yield stress.
+/// Do not mix stress units. The transition is checked even on the Euler branch;
+/// use `f64` if its calculation overflows `f32`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"yield_stress"`, `"e"` or `"slenderness"` when the value breaks the rule
 /// above; `NotFinite` when the transition slenderness or the stress overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::johnson::johnson_stress;
+/// use ricemath_stability::johnson_stress;
 /// assert_eq!(johnson_stress(250.0_f64, 200_000.0, 0.0).unwrap(), 250.0);
 /// ```
+///
+/// # See also
+///
+/// - [`johnson_transition`]: transition slenderness.
+/// - [`rankine_stress`]: Rankine-Gordon combination.
+/// - [`crate::euler_stress`]: purely elastic stress.
 pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
@@ -104,20 +133,34 @@ pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result
 /// Inputs, in order: `yield_stress` finite and > 0, `e` finite and > 0, `slenderness` finite
 /// and >= 0.
 ///
+/// # Usage
+///
+/// Use for the Rankine-Gordon combination of yield and Euler stresses; use
+/// [`johnson_stress`] for a parabola joined to the Euler curve instead.
+/// `yield_stress` and `e` (elastic modulus) must be finite and positive, in the same
+/// stress units; the result uses those units. `slenderness = L_eff / r` must be
+/// finite, dimensionless and nonnegative. Zero returns the yield stress.
+/// Do not pass a length as slenderness or mix stress units.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"yield_stress"`, `"e"` or `"slenderness"` when the value breaks the rule
 /// above; `NotFinite` when the stress overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::euler_stress;
-/// use ricemath_stability::johnson::rankine_stress;
+/// use ricemath_stability::rankine_stress;
 /// let s = rankine_stress(250.0_f64, 200_000.0, 100.0).unwrap();
 /// let se = euler_stress(200_000.0_f64, 100.0).unwrap();
 /// assert!(s < 250.0 && s < se);
 /// ```
+///
+/// # See also
+///
+/// - [`johnson_stress`]: parabola with Euler continuation.
+/// - [`crate::euler_stress`]: purely elastic stress.
 pub fn rankine_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;

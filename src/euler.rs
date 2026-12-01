@@ -23,12 +23,21 @@ use crate::float::Float;
 /// `e` is the modulus of elasticity, `i` the second moment of area about the axis of bending,
 /// `l_eff` the effective length `K L`.
 ///
+/// # Usage
+///
+/// Use for the elastic critical force when the second moment of area and effective
+/// length are known. Use [`euler_stress`] when slenderness is known instead.
+/// `e` is a stress, `i` has units of length to the fourth power, and `l_eff = K L`
+/// is a length; all must be finite and positive. The result is a force.
+/// Use consistent units and pass effective length, not the unmodified span.
+/// Prefer `f64` if `f32` cannot represent the calculation; overflow gives `NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"e"`, `"i"` or `"l_eff"` when the value is not finite and > 0; `NotFinite`
 /// when the load overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::euler_load;
@@ -36,6 +45,12 @@ use crate::float::Float;
 /// let p = euler_load(200e9_f64, 8e-6, 4.0).unwrap();
 /// assert!((p - 986_960.440_108_935_8).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - [`euler_stress`]: critical stress from slenderness.
+/// - [`crate::k_braced`]: effective length factor for a braced frame.
+/// - [`crate::k_sway`]: effective length factor for a sway frame.
 pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("i", i)?;
@@ -46,12 +61,21 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 
 /// The Euler critical stress `pi^2 E / lambda^2` for the slenderness `lambda = L_eff / r`.
 ///
+/// # Usage
+///
+/// Use for the elastic critical stress from slenderness; use [`euler_load`] for
+/// critical force or [`euler_slenderness`] to invert this relation.
+/// `e` is the elastic modulus in stress units; `slenderness = L_eff / r` is
+/// dimensionless. Both must be finite and positive; the result has the units of `e`.
+/// Do not pass a length as slenderness or use zero slenderness.
+/// Prefer `f64` if `f32` cannot represent the calculation; overflow gives `NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"e"` or `"slenderness"` when the value is not finite and > 0; `NotFinite`
 /// when the stress overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::euler_stress;
@@ -59,6 +83,11 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 /// let s = euler_stress(200_000.0_f64, 100.0).unwrap();
 /// assert!((s - 197.392_088_021_787_2).abs() < 1e-11);
 /// ```
+///
+/// # See also
+///
+/// - [`euler_load`]: critical force from section properties.
+/// - [`euler_slenderness`]: inverse relation.
 pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("slenderness", slenderness)?;
@@ -68,12 +97,21 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
 
 /// The slenderness `lambda = pi sqrt(E / sigma)` at which the Euler stress equals `stress`.
 ///
+/// # Usage
+///
+/// Use to find the dimensionless slenderness at a target Euler stress; use
+/// [`euler_stress`] to compute stress from slenderness instead.
+/// `e` is the elastic modulus and `stress` the target stress; both must be finite
+/// and positive, in the same stress units. Zero target stress is excluded.
+/// Do not mix stress units, such as Pa and MPa.
+/// Prefer `f64` if `f32` cannot represent the result; overflow gives `NotFinite`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"e"` or `"stress"` when the value is not finite and > 0; `NotFinite` when
 /// the result overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::{euler_slenderness, euler_stress};
@@ -81,6 +119,11 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
 /// let back = euler_stress(200_000.0_f64, lambda).unwrap();
 /// assert!((back - 250.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`euler_stress`]: forward relation.
+/// - [`crate::johnson_transition`]: Johnson-to-Euler transition slenderness.
 pub fn euler_slenderness<T: Float>(e: T, stress: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("stress", stress)?;
