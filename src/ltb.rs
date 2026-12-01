@@ -1,11 +1,7 @@
 //! Elastic lateral-torsional buckling of a doubly symmetric beam under uniform moment.
 //!
-//! Status: planned. Row `LATERAL-TORSIONAL` writes this module and its test file
-//! `tests/ltb.rs`, and sets `status: implemented` in `spec/ltb.yaml`. Nothing else is in this
-//! file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! The functions are unit-neutral: use one consistent unit system. The spec file holds
+//! the formulas, input rules, citations and validation routes. Public signatures:
 //!
 //! ```text
 //! pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -> Result<T, Error>
@@ -35,3 +31,74 @@
 //! check_nonnegative, finite}` for the input checks and the result check (`finite` gives
 //! `NotFinite` for a result that overflows the type), and `crate::solve::bisect` for a root
 //! search. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+
+use crate::error::{Error, check_nonnegative, check_positive, finite};
+use crate::float::Float;
+
+/// The elastic critical moment of a doubly symmetric beam under uniform moment:
+/// `M_cr = (pi / (k l)) sqrt(e iy (g j + pi^2 e cw / (kw l)^2))`.
+///
+/// `e` and `g` are the elastic and shear moduli, `iy` the lateral second moment of area,
+/// `j` the torsion constant, `cw` the warping constant, and `l` the span between lateral
+/// supports. `k` and `kw` are the lateral bending and warping effective length factors.
+/// All inputs must be finite and positive, except `cw`, which may also be zero.
+/// Inputs are checked in argument order.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with the argument name for a nonfinite input or an input outside
+/// its domain. Returns `NotFinite` when the computed result is not finite in the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::ltb::ltb_moment;
+/// let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
+/// assert!(m > 0.0);
+/// ```
+pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -> Result<T, Error> {
+    check_positive("e", e)?;
+    check_positive("g", g)?;
+    check_positive("iy", iy)?;
+    check_positive("j", j)?;
+    check_nonnegative("cw", cw)?;
+    check_positive("l", l)?;
+    check_positive("k", k)?;
+    check_positive("kw", kw)?;
+    let q = T::PI / (k * l);
+    let qw = T::PI / (kw * l);
+    finite(q * (e * iy).sqrt() * (g * j + qw * qw * e * cw).sqrt())
+}
+
+/// The span at which the uniform elastic critical moment equals `m`, for `k = kw = 1`:
+/// `l = (pi / m) sqrt(e iy) sqrt((g j + d) / 2)`,
+/// where `d = hypot(g j, 2 m sqrt(cw / iy))`.
+///
+/// `e` and `g` are the elastic and shear moduli, `iy` the lateral second moment of area,
+/// `j` the torsion constant, and `cw` the warping constant. All inputs must be finite and
+/// positive, except `cw`, which may also be zero. Inputs are checked in argument order.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with the argument name for a nonfinite input or an input outside
+/// its domain. Returns `NotFinite` when the computed result is not finite in the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::ltb::{ltb_length, ltb_moment};
+/// let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
+/// let span = ltb_length(2e5, 8e4, 1e6, 1e4, 1e10, m).unwrap();
+/// assert!((span - 3000.0).abs() < 1e-9);
+/// ```
+pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, Error> {
+    check_positive("e", e)?;
+    check_positive("g", g)?;
+    check_positive("iy", iy)?;
+    check_positive("j", j)?;
+    check_nonnegative("cw", cw)?;
+    check_positive("m", m)?;
+    let gj = g * j;
+    let d = gj.hypot(T::TWO * m * (cw / iy).sqrt());
+    finite(T::PI / m * (e * iy).sqrt() * ((gj + d) * T::HALF).sqrt())
+}
