@@ -1,0 +1,3 @@
+- Plan: add root re-exports and crate doc/doc test in src/lib.rs, write tests/validation_report.rs, generate docs/validation-report.json.
+- Why: release 0.1 needs the re-exports and a measured, compared validation report (task STAB-ROOT-RE-EXPORTS-AND-VALIDATION-REPORT).
+- Read AGENTS.md, lib.rs, tests/common and row test files; next: edit.
