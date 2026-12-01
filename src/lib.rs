@@ -1,13 +1,23 @@
 //! Elastic stability of structural members for `f32` and `f64`: pure mechanics, no design code.
 //!
-//! The seed holds the shared API ([`Float`], [`Error`]), the private root search, the Euler
-//! buckling of an ideal column ([`euler_load`], [`euler_stress`], [`euler_slenderness`]) and
-//! the secant formula of an eccentrically loaded column with its inverse
-//! ([`secant_max_stress`], [`secant_yield_stress`]). The rows of `PLAN.md` add the Johnson
-//! parabola and the Rankine-Gordon formula, the effective length factors of the alignment
-//! chart equations, torsional and flexural-torsional buckling loads, the elastic
-//! lateral-torsional buckling moment, plate buckling coefficients and the moment amplification
-//! of beam-columns.
+//! Every function is generic over [`Float`], returns [`Error`] on bad input and is exported at
+//! the crate root:
+//!
+//! - Euler buckling of an ideal column: [`euler_load`], [`euler_stress`],
+//!   [`euler_slenderness`].
+//! - The secant formula of an eccentrically loaded column and its inverse:
+//!   [`secant_max_stress`], [`secant_yield_stress`].
+//! - The Johnson parabola, its transition slenderness and the Rankine-Gordon formula:
+//!   [`johnson_stress`], [`johnson_transition`], [`rankine_stress`].
+//! - Effective length factors of the alignment chart equations: [`k_braced`], [`k_sway`].
+//! - Torsional and flexural-torsional buckling loads: [`torsional_load`],
+//!   [`flexural_torsional_symmetric`], [`flexural_torsional_load`].
+//! - The elastic lateral-torsional buckling moment and its inverse in the span:
+//!   [`ltb_moment`], [`ltb_length`].
+//! - Plate buckling coefficients and the critical plate stress: [`plate_k_compression`],
+//!   [`plate_k_biaxial`], [`plate_critical_stress`].
+//! - Moment amplification of beam-columns: [`amplification_uniform_load`],
+//!   [`amplification_point_load`], [`amplification_end_moments`].
 //!
 //! The crate is unit-neutral: the caller gives every value in one consistent unit system (for
 //! example newtons and millimetres, or newtons and metres); angles are in radians. It holds no
@@ -16,8 +26,26 @@
 //! the default feature `std`. All transcendental math goes through `libm`, so results are the
 //! same bits on every platform.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. The
-//! modules of the rows hold the description of what a row writes.
+//! The module docs hold the method of each function.
+//!
+//! ```
+//! use ricemath_stability::{
+//!     amplification_end_moments, euler_load, flexural_torsional_load, johnson_stress, k_braced,
+//!     k_sway, ltb_moment, plate_k_compression, secant_yield_stress,
+//! };
+//! assert!(euler_load(200_000.0_f64, 1.0e6, 3000.0).unwrap() > 0.0);
+//! assert!(secant_yield_stress(250.0_f64, 200_000.0, 100.0, 0.25).unwrap() < 250.0);
+//! assert!((johnson_stress(250.0_f64, 200_000.0, 0.0).unwrap() - 250.0).abs() < 1e-12);
+//! assert!(k_braced(1.0_f64, 1.0).unwrap() < 1.0);
+//! assert!(k_sway(1.0_f64, 1.0).unwrap() > 1.0);
+//! let p = flexural_torsional_load(3.0_f64, 1.0, 2.0, 0.0, 0.0, 1.0).unwrap();
+//! assert!((p - 1.0).abs() < 1e-12);
+//! let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
+//! assert!(m > 0.0);
+//! let [k, half_waves] = plate_k_compression(1.0_f64).unwrap();
+//! assert!((k - 4.0).abs() < 1e-12 && (half_waves - 1.0).abs() < 1e-12);
+//! assert!((amplification_end_moments(0.0_f64, 1.0).unwrap() - 1.0).abs() < 1e-12);
+//! ```
 //!
 //! ```
 //! use ricemath_stability::{euler_stress, secant_max_stress, secant_yield_stress};
@@ -51,9 +79,16 @@ pub mod torsional;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the items that the other rows wrote.
+// Root-level re-exports of every function of the modules.
+pub use alignment::{k_braced, k_sway};
+pub use beamcolumn::{
+    amplification_end_moments, amplification_point_load, amplification_uniform_load,
+};
 pub use euler::{euler_load, euler_slenderness, euler_stress};
+pub use johnson::{johnson_stress, johnson_transition, rankine_stress};
+pub use ltb::{ltb_length, ltb_moment};
+pub use plate::{plate_critical_stress, plate_k_biaxial, plate_k_compression};
+pub use torsional::{flexural_torsional_load, flexural_torsional_symmetric, torsional_load};
 pub use secant::{secant_max_stress, secant_yield_stress};
 
 /// The crate version, from `Cargo.toml`.
