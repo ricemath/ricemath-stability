@@ -71,10 +71,10 @@ fn end_limits() {
         (braced_pinned - 1.0).abs() <= 1e-6,
         "braced large {braced_pinned}"
     );
-    let sway_fixed = k_sway(1e-9_f64, 1e-9).unwrap();
-    assert!((sway_fixed - 1.0).abs() <= 1e-6, "sway small {sway_fixed}");
-    let sway_mixed = k_sway(1e-9_f64, 1e9).unwrap();
-    assert!((sway_mixed - 2.0).abs() <= 1e-3, "sway mixed {sway_mixed}");
+    let sway_small = k_sway(1e-9_f64, 1e-9).unwrap();
+    assert!((sway_small - 1.0).abs() <= 1e-6, "sway small {sway_small}");
+    let sway_split = k_sway(1e-9_f64, 1e9).unwrap();
+    assert!((sway_split - 2.0).abs() <= 1e-3, "sway split {sway_split}");
 }
 
 #[test]
