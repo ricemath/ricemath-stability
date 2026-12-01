@@ -88,8 +88,8 @@ pub use euler::{euler_load, euler_slenderness, euler_stress};
 pub use johnson::{johnson_stress, johnson_transition, rankine_stress};
 pub use ltb::{ltb_length, ltb_moment};
 pub use plate::{plate_critical_stress, plate_k_biaxial, plate_k_compression};
-pub use torsional::{flexural_torsional_load, flexural_torsional_symmetric, torsional_load};
 pub use secant::{secant_max_stress, secant_yield_stress};
+pub use torsional::{flexural_torsional_load, flexural_torsional_symmetric, torsional_load};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
