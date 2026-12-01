@@ -10,19 +10,29 @@ fn run<T: Float>(text: &str) -> (usize, usize) {
         let fields: Vec<&str> = line.split('\t').collect();
         assert_eq!(fields.len(), 10, "{line}");
         assert_eq!(fields[0], "euler_load_foundation");
-        let args: Vec<T> = fields[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let args: Vec<T> = fields[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let idx: usize = fields[4].parse().unwrap();
         let got = euler_load_foundation(args[0], args[1], args[2], args[3]);
         if fields[5] != "-" {
             errors += 1;
-            assert!(matches!(got, Err(Error::InvalidInput { .. }) | Err(Error::NotFinite)), "{line}");
+            assert!(
+                matches!(got, Err(Error::InvalidInput { .. }) | Err(Error::NotFinite)),
+                "{line}"
+            );
             continue;
         }
         let values = got.unwrap();
         let oracle: f64 = fields[6].parse().unwrap();
         let scale: f64 = fields[7].parse().unwrap();
         let k: f64 = fields[8].parse().unwrap();
-        assert!((values[idx].to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale, "{line}: {}", values[idx]);
+        assert!(
+            (values[idx].to_f64() - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
+            "{line}: {}",
+            values[idx]
+        );
         rows += 1;
     }
     (rows, errors)
@@ -39,7 +49,10 @@ fn foundation_properties_and_input_errors() {
     let e = 200e9_f64;
     let i = 8e-6;
     let l = 4.0;
-    assert_eq!(euler_load_foundation(e, i, l, 0.0).unwrap(), [ricemath_stability::euler::euler_load(e, i, l).unwrap(), 1.0]);
+    assert_eq!(
+        euler_load_foundation(e, i, l, 0.0).unwrap(),
+        [ricemath_stability::euler::euler_load(e, i, l).unwrap(), 1.0]
+    );
     let low = euler_load_foundation(e, i, l, 1e5).unwrap()[0];
     let high = euler_load_foundation(e, i, l, 1e6).unwrap()[0];
     assert!(high >= low);
@@ -47,6 +60,12 @@ fn foundation_properties_and_input_errors() {
     let limit = 2.0 * (1e6 * e * i).sqrt();
     assert!(long >= limit * (1.0 - 1e-12));
     assert!((long - limit).abs() / limit < 1e-7);
-    assert!(matches!(euler_load_foundation(0.0_f64, 1.0, 1.0, 0.0), Err(Error::InvalidInput { name: "e", .. })));
-    assert!(matches!(euler_load_foundation(1.0_f64, 1.0, 1.0, -1.0), Err(Error::InvalidInput { name: "k_f", .. })));
+    assert!(matches!(
+        euler_load_foundation(0.0_f64, 1.0, 1.0, 0.0),
+        Err(Error::InvalidInput { name: "e", .. })
+    ));
+    assert!(matches!(
+        euler_load_foundation(1.0_f64, 1.0, 1.0, -1.0),
+        Err(Error::InvalidInput { name: "k_f", .. })
+    ));
 }
