@@ -194,13 +194,11 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 /// For `Q = m pi/(2 alpha)`, `R = sqrt(z^2+2 Q^2)`, the symmetric mode solves
 /// `z tan(z)+R tanh(R)=0` on `(pi/2, pi)`, using pole-free bisection of
 /// `-(z sin(z)/R+tanh(R) cos(z))`; then `k_m = (2 (z^2+Q^2)/(pi Q))^2`.
-/// Candidates span `max(1,floor(alpha/0.7))` through `floor(alpha/0.6)+1`;
-/// wide intervals narrow around the single minimum near `alpha/m=0.66`.
-/// Ties keep smaller `m`; libm evaluates tanh in double precision, rounded to `T`.
+/// Candidate modes bracket the single minimum near `alpha/m=0.66`; ties keep smaller `m`.
+/// libm evaluates tanh in double precision, rounded to `T`.
 /// # Errors
 /// `InvalidInput` for nonfinite or nonpositive `alpha`; `NotFinite` on overflow;
-/// `NotConverged` if consecutive candidate integers cannot be represented or
-/// the root cannot be bracketed or converged.
+/// `NotConverged` for unrepresentable consecutive modes or a root search failure.
 /// # Examples
 /// ```
 /// use ricemath_stability::plate::plate_k_compression_clamped;
