@@ -9,12 +9,12 @@ import pathlib
 import platform
 import sys
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import brentq
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+brentq = importlib.import_module("scipy.optimize").brentq
 fo = importlib.import_module("formulas")
 mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -22,11 +22,7 @@ NAME = "plate_k_compression_clamped"
 
 
 def determinant(z: mp.mpf, q: mp.mpf) -> mp.mpf:
-    """Full four boundary conditions on cosh, sinh, cos, sin at y=+-b/2.
-
-    Scale the hyperbolic columns by cosh(R), and derivative rows by R.
-    Both symmetric and antisymmetric modes remain in this determinant.
-    """
+    """Both parities at y=+-b/2; columns scaled by cosh(R), derivative rows by R."""
     r = mp.sqrt(z*z + 2*q*q)
     t, c, s, v = mp.tanh(r), mp.cos(z), mp.sin(z), z/r
     return mp.det(mp.matrix([[1, -t, c, -s], [-t, 1, v*s, v*c],
@@ -34,10 +30,7 @@ def determinant(z: mp.mpf, q: mp.mpf) -> mp.mpf:
 
 
 def reference(alpha: float) -> tuple[list[float], list[float]]:
-    """O scalar bisection; S full determinant, both parities and m=1..50; X brentq.
-
-    At alpha=1000 extend S beyond 50 to cover the possible minimizing half waves.
-    """
+    """O bisection; S determinant, both parities, m=1..50 plus candidates; X brentq."""
     a = fo.mpf(alpha)
     modes = range(max(1, int(a / mp.mpf("0.7"))), int(a / mp.mpf("0.6")) + 2)
     candidates = []
@@ -51,7 +44,7 @@ def reference(alpha: float) -> tuple[list[float], list[float]]:
     independent = []
     for n in sorted(set(range(1, 51)) | set(modes)):
         q = n*mp.pi/(2*a)
-        for parity in [0, 1]:
+        for parity in (0, 1):
             lo, hi = (mp.pi/2, mp.pi) if parity == 0 else (mp.pi, 3*mp.pi/2)
             z = mp.findroot(lambda z, q=q: determinant(z, q), (lo, hi),
                             solver="anderson", tol=mp.mpf("1e-50"), maxsteps=100)
@@ -104,7 +97,7 @@ def write(dtype: type, date: str) -> None:
             k = 2.0**math.ceil(math.log2(max(16, 4*error)))
             rows.append([NAME, "-", f"a{alpha}", repr(a), str(index), "-",
                          repr(o), repr(abs(o)), repr(k), repr(cross[index])])
-    errors = [(v, "InvalidInput:alpha") for v in [0, -1, math.nan, math.inf, -math.inf]]
+    errors = [(v, "InvalidInput:alpha") for v in (0, -1, math.nan, math.inf, -math.inf)]
     errors += [(float(np.finfo(dtype).tiny), "NotFinite"),
                (float(np.finfo(dtype).max), "NotFinite"),
                (float(2**(np.finfo(dtype).nmant+1)), "NotConverged")]
@@ -125,14 +118,9 @@ def write(dtype: type, date: str) -> None:
         "\n".join([*header, *("\t".join(row) for row in rows)])+"\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Write deterministic data with the explicitly supplied generation date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    for dtype in [np.float64, np.float32]:
-        write(dtype, date)
-
-
-if __name__ == "__main__":
-    main()
+    write(np.float64, date)
+    write(np.float32, date)
