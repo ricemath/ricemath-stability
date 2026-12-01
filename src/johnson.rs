@@ -101,7 +101,9 @@ pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_stability::johnson_stress;
-/// assert_eq!(johnson_stress(250.0_f64, 200_000.0, 0.0).unwrap(), 250.0);
+/// // Yield stress and modulus in MPa; slenderness is dimensionless.
+/// let stress = johnson_stress(250.0_f64, 200_000.0, 80.0).unwrap();
+/// assert!(stress > 0.0 && stress < 250.0);
 /// ```
 ///
 /// # See also

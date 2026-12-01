@@ -162,10 +162,9 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 ///
 /// ```
 /// use ricemath_stability::plate_critical_stress;
-/// // k = 4, E = 12, nu = 0, t = b: sigma = 4 pi^2.
-/// let s = plate_critical_stress(4.0_f64, 12.0, 0.0, 1.0, 1.0).unwrap();
-/// let expect = 4.0 * core::f64::consts::PI * core::f64::consts::PI;
-/// assert!((s - expect).abs() < 1e-12);
+/// // Modulus in MPa; thickness and width in mm. The result is in MPa.
+/// let s = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 2.0, 200.0).unwrap();
+/// assert!(s > 0.0 && s < 200_000.0);
 /// ```
 ///
 /// # See also

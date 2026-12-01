@@ -63,6 +63,7 @@ use crate::float::Float;
 ///
 /// ```
 /// use ricemath_stability::ltb_moment;
+/// // Moduli in MPa, section constants in mm^4 and mm^6, span in mm: moment in N mm.
 /// let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
 /// assert!(m > 0.0);
 /// ```
@@ -111,6 +112,7 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 ///
 /// ```
 /// use ricemath_stability::{ltb_length, ltb_moment};
+/// // Moduli in MPa, section constants in mm^4 and mm^6, span in mm: moment in N mm.
 /// let m = ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap();
 /// let span = ltb_length(2e5, 8e4, 1e6, 1e4, 1e10, m).unwrap();
 /// assert!((span - 3000.0).abs() < 1e-9);

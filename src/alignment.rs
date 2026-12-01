@@ -65,8 +65,9 @@ use crate::solve::bisect;
 /// # Errors
 ///
 /// `InvalidInput` `"ga"` when `ga` is not finite and greater than 0, then `"gb"` for `gb`
-/// in the same way. `NotConverged` when the root search has no bracket. `NotFinite` when
-/// `K` overflows the type.
+/// in the same way. `NotConverged` when the root search has no bracket, encounters NaN
+/// (for example after intermediate overflow), or exhausts its steps. `NotFinite` when
+/// the computed `K` is not finite.
 ///
 /// # Examples
 ///
@@ -130,8 +131,9 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// # Errors
 ///
 /// `InvalidInput` `"ga"` when `ga` is not finite and greater than 0, then `"gb"` for `gb`
-/// in the same way. `NotConverged` when the root search has no bracket. `NotFinite` when
-/// `K` overflows the type.
+/// in the same way. `NotConverged` when the root search has no bracket, encounters NaN
+/// (for example after intermediate overflow), or exhausts its steps. `NotFinite` when
+/// the computed `K` is not finite.
 ///
 /// # Examples
 ///
