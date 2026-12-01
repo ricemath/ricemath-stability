@@ -69,8 +69,11 @@ fn continuous_across_a_crossing() {
     for m in 1_u32..=5 {
         let waves = f64::from(m);
         let cross = (waves * (waves + 1.0)).sqrt();
-        let [below, _] = plate_k_compression(cross.next_down()).unwrap();
-        let [above, _] = plate_k_compression(cross.next_up()).unwrap();
+        // A relative step of 1e-12 stays on each side of the crossing (MSRV 1.85 has no
+        // `next_down`) and is close enough that the two coefficients still agree.
+        let step = 1.0e-12;
+        let [below, _] = plate_k_compression(cross * (1.0 - step)).unwrap();
+        let [above, _] = plate_k_compression(cross * (1.0 + step)).unwrap();
         assert!((below - above).abs() < 1.0e-9, "{m} {below} {above}");
     }
 }

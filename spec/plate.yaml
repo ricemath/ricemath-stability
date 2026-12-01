@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: plate
 module: plate
-status: planned
+status: implemented
 row: PLATE-BUCKLING
 items: [plate_k_compression, plate_k_biaxial, plate_critical_stress]
 signatures: |
