@@ -1,0 +1,52 @@
+# generator: tools/oracle/gen_plate_clamped.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# float64; inputs rounded to type; O/S precision 60 decimal digits
+# O: scalar bisection; S: full 4x4 determinant findroot, both parities, m=1..50
+# S extends the search to candidate modes for alpha=1000; O/S agreement 1e-44
+# bound: |y-o| <= k eps scale; scale=|o|; eps of input type
+# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))
+# X: scipy brentq of z tan(z)+R tanh(R); |y-x| <= k eps scale + |x-o|
+function	method	case	args	index	error	o	scale	k	x
+plate_k_compression_clamped	-	a0.2	0.2	0	-	27.46395775008877	27.46395775008877	16.0	27.46395775008878
+plate_k_compression_clamped	-	a0.2	0.2	1	-	1.0	1.0	16.0	1.0
+plate_k_compression_clamped	-	a0.3	0.3	0	-	13.902725073101319	13.902725073101319	16.0	13.902725073101317
+plate_k_compression_clamped	-	a0.3	0.3	1	-	1.0	1.0	16.0	1.0
+plate_k_compression_clamped	-	a0.4	0.4	0	-	9.447916056820638	9.447916056820638	16.0	9.447916056820638
+plate_k_compression_clamped	-	a0.4	0.4	1	-	1.0	1.0	16.0	1.0
+plate_k_compression_clamped	-	a0.6	0.6	0	-	7.055214637893007	7.055214637893007	16.0	7.055214637893007
+plate_k_compression_clamped	-	a0.6	0.6	1	-	1.0	1.0	16.0	1.0
+plate_k_compression_clamped	-	a0.66	0.66	0	-	6.970918600950435	6.970918600950435	16.0	6.970918600950437
+plate_k_compression_clamped	-	a0.66	0.66	1	-	1.0	1.0	16.0	1.0
+plate_k_compression_clamped	-	a0.8	0.8	0	-	7.303674267828464	7.303674267828464	16.0	7.303674267828466
+plate_k_compression_clamped	-	a0.8	0.8	1	-	1.0	1.0	16.0	1.0
+plate_k_compression_clamped	-	a1	1.0	0	-	7.69128364530829	7.69128364530829	16.0	7.691283645308292
+plate_k_compression_clamped	-	a1	1.0	1	-	2.0	2.0	16.0	2.0
+plate_k_compression_clamped	-	a1.2	1.2	0	-	7.055214637893007	7.055214637893007	16.0	7.055214637893007
+plate_k_compression_clamped	-	a1.2	1.2	1	-	2.0	2.0	16.0	2.0
+plate_k_compression_clamped	-	a1.5	1.5	0	-	7.115929849315324	7.115929849315324	16.0	7.1159298493153225
+plate_k_compression_clamped	-	a1.5	1.5	1	-	2.0	2.0	16.0	2.0
+plate_k_compression_clamped	-	a2	2.0	0	-	6.971602087442114	6.971602087442114	16.0	6.9716020874421165
+plate_k_compression_clamped	-	a2	2.0	1	-	3.0	3.0	16.0	3.0
+plate_k_compression_clamped	-	a3	3.0	0	-	7.055214637893006	7.055214637893006	16.0	7.055214637893007
+plate_k_compression_clamped	-	a3	3.0	1	-	5.0	5.0	16.0	5.0
+plate_k_compression_clamped	-	a4	4.0	0	-	6.971602087442114	6.971602087442114	16.0	6.9716020874421165
+plate_k_compression_clamped	-	a4	4.0	1	-	6.0	6.0	16.0	6.0
+plate_k_compression_clamped	-	a5	5.0	0	-	6.998931855120612	6.998931855120612	16.0	6.998931855120614
+plate_k_compression_clamped	-	a5	5.0	1	-	8.0	8.0	16.0	8.0
+plate_k_compression_clamped	-	a7	7.0	0	-	6.983731527217289	6.983731527217289	16.0	6.98373152721729
+plate_k_compression_clamped	-	a7	7.0	1	-	11.0	11.0	16.0	11.0
+plate_k_compression_clamped	-	a10	10.0	0	-	6.971602087442114	6.971602087442114	16.0	6.9716020874421165
+plate_k_compression_clamped	-	a10	10.0	1	-	15.0	15.0	16.0	15.0
+plate_k_compression_clamped	-	a15	15.0	0	-	6.972469496054447	6.972469496054447	16.0	6.972469496054449
+plate_k_compression_clamped	-	a15	15.0	1	-	23.0	23.0	16.0	23.0
+plate_k_compression_clamped	-	a20	20.0	0	-	6.971602087442114	6.971602087442114	16.0	6.9716020874421165
+plate_k_compression_clamped	-	a20	20.0	1	-	30.0	30.0	16.0	30.0
+plate_k_compression_clamped	-	a1000	1000.0	0	-	6.97090477074689	6.97090477074689	16.0	6.970904770746893
+plate_k_compression_clamped	-	a1000	1000.0	1	-	1513.0	1513.0	16.0	1513.0
+plate_k_compression_clamped	-	error36	0	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_clamped	-	error37	-1	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_clamped	-	error38	nan	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_clamped	-	error39	inf	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_clamped	-	error40	-inf	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_clamped	-	error41	2.2250738585072014e-308	0	NotFinite	-	-	-	-
+plate_k_compression_clamped	-	error42	1.7976931348623157e+308	0	NotFinite	-	-	-	-
+plate_k_compression_clamped	-	error43	9007199254740992.0	0	NotConverged	-	-	-	-
