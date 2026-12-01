@@ -59,6 +59,19 @@ fn parabola_meets_euler_at_the_transition() {
         let left = johnson_stress(sy, e, below).unwrap();
         let right = euler_stress(e, above).unwrap();
         assert!((left - right).abs() < 1e-9 * sy, "{sy} {left} {right}");
+        // Same slope: both one-sided differences match `-sy / lambda_t`.
+        let h = lt * 1.0e-4;
+        let slope_j = (at - johnson_stress(sy, e, lt - h).unwrap()) / h;
+        let slope_e = (euler_stress(e, lt + h).unwrap() - euler_stress(e, lt).unwrap()) / h;
+        let expect = -sy / lt;
+        assert!(
+            (slope_j - expect).abs() <= 1.0e-3 * expect.abs(),
+            "{slope_j}"
+        );
+        assert!(
+            (slope_e - expect).abs() <= 1.0e-3 * expect.abs(),
+            "{slope_e}"
+        );
     }
 }
 
