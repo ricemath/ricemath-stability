@@ -151,19 +151,113 @@ fn guide_pages_match_runnable_examples() -> Result<(), Box<dyn core::error::Erro
     ] {
         let path = format!("docs/guide/{page}.md");
         assert!(include_str!("../README.md").contains(&path));
-        let guide = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))?;
+        let guide =
+            std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))?;
         assert!(guide.lines().count() <= 70, "{page}");
-        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for heading in [
+            "## Compute",
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(guide.contains(heading), "{page}: {heading}");
         }
         let mut blocks = guide.split("```rust\n").skip(1);
-        let (body, _) = blocks.next().ok_or("missing Rust example")?.split_once("```").ok_or("unclosed example")?;
-        assert!(blocks.next().is_none(), "expected one complete example per page");
-        let test = format!("fn {}_block_1() -> Result<(), Box<dyn core::error::Error>> {{\n", page.replace('-', "_"));
+        let (body, _) = blocks
+            .next()
+            .ok_or("missing Rust example")?
+            .split_once("```")
+            .ok_or("unclosed example")?;
+        assert!(
+            blocks.next().is_none(),
+            "expected one complete example per page"
+        );
+        let test = format!(
+            "fn {}_block_1() -> Result<(), Box<dyn core::error::Error>> {{\n",
+            page.replace('-', "_")
+        );
         let (_, tail) = source.split_once(&test).ok_or("missing example test")?;
         let (copied, _) = tail.split_once("\n}").ok_or("unclosed test")?;
-        let copied = copied.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+        let copied = copied
+            .lines()
+            .map(|line| line.strip_prefix("    ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n");
         assert_eq!(body.trim_end(), copied, "{page}");
     }
+    Ok(())
+}
+
+#[test]
+fn euler_column_buckling_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{euler_load, euler_slenderness, euler_stress};
+    use std::io::Write;
+    // N and mm: E in N/mm² (MPa), I in mm⁴, effective length in mm.
+    let e = 200_000.0_f64;
+    let load = euler_load(e, 1.0e6, 3000.0)?;
+    let stress = euler_stress(e, 100.0)?; // Slenderness L_eff/r is dimensionless.
+    let slenderness = euler_slenderness(e, stress)?;
+    assert!(load > 0.0 && (slenderness - 100.0).abs() < 1e-12);
+    writeln!(
+        std::io::stdout(),
+        "P_cr = {load} N; stress = {stress} MPa; slenderness = {slenderness}"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn secant_column_stress_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{euler_stress, secant_max_stress, secant_yield_stress};
+    use std::io::Write;
+    // E and yield stress in MPa; slenderness and ecc = e_load*c/r² have no units.
+    let e = 200_000.0_f64;
+    let yield_stress = 250.0;
+    let average = secant_yield_stress(yield_stress, e, 100.0, 0.25)?;
+    let maximum = secant_max_stress(average, e, 100.0, 0.25)?;
+    assert!(average < yield_stress && average < euler_stress(e, 100.0)?);
+    assert!((maximum - yield_stress).abs() < 1e-12);
+    writeln!(
+        std::io::stdout(),
+        "Average stress at first yield = {average} MPa; maximum = {maximum} MPa"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn johnson_rankine_column_stress_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{johnson_stress, johnson_transition, rankine_stress};
+    use std::io::Write;
+    // Yield stress and E in MPa; slenderness L_eff/r is dimensionless.
+    let sy = 250.0_f64;
+    let e = 200_000.0;
+    let transition = johnson_transition(sy, e)?;
+    let johnson = johnson_stress(sy, e, 80.0)?;
+    let rankine = rankine_stress(sy, e, 80.0)?;
+    assert!(johnson > 0.0 && johnson < sy && rankine > 0.0 && rankine < sy);
+    assert!((johnson_stress(sy, e, transition)? - sy / 2.0).abs() < 1e-12);
+    writeln!(
+        std::io::stdout(),
+        "Transition slenderness = {transition}; Johnson = {johnson} MPa; Rankine-Gordon = {rankine} MPa"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn alignment_chart_effective_length_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{euler_load, k_braced, k_sway};
+    use std::io::Write;
+    // End ratios G are dimensionless; member length is in mm.
+    let braced = k_braced(1.0_f64, 1.0)?;
+    let sway = k_sway(1.0_f64, 1.0)?;
+    let length = 3000.0;
+    // E in MPa, I in mm⁴, K*L in mm gives load in N.
+    let load = euler_load(200_000.0, 1.0e6, braced * length)?;
+    assert!(braced > 0.5 && braced < 1.0 && sway > 1.0);
+    writeln!(
+        std::io::stdout(),
+        "K_braced = {braced}; K_sway = {sway}; braced P_cr = {load} N"
+    )?;
     Ok(())
 }
