@@ -236,15 +236,29 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 /// `-(z sin(z)/R+tanh(R) cos(z))`; then `k_m = (2 (z^2+Q^2)/(pi Q))^2`.
 /// Candidate modes bracket the single minimum near `alpha/m=0.66`; ties keep smaller `m`.
 /// libm evaluates tanh in double precision, rounded to `T`.
+///
+/// # Usage
+///
+/// Call it for a plate with simply supported loaded edges and clamped unloaded edges. Use `k` in
+/// [`plate_critical_stress`].
+///
 /// # Errors
+///
 /// `InvalidInput` for nonfinite or nonpositive `alpha`; `NotFinite` on overflow;
 /// `NotConverged` for unrepresentable consecutive modes or a root search failure.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_stability::plate::plate_k_compression_clamped;
 /// let [k, m] = plate_k_compression_clamped(1.0_f64).unwrap();
 /// assert!(k > 6.97 && m >= 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`plate_k_compression`]: simply supported unloaded edges.
+/// - [`plate_critical_stress`]: the stress from `k`.
 pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> {
     check_positive("alpha", alpha)?;
     let mut lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);

@@ -68,6 +68,11 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 /// `k_f` is foundation force per length per deflection. The result is `[P_cr, m]`, with `m`
 /// represented as a float. For `k_f = 0`, this gives the Euler load and one half wave.
 ///
+/// # Usage
+///
+/// Call it for a column of length `l` that rests on a continuous elastic support. Read `m` as the
+/// number of half waves of the buckled shape.
+///
 /// # Errors
 ///
 /// `InvalidInput` names `e`, `i`, `l` or `k_f` when that input is outside its domain; `NotFinite`
@@ -81,6 +86,10 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 /// assert!((p - 986_960.440_108_935_8).abs() < 1e-6);
 /// assert_eq!(m, 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`euler_load`]: the column without a foundation.
 pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2], Error> {
     check_positive("e", e)?;
     check_positive("i", i)?;
