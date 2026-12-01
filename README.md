@@ -57,14 +57,14 @@ near the Euler load (`PLAN.md`, D10).
 | `rankine_stress` | the Johnson parabola with its transition slenderness, and the Rankine-Gordon formula | yield stress, e > 0; slenderness >= 0; all finite | 0.8833 | 0.9279 |
 | `k_braced` | effective length factors of a frame column from the braced and sway alignment chart equations | ga, gb finite and > 0 (1e-6 to 1e6 tested); K in (0.5, 1) | 0.8126 | 0.6285 |
 | `k_sway` | effective length factors of a frame column from the braced and sway alignment chart equations | ga, gb finite and > 0 (1e-6 to 1e6 tested); K > 1 | 1.000 | 0.8204 |
-| `torsional_load` | the torsional buckling load and the flexural-torsional buckling loads of open sections | the range note of the module: loads finite and > 0 | 0.7396 | 1.240 |
+| `torsional_load` | the torsional buckling load and the flexural-torsional buckling loads of open sections | e, g, j, l_z, r0 > 0; cw >= 0; all finite (from the item doc; `range_note` speaks of loads) | 0.7396 | 1.240 |
 | `flexural_torsional_symmetric` | the torsional buckling load and the flexural-torsional buckling loads of open sections | loads finite and > 0; h in (0, 1] | 1.000 | 0.5150 |
 | `flexural_torsional_load` | the torsional buckling load and the flexural-torsional buckling loads of open sections | loads finite and > 0; r0^2 > x0^2 + y0^2 | 0.5854 | 0.3809 |
 | `ltb_moment` | the elastic lateral-torsional buckling moment of a doubly symmetric beam under uniform moment, and its inverse in the span | e, g, iy, j, l, k, kw > 0; cw >= 0; all finite | 1.616 | 1.624 |
 | `ltb_length` | the elastic lateral-torsional buckling moment of a doubly symmetric beam under uniform moment, and its inverse in the span | e, g, iy, j, m, k, kw > 0; cw >= 0; all finite | 1.638 | 1.248 |
 | `plate_k_compression` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | alpha finite and > 0 (0.1 to 1e6 tested) | 1.000 | 1.638 |
 | `plate_k_biaxial` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | alpha > 0 (0.1 to 1e6 tested); phi <= 2; finite | 1.000 | 0.9527 |
-| `plate_critical_stress` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | nu in (-1, 0.5] | 1.049 | 2.171 |
+| `plate_critical_stress` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | k, e, t, b finite and > 0; nu in (-1, 0.5] | 1.049 | 2.171 |
 | `amplification_uniform_load` | the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments | p finite in [0, 1) (0 to 0.999 tested) | 433.6 | 415.9 |
 | `amplification_point_load` | the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments | p finite in [0, 1) (0 to 0.999 tested) | 434.5 | 416.1 |
 | `amplification_end_moments` | the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments | p in [0, 1) (0 to 0.999 tested); beta in [-1, 1] | 435.2 | 416.3 |
