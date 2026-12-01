@@ -134,7 +134,7 @@ pub fn euler_slenderness<T: Float>(e: T, stress: T) -> Result<T, Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::{euler_load, euler_slenderness, euler_stress};
+    use super::{euler_load, euler_load_foundation, euler_slenderness, euler_stress};
     use crate::error::Error;
 
     #[test]
@@ -171,5 +171,21 @@ mod tests {
         let p = euler_load(3.0_f64, 1.0, 10.0).unwrap();
         let s = euler_stress(3.0_f64, 20.0).unwrap();
         assert!((p - 4.0 * s).abs() < 1e-15);
+    }
+
+    #[test]
+    fn foundation_checks_and_zero_case() {
+        assert_eq!(
+            euler_load_foundation(3.0_f64, 1.0, 10.0, 0.0),
+            Ok([euler_load(3.0_f64, 1.0, 10.0).unwrap(), 1.0])
+        );
+        assert!(matches!(
+            euler_load_foundation(1.0_f64, 1.0, 1.0, -1.0),
+            Err(Error::InvalidInput { name: "k_f", .. })
+        ));
+        assert_eq!(
+            euler_load_foundation(1e30_f32, 1e30, 1.0, 0.0),
+            Err(Error::NotFinite)
+        );
     }
 }
