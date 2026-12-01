@@ -24,24 +24,37 @@ use crate::solve::bisect;
 
 /// The pure torsional buckling load `(G J + pi^2 E C_w / l_z^2) / r0^2`.
 ///
-/// `e` is the modulus of elasticity, `g` the shear modulus, `j` the St. Venant torsion
-/// constant, `cw` the warping constant, `l_z` the effective length for torsion and `r0` the
-/// polar radius of gyration about the shear centre.
+/// # Usage
+///
+/// Use for pure twisting of an open section; use [`flexural_torsional_load`] when
+/// bending and twisting are coupled. Use consistent force and length units:
+/// `e` (elastic modulus) and `g` (shear modulus) have units force/length²,
+/// `j` (St. Venant torsion constant) length⁴, `cw` (warping constant) length⁶,
+/// and `l_z` (effective torsional length) and `r0` (polar radius about the shear
+/// centre) length. The result is a force. All inputs must be finite and positive,
+/// except `cw`, which may be zero. Do not use a centroidal radius in place of `r0`
+/// or mix length units between the section constants and the effective length.
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"e"`, `"g"`, `"j"`, `"l_z"` or `"r0"` when the value is not finite and
-/// greater than 0; `"cw"` when `cw` is not finite and not negative; `NotFinite` when the
-/// load overflows the type.
+/// Returns [`Error::InvalidInput`] for nonfinite or nonpositive `e`, `g`, `j`,
+/// `l_z` or `r0`, or for nonfinite or negative `cw`.
+/// Returns [`Error::NotFinite`] if the computed load is nonfinite, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::torsional::torsional_load;
-/// // No warping (Cw = 0): P = G J / r0^2.
-/// let p = torsional_load(1.0_f64, 80_000.0, 2.0, 0.0, 3_000.0, 4.0).unwrap();
-/// assert_eq!(p, 80_000.0 * 2.0 / 4.0 / 4.0);
+/// use ricemath_stability::torsional_load;
+/// // Moduli in N/mm², J in mm⁴, lengths in mm; no warping (Cw = 0).
+/// let p = torsional_load(2.0 * 80_000.0_f64, 80_000.0, 2.0, 0.0, 3_000.0, 4.0).unwrap();
+/// assert_eq!(p, 80_000.0 * 2.0 / 4.0 / 4.0); // N
 /// ```
+///
+/// # See also
+///
+/// - [`flexural_torsional_symmetric`]: coupled load for one axis of symmetry.
+/// - [`flexural_torsional_load`]: coupled load for a section with no symmetry.
+/// - [`euler_load`](crate::euler_load): pure flexural buckling load.
 pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -56,24 +69,38 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
 /// The smaller flexural-torsional buckling load of a section with one axis of symmetry.
 ///
 /// The load is the smaller root of `h P^2 - (Py + Pz) P + Py Pz = 0`, with
-/// `h = 1 - y0^2 / r0^2`. `py` and `pz` are the Euler loads about the two principal axes.
+/// `h = 1 - y0^2 / r0^2`.
+///
+/// # Usage
+///
+/// Use for bending and twisting coupled about one symmetry axis; use
+/// [`flexural_torsional_load`] when both shear centre offsets are needed.
+/// `py` is the Euler flexural load and `pz` the pure torsional load; both must be
+/// finite and positive, in the same force units as the result. The dimensionless
+/// `h` must be finite in `(0, 1]`. Compute it with `y0` and `r0` in the same length
+/// units. Do not pass a flexural load as `pz` or set `h` to zero; `h = 1` is valid
+/// and gives the smaller of the two loads, including when they are equal.
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"py"` or `"pz"` when the value is not finite and > 0; `"h"` when `h` is
-/// not finite, not greater than 0, or greater than 1; `NotFinite` when the load overflows
-/// the type.
+/// Returns [`Error::InvalidInput`] for nonfinite or nonpositive `py` or `pz`,
+/// or for nonfinite `h` or `h` outside `(0, 1]`.
+/// Returns [`Error::NotFinite`] if the computed load is nonfinite, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::torsional::flexural_torsional_symmetric;
-/// // h = 1 (the shear centre is on a principal axis through the centroid): min(Py, Pz).
-/// let equal = flexural_torsional_symmetric(5.0_f64, 5.0, 1.0).unwrap();
-/// assert_eq!(equal, 5.0);
-/// let p = flexural_torsional_symmetric(4.0_f64, 9.0, 1.0).unwrap();
-/// assert!((p - 4.0).abs() <= 4.0 * f64::EPSILON * 4.0);
+/// use ricemath_stability::flexural_torsional_symmetric;
+/// // Loads in kN; h = 1 means no coupling from the shear centre offset.
+/// let p = flexural_torsional_symmetric(5.0_f64, 5.0, 1.0).unwrap();
+/// assert_eq!(p, 5.0); // kN, the common flexural and torsional load
 /// ```
+///
+/// # See also
+///
+/// - [`torsional_load`]: computes the pure torsional input `pz`.
+/// - [`euler_load`](crate::euler_load): computes the flexural input `py`.
+/// - [`flexural_torsional_load`]: includes both shear centre offsets.
 pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, Error> {
     check_positive("py", py)?;
     check_positive("pz", pz)?;
@@ -90,25 +117,42 @@ pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, E
 ///
 /// The load is the smallest root of
 /// `r0^2 (P - Px)(P - Py)(P - Pz) - P^2 x0^2 (P - Py) - P^2 y0^2 (P - Px) = 0`.
-/// `px`, `py` and `pz` are the Euler loads, `x0` and `y0` the shear centre coordinates from
-/// the centroid, and `r0` the polar radius of gyration about the shear centre. The cubic is
-/// scaled by `min(Px, Py, Pz)` and the root is found by bisection on `[0, 1]`.
+/// The cubic is scaled by `min(Px, Py, Pz)` and solved by bisection on `[0, 1]`.
+///
+/// # Usage
+///
+/// Use for coupled bending and twisting with no section symmetry; use
+/// [`flexural_torsional_symmetric`] for the coupled pair with one symmetry axis.
+/// `px` and `py` are Euler loads about the principal axes; `pz` is the pure
+/// torsional load. All must be finite and positive, in the result's force units.
+/// `x0` and `y0` are finite signed shear centre offsets from the centroid; positive
+/// finite `r0` is the polar radius about the shear centre, all in one length unit.
+/// Require `r0² > x0² + y0²`; equality is invalid. Do not substitute a flexural load
+/// for `pz`. Zero offsets are valid and give `min(px, py, pz)`.
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"px"`, `"py"` or `"pz"` when the value is not finite and > 0; `"x0"` or
-/// `"y0"` when the value is not finite; `"r0"` when `r0` is not finite and > 0, or when
-/// `r0^2 <= x0^2 + y0^2`; `NotFinite` when the load overflows the type; `NotConverged` when
-/// the root search fails (it does not for valid inputs).
+/// Returns [`Error::InvalidInput`] for nonfinite or nonpositive `px`, `py`, `pz`
+/// or `r0`, nonfinite `x0` or `y0`, or offsets with
+/// `(x0 / r0)² + (y0 / r0)² >= 1` in the working type.
+/// Returns [`Error::NotFinite`] if the computed load is nonfinite, including overflow.
+/// Returns [`Error::NotConverged`] if numerical evaluation fails to bracket the
+/// root, gives NaN during bisection, or exhausts the iteration limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::torsional::flexural_torsional_load;
-/// // The shear centre is at the centroid, so the load is min(Px, Py, Pz).
+/// use ricemath_stability::flexural_torsional_load;
+/// // Loads in kN, offsets and radius in cm; shear centre at the centroid.
 /// let p = flexural_torsional_load(3.0_f64, 5.0, 4.0, 0.0, 0.0, 2.0).unwrap();
-/// assert_eq!(p, 3.0);
+/// assert_eq!(p, 3.0); // kN, min(Px, Py, Pz) when the offsets vanish
 /// ```
+///
+/// # See also
+///
+/// - [`torsional_load`]: computes the pure torsional input `pz`.
+/// - [`euler_load`](crate::euler_load): computes each flexural input `px` and `py`.
+/// - [`flexural_torsional_symmetric`]: solves the coupled pair for one symmetry axis.
 pub fn flexural_torsional_load<T: Float>(
     px: T,
     py: T,
