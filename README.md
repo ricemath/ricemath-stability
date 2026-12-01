@@ -1,91 +1,130 @@
 # ricemath-stability
 
-Elastic stability of structural members in Rust for `f32` and `f64`: the Euler load and stress of an
-ideal column, the secant formula of an eccentrically loaded column and its inverse at the yield stress,
-the Johnson parabola and the Rankine-Gordon formula, the effective length factors of the alignment chart
-equations (braced and sway frames), torsional and flexural-torsional buckling loads of open sections, the
-elastic lateral-torsional buckling moment of a beam, the buckling coefficients of a simply supported
-plate, and the exact moment amplification of beam-columns. No allocation, `no_std`, no unsafe code,
-results bit-identical on every platform (all transcendental math through `libm`).
+Compute column buckling loads and stresses, beam buckling moments and plate buckling stress in Rust for engineers and scientists using Euler, secant, Johnson and Rankine-Gordon formulas in a consistent unit system.
 
-## Status: release 0.1 is ready for the owner
+## What you can compute
 
-Every item of release 0.1 (`PLAN.md`) is written and checked. Nothing is on crates.io yet; the crate has
-`publish = false`. The owner does the first publish (`docs/release-checklist-0.1.md`).
+The guide links below reserve the page names for the next documentation rows; those pages are not present yet.
 
-Every function is checked against an mpmath oracle at 60 digits with a second, independent mpmath route
-(for example a Rayleigh quotient by quadrature, the beam-column equation solved by a matrix exponential,
-the stability functions of a column with end springs), with bounds of a few units of rounding measured
-with a float mirror of the stated method, and against numpy and scipy values as a coarse check.
+- [Compute Euler column buckling load, stress and slenderness](docs/guide/euler-column-buckling.md).
+- [Compute eccentric column stress with the secant formula](docs/guide/secant-column-stress.md).
+- [Compute Johnson and Rankine-Gordon column stress](docs/guide/johnson-rankine-column-stress.md).
+- [Compute braced and sway effective length factors](docs/guide/alignment-chart-effective-length.md).
+- [Compute torsional and flexural-torsional buckling loads](docs/guide/torsional-column-buckling.md).
+- [Compute lateral-torsional beam buckling moment and span](docs/guide/lateral-torsional-beam-buckling.md).
+- [Compute simply supported plate buckling stress](docs/guide/simply-supported-plate-buckling.md).
+- [Compute pinned beam-column moment amplification](docs/guide/beam-column-moment-amplification.md).
 
-```rust
-use ricemath_stability::{euler_load, secant_yield_stress};
+## Install and compute an Euler buckling load
 
-// E = 200 GPa, I = 8e-6 m^4, pinned ends, L = 4 m: P = 987 kN.
-let p = euler_load(200e9_f64, 8e-6, 4.0).unwrap();
-assert!((p - 986_960.440_108_935_8).abs() < 1e-6);
-// Average stress at first yield for lambda = 100 and e c / r^2 = 0.25 (MPa).
-let s = secant_yield_stress(250.0_f64, 200_000.0, 100.0, 0.25).unwrap();
-assert!(s > 100.0 && s < 197.4);
+The package is prepared for release but has not been published. After the owner's first publish,
+add this dependency to your `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-stability = "0.1.0"
 ```
 
-The crate is unit-neutral: the caller gives every value in one consistent unit system (for example
-newtons and millimetres); angles are in radians.
-
-This crate is a calculation library of pure mechanics, not a design tool. It holds no factor, curve,
-table or clause of a design code (AISC, ACI, Eurocode, ASCE 7, ISO), and its results are elastic values,
-not design strengths. Check every result that a design depends on.
-
-## Functions
-
-Every item is exported at the crate root. "What it gives" is the `summary` of the spec of the module
-(`spec/`), so the items of one module share it. "Range" is the short form of the spec's `range_note`.
-The last two columns are the largest route O (mpmath) error over the fixture rows, from
-`docs/validation-report.json`, in units of `eps * scale` of the row (`eps` of the type, `scale` set by
-the fixture row). Each row has its own bound; a large number marks an ill-conditioned point, for example
-near the Euler load (`PLAN.md`, D10).
-
-| Item | What it gives | Range | f64 | f32 |
-|---|---|---|---|---|
-| `euler_load` | the Euler critical load and stress of an ideal elastic column, and the slenderness of a given Euler stress | all inputs finite and > 0; f32 overflow gives `NotFinite` | 1.632 | 1.699 |
-| `euler_stress` | the Euler critical load and stress of an ideal elastic column, and the slenderness of a given Euler stress | all inputs finite and > 0; f32 overflow gives `NotFinite` | 0.8703 | 0.9075 |
-| `euler_slenderness` | the Euler critical load and stress of an ideal elastic column, and the slenderness of a given Euler stress | all inputs finite and > 0; f32 overflow gives `NotFinite` | 0.8583 | 0.6306 |
-| `secant_max_stress` | the secant formula of an eccentrically loaded pinned column and its inverse at the yield stress | sigma 0 to 0.9999 of the Euler stress; ecc 0 to 2; lambda 10 to 400 | 4709 | 4991 |
-| `secant_yield_stress` | the secant formula of an eccentrically loaded pinned column and its inverse at the yield stress | ecc 1e-6 to 2; lambda 10 to 400 | 0.9907 | 0.8097 |
-| `johnson_transition` | the Johnson parabola with its transition slenderness, and the Rankine-Gordon formula | yield stress, e finite and > 0 | 0.8435 | 0.2435 |
-| `johnson_stress` | the Johnson parabola with its transition slenderness, and the Rankine-Gordon formula | yield stress, e > 0; slenderness >= 0; all finite | 1.438 | 1.033 |
-| `rankine_stress` | the Johnson parabola with its transition slenderness, and the Rankine-Gordon formula | yield stress, e > 0; slenderness >= 0; all finite | 0.8833 | 0.9279 |
-| `k_braced` | effective length factors of a frame column from the braced and sway alignment chart equations | ga, gb finite and > 0 (1e-6 to 1e6 tested); K in (0.5, 1) | 0.8126 | 0.6285 |
-| `k_sway` | effective length factors of a frame column from the braced and sway alignment chart equations | ga, gb finite and > 0 (1e-6 to 1e6 tested); K > 1 | 1.000 | 0.8204 |
-| `torsional_load` | the torsional buckling load and the flexural-torsional buckling loads of open sections | e, g, j, l_z, r0 > 0; cw >= 0; all finite (from the item doc; `range_note` speaks of loads) | 0.7396 | 1.240 |
-| `flexural_torsional_symmetric` | the torsional buckling load and the flexural-torsional buckling loads of open sections | loads finite and > 0; h in (0, 1] | 1.000 | 0.5150 |
-| `flexural_torsional_load` | the torsional buckling load and the flexural-torsional buckling loads of open sections | loads finite and > 0; r0^2 > x0^2 + y0^2 | 0.5854 | 0.3809 |
-| `ltb_moment` | the elastic lateral-torsional buckling moment of a doubly symmetric beam under uniform moment, and its inverse in the span | e, g, iy, j, l, k, kw > 0; cw >= 0; all finite | 1.616 | 1.624 |
-| `ltb_length` | the elastic lateral-torsional buckling moment of a doubly symmetric beam under uniform moment, and its inverse in the span | e, g, iy, j, m, k, kw > 0; cw >= 0; all finite | 1.638 | 1.248 |
-| `plate_k_compression` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | alpha finite and > 0 (0.1 to 1e6 tested) | 1.000 | 1.638 |
-| `plate_k_biaxial` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | alpha > 0 (0.1 to 1e6 tested); phi <= 2; finite | 1.000 | 0.9527 |
-| `plate_critical_stress` | buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress | k, e, t, b finite and > 0; nu in (-1, 0.5] | 1.049 | 2.171 |
-| `amplification_uniform_load` | the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments | p finite in [0, 1) (0 to 0.999 tested) | 433.6 | 415.9 |
-| `amplification_point_load` | the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments | p finite in [0, 1) (0 to 0.999 tested) | 434.5 | 416.1 |
-| `amplification_end_moments` | the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments | p in [0, 1) (0 to 0.999 tested); beta in [-1, 1] | 435.2 | 416.3 |
-| `Float` | the sealed trait of the two number types (no spec) | `f32`, `f64` | - | - |
-| `Error` | the error of every function: invalid input, result not finite, not converged (no spec) | - | - | - |
-| `VERSION` | the crate version (no spec) | - | - | - |
-
-The effective length factor of a braced column in the Euler load (one unit system, here N and m):
+Compute the critical load of a pinned column, then use a braced alignment-chart factor to
+compute the load for an effective length. This example returns `Result<(), ricemath_stability::Error>`:
 
 ```rust
-use ricemath_stability::{euler_load, k_braced};
-
-// Stiffness ratios G = 1 at both ends of a column of a braced frame.
-let k = k_braced(1.0_f64, 1.0).unwrap();
-assert!(k > 0.5 && k < 1.0);
-// E = 200 GPa, I = 8e-6 m^4, L = 4 m: the effective length is k * L.
-let p = euler_load(200e9_f64, 8e-6, k * 4.0).unwrap();
-let pinned = euler_load(200e9_f64, 8e-6, 4.0).unwrap();
-assert!(p > pinned);
+use ricemath_stability::{Error, euler_load, k_braced};
+// Use N and mm throughout: modulus in N/mm², second moment in mm⁴.
+let e = 200_000.0_f64;
+let i = 1.0e6;
+let length = 3000.0;
+let pinned = euler_load(e, i, length)?;
+let k = k_braced(1.0_f64, 1.0)?;
+let braced = euler_load(e, i, k * length)?;
+assert!(pinned > 0.0 && braced > pinned); // Both loads are in N.
+Ok::<(), Error>(())
 ```
 
-## Licence
+Use one consistent unit system. In the index below, F means force and L means length:
+with N and mm, stress is N/mm² (MPa), load is N and moment is N·mm.
+Angles are in radians. Section properties and effective lengths are caller inputs.
+The results describe mechanics; they are not design strengths and contain no design-code factors.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+## Find a function
+
+Every function below is re-exported at the [crate root](src/lib.rs).
+All return `Result<value, Error>`. Dimensionless quantities are marked “1”.
+`e` is Young's modulus, `g` is shear modulus, and `slenderness = L_eff / r`.
+
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `euler_load` | Critical load (F) | `e` (F/L²), `i` (L⁴), `l_eff` (L) | Ideal elastic column; supply effective length. |
+| `euler_stress` | Critical stress (F/L²) | `e` (F/L²), `slenderness` (1) | Euler column stress. |
+| `euler_slenderness` | Slenderness (1) | `e`, `stress` (F/L²) | Inverts the Euler stress. |
+| `secant_max_stress` | Largest compressive stress (F/L²) | `sigma`, `e` (F/L²), `slenderness`, `ecc` (1) | Pinned eccentric column; `ecc = e_load c / r²`. |
+| `secant_yield_stress` | Average stress at first yield (F/L²) | `yield_stress`, `e` (F/L²), `slenderness`, `ecc` (1) | Inverse secant formula; requires positive eccentricity. |
+| `johnson_transition` | Transition slenderness (1) | `yield_stress`, `e` (F/L²) | Johnson parabola meets the Euler curve. |
+| `johnson_stress` | Compressive stress (F/L²) | `yield_stress`, `e` (F/L²), `slenderness` (1) | J. B. Johnson parabola, then Euler above transition. |
+| `rankine_stress` | Compressive stress (F/L²) | `yield_stress`, `e` (F/L²), `slenderness` (1) | Rankine-Gordon reciprocal stress formula. |
+| `k_braced` | Effective length factor K (1) | `ga`, `gb` (1) | Julian–Lawrence braced alignment-chart equation. |
+| `k_sway` | Effective length factor K (1) | `ga`, `gb` (1) | Julian–Lawrence sway alignment-chart equation. |
+| `torsional_load` | Torsional buckling load (F) | `e`, `g` (F/L²), `j` (L⁴), `cw` (L⁶), `l_z`, `r0` (L) | St. Venant torsion plus warping stiffness. |
+| `flexural_torsional_symmetric` | Smaller coupled buckling load (F) | `py`, `pz` (F), `h` (1) | One symmetry axis; `h = 1 - y0²/r0²`. |
+| `flexural_torsional_load` | Smallest coupled buckling load (F) | `px`, `py`, `pz` (F), `x0`, `y0`, `r0` (L) | Cubic root; offsets measured from centroid to shear centre. |
+| `ltb_moment` | Critical moment (F·L) | `e`, `g` (F/L²), `iy`, `j` (L⁴), `cw` (L⁶), `l` (L), `k`, `kw` (1) | Doubly symmetric beam under uniform moment. |
+| `ltb_length` | Span between lateral supports (L) | `e`, `g` (F/L²), `iy`, `j` (L⁴), `cw` (L⁶), `m` (F·L) | Inverts `ltb_moment` for `k = kw = 1`. |
+| `plate_k_compression` | `[k, m]` (both 1) | `alpha = a/b` (1) | Simply supported plate; coefficient and longitudinal half-wave count. |
+| `plate_k_biaxial` | `[k, m]` (both 1) | `alpha = a/b`, `phi = sigma_y/sigma_x` (1) | Biaxial plate stress; one transverse half wave. |
+| `plate_critical_stress` | Critical stress (F/L²) | `k` (1), `e` (F/L²), `nu` (1), `t`, `b` (L) | Plate thickness `t`, width `b`, Poisson ratio `nu`. |
+| `amplification_uniform_load` | Moment amplification (1) | `p = P/P_e` (1) | Pinned beam-column under uniform transverse load. |
+| `amplification_point_load` | Moment amplification (1) | `p = P/P_e` (1) | Pinned beam-column with a mid-span point load. |
+| `amplification_end_moments` | Moment amplification (1) | `p = P/P_e`, `beta = M_A/M_B` (1) | End moments; `abs(M_B)` is the larger magnitude. |
+
+For the alignment equations, `G = sum(E I / L)` of the columns divided by that of the beams
+at each end. For torsional functions, `r0` is the polar radius of gyration about the shear centre;
+use the load definitions in [the module documentation](src/torsional.rs).
+`Float` is the sealed numeric trait, `Error` is the error enum, and `VERSION` is the package version.
+
+## Handle errors and choose a float type
+
+Inputs must be finite. Moduli, effective lengths and positive section properties must be greater
+than zero. Exceptions and ratio domains follow; [module rustdoc](src/lib.rs) gives argument details.
+
+- `cw` and forward secant `ecc` may be zero; inverse secant `ecc` must be positive.
+- Johnson and Rankine slenderness may be zero; Euler and secant slenderness must be positive.
+- Forward secant `sigma` must be nonnegative and below the Euler stress, even when `ecc = 0`.
+- Alignment `ga` and `gb` must be positive and finite; fixed and pinned ends are limits.
+- Coupling requires `0 < h <= 1`, or `r0² > x0² + y0²`; shear centre offsets may have either sign.
+- Plate `alpha` and `k` must be positive, `phi <= 2`, and `-1 < nu <= 0.5`.
+- Beam-column load ratio requires `0 <= p < 1`; end-moment ratio requires `-1 <= beta <= 1`.
+
+`Error::InvalidInput { name, reason }` identifies a nonfinite or out-of-domain input. Checks run
+in argument order. `Error::NotFinite` means the computed result is not finite in the selected type.
+`Error::NotConverged { steps }` reports a failed root search in the inverse secant, alignment or
+coupled cubic calculation. The enum is non-exhaustive; callers need a fallback match arm.
+
+Every indexed function accepts `f32` or `f64` through `Float`; all arguments of a call use the same
+type. Select it with a suffix such as `200_000.0_f64` or `200_000.0_f32`. The library allocates
+nothing. All transcendental operations go through `libm`.
+For `no_std`, use `ricemath-stability = { version = "0.1.0", default-features = false }`.
+
+## Check accuracy and validation
+
+The [validation report](docs/validation-report.json) records 656 `f64` rows and 655 `f32` rows, including 72 and 76 error rows respectively.
+Route O compares against mpmath at 60 digits; route S independently checks the mathematics with mpmath, as described in [the plan](PLAN.md).
+Route X supplies numpy/scipy comparisons for 580 `f64` rows and 576 `f32` rows; route P tests properties such as inverses, limits and symmetry.
+Each fixture sets its own bound `abs(result - oracle) <= k * eps * scale`; the report's `worst` is measured in units of `eps * scale`, not relative error or decimal digits.
+Near critical loads, conditioning can magnify error; the report is evidence for the tested cases, not a uniform accuracy guarantee.
+
+## Citations and licence
+
+The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
+
+- S. P. Timoshenko and J. M. Gere, *Theory of Elastic Stability*.
+- S. P. Timoshenko and S. Woinowsky-Krieger, *Theory of Plates and Shells*.
+- W. C. Young and R. G. Budynas, *Roark's Formulas for Stress and Strain*.
+- L. Euler, the elastic column; J. B. Johnson, the parabolic column formula.
+- O. G. Julian and L. S. Lawrence, the alignment chart equations.
+- Ramberg and Osgood, the stress-strain curve (module-only tangent modulus functions; not in the root index).
+
+The oracle uses mpmath, numpy and scipy (BSD-3-Clause). Their spec citations also record `read: none`:
+the packages were called for values, and their source was not read. See [provenance](PROVENANCE.md)
+and [NOTICE](NOTICE) for the recorded source use. No upstream code was ported.
+
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
