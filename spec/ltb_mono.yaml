@@ -1,0 +1,26 @@
+name: ltb_mono
+module: ltb
+status: implemented
+row: STAB-LTB-MONOSYMMETRIC
+items: [ltb_moment_monosymmetric]
+signatures: |
+  pub fn ltb_moment_monosymmetric<T: Float>(e: T, g: T, iy: T, j: T, cw: T, beta_x: T, l: T) -> Result<T, Error>
+summary: "Elastic lateral-torsional buckling moment of a monosymmetric beam under uniform moment"
+fixture: ../data/ltb_mono.tsv ltb_moment_monosymmetric
+formula: "Py = pi^2 E Iy / l^2; M_cr = Py (beta_x/2 + sqrt(beta_x^2/4 + Cw/Iy + GJ/Py)); stable conjugate form for beta_x < 0"
+range_note: "e, g, iy, j, l finite > 0; cw finite >= 0; beta_x finite; operation order in src/ltb.rs"
+citations:
+  - source: "Trahair and Timoshenko and Gere, monosymmetric uniform-moment equation"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form and quadratic root; generated f64/f32 rows and input/overflow errors"
+    test: tests/ltb_mono.rs
+  - route: X
+    what: "numpy float64 textbook expression"
+    test: tests/ltb_mono.rs
+  - route: P
+    what: "zero monosymmetry equals symmetric API; monotonicity and quadratic product identity"
+    test: tests/ltb_mono.rs
+types: [f32, f64]
