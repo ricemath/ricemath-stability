@@ -102,3 +102,39 @@ fn readme_install_matches_package() {
     );
     assert!(include_str!("../README.md").contains(&dependency));
 }
+
+#[test]
+fn search_metadata_respects_limits() -> Result<(), Box<dyn core::error::Error>> {
+    // Given search metadata, when indexed, then descriptions and tags meet the packet limits.
+    let description = env!("CARGO_PKG_DESCRIPTION");
+    assert!(!description.is_empty() && description.chars().count() <= 200);
+    let manifest = include_str!("../Cargo.toml");
+    let metadata = include_str!("../docs/metadata.toml");
+    for (document, key, end, minimum, maximum) in [
+        (manifest, "keywords", ']', 1, 5),
+        (manifest, "categories", ']', 1, 5),
+        (metadata, "description", '\n', 1, 1),
+        (metadata, "topics", ']', 1, 20),
+        (metadata, "search_phrases", ']', 10, 20),
+    ] {
+        let (_, value) = document
+            .split_once(&format!("{key} = "))
+            .ok_or("missing metadata key")?;
+        let (value, _) = value.split_once(end).ok_or("unclosed metadata value")?;
+        let values: Vec<_> = value.split('"').skip(1).step_by(2).collect();
+        assert!((minimum..=maximum).contains(&values.len()), "{key}");
+        for value in values {
+            assert!(!value.is_empty());
+            if key == "description" {
+                assert!(value.chars().count() <= 350);
+            } else if key == "categories" {
+                // Selected package slugs, not a category registry.
+                assert!(["science", "mathematics", "no-std"].contains(&value));
+            } else if key == "topics" || key == "keywords" {
+                assert!(value.chars().all(|c| c.is_ascii_lowercase() || c == '-'));
+                assert!(!value.starts_with('-') && !value.ends_with('-'));
+            }
+        }
+    }
+    Ok(())
+}
