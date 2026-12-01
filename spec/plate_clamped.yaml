@@ -3,8 +3,7 @@ module: plate
 status: implemented
 row: PLATE-CLAMPED-UNLOADED-EDGES
 items: [plate_k_compression_clamped]
-signatures: |
-  pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error>
+signatures: "pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error>"
 summary: "Exact Levy solution for compressed plates with clamped unloaded edges"
 fixture: ../data/plate_clamped.tsv plate_k_compression_clamped
 formula: "Q=m*pi/(2*alpha); R=sqrt(z^2+2*Q^2); z*tan(z)+R*tanh(R)=0; k=(2*(z^2+Q^2)/(pi*Q))^2"
