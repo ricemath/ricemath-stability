@@ -1,0 +1,34 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: ltb
+module: ltb
+status: planned
+row: LATERAL-TORSIONAL
+items: [ltb_moment, ltb_length]
+signatures: |
+  pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -> Result<T, Error>
+  pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, Error>
+summary: "the elastic lateral-torsional buckling moment of a doubly symmetric beam under uniform moment, and its inverse in the span"
+fixture: cases.tsv ltb_moment
+formula: "M_cr = (pi / (k L)) sqrt(E Iy (G J + pi^2 E Cw / (kw L)^2)); inverse (k = kw = 1): L = (pi / M) sqrt(E Iy (G J + d) / 2), d = hypot(G J, 2 M sqrt(Cw / Iy))"
+range_note: "e, g, iy, j finite and > 0; cw finite and >= 0 (0: narrow section); l, k, kw, m finite and > 0"
+citations:
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the root of sin(beta L) = 0 of the twist equation E Cw s^4 - G J s^2 - M^2 / (E Iy) = 0 by mpmath.findroot for k = kw; sqrt(Py (G J + Pw)) with Rayleigh quotients otherwise; the inverse by mpmath.findroot); bound k * eps * |o|"
+    test: tests/ltb.rs
+  - route: X
+    what: "numpy float64 of the closed form; scipy.optimize.brentq for the inverse"
+    test: tests/ltb.rs
+  - route: P
+    what: "ltb_length(ltb_moment(L)) = L; M_cr falls as L rises; cw = 0 gives (pi / L) sqrt(E Iy G J); the input errors"
+    test: tests/ltb.rs
+types: [f32, f64]

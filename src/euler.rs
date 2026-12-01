@@ -1,0 +1,130 @@
+//! Euler buckling of an ideal elastic column: the critical load, the critical stress and the
+//! slenderness at which the Euler stress reaches a given stress.
+//!
+//! Design point D6 (`PLAN.md`). For a straight, prismatic, linear elastic column with an
+//! axial load, the smallest load at which a bent shape is in equilibrium is
+//!
+//! ```text
+//! P_cr = pi^2 E I / L_eff^2        sigma_cr = P_cr / A = pi^2 E / lambda^2,  lambda = L_eff / r
+//! ```
+//!
+//! with `L_eff = K L` the effective length (the distance between the points of zero moment of
+//! the buckled shape; the alignment chart row gives `K` for frames) and `r = sqrt(I / A)` the
+//! radius of gyration. The functions are unit-neutral: give every value in one consistent unit
+//! system. Operation order (the fixtures were measured with it): `q = pi / l_eff`,
+//! `p = q * q * e * i`; `q = pi / slenderness`, `sigma = q * q * e`;
+//! `lambda = pi * (sqrt(e) / sqrt(stress))` (no overflow of `e / stress`).
+
+use crate::error::{Error, check_positive, finite};
+use crate::float::Float;
+
+/// The Euler critical load `pi^2 E I / L_eff^2` of an ideal elastic column.
+///
+/// `e` is the modulus of elasticity, `i` the second moment of area about the axis of bending,
+/// `l_eff` the effective length `K L`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"e"`, `"i"` or `"l_eff"` when the value is not finite and > 0; `NotFinite`
+/// when the load overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::euler_load;
+/// // E = 200 GPa, I = 8e-6 m^4, L = 4 m (pinned ends): P = pi^2 * 1.6e6 / 16 = 986.96 kN.
+/// let p = euler_load(200e9_f64, 8e-6, 4.0).unwrap();
+/// assert!((p - 986_960.440_108_935_8).abs() < 1e-6);
+/// ```
+pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
+    check_positive("e", e)?;
+    check_positive("i", i)?;
+    check_positive("l_eff", l_eff)?;
+    let q = T::PI / l_eff;
+    finite(q * q * e * i)
+}
+
+/// The Euler critical stress `pi^2 E / lambda^2` for the slenderness `lambda = L_eff / r`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"e"` or `"slenderness"` when the value is not finite and > 0; `NotFinite`
+/// when the stress overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::euler_stress;
+/// // E = 200 000 MPa, lambda = 100: 197.39 MPa.
+/// let s = euler_stress(200_000.0_f64, 100.0).unwrap();
+/// assert!((s - 197.392_088_021_787_2).abs() < 1e-11);
+/// ```
+pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
+    check_positive("e", e)?;
+    check_positive("slenderness", slenderness)?;
+    let q = T::PI / slenderness;
+    finite(q * q * e)
+}
+
+/// The slenderness `lambda = pi sqrt(E / sigma)` at which the Euler stress equals `stress`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"e"` or `"stress"` when the value is not finite and > 0; `NotFinite` when
+/// the result overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::{euler_slenderness, euler_stress};
+/// let lambda = euler_slenderness(200_000.0_f64, 250.0).unwrap();
+/// let back = euler_stress(200_000.0_f64, lambda).unwrap();
+/// assert!((back - 250.0).abs() < 1e-12);
+/// ```
+pub fn euler_slenderness<T: Float>(e: T, stress: T) -> Result<T, Error> {
+    check_positive("e", e)?;
+    check_positive("stress", stress)?;
+    finite(T::PI * (e.sqrt() / stress.sqrt()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{euler_load, euler_slenderness, euler_stress};
+    use crate::error::Error;
+
+    #[test]
+    fn inputs_are_checked() {
+        assert!(matches!(
+            euler_load(0.0_f64, 1.0, 1.0),
+            Err(Error::InvalidInput { name: "e", .. })
+        ));
+        assert!(matches!(
+            euler_load(1.0_f64, f64::NAN, 1.0),
+            Err(Error::InvalidInput { name: "i", .. })
+        ));
+        assert!(matches!(
+            euler_load(1.0_f32, 1.0, -1.0),
+            Err(Error::InvalidInput { name: "l_eff", .. })
+        ));
+        assert!(matches!(
+            euler_stress(1.0_f64, f64::INFINITY),
+            Err(Error::InvalidInput {
+                name: "slenderness",
+                ..
+            })
+        ));
+        assert!(matches!(
+            euler_slenderness(1.0_f64, 0.0),
+            Err(Error::InvalidInput { name: "stress", .. })
+        ));
+        assert_eq!(euler_load(1e30_f32, 1e30, 1.0), Err(Error::NotFinite));
+    }
+
+    #[test]
+    fn load_is_stress_times_area() {
+        // A = 4, I = 1 (r = 0.5), L = 10: P = sigma A.
+        let p = euler_load(3.0_f64, 1.0, 10.0).unwrap();
+        let s = euler_stress(3.0_f64, 20.0).unwrap();
+        assert!((p - 4.0 * s).abs() < 1e-15);
+    }
+}

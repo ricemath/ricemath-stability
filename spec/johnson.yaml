@@ -1,0 +1,38 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: johnson
+module: johnson
+status: planned
+row: JOHNSON-RANKINE
+items: [johnson_transition, johnson_stress, rankine_stress]
+signatures: |
+  pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error>
+  pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error>
+  pub fn rankine_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error>
+summary: "the Johnson parabola with its transition slenderness, and the Rankine-Gordon formula"
+fixture: cases.tsv johnson_stress
+formula: "lambda_t = pi sqrt(2 E / sy); sigma = sy (1 - (lambda / lambda_t)^2 / 2) for lambda <= lambda_t, else pi^2 E / lambda^2; Rankine-Gordon sigma = sy / (1 + sy lambda^2 / (pi^2 E))"
+range_note: "yield_stress, e finite and > 0; slenderness finite and >= 0; lambda at, below and above lambda_t tested"
+citations:
+  - source: "Johnson, J. B., the parabolic column formula (as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the parabola found by mpmath.findroot of the two touch conditions with the Euler curve; Rankine-Gordon as 1 / (1 / sy + 1 / sigma_euler) with the Rayleigh quotient); bound k * eps * |o|"
+    test: tests/johnson.rs
+  - route: X
+    what: "numpy float64 of the closed forms"
+    test: tests/johnson.rs
+  - route: P
+    what: "continuity and equal slope at lambda_t (value sy / 2); sigma(0) = sy; Rankine below both sy and the Euler stress; the input errors"
+    test: tests/johnson.rs
+types: [f32, f64]
