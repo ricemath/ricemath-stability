@@ -45,6 +45,7 @@ use crate::solve::bisect;
 /// `slenderness = L_eff / r` is finite and positive; `ecc = e_load c / r^2` is finite
 /// and nonnegative. Both ratios are dimensionless; `ecc` is not a length.
 /// Zero eccentricity is allowed, but does not remove the subcritical-load restriction.
+/// Tested: load ratios through 0.9999, slenderness 10 to 400, and `ecc` from 0 to 2.
 ///
 /// # Errors
 ///
@@ -93,12 +94,14 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 /// are dimensionless, finite and strictly positive. Do not pass eccentricity as a length.
 /// Unlike the forward function, this inverse excludes `ecc = 0`; its closed answer is
 /// `min(yield_stress, Euler stress)`.
+/// Tested: slenderness 10 to 400 and `ecc` from `1e-6` to 2.
 ///
 /// # Errors
 ///
 /// `InvalidInput` `"yield_stress"`, `"e"`, `"slenderness"` or `"ecc"` when the value is not
 /// finite and > 0 (`ecc = 0` has the closed answer `min(yield_stress, Euler stress)`);
-/// `NotConverged` when the root search fails (it does not for valid inputs).
+/// `NotConverged` when the root search has no bracket, encounters NaN, or exhausts
+/// its steps; `NotFinite` when the computed root is not finite.
 ///
 /// # Examples
 ///
