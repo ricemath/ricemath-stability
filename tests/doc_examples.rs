@@ -138,3 +138,32 @@ fn search_metadata_respects_limits() -> Result<(), Box<dyn core::error::Error>> 
     }
     Ok(())
 }
+
+#[test]
+fn guide_pages_match_runnable_examples() -> Result<(), Box<dyn core::error::Error>> {
+    // Given each guide, when read, then its task sections and exact runnable example exist.
+    let source = include_str!("doc_examples.rs");
+    for page in [
+        "euler-column-buckling",
+        "secant-column-stress",
+        "johnson-rankine-column-stress",
+        "alignment-chart-effective-length",
+    ] {
+        let path = format!("docs/guide/{page}.md");
+        assert!(include_str!("../README.md").contains(&path));
+        let guide = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))?;
+        assert!(guide.lines().count() <= 70, "{page}");
+        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(heading), "{page}: {heading}");
+        }
+        let mut blocks = guide.split("```rust\n").skip(1);
+        let (body, _) = blocks.next().ok_or("missing Rust example")?.split_once("```").ok_or("unclosed example")?;
+        assert!(blocks.next().is_none(), "expected one complete example per page");
+        let test = format!("fn {}_block_1() -> Result<(), Box<dyn core::error::Error>> {{\n", page.replace('-', "_"));
+        let (_, tail) = source.split_once(&test).ok_or("missing example test")?;
+        let (copied, _) = tail.split_once("\n}").ok_or("unclosed test")?;
+        let copied = copied.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+        assert_eq!(body.trim_end(), copied, "{page}");
+    }
+    Ok(())
+}
