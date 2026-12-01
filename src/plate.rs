@@ -2,25 +2,12 @@
 //! buckling coefficient under compression in one direction and under compression with a
 //! stress ratio in the other direction, and the critical stress.
 //!
-//! Status: planned. Row `PLATE-BUCKLING` writes this module and its test file
-//! `tests/plate.rs`, and sets `status: implemented` in `spec/plate.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error>
-//! pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error>
-//! pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<T, Error>
-//! ```
-//!
 //! The plate has the length `a` (in the direction of the stress `sigma_x`), the width `b`
 //! and the thickness `t`; `alpha = a / b`. The critical stress is
 //! `sigma_x = k pi^2 E / (12 (1 - nu^2)) (t / b)^2`. With `m` half waves along `a` and one
 //! across `b`: `k = (m / alpha + alpha / m)^2` (one direction) and, for `sigma_y = phi sigma_x`,
 //! `k = (mu + 1)^2 / (mu + phi)`, `mu = (m / alpha)^2`, where `mu + phi > 0`. For `phi <= 2`
-//! one half wave across `b` gives the smallest value (the spec shows why). Both functions give
+//! one half wave across `b` gives the smallest value. Both functions give
 //! `[k, m]` (`m` as a float). Method (this order; the fixtures were measured with it):
 //!
 //! ```text
@@ -40,8 +27,164 @@
 //!
 //! Fixture rows: `args` in the order of the signature; `index` 0 (k) and 1 (m) for the two
 //! coefficient functions, 0 for the stress.
-//!
-//! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
-//! check_nonnegative, finite}` for the input checks and the result check (`finite` gives
-//! `NotFinite` for a result that overflows the type), and `crate::solve::bisect` for a root
-//! search. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+
+use crate::error::{Error, check_finite, check_positive, finite, invalid};
+use crate::float::Float;
+
+/// The buckling coefficient of a simply supported plate compressed along its length, and the
+/// half-wave number that gives it.
+///
+/// The plate has length `a`, width `b` and `alpha = a / b`. With `m` half waves along `a`
+/// and one across `b`,
+///
+/// ```text
+/// k = (m / alpha + alpha / m)^2
+/// ```
+///
+/// The result is `[k, m]` (`m` as a float): the smaller of `m0 = max(1, floor(alpha))` and
+/// `m0 + 1`. On a tie the smaller `m` is kept. `k` is 4 when `alpha` is a whole number, and
+/// it is at least 4. `alpha` must be finite and greater than 0.
+///
+/// # Errors
+///
+/// `InvalidInput` `"alpha"` when `alpha` is not finite and greater than 0; `NotFinite` when
+/// `k` overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::plate::plate_k_compression;
+/// // A square plate buckles in one half wave with k = 4.
+/// let [k, m] = plate_k_compression(1.0_f64).unwrap();
+/// assert!((k - 4.0).abs() < 1e-12);
+/// assert!((m - 1.0).abs() < 1e-12);
+/// ```
+pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
+    check_positive("alpha", alpha)?;
+    let m0 = alpha.floor().max(T::ONE);
+    let m1 = m0 + T::ONE;
+    smaller(compression_k(m0, alpha), m0, compression_k(m1, alpha), m1)
+}
+
+/// The buckling coefficient of a simply supported plate under `sigma_y = phi * sigma_x`, and
+/// the half-wave number along the length.
+///
+/// With one half wave across the width and `mu = (m / alpha)^2`,
+///
+/// ```text
+/// k = (mu + 1)^2 / (mu + phi)    (mu + phi > 0)
+/// ```
+///
+/// The result is `[k, m]` (`m` as a float) for the smaller of the two whole values of `m`
+/// next to `alpha * sqrt(max(0, 1 - 2 phi))`. On a tie the smaller `m` is kept. For
+/// `phi <= 2` one half wave across the width is the minimum. `phi = 0` is compression in
+/// one direction. `alpha` must be finite and greater than 0; `phi` must be finite and at
+/// most 2.
+///
+/// # Errors
+///
+/// `InvalidInput` `"alpha"` when `alpha` is not finite and greater than 0; `"phi"` when
+/// `phi` is not finite or is greater than 2; `NotFinite` when `k` overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::plate::{plate_k_biaxial, plate_k_compression};
+/// // No stress across the width: the same coefficient as compression in one direction.
+/// let [k, m] = plate_k_biaxial(1.0_f64, 0.0).unwrap();
+/// let [kc, mc] = plate_k_compression(1.0_f64).unwrap();
+/// assert!((k - kc).abs() < 1e-12 && (m - mc).abs() < 1e-12);
+/// assert!((k - 4.0).abs() < 1e-12);
+/// ```
+pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
+    check_positive("alpha", alpha)?;
+    check_phi(phi)?;
+    let x = alpha * (T::ONE - T::TWO * phi).max(T::ZERO).sqrt();
+    let m0 = x.floor().max(T::ONE);
+    let m1 = m0 + T::ONE;
+    smaller(biaxial_k(m0, alpha, phi), m0, biaxial_k(m1, alpha, phi), m1)
+}
+
+/// The critical longitudinal stress of a simply supported rectangular plate.
+///
+/// ```text
+/// sigma_x = k * pi^2 * E / (12 * (1 - nu^2)) * (t / b)^2
+/// ```
+///
+/// `k` is a buckling coefficient, `e` the modulus of elasticity, `nu` Poisson's ratio, `t`
+/// the thickness and `b` the width. The value is unit-neutral. `k` and `e` must be finite
+/// and greater than 0. `nu` must be finite, greater than -1 and at most 1/2. `t` and `b`
+/// must be finite and greater than 0.
+///
+/// # Errors
+///
+/// `InvalidInput` `"k"`, `"e"`, `"t"` or `"b"` when the value is not finite and greater
+/// than 0; `"nu"` when `nu` is not finite or lies outside `(-1, 1/2]`; `NotFinite` when
+/// the stress overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::plate::plate_critical_stress;
+/// // k = 4, E = 12, nu = 0, t = b: sigma = 4 pi^2.
+/// let s = plate_critical_stress(4.0_f64, 12.0, 0.0, 1.0, 1.0).unwrap();
+/// let expect = 4.0 * core::f64::consts::PI * core::f64::consts::PI;
+/// assert!((s - expect).abs() < 1e-12);
+/// ```
+pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<T, Error> {
+    check_positive("k", k)?;
+    check_positive("e", e)?;
+    check_nu(nu)?;
+    check_positive("t", t)?;
+    check_positive("b", b)?;
+    let r = t / b;
+    finite(k * (T::PI * T::PI) * e / (T::from_u32(12) * ((T::ONE - nu) * (T::ONE + nu))) * r * r)
+}
+
+/// `phi` finite and at most 2.
+fn check_phi<T: Float>(phi: T) -> Result<(), Error> {
+    check_finite("phi", phi)?;
+    if phi > T::TWO {
+        Err(invalid("phi", "must be finite and at most 2"))
+    } else {
+        Ok(())
+    }
+}
+
+/// `nu` finite, greater than -1 and at most 1/2.
+fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
+    check_finite("nu", nu)?;
+    if nu <= -T::ONE || nu > T::HALF {
+        Err(invalid(
+            "nu",
+            "must be finite, greater than -1 and at most 1/2",
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+/// `(m / alpha + alpha / m)^2`, in that multiplication order.
+fn compression_k<T: Float>(m: T, alpha: T) -> T {
+    let v = m / alpha + alpha / m;
+    v * v
+}
+
+/// `(mu + 1)^2 / (mu + phi)` with `mu = (m / alpha)^2`, or `+infinity` when the denominator
+/// is not positive.
+fn biaxial_k<T: Float>(m: T, alpha: T, phi: T) -> T {
+    let mu = (m / alpha) * (m / alpha);
+    let den = mu + phi;
+    if den <= T::ZERO {
+        T::INFINITY
+    } else {
+        let sum = mu + T::ONE;
+        (sum * sum) / den
+    }
+}
+
+/// Keeps the smaller coefficient. Equal coefficients keep `m0`, the smaller half-wave number.
+fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
+    let (k, m) = if k1 < k0 { (k1, m1) } else { (k0, m0) };
+    Ok([finite(k)?, finite(m)?])
+}
