@@ -18,7 +18,10 @@ let average = secant_yield_stress(yield_stress, e, 100.0, 0.25)?;
 let maximum = secant_max_stress(average, e, 100.0, 0.25)?;
 assert!(average < yield_stress && average < euler_stress(e, 100.0)?);
 assert!((maximum - yield_stress).abs() < 1e-12);
-writeln!(std::io::stdout(), "Average stress at first yield = {average} MPa; maximum = {maximum} MPa")?;
+writeln!(
+    std::io::stdout(),
+    "Average stress at first yield = {average} MPa; maximum = {maximum} MPa"
+)?;
 Ok(())
 ```
 

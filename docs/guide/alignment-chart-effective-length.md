@@ -18,7 +18,10 @@ let length = 3000.0;
 // E in MPa, I in mm⁴, K*L in mm gives load in N.
 let load = euler_load(200_000.0, 1.0e6, braced * length)?;
 assert!(braced > 0.5 && braced < 1.0 && sway > 1.0);
-writeln!(std::io::stdout(), "K_braced = {braced}; K_sway = {sway}; braced P_cr = {load} N")?;
+writeln!(
+    std::io::stdout(),
+    "K_braced = {braced}; K_sway = {sway}; braced P_cr = {load} N"
+)?;
 Ok(())
 ```
 
