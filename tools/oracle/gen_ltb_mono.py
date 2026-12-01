@@ -130,7 +130,11 @@ def write(dtype: type, date: str) -> None:
         ]
     )
     header = [
-        f"# generator: tools/oracle/gen_ltb_mono.py 1.0; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
+        (
+            f"# generator: tools/oracle/gen_ltb_mono.py 1.0; python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {scipy.__version__}; date {date}"
+        ),
         f"# {dtype.__name__}; inputs rounded to type; O/S precision {fo.DPS} decimal digits",
         "# O: mpmath closed form; S: mpmath polynomial root; agreement 1e-45",
         "# bound: |y-o| <= k eps scale; scale=|o|; eps of input type",
