@@ -106,7 +106,8 @@ def write(dtype: type, date: str) -> None:
                          repr(o), repr(abs(o)), repr(k), repr(cross[index])])
     errors = [(v, "InvalidInput:alpha") for v in [0, -1, math.nan, math.inf, -math.inf]]
     errors += [(float(np.finfo(dtype).tiny), "NotFinite"),
-               (float(np.finfo(dtype).max), "NotFinite")]
+               (float(np.finfo(dtype).max), "NotFinite"),
+               (float(2**(np.finfo(dtype).nmant+1)), "NotConverged")]
     for a, error in errors:
         rows.append([NAME, "-", f"error{len(rows)}", repr(a), "0", error, "-", "-", "-", "-"])
     header = [("# generator: tools/oracle/gen_plate_clamped.py 1.0; "

@@ -221,7 +221,7 @@ pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> 
     check_positive("alpha", alpha)?;
     let mut lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
     let mut hi = finite((alpha / T::from_f64(0.6)).floor() + T::ONE)?;
-    if hi + T::ONE <= hi {
+    if hi >= T::TWO / T::EPSILON {
         return Err(Error::NotConverged { steps: 0 });
     }
     while hi - lo > T::from_f64(256.0) {
