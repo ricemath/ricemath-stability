@@ -50,16 +50,7 @@ fn member<T: Float>(function: &str, c: &Case) -> Result<Vec<T>, Error> {
         "flexural_torsional_load" => {
             one(flexural_torsional_load(a(0), a(1), a(2), a(3), a(4), a(5)))
         }
-        "ltb_moment" => one(ltb_moment(
-            a(0),
-            a(1),
-            a(2),
-            a(3),
-            a(4),
-            a(5),
-            a(6),
-            a(7),
-        )),
+        "ltb_moment" => one(ltb_moment(a(0), a(1), a(2), a(3), a(4), a(5), a(6), a(7))),
         "ltb_length" => one(ltb_length(a(0), a(1), a(2), a(3), a(4), a(5))),
         "plate_k_compression" => plate_k_compression(a(0)).map(|v| v.to_vec()),
         "plate_k_biaxial" => plate_k_biaxial(a(0), a(1)).map(|v| v.to_vec()),
