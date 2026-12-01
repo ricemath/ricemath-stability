@@ -1,0 +1,20 @@
+# generator: tools/oracle/gen_foundation.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# bound: |y-o| <= k eps scale; eps of float64; k from float mirror
+function	method	case	args	index	error	o	scale	k	x
+euler_load_foundation	-	c0	200000.0,10000000.0,10.0,0.0	0	-	197392088021.78717	197392088021.78717	16.0	197392088021.78714
+euler_load_foundation	-	c0	200000.0,10000000.0,10.0,0.0	1	-	1.0	1.0	16.0	1
+euler_load_foundation	-	c1	200000.0,10000000.0,10.0,100.0	0	-	197392089034.99902	197392089034.99902	16.0	197392089034.99896
+euler_load_foundation	-	c1	200000.0,10000000.0,10.0,100.0	1	-	1.0	1.0	16.0	1
+euler_load_foundation	-	c2	200000.0,10000000.0,10.0,10000.0	0	-	197392189342.97083	197392189342.97083	16.0	197392189342.9708
+euler_load_foundation	-	c2	200000.0,10000000.0,10.0,10000.0	1	-	1.0	1.0	16.0	1
+euler_load_foundation	-	c3	200000.0,10000000.0,10.0,1000000.0	0	-	197402220140.1514	197402220140.1514	16.0	197402220140.15137
+euler_load_foundation	-	c3	200000.0,10000000.0,10.0,1000000.0	1	-	1.0	1.0	16.0	1
+euler_load_foundation	-	c4	200000.0,10000000.0,10.0,100000000.0	0	-	198405299858.21054	198405299858.21054	16.0	198405299858.2105
+euler_load_foundation	-	c4	200000.0,10000000.0,10.0,100000000.0	1	-	1.0	1.0	16.0	1
+euler_load_foundation	-	c5	200000.0,10000000.0,10.0,10000000000.0	0	-	298713271664.12494	298713271664.12494	16.0	298713271664.12494
+euler_load_foundation	-	c5	200000.0,10000000.0,10.0,10000000000.0	1	-	1.0	1.0	16.0	1
+euler_load_foundation	-	bad0_e	0.0,1.0,1.0,0.0	0	InvalidInput:e	nan	nan	nan	-
+euler_load_foundation	-	bad1_i	1.0,nan,1.0,0.0	0	InvalidInput:i	nan	nan	nan	-
+euler_load_foundation	-	bad2_l	1.0,1.0,-1.0,0.0	0	InvalidInput:l	nan	nan	nan	-
+euler_load_foundation	-	bad3_k_f	1.0,1.0,1.0,-1.0	0	InvalidInput:k_f	nan	nan	nan	-
+euler_load_foundation	-	bad4_k_f	1.0,1.0,1.0,nan	0	InvalidInput:k_f	nan	nan	nan	-

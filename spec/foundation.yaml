@@ -1,0 +1,27 @@
+# Spec of pinned-column buckling on an elastic foundation.
+name: foundation
+module: euler
+status: implemented
+row: STAB-COLUMN-ON-ELASTIC-FOUNDATION
+items: [euler_load_foundation]
+signatures: |
+  pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2], Error>
+summary: "critical load and integer half-wave count of a pinned column on a Winkler foundation"
+fixture: cases.tsv euler_load
+formula: "P(m) = pi^2 E I m^2 / l^2 + k_f l^2 / (m^2 pi^2); select smaller P at floor(m*) and next integer, m* = (l/pi)(k_f/(E I))^(1/4), ties choose lower m"
+range_note: "e, i, l finite and positive; k_f finite and nonnegative; k_f = 0 gives Euler load with m = 1"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with integer half-wave choice from the stated continuous minimum"
+    test: tests/foundation.rs
+  - route: X
+    what: "numpy float64 closed form and scipy minimum over integer wave numbers"
+    test: tests/foundation.rs
+  - route: P
+    what: "zero-foundation Euler equality, monotonicity, long-column lower bound and limit, invalid inputs"
+    test: tests/foundation.rs
+types: [f32, f64]
