@@ -302,7 +302,10 @@ fn simply_supported_plate_buckling_block_1() -> Result<(), Box<dyn core::error::
     // E in N/mm², nu dimensionless, thickness t and width b in mm; result in N/mm².
     let stress = plate_critical_stress(k, 200_000.0, 0.3, 10.0, 500.0)?;
     assert!((k - 4.0).abs() < 1e-9 && m >= 1.0 && stress > 0.0);
-    writeln!(std::io::stdout(), "k = {k}; half waves = {m}; stress = {stress} MPa")?;
+    writeln!(
+        std::io::stdout(),
+        "k = {k}; half waves = {m}; stress = {stress} MPa"
+    )?;
     Ok(())
 }
 
@@ -320,7 +323,10 @@ fn beam_column_moment_amplification_block_1() -> Result<(), Box<dyn core::error:
     let point = amplification_point_load(p)?;
     let ends = amplification_end_moments(p, 0.0)?; // beta = M_A/M_B
     assert!(uniform > 1.0 && point > 1.0 && ends >= 1.0 - 1e-12);
-    writeln!(std::io::stdout(), "uniform = {uniform}; point = {point}; ends = {ends}")?;
+    writeln!(
+        std::io::stdout(),
+        "uniform = {uniform}; point = {point}; ends = {ends}"
+    )?;
     Ok(())
 }
 

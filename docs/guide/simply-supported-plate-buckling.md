@@ -14,7 +14,10 @@ let [k, m] = plate_k_compression(1.0_f64)?;
 // E in N/mm², nu dimensionless, thickness t and width b in mm; result in N/mm².
 let stress = plate_critical_stress(k, 200_000.0, 0.3, 10.0, 500.0)?;
 assert!((k - 4.0).abs() < 1e-9 && m >= 1.0 && stress > 0.0);
-writeln!(std::io::stdout(), "k = {k}; half waves = {m}; stress = {stress} MPa")?;
+writeln!(
+    std::io::stdout(),
+    "k = {k}; half waves = {m}; stress = {stress} MPa"
+)?;
 Ok(())
 ```
 

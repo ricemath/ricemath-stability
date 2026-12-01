@@ -19,7 +19,10 @@ let uniform = amplification_uniform_load(p)?;
 let point = amplification_point_load(p)?;
 let ends = amplification_end_moments(p, 0.0)?; // beta = M_A/M_B
 assert!(uniform > 1.0 && point > 1.0 && ends >= 1.0 - 1e-12);
-writeln!(std::io::stdout(), "uniform = {uniform}; point = {point}; ends = {ends}")?;
+writeln!(
+    std::io::stdout(),
+    "uniform = {uniform}; point = {point}; ends = {ends}"
+)?;
 Ok(())
 ```
 
