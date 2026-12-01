@@ -36,13 +36,23 @@ use crate::solve::bisect;
 /// `sigma` is the average stress `P / A`, `e` the modulus of elasticity, `slenderness` the
 /// ratio `L_eff / r`, and `ecc` the eccentricity ratio `e_load c / r^2`.
 ///
+/// # Usage
+///
+/// Use for the largest compressive stress in an eccentrically loaded pinned column;
+/// use [`secant_yield_stress`] to find the average stress that first reaches yield.
+/// `sigma = P / A` is finite and nonnegative, strictly below the Euler stress;
+/// `e` is the finite positive modulus, in the same stress units. The result uses those units.
+/// `slenderness = L_eff / r` is finite and positive; `ecc = e_load c / r^2` is finite
+/// and nonnegative. Both ratios are dimensionless; `ecc` is not a length.
+/// Zero eccentricity is allowed, but does not remove the subcritical-load restriction.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"sigma"` when `sigma` is not finite and >= 0, or when `sigma` is at or above
 /// the Euler stress (`u >= pi / 2`); `"e"` or `"slenderness"` when the value is not finite
 /// and > 0; `"ecc"` when `ecc` is not finite and >= 0; `NotFinite` when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::{euler_stress, secant_max_stress};
@@ -53,6 +63,11 @@ use crate::solve::bisect;
 /// let s = secant_max_stress(0.99 * se, 200_000.0, 80.0, 0.01).unwrap();
 /// assert!(s > 2.0 * se);
 /// ```
+///
+/// # See also
+///
+/// - [`secant_yield_stress`]: inverse at first yield.
+/// - [`crate::euler_stress`]: elastic upper load limit expressed as stress.
 pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Result<T, Error> {
     check_nonnegative("sigma", sigma)?;
     check_positive("e", e)?;
@@ -69,13 +84,23 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 /// The average stress `sigma` at which the largest stress of the secant formula equals
 /// `yield_stress`: the root of `sigma (1 + ecc sec(u)) = yield_stress` below the Euler stress.
 ///
+/// # Usage
+///
+/// Use to find the average stress at which an eccentric pinned column first reaches
+/// `yield_stress`; use [`secant_max_stress`] for the forward maximum-stress calculation.
+/// `yield_stress` and `e` (modulus) must be finite and positive, in the same stress units;
+/// the result uses those units. `slenderness = L_eff / r` and `ecc = e_load c / r^2`
+/// are dimensionless, finite and strictly positive. Do not pass eccentricity as a length.
+/// Unlike the forward function, this inverse excludes `ecc = 0`; its closed answer is
+/// `min(yield_stress, Euler stress)`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"yield_stress"`, `"e"`, `"slenderness"` or `"ecc"` when the value is not
 /// finite and > 0 (`ecc = 0` has the closed answer `min(yield_stress, Euler stress)`);
 /// `NotConverged` when the root search fails (it does not for valid inputs).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_stability::{secant_max_stress, secant_yield_stress};
@@ -83,6 +108,11 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 /// let back = secant_max_stress(s, 200_000.0, 100.0, 0.25).unwrap();
 /// assert!((back - 250.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`secant_max_stress`]: forward maximum stress.
+/// - [`crate::euler_stress`]: elastic upper load limit expressed as stress.
 pub fn secant_yield_stress<T: Float>(
     yield_stress: T,
     e: T,

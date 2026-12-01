@@ -53,19 +53,33 @@ use crate::solve::bisect;
 ///
 /// with `a = ga gb / 4` and `b = (ga + gb) / 2`, then `K = pi / x`.
 ///
+/// # Usage
+///
+/// Use for a frame column whose lateral sway is prevented; use [`k_sway`] for sway.
+/// `ga` and `gb` are dimensionless end ratios: column `sum(E I / L)` divided by
+/// beam `sum(E I / L)`. Both must be finite and positive; `1e-6` to `1e6` is tested.
+/// Multiply the returned dimensionless `K` by the member length before calling
+/// [`crate::euler_load`]. Do not pass zero for a fixed end or infinity for a pinned end;
+/// these are limits, approached with small or large finite ratios.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"ga"` when `ga` is not finite and greater than 0, then `"gb"` for `gb`
 /// in the same way. `NotConverged` when the root search has no bracket. `NotFinite` when
 /// `K` overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::alignment::k_braced;
+/// use ricemath_stability::k_braced;
 /// let k = k_braced(1.0_f64, 1.0).unwrap();
 /// assert!(k > 0.5 && k < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`k_sway`]: effective length when sway is possible.
+/// - [`crate::euler_load`]: critical load from effective length.
 pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
     check_positive("ga", ga)?;
     check_positive("gb", gb)?;
@@ -105,19 +119,32 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 ///
 /// with `sinc(x) = sin x / x` for `x > 0` and `1` at `0`, then `K = pi / x`.
 ///
+/// # Usage
+///
+/// Use for a frame column that can sway; use [`k_braced`] when sway is prevented.
+/// `ga` and `gb` are dimensionless end ratios: column `sum(E I / L)` divided by
+/// beam `sum(E I / L)`. Both must be finite and positive; `1e-6` to `1e6` is tested.
+/// The returned `K > 1` multiplies the member length for [`crate::euler_load`].
+/// Do not pass zero or infinity for ideal end restraints: use finite limiting ratios.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"ga"` when `ga` is not finite and greater than 0, then `"gb"` for `gb`
 /// in the same way. `NotConverged` when the root search has no bracket. `NotFinite` when
 /// `K` overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_stability::alignment::k_sway;
+/// use ricemath_stability::k_sway;
 /// let k = k_sway(1.0_f64, 1.0).unwrap();
 /// assert!(k > 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`k_braced`]: effective length when sway is prevented.
+/// - [`crate::euler_load`]: critical load from effective length.
 pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
     check_positive("ga", ga)?;
     check_positive("gb", gb)?;
