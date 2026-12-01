@@ -4,7 +4,7 @@ Compute column buckling loads and stresses, beam buckling moments and plate buck
 
 ## What you can compute
 
-The guide links below reserve the page names for the next documentation rows; those pages are not present yet.
+Each link below is a how-to page. The [guide index](docs/guide/index.md) maps questions to pages.
 
 - [Compute Euler column buckling load, stress and slenderness](docs/guide/euler-column-buckling.md).
 - [Compute eccentric column stress with the secant formula](docs/guide/secant-column-stress.md).
