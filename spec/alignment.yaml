@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: alignment
+module: alignment
+status: planned
+row: ALIGNMENT-CHART-K
+items: [k_braced, k_sway]
+signatures: |
+  pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error>
+  pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error>
+summary: "effective length factors of a frame column from the braced and sway alignment chart equations"
+fixture: cases.tsv k_braced
+formula: "braced: (ga gb / 4) x^2 + ((ga + gb) / 2)(1 - x / tan x) + 2 tan(x / 2) / x - 1 = 0; sway: (ga gb x^2 - 36) / (6 (ga + gb)) - x / tan x = 0; x = pi / K; solved in pole-free form by bisection"
+range_note: "ga, gb finite and > 0; 1e-6 (near fixed) to 1e6 (near pinned) tested; K in (0.5, 1) braced, K > 1 sway"
+citations:
+  - source: "Julian, O. G. and Lawrence, L. S., the alignment chart equations (1959; as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath bisection at 60 digits of the stated equations (route S: the column with rotational end springs r = 2 / G (braced) or 6 / G (sway), the determinant of the stability functions s and s c, a 3 by 3 determinant with the shear balance for sway); bound k * eps * |o|"
+    test: tests/alignment.rs
+  - route: X
+    what: "scipy.optimize.brentq of the printed equations (with poles), float64"
+    test: tests/alignment.rs
+  - route: P
+    what: "symmetry K(ga, gb) = K(gb, ga); K rises with G; the limits 0.5 and 1 (braced), 1 and large (sway); the input errors"
+    test: tests/alignment.rs
+types: [f32, f64]

@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: beamcolumn
+module: beamcolumn
+status: planned
+row: BEAM-COLUMN-AMPLIFICATION
+items: [amplification_uniform_load, amplification_point_load, amplification_end_moments]
+signatures: |
+  pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
+  pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error>
+  pub fn amplification_end_moments<T: Float>(p: T, beta: T) -> Result<T, Error>
+summary: "the exact moment amplification of an elastic pinned beam-column under a uniform load, a mid-span point load and end moments"
+fixture: cases.tsv amplification_uniform_load
+formula: "u = (pi / 2) sqrt(P / Pe); uniform 2 (sec u - 1) / u^2; point tan u / u; end moments sqrt(beta^2 - 2 beta cos 2u + 1) / sin 2u for beta > cos 2u, else 1"
+range_note: "p finite in [0, 1) (0 to 0.999 tested); beta finite in [-1, 1]"
+citations:
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: the beam-column equation y'' = -k^2 y - M0(x) solved by mpmath.expm with a shooting condition; the largest moment of the end-moment case by sampling and golden section search); bound k * eps * |o|"
+    test: tests/beamcolumn.rs
+  - route: X
+    what: "numpy float64 of the closed forms without the stable rearrangements (dropped where they lose digits)"
+    test: tests/beamcolumn.rs
+  - route: P
+    what: "the value 1 at p = 0; rising in p; beta = 1 equals sec u; the input errors"
+    test: tests/beamcolumn.rs
+types: [f32, f64]

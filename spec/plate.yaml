@@ -1,0 +1,38 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: plate
+module: plate
+status: planned
+row: PLATE-BUCKLING
+items: [plate_k_compression, plate_k_biaxial, plate_critical_stress]
+signatures: |
+  pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error>
+  pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error>
+  pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<T, Error>
+summary: "buckling coefficients of a simply supported rectangular plate in compression and biaxial stress, and the critical stress"
+fixture: cases.tsv plate_k_compression
+formula: "k = min over m of (m / alpha + alpha / m)^2; biaxial (n = 1, phi <= 2): k = min over m of (mu + 1)^2 / (mu + phi), mu = (m / alpha)^2; sigma = k pi^2 E / (12 (1 - nu^2)) (t / b)^2. n = 1 is the minimum for phi <= 2: d/d(n^2) of (mu + n^2)^2 / (mu + phi n^2) has the sign of mu (2 - phi) + phi n^2 > 0"
+range_note: "alpha finite and > 0 (0.1 to 1e6 tested); phi finite and <= 2; nu in (-1, 0.5]"
+citations:
+  - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits over the half-wave numbers near the minimum (route S: the crossing rule sqrt((m - 1) m) <= alpha < sqrt(m (m + 1)); a search over m and n = 1 to 4 of the biaxial condition; the stress through the plate stiffness D); bound k * eps * |o|; the m value is exact"
+    test: tests/plate.rs
+  - route: X
+    what: "numpy float64 search over m (and n)"
+    test: tests/plate.rs
+  - route: P
+    what: "k >= 4 with equality at whole alpha; continuity at the crossings alpha = sqrt(m (m + 1)); phi = 0 equals the one-direction coefficient; the input errors"
+    test: tests/plate.rs
+types: [f32, f64]

@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: torsional
+module: torsional
+status: planned
+row: TORSIONAL-BUCKLING
+items: [torsional_load, flexural_torsional_symmetric, flexural_torsional_load]
+signatures: |
+  pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Result<T, Error>
+  pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, Error>
+  pub fn flexural_torsional_load<T: Float>(px: T, py: T, pz: T, x0: T, y0: T, r0: T) -> Result<T, Error>
+summary: "the torsional buckling load and the flexural-torsional buckling loads of open sections"
+fixture: cases.tsv torsional_load
+formula: "Pz = (G J + pi^2 E Cw / lz^2) / r0^2; symmetric: smaller root of h P^2 - (Py + Pz) P + Py Pz = 0; general: smallest root of r0^2 (P - Px)(P - Py)(P - Pz) - P^2 x0^2 (P - Py) - P^2 y0^2 (P - Px) = 0"
+range_note: "loads finite and > 0; h in (0, 1]; r0^2 > x0^2 + y0^2; equal loads and a double root tested"
+citations:
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the root of sin(k lz) = 0 of the twist equation by mpmath.findroot; mpmath.polyroots of the quadratic; the determinant of the 3 by 3 coupled buckling matrix by bisection); bound k * eps * |o|"
+    test: tests/torsional.rs
+  - route: X
+    what: "numpy float64; numpy polynomial roots"
+    test: tests/torsional.rs
+  - route: P
+    what: "the root is below each of Px, Py, Pz; x0 = y0 = 0 gives min(Px, Py, Pz); h = 1 gives min(Py, Pz); the input errors"
+    test: tests/torsional.rs
+types: [f32, f64]

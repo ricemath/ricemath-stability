@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: secant
+module: secant
+status: implemented
+row: seed
+items: [secant_max_stress, secant_yield_stress]
+signatures: |
+  pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Result<T, Error>
+  pub fn secant_yield_stress<T: Float>(yield_stress: T, e: T, slenderness: T, ecc: T) -> Result<T, Error>
+summary: "the secant formula of an eccentrically loaded pinned column and its inverse at the yield stress"
+fixture: cases.tsv secant_max_stress
+formula: "sigma_max = sigma (1 + ecc sec(u)), u = (lambda / 2) sqrt(sigma / E), ecc = e c / r^2; inverse: root of (s - sy) cos(u(s)) + s ecc = 0 in [0, min(sy, sigma_euler)]"
+range_note: "sigma from 0 to 0.9999 of the Euler stress; ecc 0 to 2 (inverse: 1e-6 to 2); lambda 10 to 400"
+citations:
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Young, W. C. and Budynas, R. G., Roark's Formulas for Stress and Strain (book; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the beam-column equation y'' = -k^2 (y + e) solved by mpmath.expm with a shooting condition; the inverse checked by mpmath.findroot of the route S relation); bound k * eps * |o|"
+    test: tests/secant.rs
+  - route: X
+    what: "numpy float64 of the closed form; scipy.optimize.brentq for the inverse"
+    test: tests/secant.rs
+  - route: P
+    what: "forward(inverse) = yield stress; the stress rises with the load and the eccentricity; small loads give sigma (1 + ecc); the input errors"
+    test: tests/secant.rs
+types: [f32, f64]

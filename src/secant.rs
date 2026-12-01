@@ -1,0 +1,144 @@
+//! The secant formula of an eccentrically loaded elastic column, and its inverse: the average
+//! stress at which the largest stress reaches the yield stress.
+//!
+//! Design point D7 (`PLAN.md`). A pinned column of effective length `L_eff` carries the load
+//! `P` at the eccentricity `e_load` at both ends (single curvature). The largest compressive
+//! stress, at mid-length, is
+//!
+//! ```text
+//! sigma_max = sigma (1 + ecc sec(u)),  u = (lambda / 2) sqrt(sigma / E)
+//! ```
+//!
+//! with `sigma = P / A`, `lambda = L_eff / r`, and the eccentricity ratio `ecc = e_load c / r^2`
+//! (`c` the distance from the centroid to the extreme compressive fibre). `u = pi / 2` is the
+//! Euler stress. The functions are unit-neutral.
+//!
+//! Operation order (the fixtures were measured with it):
+//!
+//! ```text
+//! secant_max_stress:  u = slenderness * 0.5 * sqrt(sigma / e); c = cos(u)
+//!     u >= pi / 2 or c <= 0: Err(InvalidInput "sigma")
+//!     sigma * (1 + ecc / c)
+//! secant_yield_stress:  q = pi / slenderness; se = q * q * e; hi = min(yield_stress, se)
+//!     g(s) = (s - yield_stress) * cos(slenderness * 0.5 * sqrt(s / e)) + s * ecc
+//!     g(hi) <= 0: hi;  else the root of g in [0, hi] by crate::solve::bisect
+//! ```
+//!
+//! `g` is the secant relation multiplied by `cos(u) > 0`: it has no pole at the Euler stress.
+
+use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
+use crate::float::Float;
+use crate::solve::bisect;
+
+/// The largest compressive stress `sigma (1 + ecc sec(u))` of an eccentrically loaded pinned
+/// column, `u = (lambda / 2) sqrt(sigma / E)`.
+///
+/// `sigma` is the average stress `P / A`, `e` the modulus of elasticity, `slenderness` the
+/// ratio `L_eff / r`, and `ecc` the eccentricity ratio `e_load c / r^2`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"sigma"` when `sigma` is not finite and >= 0, or when `sigma` is at or above
+/// the Euler stress (`u >= pi / 2`); `"e"` or `"slenderness"` when the value is not finite
+/// and > 0; `"ecc"` when `ecc` is not finite and >= 0; `NotFinite` when the result overflows.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::{euler_stress, secant_max_stress};
+/// // With no eccentricity the largest stress is the average stress.
+/// assert_eq!(secant_max_stress(100.0_f64, 200_000.0, 80.0, 0.0).unwrap(), 100.0);
+/// // Near the Euler stress a small eccentricity gives a large stress.
+/// let se = euler_stress(200_000.0_f64, 80.0).unwrap();
+/// let s = secant_max_stress(0.99 * se, 200_000.0, 80.0, 0.01).unwrap();
+/// assert!(s > 2.0 * se);
+/// ```
+pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Result<T, Error> {
+    check_nonnegative("sigma", sigma)?;
+    check_positive("e", e)?;
+    check_positive("slenderness", slenderness)?;
+    check_nonnegative("ecc", ecc)?;
+    let u = slenderness * T::HALF * (sigma / e).sqrt();
+    let c = u.cos();
+    if u >= T::FRAC_PI_2 || c <= T::ZERO {
+        return Err(invalid("sigma", "must be less than the Euler stress"));
+    }
+    finite(sigma * (T::ONE + ecc / c))
+}
+
+/// The average stress `sigma` at which the largest stress of the secant formula equals
+/// `yield_stress`: the root of `sigma (1 + ecc sec(u)) = yield_stress` below the Euler stress.
+///
+/// # Errors
+///
+/// `InvalidInput` `"yield_stress"`, `"e"`, `"slenderness"` or `"ecc"` when the value is not
+/// finite and > 0 (`ecc = 0` has the closed answer `min(yield_stress, Euler stress)`);
+/// `NotConverged` when the root search fails (it does not for valid inputs).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::{secant_max_stress, secant_yield_stress};
+/// let s = secant_yield_stress(250.0_f64, 200_000.0, 100.0, 0.25).unwrap();
+/// let back = secant_max_stress(s, 200_000.0, 100.0, 0.25).unwrap();
+/// assert!((back - 250.0).abs() < 1e-12);
+/// ```
+pub fn secant_yield_stress<T: Float>(
+    yield_stress: T,
+    e: T,
+    slenderness: T,
+    ecc: T,
+) -> Result<T, Error> {
+    check_positive("yield_stress", yield_stress)?;
+    check_positive("e", e)?;
+    check_positive("slenderness", slenderness)?;
+    check_positive("ecc", ecc)?;
+    let q = T::PI / slenderness;
+    let se = q * q * e;
+    let hi = yield_stress.min(se);
+    let h = slenderness * T::HALF;
+    let g = |s: T| (s - yield_stress) * (h * (s / e).sqrt()).cos() + s * ecc;
+    if g(hi) <= T::ZERO {
+        return Ok(hi);
+    }
+    finite(bisect(g, T::ZERO, hi)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{secant_max_stress, secant_yield_stress};
+    use crate::error::Error;
+
+    #[test]
+    fn inputs_are_checked() {
+        assert!(matches!(
+            secant_max_stress(-1.0_f64, 1.0, 1.0, 0.0),
+            Err(Error::InvalidInput { name: "sigma", .. })
+        ));
+        assert!(matches!(
+            secant_max_stress(1.0_f64, 1.0, 4.0, 0.1),
+            Err(Error::InvalidInput { name: "sigma", .. })
+        ));
+        assert!(matches!(
+            secant_max_stress(1.0_f32, 1.0, 1.0, f32::NAN),
+            Err(Error::InvalidInput { name: "ecc", .. })
+        ));
+        assert!(matches!(
+            secant_yield_stress(1.0_f64, 1.0, 1.0, 0.0),
+            Err(Error::InvalidInput { name: "ecc", .. })
+        ));
+        assert!(matches!(
+            secant_yield_stress(1.0_f64, 0.0, 1.0, 0.1),
+            Err(Error::InvalidInput { name: "e", .. })
+        ));
+    }
+
+    #[test]
+    fn yield_stress_is_below_both_limits() {
+        // Slender: the Euler stress (19.74) is below the yield stress.
+        let s = secant_yield_stress(250.0_f64, 200_000.0, 316.0, 0.1).unwrap();
+        assert!(s > 0.0 && s < 19.8);
+        let s = secant_yield_stress(250.0_f32, 200_000.0, 20.0, 0.1).unwrap();
+        assert!(s > 200.0 && s < 250.0);
+    }
+}

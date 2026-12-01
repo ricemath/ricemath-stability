@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-stability"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Elastic stability of structural members for f32 and f64: Euler buckling, the secant formula, the Johnson parabola and the Rankine-Gordon formula, alignment chart effective length factors, torsional and flexural-torsional buckling, lateral-torsional buckling, plate buckling coefficients and beam-column moment amplification; pure mechanics, no design code, no allocation, no_std."
