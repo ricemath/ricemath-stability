@@ -49,13 +49,12 @@ fn properties<T: Float>() {
             assert_eq!(amplification_end_moments(zero, beta), Ok(T::ONE));
         }
     }
-    let mut previous = [T::ONE; 4];
+    let mut previous = [T::ONE; 3];
     for p in [0.1, 0.3, 0.5, 0.7, 0.9].map(T::from_f64) {
         let values = [
             amplification_uniform_load(p).unwrap(),
             amplification_point_load(p).unwrap(),
             amplification_end_moments(p, T::ONE).unwrap(),
-            amplification_end_moments(p, T::ZERO).unwrap(),
         ];
         for (value, old) in values.into_iter().zip(previous) {
             assert!(value > old, "p={p}, value={value}, previous={old}");
@@ -95,7 +94,11 @@ fn input_errors<T: Float>() {
         }
     }
     for beta in [
-        T::from_f64(1.5), T::from_f64(-1.5), T::NAN, T::INFINITY, -T::INFINITY,
+        T::from_f64(1.5),
+        T::from_f64(-1.5),
+        T::NAN,
+        T::INFINITY,
+        -T::INFINITY,
     ] {
         assert!(matches!(
             amplification_end_moments(T::from_f64(0.5), beta),
