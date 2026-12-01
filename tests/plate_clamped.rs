@@ -6,7 +6,10 @@ use ricemath_stability::{Error, Float};
 
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "{line}");
         assert_eq!(f[0], "plate_k_compression_clamped");
@@ -15,7 +18,9 @@ fn replay<T: Float>(text: &str) {
         if f[5] != "-" {
             counts[2] += 1;
             match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => assert_eq!(f[5], format!("InvalidInput:{name}")),
+                Error::InvalidInput { name, .. } => {
+                    assert_eq!(f[5], format!("InvalidInput:{name}"))
+                }
                 Error::NotFinite => assert_eq!(f[5], "NotFinite"),
                 Error::NotConverged { .. } => assert_eq!(f[5], "NotConverged"),
                 error => panic!("unexpected error {error}"),
@@ -28,7 +33,10 @@ fn replay<T: Float>(text: &str) {
         let number = |i: usize| f[i].parse::<f64>().unwrap();
         let bound = number(8) * T::EPSILON.to_f64() * number(7);
         assert!((y - number(6)).abs() <= bound, "{line}: {y}");
-        assert!((y - number(9)).abs() <= bound + (number(9) - number(6)).abs(), "{line}: X");
+        assert!(
+            (y - number(9)).abs() <= bound + (number(9) - number(6)).abs(),
+            "{line}: X"
+        );
     }
     assert!(counts.iter().all(|n| *n >= 7));
 }
@@ -56,7 +64,11 @@ fn properties<T: Float>() {
 fn route_p_lower_bounds_and_long_plate_limit() {
     properties::<f64>();
     properties::<f32>();
-    assert!(common::replay::<f64, _>("plate_k_compression", "-", |c| {
-        Ok(plate_k_compression(c.arg(0))?.to_vec())
-    }).rows > 0);
+    assert!(
+        common::replay::<f64, _>("plate_k_compression", "-", |c| {
+            Ok(plate_k_compression(c.arg(0))?.to_vec())
+        })
+        .rows
+            > 0
+    );
 }
