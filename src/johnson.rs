@@ -190,6 +190,11 @@ fn power<T: Float>(base: T, exponent: T) -> T {
 /// `e` and `sigma_02` are finite and positive; `n` is finite and greater than one;
 /// `sigma` is finite and nonnegative. Units must be consistent.
 ///
+/// # Usage
+///
+/// Call it to get `E_t` at a known stress `sigma`. It equals `e` at zero stress and falls as the
+/// stress rises.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` naming the first invalid argument, or `NotFinite`
@@ -201,6 +206,10 @@ fn power<T: Float>(base: T, exponent: T) -> T {
 /// use ricemath_stability::johnson::tangent_modulus;
 /// assert_eq!(tangent_modulus(200_000.0_f64, 250.0, 5.0, 0.0).unwrap(), 200_000.0);
 /// ```
+///
+/// # See also
+///
+/// - [`tangent_modulus_stress`]: the buckling stress that uses this modulus.
 pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T, Error> {
     curve_inputs(e, sigma_02, n)?;
     check_nonnegative("sigma", sigma)?;
@@ -217,6 +226,10 @@ pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T,
 /// `e` and `sigma_02` are finite and positive; `n` is finite and greater than one;
 /// `slenderness` is finite and positive. The increasing root equation has one root.
 ///
+/// # Usage
+///
+/// Call it for the inelastic buckling stress of a column with a Ramberg-Osgood material curve.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` naming the first invalid argument, `NotFinite` for a
@@ -229,6 +242,11 @@ pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T,
 /// let s = tangent_modulus_stress(200_000.0_f64, 250.0, 5.0, 100.0).unwrap();
 /// assert!(s > 0.0 && s < ricemath_stability::euler_stress(200_000.0, 100.0).unwrap());
 /// ```
+///
+/// # See also
+///
+/// - [`tangent_modulus`]: the modulus at a given stress.
+/// - [`crate::euler_stress`]: the elastic limit of this stress.
 pub fn tangent_modulus_stress<T: Float>(
     e: T,
     sigma_02: T,
