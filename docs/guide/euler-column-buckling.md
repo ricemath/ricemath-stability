@@ -16,7 +16,10 @@ let load = euler_load(e, 1.0e6, 3000.0)?;
 let stress = euler_stress(e, 100.0)?; // Slenderness L_eff/r is dimensionless.
 let slenderness = euler_slenderness(e, stress)?;
 assert!(load > 0.0 && (slenderness - 100.0).abs() < 1e-12);
-writeln!(std::io::stdout(), "P_cr = {load} N; stress = {stress} MPa; slenderness = {slenderness}")?;
+writeln!(
+    std::io::stdout(),
+    "P_cr = {load} N; stress = {stress} MPa; slenderness = {slenderness}"
+)?;
 Ok(())
 ```
 

@@ -18,7 +18,10 @@ let johnson = johnson_stress(sy, e, 80.0)?;
 let rankine = rankine_stress(sy, e, 80.0)?;
 assert!(johnson > 0.0 && johnson < sy && rankine > 0.0 && rankine < sy);
 assert!((johnson_stress(sy, e, transition)? - sy / 2.0).abs() < 1e-12);
-writeln!(std::io::stdout(), "Transition slenderness = {transition}; Johnson = {johnson} MPa; Rankine-Gordon = {rankine} MPa")?;
+writeln!(
+    std::io::stdout(),
+    "Transition slenderness = {transition}; Johnson = {johnson} MPa; Rankine-Gordon = {rankine} MPa"
+)?;
 Ok(())
 ```
 
