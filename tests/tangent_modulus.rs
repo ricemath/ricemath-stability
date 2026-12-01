@@ -6,10 +6,16 @@ use ricemath_stability::{Error, Float, euler_stress};
 
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 2];
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "{line}");
-        let args: Vec<T> = f[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let args: Vec<T> = f[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let result = match f[0] {
             "tangent_modulus" => {
                 counts[0] += 1;
@@ -23,7 +29,9 @@ fn replay<T: Float>(text: &str) {
         };
         if f[5] != "-" {
             match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => assert_eq!(f[5], format!("InvalidInput:{name}")),
+                Error::InvalidInput { name, .. } => {
+                    assert_eq!(f[5], format!("InvalidInput:{name}"))
+                }
                 Error::NotFinite => assert_eq!(f[5], "NotFinite"),
                 Error::NotConverged { .. } => assert_eq!(f[5], "NotConverged"),
                 error => panic!("unexpected error {error}"),
@@ -35,7 +43,10 @@ fn replay<T: Float>(text: &str) {
         let bound = number(8) * T::EPSILON.to_f64() * number(7);
         assert!((y - number(6)).abs() <= bound, "{line}: {y}");
         if f[9] != "-" {
-            assert!((y - number(9)).abs() <= bound + (number(9) - number(6)).abs(), "{line}: X");
+            assert!(
+                (y - number(9)).abs() <= bound + (number(9) - number(6)).abs(),
+                "{line}: X"
+            );
         }
     }
     assert!(counts.iter().all(|n| *n > 50));
@@ -52,7 +63,10 @@ fn properties<T: Float>() {
     let sy = T::from_f64(250.0);
     for exponent in [1.01, 2.0, 5.0, 10.0, 25.0, 50.0] {
         let n = T::from_f64(exponent);
-        assert_eq!(tangent_modulus(e, sy, n, T::ZERO).unwrap().to_f64(), e.to_f64());
+        assert_eq!(
+            tangent_modulus(e, sy, n, T::ZERO).unwrap().to_f64(),
+            e.to_f64()
+        );
         let mut previous = T::MAX;
         for lambda in [5.0, 10.0, 30.0, 50.0, 100.0, 200.0, 300.0] {
             let lambda = T::from_f64(lambda);
@@ -73,7 +87,11 @@ fn route_p_limits_monotonicity_and_equilibrium() {
     properties::<f32>();
     // Replay the existing module API to guard the additive change.
     let report = common::replay::<f64, _>("johnson_stress", "-", |c| {
-        Ok(vec![ricemath_stability::johnson::johnson_stress(c.arg(0), c.arg(1), c.arg(2))?])
+        Ok(vec![ricemath_stability::johnson::johnson_stress(
+            c.arg(0),
+            c.arg(1),
+            c.arg(2),
+        )?])
     });
     assert!(report.rows > 0);
 }

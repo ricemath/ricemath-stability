@@ -1,0 +1,27 @@
+name: tangent_modulus
+module: johnson
+status: implemented
+row: TANGENT-MODULUS-RAMBERG-OSGOOD
+items: [tangent_modulus, tangent_modulus_stress]
+signatures: |
+  pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T, Error>
+  pub fn tangent_modulus_stress<T: Float>(e: T, sigma_02: T, n: T, slenderness: T) -> Result<T, Error>
+summary: "Ramberg-Osgood tangent modulus and inelastic column buckling stress"
+fixture: ../data/tangent_modulus.tsv tangent_modulus_stress
+formula: "strain = sigma/E + 0.002 (sigma/sigma_02)^n; E_t = E/(1 + 0.002 n (E/sigma_02) (sigma/sigma_02)^(n-1)); sigma/E + 0.002 n (sigma/sigma_02)^n = pi^2/lambda^2"
+range_note: "e, sigma_02 finite > 0; n finite > 1; sigma finite >= 0; slenderness finite > 0; operation order in src/johnson.rs"
+citations:
+  - source: "Ramberg and Osgood (1943), stress-strain curve; task mathematics only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath formula/bisection; independent S strain derivative/findroot of equilibrium; generated f64 and f32 rows, including input and overflow errors"
+    test: tests/tangent_modulus.rs
+  - route: X
+    what: "float64 direct formula/scipy.optimize.brentq; generated_rows_f64_and_f32"
+    test: tests/tangent_modulus.rs
+  - route: P
+    what: "route_p_limits_monotonicity_and_equilibrium: stress decreases with slenderness, stays below Euler, satisfies equilibrium; tangent modulus at zero equals E"
+    test: tests/tangent_modulus.rs
+types: [f32, f64]
