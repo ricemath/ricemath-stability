@@ -103,7 +103,7 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
 /// [`euler_stress`] to compute stress from slenderness instead.
 /// `e` is the elastic modulus and `stress` the target stress; both must be finite
 /// and positive, in the same stress units. Zero target stress is excluded.
-/// Do not mix stress units, such as Pa and MPa.
+/// Do not mix stress units, such as Pa and `MPa`.
 /// Prefer `f64` if `f32` cannot represent the result; overflow gives `NotFinite`.
 ///
 /// # Errors
