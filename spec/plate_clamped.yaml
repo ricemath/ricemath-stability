@@ -17,10 +17,6 @@ validation:
   - route: O
     what: "generated_rows_f64_and_f32: scalar mpmath bisection at 60 digits; independent S full four by four determinant findroot of both parities, m=1..50 extended for alpha=1000; errors included"
     test: tests/plate_clamped.rs
-  - route: X
-    what: "generated_rows_f64_and_f32: scipy.optimize.brentq of printed tangent equation"
-    test: tests/plate_clamped.rs
-  - route: P
-    what: "route_p_lower_bounds_and_long_plate_limit: k >= 6.97, exceeds simply supported coefficient, long plate approaches minimum"
-    test: tests/plate_clamped.rs
+  - {route: X, what: "generated_rows_f64_and_f32: scipy brentq of printed equation", test: tests/plate_clamped.rs}
+  - {route: P, what: "route_p_lower_bounds_and_long_plate_limit: k >= 6.97, exceeds simple supports, long plate limit", test: tests/plate_clamped.rs}
 types: [f32, f64]

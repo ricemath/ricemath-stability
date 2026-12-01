@@ -191,18 +191,13 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 
 /// The coefficient `[k, m]` for simply supported loaded edges and clamped unloaded edges.
 ///
-/// With `alpha = a / b`, `w = Y(y) sin(m pi x / a)` and plate rigidity `D`,
-/// `sigma_cr = k pi^2 D / (b^2 t)`. The symmetric mode satisfies
-/// `z tan(z) + R tanh(R) = 0`, where `Q = m pi / (2 alpha)` and
-/// `R = sqrt(z^2 + 2 Q^2)`. Bisection uses the equivalent pole-free equation
-/// `-(z sin(z) / R + tanh(R) cos(z)) = 0` on `[pi/2, pi]`.
-/// Then `k_m = (2 (z^2 + Q^2) / (pi Q))^2`.
-///
-/// The candidates run from `max(1, floor(alpha/0.7))` to
-/// `floor(alpha/0.6)+1`, containing the minimum near `alpha/m = 0.66`.
-/// Wide intervals are narrowed using the single minimum of this curve.
-/// The smaller half-wave number wins a tie. Hyperbolic tangent uses libm in
-/// double precision, rounded to `T`.
+/// With `alpha = a/b` and `w = Y(y) sin(m pi x/a)`, `sigma_cr = k pi^2 D/(b^2 t)`.
+/// For `Q = m pi/(2 alpha)`, `R = sqrt(z^2+2 Q^2)`, the symmetric mode solves
+/// `z tan(z)+R tanh(R)=0` on `(pi/2, pi)`, using pole-free bisection of
+/// `-(z sin(z)/R+tanh(R) cos(z))`; then `k_m = (2 (z^2+Q^2)/(pi Q))^2`.
+/// Candidates span `max(1,floor(alpha/0.7))` through `floor(alpha/0.6)+1`;
+/// wide intervals narrow around the single minimum near `alpha/m=0.66`.
+/// Ties keep smaller `m`; libm evaluates tanh in double precision, rounded to `T`.
 ///
 /// # Errors
 ///
