@@ -45,7 +45,7 @@ use crate::float::Float;
 /// Use to locate the dimensionless slenderness where the Johnson parabola joins
 /// the Euler curve; use [`johnson_stress`] for the stress itself.
 /// `yield_stress` and `e` (elastic modulus) must be finite and positive, with the
-/// same stress units. Do not mix Pa and MPa or substitute a length for the result.
+/// same stress units. Do not mix Pa and `MPa` or substitute a length for the result.
 /// Use `f64` if the transition calculation overflows `f32`; it returns `NotFinite`.
 ///
 /// # Errors
