@@ -17,15 +17,7 @@ fn replay<T: Float>(text: &str) {
             .map(|v| T::from_f64(v.parse().unwrap()))
             .collect();
         let got = ltb_moment_monosymmetric(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
-        if f[5] != "-" {
-            match got.unwrap_err() {
-                Error::InvalidInput { name, .. } => {
-                    assert_eq!(f[5], format!("InvalidInput:{name}"))
-                }
-                Error::NotFinite => assert_eq!(f[5], "NotFinite"),
-                e => panic!("unexpected {e}"),
-            }
-        } else {
+        if f[5] == "-" {
             let y = got.unwrap().to_f64();
             let n = |i: usize| f[i].parse::<f64>().unwrap();
             assert!(
@@ -36,6 +28,14 @@ fn replay<T: Float>(text: &str) {
                 (y - n(9)).abs() <= n(8) * T::EPSILON.to_f64() * n(7) + (n(9) - n(6)).abs(),
                 "{line}: X"
             );
+        } else {
+            match got.unwrap_err() {
+                Error::InvalidInput { name, .. } => {
+                    assert_eq!(f[5], format!("InvalidInput:{name}"));
+                }
+                Error::NotFinite => assert_eq!(f[5], "NotFinite"),
+                e => panic!("unexpected {e}"),
+            }
         }
         rows += 1;
     }
