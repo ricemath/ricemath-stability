@@ -1,0 +1,7 @@
+STAB-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: four guide pages and the guide index
+
+Add pages for torsional, lateral-torsional, plate and beam-column tasks, docs/guide/index.md
+with a "Which function do I need?" map, doc example tests and a link-resolution test.
+No pages remain to write.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
