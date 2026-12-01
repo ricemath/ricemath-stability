@@ -45,9 +45,13 @@ use crate::solve::bisect;
 /// A fixed end and a pinned end are limits: pass a small or a large finite value. The
 /// result is the elastic value of this model.
 ///
-/// The root search uses the pole-free form `f(x) = -(a x^2 (x sin x) + b (x sin x - x^2 cos x)
-/// + 2 (1 - cos x) - x sin x)` on `[pi, 2 pi]`, with `a = ga gb / 4` and `b = (ga + gb) / 2`,
-/// then `K = pi / x`.
+/// The root search uses the pole-free form on `[pi, 2 pi]`
+///
+/// ```text
+/// f(x) = -(a x^2 (x sin x) + b (x sin x - x^2 cos x) + 2 (1 - cos x) - x sin x)
+/// ```
+///
+/// with `a = ga gb / 4` and `b = (ga + gb) / 2`, then `K = pi / x`.
 ///
 /// # Errors
 ///
@@ -93,9 +97,13 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// A fixed end and a pinned end are limits: pass a small or a large finite value. The
 /// result is the elastic value of this model.
 ///
-/// The root search uses the pole-free form `f(x) = (ga gb x^2 - 36) sinc(x) - 6 (ga + gb)
-/// cos x` on `[0, pi]`, with `sinc(x) = sin x / x` for `x > 0` and `1` at `0`, then
-/// `K = pi / x`.
+/// The root search uses the pole-free form on `[0, pi]`
+///
+/// ```text
+/// f(x) = (ga gb x^2 - 36) sinc(x) - 6 (ga + gb) cos x
+/// ```
+///
+/// with `sinc(x) = sin x / x` for `x > 0` and `1` at `0`, then `K = pi / x`.
 ///
 /// # Errors
 ///
