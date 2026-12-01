@@ -21,8 +21,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "plate_k_compression_clamped"
 
 
-def determinant(z: mp.mpf, q: mp.mpf) -> mp.mpf:
+def determinant(z: object, q: object) -> object:
     """Both parities at y=+-b/2; columns scaled by cosh(R), derivative rows by R."""
+    z, q = mp.mpf(z), mp.mpf(q)
     r = mp.sqrt(z*z + 2*q*q)
     t, c, s, v = mp.tanh(r), mp.cos(z), mp.sin(z), z/r
     return mp.det(mp.matrix([[1, -t, c, -s], [-t, 1, v*s, v*c],

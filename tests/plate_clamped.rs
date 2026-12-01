@@ -81,21 +81,19 @@ fn route_p_lower_bounds_and_long_plate_limit() {
 
 #[test]
 fn extreme_aspect_ratios_terminate() {
-    assert!(matches!(
-        plate_k_compression_clamped(2.0 / f64::EPSILON),
-        Err(Error::NotConverged { .. })
-    ));
-    assert!(matches!(
-        plate_k_compression_clamped(2.0 / f32::EPSILON),
-        Err(Error::NotConverged { .. })
-    ));
-    for alpha in [f64::from_bits(1), f64::MIN_POSITIVE, f64::MAX] {
-        assert_eq!(plate_k_compression_clamped(alpha), Err(Error::NotFinite));
-    }
-    for alpha in [f32::from_bits(1), f32::MIN_POSITIVE, f32::MAX] {
-        assert_eq!(plate_k_compression_clamped(alpha), Err(Error::NotFinite));
-    }
+    extremes::<f64>();
+    extremes::<f32>();
     // Exercise interval narrowing as well as the scan used for ordinary plates.
     let [k, m] = plate_k_compression_clamped(10_000.0_f64).unwrap();
     assert!((6.97..6.98).contains(&k) && m >= 10_000.0 / 0.7);
+}
+
+fn extremes<T: Float>() {
+    assert!(matches!(
+        plate_k_compression_clamped(T::TWO / T::EPSILON),
+        Err(Error::NotConverged { .. })
+    ));
+    for alpha in [T::MIN_POSITIVE * T::EPSILON, T::MIN_POSITIVE, T::MAX] {
+        assert_eq!(plate_k_compression_clamped(alpha), Err(Error::NotFinite));
+    }
 }
