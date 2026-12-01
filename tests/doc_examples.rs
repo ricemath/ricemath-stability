@@ -71,14 +71,17 @@ fn readme_sections_and_example_match() -> Result<(), Box<dyn core::error::Error>
     for block in blocks {
         let (body, _) = block.split_once("```").ok_or("unclosed block")?;
         assert_eq!(body.lines().count(), 10);
-        for line in body.lines() {
-            assert!(
-                include_str!("doc_examples.rs")
-                    .lines()
-                    .any(|test_line| { test_line.trim() == line.trim() }),
-                "example line missing from test: {line}"
-            );
-        }
+        let test_source = include_str!("doc_examples.rs");
+        let (_, test_body) = test_source
+            .split_once("fn readme_quick_start_block_1() -> Result<(), Error> {\n")
+            .ok_or("missing example test")?;
+        let (test_body, _) = test_body.split_once("\n}").ok_or("unclosed test")?;
+        let copied_body = test_body
+            .lines()
+            .map(|line| line.strip_prefix("    ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(body.trim_end(), copied_body);
     }
     Ok(())
 }
@@ -87,4 +90,15 @@ fn readme_sections_and_example_match() -> Result<(), Box<dyn core::error::Error>
 fn readme_example_inputs_replay_oracle() {
     common::replay::<f64, _>("euler_load", "-", replay_load::<f64>);
     common::replay::<f32, _>("euler_load", "-", replay_load::<f32>);
+}
+
+#[test]
+fn readme_install_matches_package() {
+    // Given the package, when installing from the README, then its name and version agree.
+    let dependency = format!(
+        "{} = \"{}\"",
+        env!("CARGO_PKG_NAME"),
+        env!("CARGO_PKG_VERSION")
+    );
+    assert!(include_str!("../README.md").contains(&dependency));
 }
