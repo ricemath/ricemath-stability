@@ -59,8 +59,7 @@ def reference(alpha: float) -> tuple[list[float], list[float]]:
                    math.nextafter(math.pi/2, math.inf), math.pi,
                    xtol=1e-14, rtol=4*np.finfo(float).eps)
         x_values.append(((2*(z*z+q*q)/(math.pi*q))**2, n))
-    x, xm = min(x_values)
-    return [float(o), float(m)], [x, float(xm)]
+    return [float(o), float(m)], list(map(float, min(x_values)))
 
 
 def mirror(alpha: float, dtype: type) -> list[float]:

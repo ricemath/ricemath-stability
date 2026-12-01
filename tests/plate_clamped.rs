@@ -52,14 +52,20 @@ fn properties<T: Float>() {
         assert!(k > simple);
         // Replacing the clamped root by pi/2 recovers the simply supported formula.
         let q = T::FRAC_PI_2 / (alpha / simple_m);
-        let z = T::FRAC_PI_2;
-        let v = T::TWO * (z * z + q * q) / (T::PI * q);
+        let v = T::TWO * (T::FRAC_PI_2 * T::FRAC_PI_2 + q * q) / (T::PI * q);
         assert!((v * v - simple).abs() <= T::from_f64(32.0) * T::EPSILON * simple);
         assert!(m >= T::ONE && m.floor().to_f64().to_bits() == m.to_f64().to_bits());
     }
     let [long, _] = plate_k_compression_clamped(T::from_f64(1000.0)).unwrap();
     let [square, _] = plate_k_compression_clamped(T::ONE).unwrap();
     assert!(long < square && long < T::from_f64(6.98));
+    assert!(matches!(
+        plate_k_compression_clamped(T::TWO / T::EPSILON),
+        Err(Error::NotConverged { .. })
+    ));
+    for alpha in [T::MIN_POSITIVE * T::EPSILON, T::MIN_POSITIVE, T::MAX] {
+        assert_eq!(plate_k_compression_clamped(alpha), Err(Error::NotFinite));
+    }
 }
 #[test]
 fn route_p_lower_bounds_and_long_plate_limit() {
@@ -72,18 +78,7 @@ fn route_p_lower_bounds_and_long_plate_limit() {
 }
 #[test]
 fn extreme_aspect_ratios_terminate() {
-    extremes::<f64>();
-    extremes::<f32>();
     // Exercise interval narrowing as well as the scan used for ordinary plates.
     let [k, m] = plate_k_compression_clamped(10_000.0_f64).unwrap();
     assert!((6.97..6.98).contains(&k) && m >= 10_000.0 / 0.7);
-}
-fn extremes<T: Float>() {
-    assert!(matches!(
-        plate_k_compression_clamped(T::TWO / T::EPSILON),
-        Err(Error::NotConverged { .. })
-    ));
-    for alpha in [T::MIN_POSITIVE * T::EPSILON, T::MIN_POSITIVE, T::MAX] {
-        assert_eq!(plate_k_compression_clamped(alpha), Err(Error::NotFinite));
-    }
 }
