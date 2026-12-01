@@ -1,0 +1,19 @@
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 12 specs (12 implemented), 26 items, all consistent
+
+== every public function has Usage, Examples, See also (and Errors) sections (standard-library check)
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-64153-440fe1afd7254abd98ff8dcd5186e73c/demand-4c95183e135e45c5b90860738b2c7604-20261201-141947/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.71s
+
+== lint standard v1
+check_lints: tools/check_fixtures.py: a noqa comment
+check_lints: tools/lint/ruff-baseline.toml: pairs differ from ruff: extra [], missing [('tools/check_fixtures.py', 'PGH004'), ('tools/check_fixtures.py', 'RUF100')]
