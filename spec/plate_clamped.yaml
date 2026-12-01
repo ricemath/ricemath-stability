@@ -1,0 +1,23 @@
+name: plate_clamped
+module: plate
+status: implemented
+row: PLATE-CLAMPED-UNLOADED-EDGES
+items: [plate_k_compression_clamped]
+signatures: "pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error>"
+summary: "Exact Levy solution for compressed plates with clamped unloaded edges"
+fixture: ../data/plate_clamped.tsv plate_k_compression_clamped
+formula: "Q=m*pi/(2*alpha); R=sqrt(z^2+2*Q^2); z*tan(z)+R*tanh(R)=0; k=(2*(z^2+Q^2)/(pi*Q))^2"
+range_note: "alpha finite > 0; symmetric root pi/2 < z < pi; integer candidates max(1,floor(alpha/0.7)) through floor(alpha/0.6)+1; tie chooses smaller m; unrepresentable consecutive integers give NotConverged; overflow gives NotFinite"
+citations:
+  - source: "Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells; task mathematics only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Scalar bisection at 60 digits; S full determinant, both parities, m=1..50 plus candidates"
+    test: tests/plate_clamped.rs
+  - route: X
+    test: tests/plate_clamped.rs
+  - route: P
+    test: tests/plate_clamped.rs
+types: [f32, f64]
