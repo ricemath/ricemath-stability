@@ -15,7 +15,7 @@ fn replay_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), Error> {
-    use ricemath_stability::{euler_load, k_braced};
+    use ricemath_stability::{Error, euler_load, k_braced};
     // Use N and mm throughout: modulus in N/mm², second moment in mm⁴.
     let e = 200_000.0_f64;
     let i = 1.0e6;
@@ -24,11 +24,11 @@ fn readme_quick_start_block_1() -> Result<(), Error> {
     let k = k_braced(1.0_f64, 1.0)?;
     let braced = euler_load(e, i, k * length)?;
     assert!(pinned > 0.0 && braced > pinned); // Both loads are in N.
-    Ok::<(), ricemath_stability::Error>(())
+    Ok::<(), Error>(())
 }
 
 #[test]
-fn readme_index_covers_root_functions() -> Result<(), Box<dyn std::error::Error>> {
+fn readme_index_covers_root_functions() -> Result<(), Box<dyn core::error::Error>> {
     // Given the crate root, when its function re-exports are read, then each has an index row.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
@@ -51,7 +51,7 @@ fn readme_index_covers_root_functions() -> Result<(), Box<dyn std::error::Error>
 }
 
 #[test]
-fn readme_sections_and_example_match() -> Result<(), Box<dyn std::error::Error>> {
+fn readme_sections_and_example_match() -> Result<(), Box<dyn core::error::Error>> {
     // Given the README, when read in order, then its sections and runnable block are present.
     let readme = include_str!("../README.md");
     let mut remainder = readme;
