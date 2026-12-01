@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
+
+Items of release 0.1, all for `f32` and `f64` and exported at the crate root:
+
+- `euler_load`, `euler_stress`, `euler_slenderness`.
+- `secant_max_stress`, `secant_yield_stress`.
+- `johnson_transition`, `johnson_stress`, `rankine_stress`.
+- `k_braced`, `k_sway`.
+- `torsional_load`, `flexural_torsional_symmetric`, `flexural_torsional_load`.
+- `ltb_moment`, `ltb_length`.
+- `plate_k_compression`, `plate_k_biaxial`, `plate_critical_stress`.
+- `amplification_uniform_load`, `amplification_point_load`, `amplification_end_moments`.
+- Validation report `docs/validation-report.json` (rows and largest route O error of each function, f64
+  and f32), compared by `tests/validation_report.rs`.
+
+History of the work (the stubs of the first step are now implemented):
 
 - Repository seeded (gate with lint standard v1, rules, licences, plan).
 - Shared API: the sealed `Float` trait (f32, f64, libm), `Error`, and a private bisection solver.
