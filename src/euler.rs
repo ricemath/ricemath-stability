@@ -14,8 +14,12 @@
 //! system. Operation order (the fixtures were measured with it): `q = pi / l_eff`,
 //! `p = q * q * e * i`; `q = pi / slenderness`, `sigma = q * q * e`;
 //! `lambda = pi * (sqrt(e) / sqrt(stress))` (no overflow of `e / stress`).
+//! For a pinned column on a Winkler foundation, `P(m) = q*q*e*i*m*m +
+//! k_f*l*l/(m*m*pi*pi)`, with `q = pi/l`; choose `m0 = max(1, floor((l/pi) *
+//! sqrt(sqrt(k_f) / sqrt(e*i))))` and `m1 = m0 + 1`, then compare `P(m1)` and
+//! `P(m0)` (ties keep `m0`).
 
-use crate::error::{Error, check_positive, finite};
+use crate::error::{Error, check_nonnegative, check_positive, finite};
 use crate::float::Float;
 
 /// The Euler critical load `pi^2 E I / L_eff^2` of an ideal elastic column.
@@ -57,6 +61,47 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
     check_positive("l_eff", l_eff)?;
     let q = T::PI / l_eff;
     finite(q * q * e * i)
+}
+
+/// Critical load and integer half-wave number of a pinned column on a Winkler foundation.
+///
+/// `k_f` is foundation force per length per deflection. The result is `[P_cr, m]`, with `m`
+/// represented as a float. For `k_f = 0`, this gives the Euler load and one half wave.
+///
+/// # Errors
+///
+/// `InvalidInput` names `e`, `i`, `l` or `k_f` when that input is outside its domain; `NotFinite`
+/// when the selected load overflows the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::euler::euler_load_foundation;
+/// let [p, m] = euler_load_foundation(200e9_f64, 8e-6, 4.0, 0.0).unwrap();
+/// assert!((p - 986_960.440_108_935_8).abs() < 1e-6);
+/// assert_eq!(m, 1.0);
+/// ```
+pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2], Error> {
+    check_positive("e", e)?;
+    check_positive("i", i)?;
+    check_positive("l", l)?;
+    check_nonnegative("k_f", k_f)?;
+    let q = T::PI / l;
+    let base = q * q * e * i;
+    if k_f == T::ZERO {
+        return Ok([finite(base)?, T::ONE]);
+    }
+    let root_ei = e.sqrt() * i.sqrt();
+    let m_star = (l / T::PI) * (k_f.sqrt() / root_ei).sqrt();
+    let m0 = m_star.floor().max(T::ONE);
+    let m1 = m0 + T::ONE;
+    let p0 = base * m0 * m0 + k_f * l * l / (m0 * m0 * T::PI * T::PI);
+    let p1 = base * m1 * m1 + k_f * l * l / (m1 * m1 * T::PI * T::PI);
+    if p1 < p0 {
+        Ok([finite(p1)?, m1])
+    } else {
+        Ok([finite(p0)?, m0])
+    }
 }
 
 /// The Euler critical stress `pi^2 E / lambda^2` for the slenderness `lambda = L_eff / r`.
@@ -132,7 +177,7 @@ pub fn euler_slenderness<T: Float>(e: T, stress: T) -> Result<T, Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::{euler_load, euler_slenderness, euler_stress};
+    use super::{euler_load, euler_load_foundation, euler_slenderness, euler_stress};
     use crate::error::Error;
 
     #[test]
@@ -169,5 +214,21 @@ mod tests {
         let p = euler_load(3.0_f64, 1.0, 10.0).unwrap();
         let s = euler_stress(3.0_f64, 20.0).unwrap();
         assert!((p - 4.0 * s).abs() < 1e-15);
+    }
+
+    #[test]
+    fn foundation_checks_and_zero_case() {
+        assert_eq!(
+            euler_load_foundation(3.0_f64, 1.0, 10.0, 0.0),
+            Ok([euler_load(3.0_f64, 1.0, 10.0).unwrap(), 1.0])
+        );
+        assert!(matches!(
+            euler_load_foundation(1.0_f64, 1.0, 1.0, -1.0),
+            Err(Error::InvalidInput { name: "k_f", .. })
+        ));
+        assert_eq!(
+            euler_load_foundation(1e30_f32, 1e30, 1.0, 0.0),
+            Err(Error::NotFinite)
+        );
     }
 }
