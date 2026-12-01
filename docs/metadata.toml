@@ -1,0 +1,27 @@
+description = "Rust structural stability calculations for column buckling loads and stresses, lateral-torsional beam buckling, simply supported plates and beam-column amplification. Euler, secant, Johnson, Rankine-Gordon and alignment-chart methods for f32 and f64, with no allocation and no_std support."
+topics = [
+  "rust", "structural-engineering", "structural-mechanics", "elastic-stability",
+  "buckling", "column-buckling", "euler-buckling", "secant-formula",
+  "johnson-parabola", "rankine-gordon", "alignment-chart", "effective-length",
+  "torsional-buckling", "flexural-torsional-buckling", "lateral-torsional-buckling",
+  "plate-buckling", "beam-column", "moment-amplification", "no-std", "libm",
+]
+search_phrases = [
+  "Rust column buckling load",
+  "Euler critical buckling stress",
+  "Euler column slenderness",
+  "secant formula eccentric column stress",
+  "average column stress at first yield",
+  "Johnson parabolic column formula Rust",
+  "Rankine Gordon column stress",
+  "Julian Lawrence alignment chart equations",
+  "braced sway frame effective length factor",
+  "torsional buckling load open section",
+  "flexural torsional buckling load Rust",
+  "lateral torsional buckling critical moment",
+  "beam span from critical buckling moment",
+  "simply supported plate buckling coefficient",
+  "biaxial plate critical buckling stress",
+  "beam column moment amplification pinned ends",
+  "no_std structural stability calculations",
+]
