@@ -148,6 +148,10 @@ fn guide_pages_match_runnable_examples() -> Result<(), Box<dyn core::error::Erro
         "secant-column-stress",
         "johnson-rankine-column-stress",
         "alignment-chart-effective-length",
+        "torsional-column-buckling",
+        "lateral-torsional-beam-buckling",
+        "simply-supported-plate-buckling",
+        "beam-column-moment-amplification",
     ] {
         let path = format!("docs/guide/{page}.md");
         assert!(include_str!("../README.md").contains(&path));
@@ -259,5 +263,100 @@ fn alignment_chart_effective_length_block_1() -> Result<(), Box<dyn core::error:
         std::io::stdout(),
         "K_braced = {braced}; K_sway = {sway}; braced P_cr = {load} N"
     )?;
+    Ok(())
+}
+
+#[test]
+fn torsional_column_buckling_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{flexural_torsional_symmetric, torsional_load};
+    use std::io::Write;
+    // N and mm: E, G in N/mm², J in mm⁴, Cw in mm⁶, lengths in mm.
+    let pz = torsional_load(200_000.0_f64, 77_000.0, 1.0e5, 1.0e10, 3000.0, 100.0)?;
+    // Loads in N; h = 1 - y0²/r0² is dimensionless.
+    let coupled = flexural_torsional_symmetric(1.0e6, pz, 0.8)?;
+    assert!(pz > 0.0 && coupled > 0.0 && coupled <= 1.0e6_f64.min(pz));
+    writeln!(std::io::stdout(), "P_z = {pz} N; coupled = {coupled} N")?;
+    Ok(())
+}
+
+#[test]
+fn lateral_torsional_beam_buckling_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{ltb_length, ltb_moment};
+    use std::io::Write;
+    // N and mm: E, G in N/mm², Iy and J in mm⁴, Cw in mm⁶, span in mm.
+    let (e, g, iy, j, cw) = (200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 5.0e9);
+    // k and kw are dimensionless end factors; 1 means free to rotate and warp.
+    let m = ltb_moment(e, g, iy, j, cw, 4000.0, 1.0, 1.0)?;
+    let span = ltb_length(e, g, iy, j, cw, m)?; // m in N·mm.
+    assert!(m > 0.0 && (span - 4000.0).abs() < 1e-6 * 4000.0);
+    writeln!(std::io::stdout(), "M_cr = {m} N·mm; span = {span} mm")?;
+    Ok(())
+}
+
+#[test]
+fn simply_supported_plate_buckling_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{plate_critical_stress, plate_k_compression};
+    use std::io::Write;
+    // alpha = a/b is dimensionless; a square plate has alpha = 1.
+    let [k, m] = plate_k_compression(1.0_f64)?;
+    // E in N/mm², nu dimensionless, thickness t and width b in mm; result in N/mm².
+    let stress = plate_critical_stress(k, 200_000.0, 0.3, 10.0, 500.0)?;
+    assert!((k - 4.0).abs() < 1e-9 && m >= 1.0 && stress > 0.0);
+    writeln!(
+        std::io::stdout(),
+        "k = {k}; half waves = {m}; stress = {stress} MPa"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn beam_column_moment_amplification_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_stability::{
+        amplification_end_moments, amplification_point_load, amplification_uniform_load, euler_load,
+    };
+    use std::io::Write;
+    // N and mm. P_e is the Euler load of the pinned column.
+    let pe = euler_load(200_000.0_f64, 1.0e6, 3000.0)?;
+    let axial = 100_000.0; // axial load P in N
+    let p = axial / pe; // load ratio P/P_e, dimensionless
+    let uniform = amplification_uniform_load(p)?;
+    let point = amplification_point_load(p)?;
+    let ends = amplification_end_moments(p, 0.0)?; // beta = M_A/M_B
+    assert!(uniform > 1.0 && point > 1.0 && ends >= 1.0 - 1e-12);
+    writeln!(
+        std::io::stdout(),
+        "uniform = {uniform}; point = {point}; ends = {ends}"
+    )?;
+    Ok(())
+}
+
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    // Given README.md and every guide page, when each relative link is read, then its file exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        files.push(entry?.path());
+    }
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let readme = std::fs::read_to_string(root.join("README.md"))?;
+    for file in files {
+        let text = std::fs::read_to_string(&file)?;
+        let dir = file.parent().ok_or("no parent")?;
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap_or("");
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let path = target.split('#').next().unwrap_or("");
+            assert!(dir.join(path).exists(), "{}: {target}", file.display());
+        }
+        if let Some(name) = file.file_name().and_then(|n| n.to_str()) {
+            if name != "index.md" && file.starts_with(root.join("docs/guide")) {
+                assert!(index.contains(&format!("]({name})")), "{name}");
+            }
+        }
+    }
+    assert!(readme.contains("docs/guide/index.md"));
     Ok(())
 }
