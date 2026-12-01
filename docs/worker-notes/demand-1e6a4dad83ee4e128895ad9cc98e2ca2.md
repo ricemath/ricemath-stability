@@ -1,3 +1,7 @@
 - Plan: add root re-exports and crate doc/doc test in src/lib.rs, write tests/validation_report.rs, generate docs/validation-report.json.
 - Why: release 0.1 needs the re-exports and a measured, compared validation report (task STAB-ROOT-RE-EXPORTS-AND-VALIDATION-REPORT).
 - Read AGENTS.md, lib.rs, tests/common and row test files; next: edit.
+- Wrote src/lib.rs re-exports, doc test and tests/validation_report.rs.
+- `STAB_WRITE_REPORT=1 cargo test ... --test validation_report` (with a PATH prefix) needed approval; not retried in another form (owner order on prompts).
+- Ran tools/gate.sh: fmt fixed; clippy, lint and tests before validation_report pass; validation_report fails only because docs/validation-report.json is missing. Doc tests and later gate steps did not run.
+- Stop: PARTIAL. Left: generate the JSON, run the changed-number check, get GATE GREEN. See NEEDS_OWNER.json.
