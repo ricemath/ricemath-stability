@@ -19,7 +19,7 @@ fn replay<T: Float>(text: &str) {
             counts[2] += 1;
             match result.unwrap_err() {
                 Error::InvalidInput { name, .. } => {
-                    assert_eq!(f[5], format!("InvalidInput:{name}"))
+                    assert_eq!(f[5], format!("InvalidInput:{name}"));
                 }
                 Error::NotFinite => assert_eq!(f[5], "NotFinite"),
                 Error::NotConverged { .. } => assert_eq!(f[5], "NotConverged"),
@@ -53,7 +53,7 @@ fn properties<T: Float>() {
         let [k, m] = plate_k_compression_clamped(alpha).unwrap();
         assert!(k >= T::from_f64(6.97));
         assert!(k > plate_k_compression(alpha).unwrap()[0]);
-        assert!(m >= T::ONE && m.floor().to_f64() == m.to_f64());
+        assert!(m >= T::ONE && m.floor().to_f64().to_bits() == m.to_f64().to_bits());
     }
     let [long, _] = plate_k_compression_clamped(T::from_f64(1000.0)).unwrap();
     let [square, _] = plate_k_compression_clamped(T::ONE).unwrap();

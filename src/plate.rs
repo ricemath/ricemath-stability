@@ -1,6 +1,6 @@
-//! Elastic buckling of a flat rectangular plate with all four edges simply supported: the
-//! buckling coefficient under compression in one direction and under compression with a
-//! stress ratio in the other direction, and the critical stress.
+//! Elastic buckling of flat rectangular plates: simply supported coefficients under
+//! uniaxial and biaxial compression, the critical stress, and the exact uniaxial
+//! coefficient with simply supported loaded edges and clamped unloaded edges.
 //!
 //! The plate has the length `a` (in the direction of the stress `sigma_x`), the width `b`
 //! and the thickness `t`; `alpha = a / b`. The critical stress is
