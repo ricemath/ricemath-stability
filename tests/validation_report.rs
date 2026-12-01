@@ -17,54 +17,167 @@ use ricemath_stability::{
     secant_max_stress, secant_yield_stress, torsional_load,
 };
 
-/// A result of one value as the result vector of a replay closure.
-fn one<T: Float>(r: Result<T, Error>) -> Result<Vec<T>, Error> {
-    r.map(|v| vec![v])
+fn replay_euler_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![euler_load(c.arg(0), c.arg(1), c.arg(2))?])
 }
 
-/// The column rows: Euler, secant, Johnson, Rankine and the effective length factors.
-fn column<T: Float>(function: &str, c: &Case) -> Result<Vec<T>, Error> {
-    let a = |i| c.arg::<T>(i);
-    match function {
-        "euler_load" => one(euler_load(a(0), a(1), a(2))),
-        "euler_stress" => one(euler_stress(a(0), a(1))),
-        "euler_slenderness" => one(euler_slenderness(a(0), a(1))),
-        "secant_max_stress" => one(secant_max_stress(a(0), a(1), a(2), a(3))),
-        "secant_yield_stress" => one(secant_yield_stress(a(0), a(1), a(2), a(3))),
-        "johnson_transition" => one(johnson_transition(a(0), a(1))),
-        "johnson_stress" => one(johnson_stress(a(0), a(1), a(2))),
-        "rankine_stress" => one(rankine_stress(a(0), a(1), a(2))),
-        "k_braced" => one(k_braced(a(0), a(1))),
-        "k_sway" => one(k_sway(a(0), a(1))),
-        _ => member(function, c),
-    }
+fn replay_euler_stress<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![euler_stress(c.arg(0), c.arg(1))?])
 }
 
-/// The torsional, lateral-torsional, plate and beam-column rows. An unknown name gives an
-/// error, so its replay fails.
-fn member<T: Float>(function: &str, c: &Case) -> Result<Vec<T>, Error> {
-    let a = |i| c.arg::<T>(i);
-    match function {
-        "torsional_load" => one(torsional_load(a(0), a(1), a(2), a(3), a(4), a(5))),
-        "flexural_torsional_symmetric" => one(flexural_torsional_symmetric(a(0), a(1), a(2))),
-        "flexural_torsional_load" => {
-            one(flexural_torsional_load(a(0), a(1), a(2), a(3), a(4), a(5)))
-        }
-        "ltb_moment" => one(ltb_moment(a(0), a(1), a(2), a(3), a(4), a(5), a(6), a(7))),
-        "ltb_length" => one(ltb_length(a(0), a(1), a(2), a(3), a(4), a(5))),
-        "plate_k_compression" => plate_k_compression(a(0)).map(|v| v.to_vec()),
-        "plate_k_biaxial" => plate_k_biaxial(a(0), a(1)).map(|v| v.to_vec()),
-        "plate_critical_stress" => one(plate_critical_stress(a(0), a(1), a(2), a(3), a(4))),
-        "amplification_uniform_load" => one(amplification_uniform_load(a(0))),
-        "amplification_point_load" => one(amplification_point_load(a(0))),
-        "amplification_end_moments" => one(amplification_end_moments(a(0), a(1))),
-        _ => Err(Error::NotConverged { steps: 0 }),
-    }
+fn replay_euler_slenderness<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![euler_slenderness(c.arg(0), c.arg(1))?])
+}
+
+fn replay_secant_max_stress<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![secant_max_stress(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+    )?])
+}
+
+fn replay_secant_yield_stress<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![secant_yield_stress(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+    )?])
+}
+
+fn replay_johnson_transition<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![johnson_transition(c.arg(0), c.arg(1))?])
+}
+
+fn replay_johnson_stress<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![johnson_stress(c.arg(0), c.arg(1), c.arg(2))?])
+}
+
+fn replay_rankine_stress<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![rankine_stress(c.arg(0), c.arg(1), c.arg(2))?])
+}
+
+fn replay_k_braced<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![k_braced(c.arg(0), c.arg(1))?])
+}
+
+fn replay_k_sway<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![k_sway(c.arg(0), c.arg(1))?])
+}
+
+fn replay_torsional_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![torsional_load(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+        c.arg(4),
+        c.arg(5),
+    )?])
+}
+
+fn replay_flexural_torsional_symmetric<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![flexural_torsional_symmetric(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+    )?])
+}
+
+fn replay_flexural_torsional_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![flexural_torsional_load(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+        c.arg(4),
+        c.arg(5),
+    )?])
+}
+
+fn replay_ltb_moment<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![ltb_moment(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+        c.arg(4),
+        c.arg(5),
+        c.arg(6),
+        c.arg(7),
+    )?])
+}
+
+fn replay_ltb_length<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![ltb_length(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+        c.arg(4),
+        c.arg(5),
+    )?])
+}
+
+fn replay_plate_k_compression<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(plate_k_compression(c.arg(0))?.to_vec())
+}
+
+fn replay_plate_k_biaxial<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(plate_k_biaxial(c.arg(0), c.arg(1))?.to_vec())
+}
+
+fn replay_plate_critical_stress<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![plate_critical_stress(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+        c.arg(4),
+    )?])
+}
+
+fn replay_amplification_uniform_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![amplification_uniform_load(c.arg(0))?])
+}
+
+fn replay_amplification_point_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![amplification_point_load(c.arg(0))?])
+}
+
+fn replay_amplification_end_moments<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+    Ok(vec![amplification_end_moments(c.arg(0), c.arg(1))?])
 }
 
 /// Replays one pair in one type and gives its line of the report.
 fn line<T: Float>(function: &str, method: &str, kind: &str) -> String {
-    let r = common::replay::<T, _>(function, method, |c| column(function, c));
+    let adapter: fn(&Case) -> Result<Vec<T>, Error> = match function {
+        "euler_load" => replay_euler_load,
+        "euler_stress" => replay_euler_stress,
+        "euler_slenderness" => replay_euler_slenderness,
+        "secant_max_stress" => replay_secant_max_stress,
+        "secant_yield_stress" => replay_secant_yield_stress,
+        "johnson_transition" => replay_johnson_transition,
+        "johnson_stress" => replay_johnson_stress,
+        "rankine_stress" => replay_rankine_stress,
+        "k_braced" => replay_k_braced,
+        "k_sway" => replay_k_sway,
+        "torsional_load" => replay_torsional_load,
+        "flexural_torsional_symmetric" => replay_flexural_torsional_symmetric,
+        "flexural_torsional_load" => replay_flexural_torsional_load,
+        "ltb_moment" => replay_ltb_moment,
+        "ltb_length" => replay_ltb_length,
+        "plate_k_compression" => replay_plate_k_compression,
+        "plate_k_biaxial" => replay_plate_k_biaxial,
+        "plate_critical_stress" => replay_plate_critical_stress,
+        "amplification_uniform_load" => replay_amplification_uniform_load,
+        "amplification_point_load" => replay_amplification_point_load,
+        "amplification_end_moments" => replay_amplification_end_moments,
+        _ => panic!("unknown report function: {function}"),
+    };
+    let r = common::replay::<T, _>(function, method, adapter);
     format!(
         "{{\"function\":\"{function}\",\"method\":\"{method}\",\"type\":\"{kind}\",\
          \"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}\n",
