@@ -1,8 +1,6 @@
 # Compute eccentric column stress with the secant formula
 
-Compute maximum compressive stress in MPa for an eccentrically loaded pinned column with the secant formula, or invert it to find average stress at first yield.
-Use `secant_max_stress` for the forward calculation and `secant_yield_stress` for the inverse.
-The model applies equal load eccentricity at both ends, with single curvature.
+Compute maximum compressive stress in MPa for an eccentrically loaded pinned column with the secant formula, or invert it to find average stress at first yield. Use `secant_max_stress` for the forward calculation and `secant_yield_stress` for the inverse. The model applies equal load eccentricity at both ends, with single curvature.
 
 ## Compute the average stress at first yield
 
@@ -39,10 +37,7 @@ All inputs must be finite. Stress units must agree; the example uses MPa.
 
 ## Handle errors
 
-Correct the argument named by `Error::InvalidInput { name, reason }`. A load at or above the Euler stress is invalid even with zero eccentricity.
-`Error::NotFinite` means the computed stress is not finite; check units and consider `f64` for `f32` overflow.
-The inverse can return `Error::NotConverged { steps }`. Report the inputs and failure rather than using a stress from a failed search.
-The example propagates errors. A match on the non-exhaustive `Error` enum needs a fallback arm.
+Correct the argument named by `Error::InvalidInput { name, reason }`. A load at or above the Euler stress is invalid even with zero eccentricity. `Error::NotFinite` means the computed stress is not finite; check units and consider `f64` for `f32` overflow. The inverse can return `Error::NotConverged { steps }`. Report the inputs and failure rather than using a stress from a failed search. The example propagates errors. A match on the non-exhaustive `Error` enum needs a fallback arm.
 
 ## Accuracy near the Euler stress
 
@@ -53,18 +48,12 @@ The [validation report](../validation-report.json) gives these worst errors in u
 | `secant_max_stress` | 4709 | 4991 |
 | `secant_yield_stress` | 0.9907 | 0.8097 |
 
-The [spec](../../spec/secant.yaml) tests forward load ratios through 0.9999 of Euler stress, slenderness from 10 to 400, and `ecc` from 0 to 2; inverse `ecc` starts at 1e-6.
-These are tested ranges, not API limits. Near the Euler pole, conditioning magnifies error, especially in `f32`.
-Report values are observed fixture errors, not decimal digits or a uniform guarantee; each fixture has its own bound.
+The [spec](../../spec/secant.yaml) tests forward load ratios through 0.9999 of Euler stress, slenderness from 10 to 400, and `ecc` from 0 to 2; inverse `ecc` starts at 1e-6. These are tested ranges, not API limits. Near the Euler pole, conditioning magnifies error, especially in `f32`. Report values are observed fixture errors, not decimal digits or a uniform guarantee; each fixture has its own bound.
 
 ## Pitfalls with eccentricity and units
 
-`ecc` is a ratio, not the eccentricity length. Use the same length unit for `e_load`, extreme-fibre distance `c` and radius `r`.
-Do not mix Pa and MPa. Zero load is allowed in the forward call; zero slenderness is not.
-First yield here is a stress condition, not a design strength.
+`ecc` is a ratio, not the eccentricity length. Use the same length unit for `e_load`, extreme-fibre distance `c` and radius `r`. Do not mix Pa and MPa. Zero load is allowed in the forward call; zero slenderness is not. First yield here is a stress condition, not a design strength.
 
 ## Related
 
-Use [`euler_stress`](euler-column-buckling.md) to check the elastic load limit.
-Compare yield-dependent relations with [Johnson and Rankine-Gordon](johnson-rankine-column-stress.md).
-[API and formulas](../../src/secant.rs) · [Function index](../../README.md#find-a-function).
+Use [`euler_stress`](euler-column-buckling.md) to check the elastic load limit. Compare yield-dependent relations with [Johnson and Rankine-Gordon](johnson-rankine-column-stress.md). [API and formulas](../../src/secant.rs) · [Function index](../../README.md#find-a-function).

@@ -1,7 +1,6 @@
 # Compute Johnson and Rankine-Gordon column stress
 
-Compute compressive column stress in MPa with the J. B. Johnson parabola or Rankine-Gordon reciprocal formula from yield stress, Young's modulus and slenderness.
-`johnson_stress` uses the parabola through its tangent transition to Euler, then the Euler curve; `rankine_stress` combines reciprocal yield and Euler stresses.
+Compute compressive column stress in MPa with the J. B. Johnson parabola or Rankine-Gordon reciprocal formula from yield stress, Young's modulus and slenderness. `johnson_stress` uses the parabola through its tangent transition to Euler, then the Euler curve; `rankine_stress` combines reciprocal yield and Euler stresses.
 
 ## Compute stress and the Johnson transition
 
@@ -39,9 +38,7 @@ The stress output uses the input stress unit. Transition slenderness is dimensio
 
 ## Handle errors
 
-Correct the argument named by `Error::InvalidInput { name, reason }`; NaN and infinity also fail.
-`Error::NotFinite` reports a nonfinite result or Johnson transition. Check units; use `f64` when `f32` cannot represent the calculation.
-The example propagates errors. Include a fallback arm when matching the non-exhaustive `Error` enum.
+Correct the argument named by `Error::InvalidInput { name, reason }`; NaN and infinity also fail. `Error::NotFinite` reports a nonfinite result or Johnson transition. Check units; use `f64` when `f32` cannot represent the calculation. The example propagates errors. Include a fallback arm when matching the non-exhaustive `Error` enum.
 
 ## Accuracy at and around the transition
 
@@ -53,18 +50,12 @@ The [validation report](../validation-report.json) gives these worst errors in u
 | `johnson_stress` | 1.438 | 1.033 |
 | `rankine_stress` | 0.8833 | 0.9279 |
 
-The [spec](../../spec/johnson.yaml) tests slenderness at, below and above the Johnson transition.
-These are observed fixture errors, not decimal digits or a uniform guarantee. Each fixture has its own bound.
+The [spec](../../spec/johnson.yaml) tests slenderness at, below and above the Johnson transition. These are observed fixture errors, not decimal digits or a uniform guarantee. Each fixture has its own bound.
 
 ## Pitfalls at zero slenderness and large values
 
-Both stress functions accept zero slenderness and return the yield stress; Euler stress requires positive slenderness.
-At the Johnson transition the stress is half the yield stress, and the parabola meets the Euler curve with equal slope.
-Johnson checks transition overflow even when the requested slenderness lies on the Euler branch; this can limit `f32`.
-Do not mix Pa and MPa or pass a length as slenderness. Neither relation includes design-code factors.
+Both stress functions accept zero slenderness and return the yield stress; Euler stress requires positive slenderness. At the Johnson transition the stress is half the yield stress, and the parabola meets the Euler curve with equal slope. Johnson checks transition overflow even when the requested slenderness lies on the Euler branch; this can limit `f32`. Do not mix Pa and MPa or pass a length as slenderness. Neither relation includes design-code factors.
 
 ## Related
 
-Use [Euler stress and its inverse](euler-column-buckling.md) for the purely elastic relation.
-Use [the secant formula](secant-column-stress.md) for an eccentric pinned column and its inverse at first yield.
-[API and formulas](../../src/johnson.rs) · [Function index](../../README.md#find-a-function).
+Use [Euler stress and its inverse](euler-column-buckling.md) for the purely elastic relation. Use [the secant formula](secant-column-stress.md) for an eccentric pinned column and its inverse at first yield. [API and formulas](../../src/johnson.rs) · [Function index](../../README.md#find-a-function).
