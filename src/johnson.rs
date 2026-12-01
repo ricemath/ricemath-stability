@@ -18,8 +18,17 @@
 //!
 //! A transition slenderness that is not finite in the type (for example above the largest
 //! `f32`) gives `NotFinite` before the Johnson branch is chosen.
+//!
+//! Ramberg-Osgood uses `strain = sigma / E + 0.002 (sigma / sigma_02)^n`.
+//! Operation order: `a = 0.002 * n`; tangent modulus is
+//! `E / (1 + a * (E / sigma_02) * pow(sigma / sigma_02, n - 1))`.
+//! At zero stress return `E` before forming ratios. For buckling, `q = pi / lambda`,
+//! `target = q * q`, `hi = min(target * E, sigma_02 * pow(target / a, 1 / n))`.
+//! Bisect `sigma / E + a * pow(sigma / sigma_02, n) - target` on `[0, hi]`.
+//! Powers use libm double precision, then round to `T`; other operations use `T`.
+//! Nonfinite tangent denominators, targets or upper bounds give `NotFinite`.
 
-use crate::error::{Error, check_nonnegative, check_positive, finite};
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The slenderness `lambda_t = pi sqrt(2 E / sy)` where the Johnson parabola meets the Euler
@@ -115,4 +124,81 @@ pub fn rankine_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result
     check_nonnegative("slenderness", slenderness)?;
     let q = slenderness / T::PI;
     finite(yield_stress / (T::ONE + yield_stress / e * q * q))
+}
+
+fn curve_inputs<T: Float>(e: T, sigma_02: T, n: T) -> Result<(), Error> {
+    check_positive("e", e)?;
+    check_positive("sigma_02", sigma_02)?;
+    check_finite("n", n)?;
+    if n <= T::ONE {
+        return Err(invalid("n", "must be finite and greater than 1"));
+    }
+    Ok(())
+}
+
+fn power<T: Float>(base: T, exponent: T) -> T {
+    T::from_f64(libm::pow(base.to_f64(), exponent.to_f64()))
+}
+
+/// Tangent modulus of the caller's Ramberg-Osgood curve.
+///
+/// `e` and `sigma_02` are finite and positive; `n` is finite and greater than one;
+/// `sigma` is finite and nonnegative. Units must be consistent.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` naming the first invalid argument, or `NotFinite`
+/// when the denominator is not representable in the input type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::johnson::tangent_modulus;
+/// assert_eq!(tangent_modulus(200_000.0_f64, 250.0, 5.0, 0.0).unwrap(), 200_000.0);
+/// ```
+pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T, Error> {
+    curve_inputs(e, sigma_02, n)?;
+    check_nonnegative("sigma", sigma)?;
+    if sigma == T::ZERO {
+        return Ok(e);
+    }
+    let a = T::from_f64(0.002) * n;
+    let denominator = finite(T::ONE + a * (e / sigma_02) * power(sigma / sigma_02, n - T::ONE))?;
+    finite(e / denominator)
+}
+
+/// Unique tangent modulus buckling stress `sigma = pi^2 E_t(sigma) / lambda^2`.
+///
+/// `e` and `sigma_02` are finite and positive; `n` is finite and greater than one;
+/// `slenderness` is finite and positive. The increasing root equation has one root.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` naming the first invalid argument, `NotFinite` for a
+/// nonfinite target or upper bound, and `NotConverged` if bisection fails.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::johnson::tangent_modulus_stress;
+/// let s = tangent_modulus_stress(200_000.0_f64, 250.0, 5.0, 100.0).unwrap();
+/// assert!(s > 0.0 && s < ricemath_stability::euler_stress(200_000.0, 100.0).unwrap());
+/// ```
+pub fn tangent_modulus_stress<T: Float>(
+    e: T,
+    sigma_02: T,
+    n: T,
+    slenderness: T,
+) -> Result<T, Error> {
+    curve_inputs(e, sigma_02, n)?;
+    check_positive("slenderness", slenderness)?;
+    let a = T::from_f64(0.002) * n;
+    let q = T::PI / slenderness;
+    let target = finite(q * q)?;
+    let hi = finite((target * e).min(sigma_02 * power(target / a, T::ONE / n)))?;
+    crate::solve::bisect(
+        |sigma| sigma / e + a * power(sigma / sigma_02, n) - target,
+        T::ZERO,
+        hi,
+    )
 }

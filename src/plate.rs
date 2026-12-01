@@ -1,6 +1,6 @@
-//! Elastic buckling of a flat rectangular plate with all four edges simply supported: the
-//! buckling coefficient under compression in one direction and under compression with a
-//! stress ratio in the other direction, and the critical stress.
+//! Elastic buckling of flat rectangular plates: simply supported coefficients under
+//! uniaxial and biaxial compression, the critical stress, and the exact uniaxial
+//! coefficient with simply supported loaded edges and clamped unloaded edges.
 //!
 //! The plate has the length `a` (in the direction of the stress `sigma_x`), the width `b`
 //! and the thickness `t`; `alpha = a / b`. The critical stress is
@@ -187,4 +187,62 @@ fn biaxial_k<T: Float>(m: T, alpha: T, phi: T) -> T {
 fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
     let (k, m) = if k1 < k0 { (k1, m1) } else { (k0, m0) };
     Ok([finite(k)?, finite(m)?])
+}
+
+/// The coefficient `[k, m]` for simply supported loaded edges and clamped unloaded edges.
+/// With `alpha = a/b` and `w = Y(y) sin(m pi x/a)`, `sigma_cr = k pi^2 D/(b^2 t)`.
+/// For `Q = m pi/(2 alpha)`, `R = sqrt(z^2+2 Q^2)`, the symmetric mode solves
+/// `z tan(z)+R tanh(R)=0` on `(pi/2, pi)`, using pole-free bisection of
+/// `-(z sin(z)/R+tanh(R) cos(z))`; then `k_m = (2 (z^2+Q^2)/(pi Q))^2`.
+/// Candidate modes bracket the single minimum near `alpha/m=0.66`; ties keep smaller `m`.
+/// libm evaluates tanh in double precision, rounded to `T`.
+/// # Errors
+/// `InvalidInput` for nonfinite or nonpositive `alpha`; `NotFinite` on overflow;
+/// `NotConverged` for unrepresentable consecutive modes or a root search failure.
+/// # Examples
+/// ```
+/// use ricemath_stability::plate::plate_k_compression_clamped;
+/// let [k, m] = plate_k_compression_clamped(1.0_f64).unwrap();
+/// assert!(k > 6.97 && m >= 1.0);
+/// ```
+pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> {
+    check_positive("alpha", alpha)?;
+    let mut lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
+    let mut hi = finite((alpha / T::from_f64(0.6)).floor() + T::ONE)?;
+    if hi >= T::TWO / T::EPSILON {
+        return Err(Error::NotConverged { steps: 0 });
+    }
+    while hi - lo > T::from_f64(256.0) {
+        let mid = lo + ((hi - lo) * T::HALF).floor();
+        if clamped_k(alpha, mid)? <= clamped_k(alpha, mid + T::ONE)? {
+            hi = mid;
+        } else {
+            lo = mid + T::ONE;
+        }
+    }
+    let mut best = [clamped_k(alpha, lo)?, lo];
+    let mut m = lo + T::ONE;
+    while m <= hi {
+        let [k, n] = best;
+        best = smaller(k, n, clamped_k(alpha, m)?, m)?;
+        m = m + T::ONE;
+    }
+    Ok(best)
+}
+fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
+    let q = finite(T::FRAC_PI_2 / (alpha / m))?;
+    let factor = T::TWO / T::PI;
+    let leading = factor * q;
+    finite(leading * leading)?;
+    let z = crate::solve::bisect(
+        |z: T| {
+            let r = z.hypot(T::TWO.sqrt() * q);
+            let hyperbolic = T::from_f64(libm::tanh(r.to_f64()));
+            -(z / r * z.sin() + hyperbolic * z.cos())
+        },
+        T::FRAC_PI_2,
+        T::PI,
+    )?;
+    let v = factor * (z * (z / q) + q);
+    finite(v * v)
 }
