@@ -124,7 +124,7 @@ fn search_metadata_respects_limits() -> Result<(), Box<dyn core::error::Error>> 
         let values: Vec<_> = value.split('"').skip(1).step_by(2).collect();
         assert!((minimum..=maximum).contains(&values.len()), "{key}");
         for value in values {
-            assert!(!value.is_empty());
+            assert_ne!(value, "");
             if key == "description" {
                 assert!(value.chars().count() <= 350);
             } else if key == "categories" {
