@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: johnson
 module: johnson
-status: planned
+status: implemented
 row: JOHNSON-RANKINE
 items: [johnson_transition, johnson_stress, rankine_stress]
 signatures: |
