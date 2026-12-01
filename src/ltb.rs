@@ -102,3 +102,52 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
     let d = gj.hypot(T::TWO * m * (cw / iy).sqrt());
     finite(T::PI / m * (e * iy).sqrt() * ((gj + d) * T::HALF).sqrt())
 }
+
+/// Elastic critical moment of a monosymmetric beam under uniform moment.
+///
+/// `beta_x` is positive when the larger flange is in compression. Inputs are checked in
+/// argument order: `e`, `g`, `iy`, `j` finite and positive; `cw` finite and nonnegative;
+/// `beta_x` finite; and `l` finite and positive. The operation order is `py = pi*pi*e*iy/(l*l)`,
+/// `a = beta_x/2`, `c = cw/iy + g*j/py`, then `py*(a + sqrt(a*a+c))` for nonnegative `a`;
+/// for negative `a`, use `py*c/(sqrt(a*a+c)-a)` to avoid cancellation.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with the argument name for invalid inputs and `NotFinite` if the
+/// result is not finite in the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::ltb::ltb_moment_monosymmetric;
+/// let m = ltb_moment_monosymmetric(2e5_f64, 8e4, 1e6, 1e4, 1e10, 0.0, 3000.0).unwrap();
+/// assert!(m > 0.0);
+/// ```
+pub fn ltb_moment_monosymmetric<T: Float>(
+    e: T,
+    g: T,
+    iy: T,
+    j: T,
+    cw: T,
+    beta_x: T,
+    l: T,
+) -> Result<T, Error> {
+    check_positive("e", e)?;
+    check_positive("g", g)?;
+    check_positive("iy", iy)?;
+    check_positive("j", j)?;
+    check_nonnegative("cw", cw)?;
+    crate::error::check_finite("beta_x", beta_x)?;
+    check_positive("l", l)?;
+    let q = T::PI / l;
+    let py = q * q * e * iy;
+    let a = beta_x * T::HALF;
+    let c = cw / iy + g * j / py;
+    let root = (a * a + c).sqrt();
+    let factor = if a >= T::ZERO {
+        a + root
+    } else {
+        c / (root - a)
+    };
+    finite(py * factor)
+}
