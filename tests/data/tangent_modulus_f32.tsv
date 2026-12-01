@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_tangent_modulus.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
 # float32; inputs rounded to type; O/S precision 60 decimal digits
-# O: mpmath bisection/direct; S: findroot of equilibrium/strain derivative; agreement 1e-45
+# O: mpmath bisection/direct; S: equilibrium findroot/strain derivative; agreement 1e-45
 # bound: |y-o| <= k eps scale; scale=|o| (1 for zero); eps of input type
 # k: smallest power of two >= max(16, 4 * mirror error/(eps scale))
 # X: scipy brentq/direct float64; |y-x| <= k eps scale + |x-o|

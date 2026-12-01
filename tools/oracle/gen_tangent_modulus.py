@@ -97,10 +97,12 @@ def write(dtype: type, date: str) -> None:
                 if name == names[0] else [200_000.0, 250.0, 5.0, float(np.finfo(dtype).tiny)])
         rows.append([name, "-", "overflow", ",".join(map(repr, args)),
                      "0", "NotFinite", "-", "-", "-", "-"])
-    header = [f"# generator: tools/oracle/gen_tangent_modulus.py 1.0; python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
+    header = [("# generator: tools/oracle/gen_tangent_modulus.py 1.0; "
+               f"python {platform.python_version()}; mpmath {mp.__version__}; "
+               f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
               f"# {dtype.__name__}; inputs rounded to type; O/S precision {fo.DPS} decimal digits",
-              "# O: mpmath bisection/direct; S: findroot of equilibrium/strain derivative; agreement 1e-45",
+              ("# O: mpmath bisection/direct; S: equilibrium findroot/strain derivative; "
+               "agreement 1e-45"),
               "# bound: |y-o| <= k eps scale; scale=|o| (1 for zero); eps of input type",
               "# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))",
               "# X: scipy brentq/direct float64; |y-x| <= k eps scale + |x-o|",
