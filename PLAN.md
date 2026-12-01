@@ -1,8 +1,7 @@
 # PLAN: ricemath-stability
 
-Status 2026-12-01: repository seeded (shared API, private bisection, Euler buckling and the secant
-formula complete, the oracle and fixtures of every planned item, stubs and specs, gate with lint standard
-v1). The rows below are drafted for the SkyBuild project of this repository; a row key is written here by
+Status 2026-12-01: all rows of release 0.1 are done; the owner publishes
+(`docs/release-checklist-0.1.md`). The rows below are drafted for the SkyBuild project of this repository; a row key is written here by
 its tail (the service adds the project prefix `STAB-`). Nothing is published. Plan source: the owner's
 `ricemathplan` directory (domains/struct-structural-architectural.md row STRUCT-4, risk "low-medium").
 
