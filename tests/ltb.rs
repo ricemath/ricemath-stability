@@ -79,10 +79,22 @@ fn effective_factors_scale_the_span() {
 #[test]
 fn invalid_inputs_name_the_argument() {
     let cases = [
-        (ltb_moment(2e5_f64, 8e4, 1e6, 0.0, 0.0, 3000.0, 1.0, 1.0), "j"),
-        (ltb_moment(2e5_f64, 8e4, 1e6, 1e4, -1.0, 3000.0, 1.0, 1.0), "cw"),
-        (ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 0.0, 3000.0, 1.0, 0.0), "kw"),
-        (ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 0.0, f64::NAN, 1.0, 1.0), "l"),
+        (
+            ltb_moment(2e5_f64, 8e4, 1e6, 0.0, 0.0, 3000.0, 1.0, 1.0),
+            "j",
+        ),
+        (
+            ltb_moment(2e5_f64, 8e4, 1e6, 1e4, -1.0, 3000.0, 1.0, 1.0),
+            "cw",
+        ),
+        (
+            ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 0.0, 3000.0, 1.0, 0.0),
+            "kw",
+        ),
+        (
+            ltb_moment(2e5_f64, 8e4, 1e6, 1e4, 0.0, f64::NAN, 1.0, 1.0),
+            "l",
+        ),
         (ltb_length(2e5_f64, 8e4, 1e6, 1e4, 0.0, 0.0), "m"),
         (ltb_length(2e5_f64, 8e4, -1.0, 1e4, 0.0, 1e6), "iy"),
     ];
