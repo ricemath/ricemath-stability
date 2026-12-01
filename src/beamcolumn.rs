@@ -1,12 +1,8 @@
 //! Moment amplification of an elastic pinned beam-column: the ratio of the largest moment
 //! with the axial load to the largest moment without it.
 //!
-//! Status: planned. Row `BEAM-COLUMN-AMPLIFICATION` writes this module and its test file
-//! `tests/beamcolumn.rs`, and sets `status: implemented` in `spec/beamcolumn.yaml`. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! The spec file holds the formulas, input rules, citations and validation routes.
+//! Public signatures:
 //!
 //! ```text
 //! pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
@@ -41,3 +37,102 @@
 //! check_nonnegative, finite}` for the input checks and the result check (`finite` gives
 //! `NotFinite` for a result that overflows the type), and `crate::solve::bisect` for a root
 //! search. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+
+use crate::error::{Error, check_finite, check_nonnegative, finite, invalid};
+use crate::float::Float;
+
+/// Exact uniform-load amplification `2 (sec(u) - 1) / u^2`, with
+/// `u = (pi / 2) sqrt(p)` and limit 1 at zero load.
+///
+/// `p = P / P_e` must be finite and in `[0, 1)`. The stable evaluation is
+/// `(sin(u/2) / (u/2))^2 / cos(u)`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with name `"p"` for a nonfinite or out-of-range load ratio,
+/// and `NotFinite` if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_uniform_load;
+/// assert_eq!(amplification_uniform_load(0.0_f64).unwrap(), 1.0);
+/// assert!(amplification_uniform_load(0.5_f64).unwrap() > 1.0);
+/// ```
+pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
+    check_p(p)?;
+    let u = T::FRAC_PI_2 * p.sqrt();
+    let h = u * T::HALF;
+    let s = if h > T::ZERO { h.sin() / h } else { T::ONE };
+    finite(s * s / u.cos())
+}
+
+/// Exact amplification `tan(u) / u` for a point load at mid-span, with
+/// `u = (pi / 2) sqrt(p)` and limit 1 at zero load.
+///
+/// `p = P / P_e` must be finite and in `[0, 1)`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with name `"p"` for a nonfinite or out-of-range load ratio,
+/// and `NotFinite` if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_point_load;
+/// assert_eq!(amplification_point_load(0.0_f64).unwrap(), 1.0);
+/// assert!(amplification_point_load(0.5_f64).unwrap() > 1.0);
+/// ```
+pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
+    check_p(p)?;
+    let u = T::FRAC_PI_2 * p.sqrt();
+    finite(if u > T::ZERO { u.tan() / u } else { T::ONE })
+}
+
+/// Exact amplification under end moments `M_A = beta M_B`, with `|M_B|` larger.
+///
+/// For `u = (pi / 2) sqrt(p)`, the result is
+/// `sqrt((1 - beta)^2 + 4 beta sin^2(u)) / (2 sin(u) cos(u))` when
+/// `beta > cos(2u)` (an interior maximum), and 1 otherwise.
+/// `p = P / P_e` must be finite in `[0, 1)`; `beta` must be finite in `[-1, 1]`.
+/// Inputs are checked in that order.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with name `"p"` or `"beta"` for the first nonfinite or
+/// out-of-range input, and `NotFinite` if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_end_moments;
+/// assert_eq!(amplification_end_moments(0.05_f64, -1.0).unwrap(), 1.0);
+/// assert!(amplification_end_moments(0.5_f64, 1.0).unwrap() > 1.0);
+/// ```
+pub fn amplification_end_moments<T: Float>(p: T, beta: T) -> Result<T, Error> {
+    check_p(p)?;
+    check_finite("beta", beta)?;
+    if beta < -T::ONE || beta > T::ONE {
+        return Err(invalid("beta", "must be in [-1, 1]"));
+    }
+    let u = T::FRAC_PI_2 * p.sqrt();
+    let value = if beta > (T::TWO * u).cos() {
+        let sn = u.sin();
+        let difference = T::ONE - beta;
+        (difference * difference + T::from_u32(4) * beta * (sn * sn)).sqrt()
+            / (T::TWO * sn * u.cos())
+    } else {
+        T::ONE
+    };
+    finite(value)
+}
+
+/// Checks the finite subcritical axial load ratio before any calculation.
+fn check_p<T: Float>(p: T) -> Result<(), Error> {
+    check_nonnegative("p", p)?;
+    if p >= T::ONE {
+        return Err(invalid("p", "must be less than 1"));
+    }
+    Ok(())
+}

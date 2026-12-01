@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: beamcolumn
 module: beamcolumn
-status: planned
+status: implemented
 row: BEAM-COLUMN-AMPLIFICATION
 items: [amplification_uniform_load, amplification_point_load, amplification_end_moments]
 signatures: |
