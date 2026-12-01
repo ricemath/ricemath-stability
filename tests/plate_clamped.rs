@@ -52,7 +52,13 @@ fn properties<T: Float>() {
         let alpha = T::from_f64(a);
         let [k, m] = plate_k_compression_clamped(alpha).unwrap();
         assert!(k >= T::from_f64(6.97));
-        assert!(k > plate_k_compression(alpha).unwrap()[0]);
+        let [simple, simple_m] = plate_k_compression(alpha).unwrap();
+        assert!(k > simple);
+        // Replacing the clamped root by pi/2 recovers the simply supported formula.
+        let q = T::FRAC_PI_2 / (alpha / simple_m);
+        let z = T::FRAC_PI_2;
+        let v = T::TWO * (z * z + q * q) / (T::PI * q);
+        assert!((v * v - simple).abs() <= T::from_f64(32.0) * T::EPSILON * simple);
         assert!(m >= T::ONE && m.floor().to_f64().to_bits() == m.to_f64().to_bits());
     }
     let [long, _] = plate_k_compression_clamped(T::from_f64(1000.0)).unwrap();

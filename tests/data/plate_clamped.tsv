@@ -49,3 +49,4 @@ plate_k_compression_clamped	-	error39	inf	0	InvalidInput:alpha	-	-	-	-
 plate_k_compression_clamped	-	error40	-inf	0	InvalidInput:alpha	-	-	-	-
 plate_k_compression_clamped	-	error41	2.2250738585072014e-308	0	NotFinite	-	-	-	-
 plate_k_compression_clamped	-	error42	1.7976931348623157e+308	0	NotFinite	-	-	-	-
+plate_k_compression_clamped	-	error43	9007199254740992.0	0	NotConverged	-	-	-	-
