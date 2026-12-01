@@ -58,7 +58,8 @@ def reference(alpha: float) -> tuple[list[float], list[float]]:
             assert lo < z < hi
             independent.append(((2*(z*z+q*q)/(mp.pi*q))**2, n))
     s, sm = min(independent)
-    assert abs(o-s) < mp.mpf("1e-44")*o and m == sm, (alpha, o, s, m, sm)
+    assert abs(o-s) < mp.mpf("1e-44")*o, (alpha, o, s)
+    assert m == sm, (alpha, m, sm)
     x_values = []
     for n in modes:
         q = n*math.pi/(2*alpha)
