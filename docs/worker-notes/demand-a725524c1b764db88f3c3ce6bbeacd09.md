@@ -1,33 +1,4 @@
-# Worker notes: demand-a725524c1b764db88f3c3ce6bbeacd09
-
-- 2026-12-01T08:21:45Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T08:22:45Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:23:45Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:24:45Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:25:46Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:26:46Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:27:46Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:28:46Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:29:46Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:30:46Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:31:46Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:32:46Z launcher: no commit for 60 s; 751 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:33:47Z launcher: no commit for 60 s; 811 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:34:47Z launcher: no commit for 60 s; 871 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:35:47Z launcher: no commit for 60 s; 931 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:36:47Z launcher: no commit for 60 s; 991 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:37:47Z launcher: no commit for 60 s; 1052 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:38:47Z launcher: no commit for 60 s; 1112 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:39:47Z launcher: no commit for 60 s; 1172 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:40:47Z launcher: no commit for 60 s; 1232 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:41:48Z launcher: no commit for 60 s; 1292 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:42:48Z launcher: no commit for 60 s; 1352 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:43:48Z launcher: no commit for 60 s; 1412 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:44:48Z launcher: no commit for 60 s; 1473 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:45:48Z launcher: no commit for 60 s; 1533 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:46:48Z launcher: no commit for 60 s; 1593 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:47:48Z launcher: no commit for 60 s; 1653 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:48:49Z launcher: no commit for 60 s; 1713 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:49:49Z launcher: no commit for 60 s; 1773 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:50:49Z launcher: no commit for 60 s; 1834 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
-- 2026-12-01T08:51:49Z launcher: no commit for 60 s; 1894 s elapsed. Files changed so far: docs/worker-notes/demand-a725524c1b764db88f3c3ce6bbeacd09.md.
+Implement the LTB moment and span inverse using the prescribed module mathematics.
+Read the repository plan, provenance, seed helpers, and replay conventions first.
+Add replay and mechanics tests and demonstrate that the missing API fails to compile.
+Limit implementation edits to the LTB module, test, and spec; run the declared gate.
