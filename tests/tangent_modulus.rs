@@ -6,10 +6,10 @@ use ricemath_stability::{Error, Float, euler_stress};
 
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 2];
-    for line in text.lines().filter(|l| !l.starts_with(#) && !l.starts_with("function")) {
-        let f: Vec<_> = line.split(t).collect();
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+        let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "{line}");
-        let args: Vec<T> = f[3].split(,).map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let args: Vec<T> = f[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
         let result = match f[0] {
             "tangent_modulus" => {
                 counts[0] += 1;
@@ -26,6 +26,7 @@ fn replay<T: Float>(text: &str) {
                 Error::InvalidInput { name, .. } => assert_eq!(f[5], format!("InvalidInput:{name}")),
                 Error::NotFinite => assert_eq!(f[5], "NotFinite"),
                 Error::NotConverged { .. } => assert_eq!(f[5], "NotConverged"),
+                error => panic!("unexpected error {error}"),
             }
             continue;
         }
