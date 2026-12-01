@@ -1,7 +1,5 @@
 """Generate clamped plate data with independent determinant and scalar routes."""
 
-from __future__ import annotations
-
 import argparse
 import importlib
 import math
@@ -71,11 +69,9 @@ def mirror(alpha: float, dtype: type) -> list[float]:
     values = []
     for n in range(max(1, int(np.floor(a/f(0.7)))), int(np.floor(a/f(0.6)))+2):
         m, q = f(n), f(math.pi/2)/(a/f(n))
-
         def equation(z: np.floating, q: np.floating = q) -> np.floating:
             r = np.hypot(z, np.sqrt(f(2))*q)
             return -(z/r*np.sin(z) + f(np.tanh(float(r)))*np.cos(z))
-
         z = mi.Mirror(dtype).bisect(equation, f(math.pi/2), pi)
         v = f(2)/pi*(z*(z/q)+q)
         values.append([float(v*v), float(m)])

@@ -222,18 +222,14 @@ pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> 
             lo = mid + T::ONE;
         }
     }
-    let mut best_k = clamped_k(alpha, lo)?;
-    let mut best_m = lo;
+    let mut best = [clamped_k(alpha, lo)?, lo];
     let mut m = lo + T::ONE;
     while m <= hi {
-        let k = clamped_k(alpha, m)?;
-        if k < best_k {
-            best_k = k;
-            best_m = m;
-        }
+        let [k, n] = best;
+        best = smaller(k, n, clamped_k(alpha, m)?, m)?;
         m = m + T::ONE;
     }
-    Ok([best_k, best_m])
+    Ok(best)
 }
 fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
     let q = finite(T::FRAC_PI_2 / (alpha / m))?;
