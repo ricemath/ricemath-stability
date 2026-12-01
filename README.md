@@ -29,7 +29,7 @@ Compute the critical load of a pinned column, then use a braced alignment-chart 
 compute the load for an effective length. This example returns `Result<(), ricemath_stability::Error>`:
 
 ```rust
-use ricemath_stability::{euler_load, k_braced};
+use ricemath_stability::{Error, euler_load, k_braced};
 // Use N and mm throughout: modulus in N/mm², second moment in mm⁴.
 let e = 200_000.0_f64;
 let i = 1.0e6;
@@ -38,7 +38,7 @@ let pinned = euler_load(e, i, length)?;
 let k = k_braced(1.0_f64, 1.0)?;
 let braced = euler_load(e, i, k * length)?;
 assert!(pinned > 0.0 && braced > pinned); // Both loads are in N.
-Ok::<(), ricemath_stability::Error>(())
+Ok::<(), Error>(())
 ```
 
 Use one consistent unit system. In the index below, F means force and L means length:
