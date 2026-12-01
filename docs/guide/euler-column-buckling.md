@@ -1,7 +1,6 @@
 # Compute Euler column buckling load, stress and slenderness
 
-Compute Euler critical column load in N, critical stress in MPa, or dimensionless slenderness with `euler_load`, `euler_stress` and `euler_slenderness` using N and mm.
-The model is a straight, prismatic, linear elastic column under axial load. Supply the effective length `L_eff = K L`.
+Compute Euler critical column load in N, critical stress in MPa, or dimensionless slenderness with `euler_load`, `euler_stress` and `euler_slenderness` using N and mm. The model is a straight, prismatic, linear elastic column under axial load. Supply the effective length `L_eff = K L`.
 
 ## Compute the load and invert the stress
 
@@ -37,9 +36,7 @@ All inputs must be finite. Use one consistent unit system; the table uses N and 
 
 ## Handle errors
 
-Correct the named argument on `Error::InvalidInput { name, reason }`; NaN and infinity also fail.
-`Error::NotFinite` means the result overflows the selected type. Check units and use `f64` if `f32` is too small.
-The example propagates errors. If matching `Error`, include a fallback arm because the enum is non-exhaustive.
+Correct the named argument on `Error::InvalidInput { name, reason }`; NaN and infinity also fail. `Error::NotFinite` means the result overflows the selected type. Check units and use `f64` if `f32` is too small. The example propagates errors. If matching `Error`, include a fallback arm because the enum is non-exhaustive.
 
 ## Accuracy for Euler functions
 
@@ -51,17 +48,12 @@ The [validation report](../validation-report.json) gives these worst errors in u
 | `euler_stress` | 0.8703 | 0.9075 |
 | `euler_slenderness` | 0.8583 | 0.6306 |
 
-These are observed fixture errors, not decimal digits or a uniform guarantee. Each fixture has its own bound.
-See the [Euler spec](../../spec/euler.yaml) and [validation routes](../../PLAN.md#sources-and-validation-routes).
+These are observed fixture errors, not decimal digits or a uniform guarantee. Each fixture has its own bound. See the [Euler spec](../../spec/euler.yaml) and [validation routes](../../PLAN.md#sources-and-validation-routes).
 
 ## Pitfalls when choosing inputs
 
-Do not pass member length when `K` differs from unity, or a length in place of slenderness.
-Do not mix Pa with MPa, or m⁴ with mm⁴. Zero slenderness and zero inverse target stress are invalid.
-`f32` overflow is tested. These mechanics results are not design strengths.
+Do not pass member length when `K` differs from unity, or a length in place of slenderness. Do not mix Pa with MPa, or m⁴ with mm⁴. Zero slenderness and zero inverse target stress are invalid. `f32` overflow is tested. These mechanics results are not design strengths.
 
 ## Related
 
-Use [alignment factors](alignment-chart-effective-length.md) to obtain `K`, then call `euler_load` with `K L`.
-For eccentric load, use [the secant formula](secant-column-stress.md); for yield-dependent relations, use [Johnson and Rankine-Gordon](johnson-rankine-column-stress.md).
-[API and formulas](../../src/euler.rs) · [Function index](../../README.md#find-a-function).
+Use [alignment factors](alignment-chart-effective-length.md) to obtain `K`, then call `euler_load` with `K L`. For eccentric load, use [the secant formula](secant-column-stress.md); for yield-dependent relations, use [Johnson and Rankine-Gordon](johnson-rankine-column-stress.md). [API and formulas](../../src/euler.rs) · [Function index](../../README.md#find-a-function).
