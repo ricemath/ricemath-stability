@@ -21,9 +21,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "plate_k_compression_clamped"
 
 
-def determinant(z: object, q: object) -> object:
+def determinant(z_value: object, q_value: object) -> object:
     """Both parities at y=+-b/2; columns scaled by cosh(R), derivative rows by R."""
-    z, q = mp.mpf(z), mp.mpf(q)
+    z, q = mp.mpf(z_value), mp.mpf(q_value)
     r = mp.sqrt(z*z + 2*q*q)
     t, c, s, v = mp.tanh(r), mp.cos(z), mp.sin(z), z/r
     return mp.det(mp.matrix([[1, -t, c, -s], [-t, 1, v*s, v*c],
@@ -45,8 +45,7 @@ def reference(alpha: float) -> tuple[list[float], list[float]]:
     independent = []
     for n in sorted(set(range(1, 51)) | set(modes)):
         q = n*mp.pi/(2*a)
-        for parity in (0, 1):
-            lo, hi = (mp.pi/2, mp.pi) if parity == 0 else (mp.pi, 3*mp.pi/2)
+        for lo, hi in ((mp.pi/2, mp.pi), (mp.pi, 3*mp.pi/2)):
             z = mp.findroot(lambda z, q=q: determinant(z, q), (lo, hi),
                             solver="anderson", tol=mp.mpf("1e-50"), maxsteps=100)
             assert lo < z < hi
@@ -68,12 +67,10 @@ def reference(alpha: float) -> tuple[list[float], list[float]]:
 
 def mirror(alpha: float, dtype: type) -> list[float]:
     """Numpy float mirror, including the pole-free bisection and operation order."""
-    f = dtype
-    a, pi = f(alpha), f(math.pi)
+    f, a, pi = dtype, dtype(alpha), dtype(math.pi)
     values = []
     for n in range(max(1, int(np.floor(a/f(0.7)))), int(np.floor(a/f(0.6)))+2):
-        m = f(n)
-        q = f(math.pi/2)/(a/m)
+        m, q = f(n), f(math.pi/2)/(a/f(n))
 
         def equation(z: np.floating, q: np.floating = q) -> np.floating:
             r = np.hypot(z, np.sqrt(f(2))*q)
@@ -88,8 +85,7 @@ def mirror(alpha: float, dtype: type) -> list[float]:
 def write(dtype: type, date: str) -> None:
     """Generate both result indices and input, overflow and precision error rows."""
     rows = []
-    alphas = [0.2, 0.3, 0.4, 0.6, 0.66, 0.8, 1, 1.2, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 1000]
-    for alpha in alphas:
+    for alpha in (0.2, 0.3, 0.4, 0.6, 0.66, 0.8, 1, 1.2, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 1000):
         a = float(dtype(alpha))
         oracle, cross = reference(a)
         measured = mirror(a, dtype)

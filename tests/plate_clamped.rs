@@ -1,9 +1,7 @@
 //! Clamped unloaded edges: generated O/S/X rows and route P mechanics checks.
 mod common;
-
 use ricemath_stability::plate::{plate_k_compression, plate_k_compression_clamped};
 use ricemath_stability::{Error, Float};
-
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
     for line in text
@@ -40,13 +38,11 @@ fn replay<T: Float>(text: &str) {
     }
     assert!(counts.iter().all(|n| *n >= 7));
 }
-
 #[test]
 fn generated_rows_f64_and_f32() {
     replay::<f64>(include_str!("data/plate_clamped.tsv"));
     replay::<f32>(include_str!("data/plate_clamped_f32.tsv"));
 }
-
 fn properties<T: Float>() {
     for a in [0.2, 0.4, 0.66, 1.0, 1.5, 2.0, 5.0, 10.0, 20.0, 1000.0] {
         let alpha = T::from_f64(a);
@@ -65,20 +61,15 @@ fn properties<T: Float>() {
     let [square, _] = plate_k_compression_clamped(T::ONE).unwrap();
     assert!(long < square && long < T::from_f64(6.98));
 }
-
 #[test]
 fn route_p_lower_bounds_and_long_plate_limit() {
     properties::<f64>();
     properties::<f32>();
-    assert!(
-        common::replay::<f64, _>("plate_k_compression", "-", |c| {
-            Ok(plate_k_compression(c.arg(0))?.to_vec())
-        })
-        .rows
-            > 0
-    );
+    let report = common::replay::<f64, _>("plate_k_compression", "-", |c| {
+        Ok(plate_k_compression(c.arg(0))?.to_vec())
+    });
+    assert!(report.rows > 0);
 }
-
 #[test]
 fn extreme_aspect_ratios_terminate() {
     extremes::<f64>();
@@ -87,7 +78,6 @@ fn extreme_aspect_ratios_terminate() {
     let [k, m] = plate_k_compression_clamped(10_000.0_f64).unwrap();
     assert!((6.97..6.98).contains(&k) && m >= 10_000.0 / 0.7);
 }
-
 fn extremes<T: Float>() {
     assert!(matches!(
         plate_k_compression_clamped(T::TWO / T::EPSILON),

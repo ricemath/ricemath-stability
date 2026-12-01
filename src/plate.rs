@@ -190,7 +190,6 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 }
 
 /// The coefficient `[k, m]` for simply supported loaded edges and clamped unloaded edges.
-///
 /// With `alpha = a/b` and `w = Y(y) sin(m pi x/a)`, `sigma_cr = k pi^2 D/(b^2 t)`.
 /// For `Q = m pi/(2 alpha)`, `R = sqrt(z^2+2 Q^2)`, the symmetric mode solves
 /// `z tan(z)+R tanh(R)=0` on `(pi/2, pi)`, using pole-free bisection of
@@ -198,15 +197,11 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 /// Candidates span `max(1,floor(alpha/0.7))` through `floor(alpha/0.6)+1`;
 /// wide intervals narrow around the single minimum near `alpha/m=0.66`.
 /// Ties keep smaller `m`; libm evaluates tanh in double precision, rounded to `T`.
-///
 /// # Errors
-///
 /// `InvalidInput` for nonfinite or nonpositive `alpha`; `NotFinite` on overflow;
 /// `NotConverged` if consecutive candidate integers cannot be represented or
 /// the root cannot be bracketed or converged.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_stability::plate::plate_k_compression_clamped;
 /// let [k, m] = plate_k_compression_clamped(1.0_f64).unwrap();
@@ -240,7 +235,6 @@ pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> 
     }
     Ok([best_k, best_m])
 }
-
 fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
     let q = finite(T::FRAC_PI_2 / (alpha / m))?;
     let factor = T::TWO / T::PI;
