@@ -1,18 +1,6 @@
 //! Effective length factors `K` of a column in a frame from the alignment chart equations:
 //! the braced frame (no sway) and the sway frame.
 //!
-//! Status: planned. Row `ALIGNMENT-CHART-K` writes this module and its test file
-//! `tests/alignment.rs`, and sets `status: implemented` in `spec/alignment.yaml`. Nothing else
-//! is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error>
-//! pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error>
-//! ```
-//!
 //! `ga` and `gb` are the end restraint ratios `G = sum(E I / L) of the columns / sum(E I / L)
 //! of the beams` at the two ends. With `x = pi / K` the equations of the chart are
 //!
@@ -39,10 +27,103 @@
 //! gives a small or a large finite value (the fixtures hold `1e-6` and `1e6`). The results
 //! are the elastic values of the stated model; the crate adds no recommended value of a design
 //! code.
-//!
-//! Fixture rows: `args` = `ga,gb`, `index` 0.
-//!
-//! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
-//! check_nonnegative, finite}` for the input checks and the result check (`finite` gives
-//! `NotFinite` for a result that overflows the type), and `crate::solve::bisect` for a root
-//! search. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+
+use crate::error::{Error, check_positive, finite};
+use crate::float::Float;
+use crate::solve::bisect;
+
+/// The effective length factor `K` of a braced (no-sway) frame column, in `(1/2, 1)`.
+///
+/// With `x = pi / K` the alignment chart equation is
+///
+/// ```text
+/// (ga gb / 4) x^2 + ((ga + gb) / 2) (1 - x / tan x) + 2 tan(x / 2) / x - 1 = 0
+/// ```
+///
+/// `ga` and `gb` are the end restraint ratios `G = sum(E I / L)` of the columns over
+/// `sum(E I / L)` of the beams at the two ends. Both must be finite and greater than 0.
+/// A fixed end and a pinned end are limits: pass a small or a large finite value. The
+/// result is the elastic value of this model.
+///
+/// The root search uses the pole-free form `f(x) = -(a x^2 (x sin x) + b (x sin x - x^2 cos x)
+/// + 2 (1 - cos x) - x sin x)` on `[pi, 2 pi]`, with `a = ga gb / 4` and `b = (ga + gb) / 2`,
+/// then `K = pi / x`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"ga"` when `ga` is not finite and greater than 0, then `"gb"` for `gb`
+/// in the same way. `NotConverged` when the root search has no bracket. `NotFinite` when
+/// `K` overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::alignment::k_braced;
+/// let k = k_braced(1.0_f64, 1.0).unwrap();
+/// assert!(k > 0.5 && k < 1.0);
+/// ```
+pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
+    check_positive("ga", ga)?;
+    check_positive("gb", gb)?;
+    let a = ga * gb * T::from_f64(0.25);
+    let b = (ga + gb) * T::HALF;
+    let x = bisect(
+        |x: T| {
+            let s = x.sin();
+            let c = x.cos();
+            let xs = x * s;
+            -(a * x * x * xs + b * (xs - x * x * c) + T::TWO * (T::ONE - c) - xs)
+        },
+        T::PI,
+        T::TWO * T::PI,
+    )?;
+    finite(T::PI / x)
+}
+
+/// The effective length factor `K` of a sway frame column, greater than 1.
+///
+/// With `x = pi / K` the alignment chart equation is
+///
+/// ```text
+/// (ga gb x^2 - 36) / (6 (ga + gb)) - x / tan x = 0
+/// ```
+///
+/// `ga` and `gb` are the end restraint ratios `G = sum(E I / L)` of the columns over
+/// `sum(E I / L)` of the beams at the two ends. Both must be finite and greater than 0.
+/// A fixed end and a pinned end are limits: pass a small or a large finite value. The
+/// result is the elastic value of this model.
+///
+/// The root search uses the pole-free form `f(x) = (ga gb x^2 - 36) sinc(x) - 6 (ga + gb)
+/// cos x` on `[0, pi]`, with `sinc(x) = sin x / x` for `x > 0` and `1` at `0`, then
+/// `K = pi / x`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"ga"` when `ga` is not finite and greater than 0, then `"gb"` for `gb`
+/// in the same way. `NotConverged` when the root search has no bracket. `NotFinite` when
+/// `K` overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stability::alignment::k_sway;
+/// let k = k_sway(1.0_f64, 1.0).unwrap();
+/// assert!(k > 1.0);
+/// ```
+pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
+    check_positive("ga", ga)?;
+    check_positive("gb", gb)?;
+    let sum = ga + gb;
+    let prod = ga * gb;
+    let six = T::from_u32(6);
+    let thirty_six = T::from_u32(36);
+    let x = bisect(
+        |x: T| {
+            let sc = if x > T::ZERO { x.sin() / x } else { T::ONE };
+            (prod * x * x - thirty_six) * sc - six * sum * x.cos()
+        },
+        T::ZERO,
+        T::PI,
+    )?;
+    finite(T::PI / x)
+}

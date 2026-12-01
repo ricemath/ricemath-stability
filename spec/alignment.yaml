@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: alignment
 module: alignment
-status: planned
+status: implemented
 row: ALIGNMENT-CHART-K
 items: [k_braced, k_sway]
 signatures: |
