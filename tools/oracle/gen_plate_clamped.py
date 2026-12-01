@@ -81,7 +81,7 @@ def mirror(alpha: float, dtype: type) -> list[float]:
         q = f(math.pi/2)/(a/m)
 
         def equation(z: np.floating, q: np.floating = q) -> np.floating:
-            r = np.hypot(z, f(2).astype(dtype)**f(0.5)*q)
+            r = np.hypot(z, np.sqrt(f(2))*q)
             return -(z/r*np.sin(z) + f(np.tanh(float(r)))*np.cos(z))
 
         z = mi.Mirror(dtype).bisect(equation, f(math.pi/2), pi)

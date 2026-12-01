@@ -188,3 +188,78 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
     let (k, m) = if k1 < k0 { (k1, m1) } else { (k0, m0) };
     Ok([finite(k)?, finite(m)?])
 }
+
+/// The coefficient `[k, m]` for simply supported loaded edges and clamped unloaded edges.
+///
+/// With `alpha = a / b`, `w = Y(y) sin(m pi x / a)` and plate rigidity `D`,
+/// `sigma_cr = k pi^2 D / (b^2 t)`. The symmetric mode satisfies
+/// `z tan(z) + R tanh(R) = 0`, where `Q = m pi / (2 alpha)` and
+/// `R = sqrt(z^2 + 2 Q^2)`. Bisection uses the equivalent pole-free equation
+/// `-(z sin(z) / R + tanh(R) cos(z)) = 0` on `[pi/2, pi]`.
+/// Then `k_m = (2 (z^2 + Q^2) / (pi Q))^2`.
+///
+/// The candidates run from `max(1, floor(alpha/0.7))` to
+/// `floor(alpha/0.6)+1`, containing the minimum near `alpha/m = 0.66`.
+/// Wide intervals are narrowed using the single minimum of this curve.
+/// The smaller half-wave number wins a tie. Hyperbolic tangent uses libm in
+/// double precision, rounded to `T`.
+///
+/// # Errors
+///
+/// `InvalidInput` for nonfinite or nonpositive `alpha`; `NotFinite` on overflow;
+/// `NotConverged` if consecutive candidate integers cannot be represented or
+/// the root cannot be bracketed or converged.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::plate::plate_k_compression_clamped;
+/// let [k, m] = plate_k_compression_clamped(1.0_f64).unwrap();
+/// assert!(k > 6.97 && m >= 1.0);
+/// ```
+pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> {
+    check_positive("alpha", alpha)?;
+    let mut lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
+    let mut hi = finite((alpha / T::from_f64(0.6)).floor() + T::ONE)?;
+    if hi + T::ONE <= hi {
+        return Err(Error::NotConverged { steps: 0 });
+    }
+    while hi - lo > T::from_f64(256.0) {
+        let mid = lo + ((hi - lo) * T::HALF).floor();
+        if clamped_k(alpha, mid)? <= clamped_k(alpha, mid + T::ONE)? {
+            hi = mid;
+        } else {
+            lo = mid + T::ONE;
+        }
+    }
+    let mut best_k = clamped_k(alpha, lo)?;
+    let mut best_m = lo;
+    let mut m = lo + T::ONE;
+    while m <= hi {
+        let k = clamped_k(alpha, m)?;
+        if k < best_k {
+            best_k = k;
+            best_m = m;
+        }
+        m = m + T::ONE;
+    }
+    Ok([best_k, best_m])
+}
+
+fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
+    let q = finite(T::FRAC_PI_2 / (alpha / m))?;
+    let factor = T::TWO / T::PI;
+    let leading = factor * q;
+    finite(leading * leading)?;
+    let z = crate::solve::bisect(
+        |z: T| {
+            let r = z.hypot(T::TWO.sqrt() * q);
+            let hyperbolic = T::from_f64(libm::tanh(r.to_f64()));
+            -(z / r * z.sin() + hyperbolic * z.cos())
+        },
+        T::FRAC_PI_2,
+        T::PI,
+    )?;
+    let v = factor * (z * (z / q) + q);
+    finite(v * v)
+}
