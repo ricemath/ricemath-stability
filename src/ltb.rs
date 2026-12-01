@@ -124,7 +124,13 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 /// assert!(m > 0.0);
 /// ```
 pub fn ltb_moment_monosymmetric<T: Float>(
-    e: T, g: T, iy: T, j: T, cw: T, beta_x: T, l: T,
+    e: T,
+    g: T,
+    iy: T,
+    j: T,
+    cw: T,
+    beta_x: T,
+    l: T,
 ) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -138,6 +144,10 @@ pub fn ltb_moment_monosymmetric<T: Float>(
     let a = beta_x * T::HALF;
     let c = cw / iy + g * j / py;
     let root = (a * a + c).sqrt();
-    let factor = if a >= T::ZERO { a + root } else { c / (root - a) };
+    let factor = if a >= T::ZERO {
+        a + root
+    } else {
+        c / (root - a)
+    };
     finite(py * factor)
 }
