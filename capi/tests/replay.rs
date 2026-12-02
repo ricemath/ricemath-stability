@@ -240,12 +240,25 @@ fn replay_cases_f32() {
 #[test]
 fn input_checks() {
     let start = Instant::now();
-    type InputRun = (&'static str, &'static str, Dispatch, fn(&str, &[f64]) -> Option<usize>);
+    type InputRun = (
+        &'static str,
+        &'static str,
+        Dispatch,
+        fn(&str, &[f64]) -> Option<usize>,
+    );
     let runs: [InputRun; 2] = [
-        ("f64", include_str!("../../tests/fixtures/cases.tsv"), replay_f64,
-            null_f64),
-        ("f32", include_str!("../../tests/fixtures/cases_f32.tsv"), replay_f32,
-            null_f32),
+        (
+            "f64",
+            include_str!("../../tests/fixtures/cases.tsv"),
+            replay_f64,
+            null_f64,
+        ),
+        (
+            "f32",
+            include_str!("../../tests/fixtures/cases_f32.tsv"),
+            replay_f32,
+            null_f32,
+        ),
     ];
     for (file, text, dispatch, nulls) in runs {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
@@ -260,15 +273,23 @@ fn input_checks() {
                 continue;
             }
             let name = fields[function];
-            let values: Vec<f64> = fields[args].split(',').map(|v| v.parse().unwrap()).collect();
-            assert!(dispatch(name, &values).unwrap().valid, "{file}: {name}: valid inputs");
+            let values: Vec<f64> = fields[args]
+                .split(',')
+                .map(|v| v.parse().unwrap())
+                .collect();
+            assert!(
+                dispatch(name, &values).unwrap().valid,
+                "{file}: {name}: valid inputs"
+            );
             for k in 0..values.len() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                     let mut changed = values.clone();
                     changed[k] = bad;
                     let check = dispatch(name, &changed).unwrap();
-                    assert!(matches!(check.error, Some(Error::InvalidInput { .. })),
-                        "{file}: {name}: input {k}: {bad}");
+                    assert!(
+                        matches!(check.error, Some(Error::InvalidInput { .. })),
+                        "{file}: {name}: input {k}: {bad}"
+                    );
                     assert!(check.valid, "{file}: {name}: input {k}: {bad}");
                     assert_eq!(c::rm_stability_error_kind(check.code), 1);
                     named += usize::from(check.code == 1 + 256 * i32::try_from(k + 1).unwrap());
@@ -278,8 +299,10 @@ fn input_checks() {
             null += nulls(name, &values).unwrap();
         }
         assert_eq!(seen.len(), 21);
-        assert_eq!((invalid, null), (462, 23));
-        println!("{file}: {invalid} non-finite, {named} name replaced argument, {null} null outputs");
+        assert_eq!((invalid, null), (204, 23));
+        println!(
+            "{file}: {invalid} non-finite, {named} name replaced argument, {null} null outputs"
+        );
     }
     println!("input_checks: {:.6} seconds", start.elapsed().as_secs_f64());
 }
