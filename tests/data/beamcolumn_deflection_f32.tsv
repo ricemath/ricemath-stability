@@ -1,0 +1,31 @@
+# generator: tools/oracle/gen_beamcolumn_deflection.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; float32; inputs rounded to type; O/S precision 60 decimal digits
+# O: closed forms; S: expm displacement and linear solve, agreement 1e-30; X: numpy float64; bound: |y-o| <= k eps scale; scale=|o|; k=smallest power of two >= max(16,4*mirror_error/(eps*scale)); |y-x| <= k eps scale + |x-o|
+function	method	case	args	index	error	o	scale	k	x
+deflection_amplification_uniform_load	-	p0	0.0	0	-	1.0	1.0	16	1.0
+deflection_amplification_uniform_load	-	p0.406	0.4059999883174896	0	-	1.6859476211629372	1.6859476211629372	16	1.6859476211629367
+deflection_amplification_uniform_load	-	p0.999	0.9990000128746033	0	-	1003.865555075288	1003.865555075288	2048	1003.8655550751857
+deflection_amplification_uniform_load	-	invalid	-0.0010000000474974513	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_uniform_load	-	invalid	1.0	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_uniform_load	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_uniform_load	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_point_load	-	p0	0.0	0	-	1.0	1.0	16	1.0
+deflection_amplification_point_load	-	p0.406	0.4059999883174896	0	-	1.6742197183681944	1.6742197183681944	16	1.6742197183681946
+deflection_amplification_point_load	-	p0.999	0.9990000128746033	0	-	985.5630468522073	985.5630468522073	2048	985.5630468521073
+deflection_amplification_point_load	-	invalid	-0.0010000000474974513	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_point_load	-	invalid	1.0	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_point_load	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_point_load	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_uniform_load	-	p0	0.0	0	-	1.0	1.0	16	1.0
+deflection_amplification_fixed_uniform_load	-	p0.406	0.4059999883174896	0	-	1.111478264419318	1.111478264419318	16	1.1114782644193175
+deflection_amplification_fixed_uniform_load	-	p3.999	3.999000072479248	0	-	3942.4389928673536	3942.4389928673536	16384	3942.4389928648225
+deflection_amplification_fixed_uniform_load	-	invalid	-0.0010000000474974513	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_uniform_load	-	invalid	4.0	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_uniform_load	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_uniform_load	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_point_load	-	p0	0.0	0	-	1.0	1.0	16	1.0
+deflection_amplification_fixed_point_load	-	p0.406	0.4059999883174896	0	-	1.111478264419318	1.111478264419318	16	1.1114782644193175
+deflection_amplification_fixed_point_load	-	p3.999	3.999000072479248	0	-	3942.4389928673536	3942.4389928673536	16384	3942.4389928648225
+deflection_amplification_fixed_point_load	-	invalid	-0.0010000000474974513	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_point_load	-	invalid	4.0	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_point_load	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+deflection_amplification_fixed_point_load	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
