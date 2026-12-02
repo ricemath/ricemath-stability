@@ -1,7 +1,5 @@
 """Generate fixed-ended beam-column references from formulas and displacement shooting."""
 
-from __future__ import annotations
-
 import argparse
 import math
 import pathlib
@@ -26,11 +24,10 @@ def oracle(p: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
 
 
 def shooting(p: mp.mpf, *, point: bool) -> tuple[mp.mpf, mp.mpf]:
-    """Route S: solve w'''' + P w'' = q on half the unit span.
+    """Route S: displacement shooting, clamp at zero and symmetry at x=1/2.
 
-    Clamp w=w'=0 at x=0. Symmetry sets w'=0 at x=1/2. There w'''=0
-    for q=1, or w'''=-1/2 for a unit central force. Solve the two unknown
-    initial derivatives with a linear system, then extract w'' moments.
+    Solve initial curvature and shear from midpoint slope=0 and third derivative=0
+    (uniform) or -1/2 (unit point load); extract end and midpoint curvatures.
     """
     a = mp.zeros(5)
     a[0, 1], a[1, 2], a[2, 3] = 1, 1, 1
@@ -69,16 +66,6 @@ def mirror(p: float, dtype: type[np.float32 | np.float64], kind: int) -> np.floa
     return f(6 if kind == 1 else 3) * numerator / (u * u * np.sin(u))
 
 
-def crosscheck(p: float) -> tuple[float, float, float]:
-    """Route X: numpy float64 closed forms, independently of the stable mirror."""
-    if p == 0:
-        return (1.0,) * 3
-    u = np.pi / 2 * np.sqrt(np.float64(p))
-    return (float(3 * (np.sin(u) - u * np.cos(u)) / (u**2 * np.sin(u))),
-            float(6 * (u - np.sin(u)) / (u**2 * np.sin(u))),
-            float(np.tan(u / 2) / (u / 2)))
-
-
 def write(dtype: type[np.float32 | np.float64], date: str) -> None:
     """Write each bound from the independent type-rounded mirror (design point D10)."""
     rows = []
@@ -91,7 +78,12 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
             if abs(o - s) > mp.mpf("1e-30") * abs(o):
                 msg = f"O/S disagree for p={p}: {o}, {s}"
                 raise ValueError(msg)
-        for i, (name, o, x) in enumerate(zip(NAMES, expected, crosscheck(p), strict=True)):
+        u = np.pi / 2 * np.sqrt(p)
+        # Route X: direct numpy float64 closed forms, independent of the stable mirror.
+        xs = (3 * (np.sin(u) - u * np.cos(u)) / (u**2 * np.sin(u)),
+              6 * (u - np.sin(u)) / (u**2 * np.sin(u)), np.tan(u / 2) / (u / 2)) if p else (1.,) * 3
+        for i, (name, o, x) in enumerate(zip(NAMES, expected, xs, strict=True)):
+            x = float(x)
             value = float(o)
             error = abs(float(mirror(p, dtype, i)) - value) / (eps * abs(value))
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
@@ -104,12 +96,12 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
     header = ("# generator: tools/oracle/gen_beamcolumn_fixed.py 1.0; "
               f"python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
-              f"scipy {scipy.__version__}; date {date}\n"
+              f"scipy {scipy.__version__}; date {date}; "
               f"# {dtype.__name__}; inputs rounded to type; O/S precision 60 decimal digits\n"
               "# O: closed forms; S: independent displacement expm and linear solve; "
-              "relative agreement 1e-30\n"
-              "# bound: |y-o| <= k eps scale; scale=|o|; eps of input type\n"
-              "# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))\n"
+              "relative agreement 1e-30; "
+              "# bound: |y-o| <= k eps scale; scale=|o|; eps of input type; "
+              "# k: smallest power of two >= max(16, 4 * mirror error/(eps scale)); "
               "# X: numpy float64; |y-x| <= k eps scale + |x-o|\n"
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx\n")
     suffix = "_f32" if dtype == np.float32 else ""
