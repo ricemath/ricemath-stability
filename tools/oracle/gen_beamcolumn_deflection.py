@@ -74,7 +74,7 @@ def write(dtype: type, date: str) -> None:
                 msg = f"O/S disagree: {name}, {p}"
                 raise ValueError(msg)
             v = np.pi/2*np.sqrt(p)/(2 if kind >= 2 else 1)
-            x = float(ratio(v, np.cos, np.tan, uniform=kind == 0))
+            x = ratio(v, np.cos, np.tan, uniform=kind == 0)
             value = float(o)
             error = abs(float(mirror(p, dtype, kind))-value)/(eps*abs(value))
             k = 2**math.ceil(math.log2(max(16, 4*error)))
