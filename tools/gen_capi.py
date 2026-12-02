@@ -77,15 +77,15 @@ def detail_struct(source: str) -> list[str]:
 
 def validate_templates(source: str) -> None:
     """Require the shared export signature and the four known macro expansions."""
-    signatures = list(re.finditer(r'pub (?:unsafe )?extern "C" fn ([^(]+)\(([^)]*)\)', source))
+    signatures = list(re.finditer(r'pub (?:unsafe )?extern "C" fn ([^(]+)\((.*)\)', source))
     for match in signatures:
         name, args = match.groups()
         if name in FIXED:
             continue
         if not args.endswith("detail: *mut RmStabilityErrorDetail"):
             reject(source, match.start())
-        if name != "$n" or args != "$($a: $t,)+ $($o: *mut $t,)+ " \
-                "detail: *mut RmStabilityErrorDetail":
+        if name != "$n" or args != ("$($a: $t,)+ $($o: *mut $t,)+ "
+                                        "detail: *mut RmStabilityErrorDetail"):
             reject(source, match.start())
     expected = [f"$doc, $n{bits}, f{bits}, $core, [{outs}], {conv}, $($a),+"
                 for outs, conv in (("out", "|v| [v]"), ("out_k, out_m", "|v| v"))
