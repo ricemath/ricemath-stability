@@ -1,0 +1,135 @@
+"""Generate two-segment column factors; O is checked by independent shooting S."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import math
+import pathlib
+import sys
+
+import mpmath as mp
+import numpy as np
+import scipy
+from scipy.optimize import brentq
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+def bisect(function: object, hi: object) -> object:
+    """Bisect a positive-to-negative first-root bracket at 60 digits."""
+    lo = mp.mpf(0)
+    for _ in range(180):
+        mid = (lo + hi) / 2
+        if function(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def references(args: list[float]) -> tuple[float, float]:
+    """Compute O, independent state-transfer shooting S, and scipy route X."""
+    e, i1, l1, n1, i2, l2, n2 = map(mp.mpf, args)
+    hi = min((mp.pi / (2 * l)) ** 2 * e * i / n
+             for i, l, n in ((i1, l1, n1), (i2, l2, n2)))
+
+    def equation(value: object) -> object:
+        a, b = mp.sqrt(value * n1 / (e * i1)) * l1, mp.sqrt(value * n2 / (e * i2)) * l2
+        return n1 * mp.cos(a) * mp.cos(b) - mp.sqrt(n1 * n2 * i2 / i1) * mp.sin(a) * mp.sin(b)
+
+    def shoot(value: object) -> object:
+        # State is [rotation, moment]; rotation'=M/EI, M'=-lambda*n*rotation.
+        state = mp.matrix([0, 1])
+        for inertia, length, force in ((i1, l1, n1), (i2, l2, n2)):
+            state = mp.expm(mp.matrix([[0, length / (e * inertia)],
+                                      [-value * force * length, 0]])) * state
+        return state[1]
+
+    oracle = bisect(equation, hi)
+    shooting = bisect(shoot, hi)
+    if abs(oracle - shooting) > mp.mpf("1e-30") * abs(oracle):
+        msg = f"O/S disagreement for {args}"
+        raise ValueError(msg)
+    e, i1, l1, n1, i2, l2, n2 = args
+
+    def coarse(value: float) -> float:
+        a, b = math.sqrt(value * n1 / (e * i1)) * l1, math.sqrt(value * n2 / (e * i2)) * l2
+        return n1 * math.cos(a) * math.cos(b) - math.sqrt(n1 * n2 * i2 / i1) * math.sin(a) * math.sin(b)
+
+    return float(oracle), brentq(coarse, 0, float(hi), xtol=1e-300, rtol=1e-14)
+
+
+def mirror(args: list[float], dtype: type) -> float:
+    """Measure roundoff of the specified bisection method in each float type."""
+    e, i1, l1, n1, i2, l2, n2 = map(dtype, args)
+    pi2 = dtype(math.pi / 2)
+    hi = min((pi2 / l) ** dtype(2) * e * i / n
+             for i, l, n in ((i1, l1, n1), (i2, l2, n2)))
+    ratio = np.sqrt((n1 * i2) / (n2 * i1))
+
+    def equation(value: object) -> object:
+        a, b = np.sqrt(value * n1 / (e * i1)) * l1, np.sqrt(value * n2 / (e * i2)) * l2
+        return n2 * ratio * np.sin(a) * np.sin(b) - n1 * np.cos(a) * np.cos(b)
+
+    lo, flo, fhi = dtype(0), -n1, equation(hi)
+    for _ in range(2200):
+        mid = lo + (hi - lo) * dtype(0.5)
+        if mid <= lo or mid >= hi:
+            return float(lo if abs(flo) <= abs(fhi) else hi)
+        fm = equation(mid)
+        if fm == 0:
+            return float(mid)
+        if fm < 0:
+            lo, flo = mid, fm
+        else:
+            hi, fhi = mid, fm
+    msg = "mirror did not converge"
+    raise ValueError(msg)
+
+
+def generate(dtype: type, date: str) -> None:
+    """Write 18 numerical cases and eight error rows, with measured bounds."""
+    lines = [f"# generator: tools/oracle/gen_stepped_column.py 1.0; date {date}; precision 60 dps; "
+             f"python {sys.version.split()[0]}; mpmath {mp.__version__}; "
+             f"numpy {np.__version__}; scipy {scipy.__version__}",
+             f"# bound: |y-o| <= k eps scale; eps of {dtype.__name__}; "
+             "k is power of two >= max(16, four times mirror error/eps/scale); X bound 1e-12 relative",
+             "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"]
+    for ratio in (0.1, 1.0, 10.0):
+        for length in (0.25, 1.0, 4.0):
+            for load in (0.2, 1.0):
+                args = [float(dtype(v)) for v in (200.0, 1.0, 1.0, 1.0, ratio, length, load)]
+                oracle, x = references(args)
+                err = abs(mirror(args, dtype) - oracle) / (float(np.finfo(dtype).eps) * oracle)
+                k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
+                lines.append(f"stepped_column_factor\t-\tc{len(lines)-3}\t{','.join(map(repr, args))}"
+                             f"\t0\t-\t{oracle!r}\t{oracle!r}\t{k}\t{x!r}")
+    for index, name in enumerate(("e", "i1", "l1", "n1", "i2", "l2", "n2", "overflow")):
+        args = [1.0] * 7
+        if name == "overflow":
+            args[0] = args[1] = args[4] = float(np.finfo(dtype).max)
+            error = "NotFinite"
+        else:
+            args[index] = (0.0, -1.0, math.nan, math.inf)[index % 4]
+            error = f"InvalidInput:{name}"
+        lines.append(f"stepped_column_factor\t-\t{name}\t{','.join(map(repr, args))}"
+                     f"\t0\t{error}\tnan\tnan\tnan\t-")
+    suffix = "_f32" if dtype == np.float32 else ""
+    (ROOT / "tests" / "data" / f"stepped_column{suffix}.tsv").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    """Generate both fixture files with an explicit reproducible date."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    dt.date.fromisoformat(date)
+    mp.mp.dps = 60
+    for dtype in (np.float64, np.float32):
+        generate(dtype, date)
+
+
+if __name__ == "__main__":
+    main()
