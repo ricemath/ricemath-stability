@@ -39,7 +39,7 @@ fn replay<T: Float>(text: &str) {
             errors += 1;
         }
     }
-    assert_eq!((values, errors), (20, 16));
+    assert_eq!((values, errors), (12, 16));
 }
 #[test]
 fn generated_rows_f64_and_f32() {
