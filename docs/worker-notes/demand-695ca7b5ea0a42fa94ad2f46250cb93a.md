@@ -9,3 +9,4 @@ Strict lint found unused future math wrappers, NaN-style warnings, and replay st
 Consolidated ordered input checks and split replay value checks to meet lint complexity limits; all fixture tolerances remain unchanged. Redirected the linter cache to /tmp and am checking the smaller implementation.
 Mutation check: multiplying EulerLoad by 1+2^-40 made TestEulerReplay fail on all eight successful float64 load rows (16 route O/X failures, message starts failed rows); restored the implementation. Include this result in the launcher commit message.
 The 2^-40 mutation was detected and undone. Started the full declared gate with CPU limits and a writable linter cache; no fixture, seed module, or gate configuration was changed.
+- 2026-12-02T17:58:22Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: docs/worker-notes/demand-695ca7b5ea0a42fa94ad2f46250cb93a.md, go/euler.go, go/euler_test.go, go/float.go, go/replay_test.go, go/solve.go, go/solve_test.go.
