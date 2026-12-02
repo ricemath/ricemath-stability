@@ -1,0 +1,26 @@
+name: stepped_column
+module: euler
+status: implemented
+row: STAB-TWO-SEGMENT-STEPPED-COLUMN
+items: [stepped_column_factor]
+signatures: |
+  pub fn stepped_column_factor<T: Float>(e: T, i1: T, l1: T, n1: T, i2: T, l2: T, n2: T) -> Result<T, Error>
+summary: "first elastic load factor of a two-segment cantilever, or symmetric pinned column"
+fixture: ../data/stepped_column.tsv stepped_column_factor
+formula: "k_j=sqrt(lambda*n_j/(e*i_j)); r=k1/k2; n1*cos(k1*l1)*cos(k2*l2)-n2*r*sin(k1*l1)*sin(k2*l2)=0; bisect before either phase reaches pi/2"
+range_note: "all inputs finite and positive; fixed base and free top; step force n1-n2; symmetric pinned counterpart has middle length 2*l1 and end lengths l2"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (book; not read); equation derived from segment equilibrium"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60-digit bisection, checked independently by moment/rotation shooting with matrix exponentials"
+    test: tests/stepped_column.rs
+  - route: X
+    what: "scipy brentq in float64, replayed for inputs rounded to f64 and f32"
+    test: tests/stepped_column.rs
+  - route: P
+    what: "uniform-column Euler limit, increasing either inertia, and every invalid-input position"
+    test: tests/stepped_column.rs
+types: [f32, f64]

@@ -63,6 +63,76 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
     finite(q * q * e * i)
 }
 
+/// Smallest positive load factor of a two-segment fixed-free elastic column.
+///
+/// Segment 1 starts at the fixed base; segment 2 ends at the free top. Their lengths are
+/// `l1`, `l2`, inertias `i1`, `i2`, and compressive forces `lambda*n1`, `lambda*n2`.
+/// The same equation describes a symmetric pinned column with middle length `2*l1`
+/// and two end parts of length `l2`.
+///
+/// # Usage
+///
+/// Use for a stepped section or a load at the step: `n1 = top load + step load`,
+/// `n2 = top load`. All seven inputs must be finite and positive, in consistent units.
+/// The dimensionless result multiplies both reference forces. With
+/// `k_j = sqrt(lambda*n_j/(e*i_j))` and `r = k1/k2`, solve
+/// `n1*cos(k1*l1)*cos(k2*l2) - n2*r*sin(k1*l1)*sin(k2*l2) = 0`.
+/// Before either phase reaches pi/2, the tangent product increases strictly, so
+/// bisection on that interval selects the first root.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first input that is not finite and positive.
+/// `NotFinite` indicates an unrepresentable intermediate or result; `NotConverged`
+/// indicates that rounding prevented a valid bracket or root search.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::euler::{euler_load, stepped_column_factor};
+/// let factor = stepped_column_factor(200.0_f64, 3.0, 1.0, 1.0, 3.0, 2.0, 1.0).unwrap();
+/// let uniform = euler_load(200.0_f64, 3.0, 6.0).unwrap();
+/// assert!((factor - uniform).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`euler_load`]: uniform column with a specified effective length.
+pub fn stepped_column_factor<T: Float>(
+    e: T,
+    i1: T,
+    l1: T,
+    n1: T,
+    i2: T,
+    l2: T,
+    n2: T,
+) -> Result<T, Error> {
+    for (name, value) in [
+        ("e", e),
+        ("i1", i1),
+        ("l1", l1),
+        ("n1", n1),
+        ("i2", i2),
+        ("l2", l2),
+        ("n2", n2),
+    ] {
+        check_positive(name, value)?;
+    }
+    let q1 = T::FRAC_PI_2 / l1;
+    let q2 = T::FRAC_PI_2 / l2;
+    let hi = finite((q1 * q1 * e * i1 / n1).min(q2 * q2 * e * i2 / n2))?;
+    let r = finite(((n1 * i2) / (n2 * i1)).sqrt())?;
+    finite(crate::solve::bisect(
+        |value| {
+            let a = (value * n1 / (e * i1)).sqrt() * l1;
+            let b = (value * n2 / (e * i2)).sqrt() * l2;
+            n2 * r * a.sin() * b.sin() - n1 * a.cos() * b.cos()
+        },
+        T::ZERO,
+        hi,
+    )?)
+}
+
 /// Critical load and integer half-wave number of a pinned column on a Winkler foundation.
 ///
 /// `k_f` is foundation force per length per deflection. The result is `[P_cr, m]`, with `m`
