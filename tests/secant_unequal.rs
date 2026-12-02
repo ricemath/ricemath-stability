@@ -4,7 +4,7 @@ use ricemath_stability::secant::{
     secant_max_stress, secant_max_stress_unequal, secant_yield_stress, secant_yield_stress_unequal,
 };
 use ricemath_stability::{Error, Float};
-fn rows<T: Float>(text: &str) {
+fn rows_and_properties<T: Float>(text: &str) {
     let mut count = [0; 3];
     for line in text
         .lines()
@@ -40,13 +40,6 @@ fn rows<T: Float>(text: &str) {
         }
     }
     assert!(count[0] >= 180 && count[1] >= 45 && count[2] >= 5);
-}
-#[test]
-fn generated_rows_f64_and_f32() {
-    rows::<f64>(include_str!("data/secant_unequal.tsv"));
-    rows::<f32>(include_str!("data/secant_unequal_f32.tsv"));
-}
-fn properties<T: Float>() {
     let e = T::from_f64(200_000.0);
     for length in [20.0, 80.0, 200.0] {
         let l = T::from_f64(length);
@@ -83,9 +76,9 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn route_p_equal_ends_round_trip_and_monotonicity() {
-    properties::<f64>();
-    properties::<f32>();
+fn generated_rows_and_route_p_f64_and_f32() {
+    rows_and_properties::<f64>(include_str!("data/secant_unequal.tsv"));
+    rows_and_properties::<f32>(include_str!("data/secant_unequal_f32.tsv"));
     assert!(
         common::replay::<f64, _>("secant_max_stress", "-", |c| {
             Ok(vec![secant_max_stress(

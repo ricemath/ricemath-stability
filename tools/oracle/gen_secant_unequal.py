@@ -6,9 +6,9 @@ import math
 import pathlib
 import platform
 import sys
+from typing import SupportsFloat
 
 import numpy as np
-from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 mp = importlib.import_module("mpmath")
@@ -19,7 +19,7 @@ mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def maximum(args: list, route: str) -> mpf | np.floating | float:
+def maximum(args: list, route: str) -> SupportsFloat:
     """O closed form; S exact moment field with stationary point from M'=0; X numpy."""
     s, e, length, a, b = args
     m = np if route == "X" else mp
@@ -50,23 +50,23 @@ def reference(args: list[float], *, inverse: bool) -> tuple[float, float]:
         hi = min(sy, mp.pi**2*e/length**2)
         # The endpoint-limited root also covers the antisymmetric Euler limit.
         end = sy/(1+b)
-        if a == -b or maximum([min(end, hi*(1-mp.mpf("1e-50"))), *p[1:]], "O") <= sy:
+        if a == -b or mp.mpf(maximum([min(end, hi*(1-mp.mpf("1e-50"))), *p[1:]], "O")) <= sy:
             o = min(end, hi)
         else:
-            o = fo.bisect(lambda s: maximum([s, *p[1:]], "O")-sy,
+            o = fo.bisect(lambda s: mp.mpf(maximum([s, *p[1:]], "O"))-sy,
                           mp.mpf(0), hi*(1-mp.mpf("1e-50")))
         if o < hi or hi == sy:
-            check = maximum([o, *p[1:]], "S")
+            check = mp.mpf(maximum([o, *p[1:]], "S"))
             assert abs(check-sy) <= mp.mpf("1e-30")*sy, (args, o, check)
         top = min(args[0], math.pi**2*args[1]/args[2]**2)
         if a == -b:
             x = min(args[0]/(1+args[4]), top)
         else:
-            x = brentq(lambda s: maximum([s, *args[1:]], "X")-args[0],
+            x = brentq(lambda s: float(maximum([s, *args[1:]], "X"))-args[0],
                        0, top*(1-1e-12), xtol=1e-13, rtol=4*np.finfo(float).eps)
     else:
-        o = maximum(p, "O")
-        check = maximum(p, "S")
+        o = mp.mpf(maximum(p, "O"))
+        check = mp.mpf(maximum(p, "S"))
         assert abs(o-check) <= mp.mpf("1e-30")*abs(o), (args, o, check)
         x = maximum(args, "X")
     return float(o), float(x)
