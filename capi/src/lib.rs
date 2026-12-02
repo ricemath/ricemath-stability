@@ -447,15 +447,20 @@ mod tests {
         ] {
             let fault = Fault {
                 code: 1,
-                field: "",
-                reason: "",
+                field: text,
+                reason: text,
                 found: None,
             };
-            let mut d = fault.detail();
-            copy_text(&mut d.field, text);
+            let d = fault.detail();
+            assert_text(&d.reason, text);
             let end = if text.ends_with('é') { 30 } else { 31 };
             assert_text(&d.field, text.get(..end).unwrap_or(""));
         }
+        let bytes = [b'a'; 128];
+        let text = core::str::from_utf8(&bytes).unwrap();
+        let mut reason = [1; 128];
+        copy_text(&mut reason, text);
+        assert_text(&reason, text.get(..127).unwrap_or(""));
         assert_eq!(RM_STABILITY_DETAIL_EXPECTED, 1);
         assert_eq!(RM_STABILITY_DETAIL_INDEX, 4);
         assert_eq!(RM_STABILITY_DETAIL_EXPECTED_VALUE, 8);
