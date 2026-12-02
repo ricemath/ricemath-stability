@@ -174,3 +174,12 @@ cc -std=c99 -I capi/include capi/examples/example.c target/release/libricemath_s
 ```
 
 <!-- expected output of capi/examples/example.c -->
+```text
+euler_load: 219324.54224643
+secant_yield_stress: 132.296524278488
+plate_k_compression: k=4.34027777777778 m=2
+k_sway: 1.31727510262891
+ltb_moment: 25622103.3897142
+euler_load_f32: 219325
+error: code=257 kind=1 name=invalid_input position=0 field=e
+```
