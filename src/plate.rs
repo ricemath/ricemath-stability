@@ -309,7 +309,8 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 /// (both sides multiplied by `cos B`) with `m = 1`, which governs because `k_m(alpha) = k_1(alpha/m)`
 /// and `k_1` falls with `alpha`. The search runs in `k` over `(1/alpha^2, (alpha + 1/alpha)^2]`
 /// on 64 steps spaced by a constant ratio. The first sign change brackets the lowest root, which
-/// bisection refines. libm evaluates tanh in double precision, rounded to `T`.
+/// bisection refines. libm evaluates the residual in double precision, rounded to `T`,
+/// to preserve its sign for long plates with `f32` inputs.
 ///
 /// # Usage
 ///
@@ -346,9 +347,7 @@ pub fn plate_k_compression_free_edge<T: Float>(alpha: T, nu: T) -> Result<T, Err
     }
     let lo = finite(T::ONE / (alpha * alpha))?;
     let hi = finite((alpha + T::ONE / alpha) * (alpha + T::ONE / alpha))?;
-    let ratio = T::from_f64(libm::exp(
-        libm::log(hi.to_f64() / lo.to_f64()) / 64.0,
-    ));
+    let ratio = T::from_f64(libm::exp(libm::log(hi.to_f64() / lo.to_f64()) / 64.0));
     let mut kp = lo * ratio;
     let mut fp = free_edge_f(alpha, nu, kp)?;
     for step in 2..=64_u32 {
@@ -376,12 +375,14 @@ pub fn plate_k_compression_free_edge<T: Float>(alpha: T, nu: T) -> Result<T, Err
 
 /// Pole-free eigen-function of the free-edge plate at the coefficient `k` (`m = 1`).
 fn free_edge_f<T: Float>(alpha: T, nu: T, k: T) -> Result<T, Error> {
-    let q = T::PI / alpha;
-    let s = T::PI * k.sqrt();
-    let a = (s * q + q * q).sqrt();
-    let b = (s * q - q * q).max(T::ZERO).sqrt();
-    let u = a * a - nu * q * q;
-    let v = b * b + nu * q * q;
-    let tanh = T::from_f64(libm::tanh(a.to_f64()));
-    finite(b * (u * u) * tanh * b.cos() - a * (v * v) * b.sin())
+    // Double precision preserves the residual sign for long plates with f32 inputs.
+    let q = core::f64::consts::PI / alpha.to_f64();
+    let s = core::f64::consts::PI * libm::sqrt(k.to_f64());
+    let a = libm::sqrt(s * q + q * q);
+    let b = libm::sqrt((s * q - q * q).max(0.0));
+    let u = a * a - nu.to_f64() * q * q;
+    let v = b * b + nu.to_f64() * q * q;
+    finite(T::from_f64(
+        b * (u * u) * libm::tanh(a) * libm::cos(b) - a * (v * v) * libm::sin(b),
+    ))
 }
