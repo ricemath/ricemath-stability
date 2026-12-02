@@ -220,25 +220,151 @@ mod tests {
         unsafe { CStr::from_ptr(p) }.to_str().unwrap_or("")
     }
 
+    fn dirty_detail() -> RmStabilityErrorDetail {
+        RmStabilityErrorDetail {
+            code: -1, set: u32::MAX, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0,
+            field: [1; 32], reason: [1; 128],
+        }
+    }
+
+    fn assert_text<const N: usize>(text: &[c_char; N], expected: &str) {
+        let bytes = text.map(|b| b.to_ne_bytes()[0]);
+        let end = bytes.iter().position(|b| *b == 0).unwrap_or(N);
+        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap_or(&[])), Ok(expected));
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+        assert!(end < N);
+    }
+
+    fn assert_detail(d: &RmStabilityErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(d.expected_value.to_bits(), 0);
+        assert_eq!(d.found_value.to_bits(), 0);
+        assert_text(&d.field, field);
+        assert_text(&d.reason, reason);
+    }
+
+    macro_rules! detail_case {
+        ($f:ident, $code:expr, $field:expr, $reason:expr, $($a:expr),+) => {{
+            let mut d = dirty_detail();
+            // SAFETY: all outputs and detail are separate writable values or null.
+            assert_eq!(unsafe { $f($($a,)+ &raw mut d) }, $code);
+            assert_detail(&d, $code, $field, $reason);
+            // SAFETY: outputs are writable or null; null detail is permitted.
+            assert_eq!(unsafe { $f($($a,)+ null_mut()) }, $code);
+        }};
+    }
+
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmStabilityErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, code), 0);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, set), 4);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, expected), 8);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, found), 16);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, index), 24);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, expected_value), 32);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, found_value), 40);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmStabilityErrorDetail, reason), 80);
+    }
+
+    #[test]
+    fn faults_and_utf8() {
+        for steps in [0, 5] {
+            let d = fault_of(&Error::NotConverged { steps }, &[]).detail();
+            assert_eq!(d.code, 3);
+            assert_eq!(d.set, RM_STABILITY_DETAIL_FOUND);
+            assert_eq!(d.found, u64::from(steps));
+            assert_eq!((d.expected, d.index), (0, 0));
+            assert_eq!(d.expected_value.to_bits(), 0);
+            assert_eq!(d.found_value.to_bits(), 0);
+            assert_text(&d.field, "");
+            assert_text(&d.reason, "");
+        }
+        let d = fault_of(&Error::InvalidInput { name: "x0", reason: "r" }, &["e"]).detail();
+        assert_detail(&d, 1, "x0", "r");
+        for text in ["a".repeat(31), "a".repeat(32), "a".repeat(40), "a".repeat(30) + "é"] {
+            let fault = Fault { code: 1, field: "", reason: "", found: None };
+            let mut d = fault.detail();
+            copy_text(&mut d.field, &text);
+            let end = if text.ends_with('é') { 30 } else { 31 };
+            assert_text(&d.field, text.get(..end).unwrap_or(""));
+        }
+        assert_eq!(RM_STABILITY_DETAIL_EXPECTED, 1);
+        assert_eq!(RM_STABILITY_DETAIL_INDEX, 4);
+        assert_eq!(RM_STABILITY_DETAIL_EXPECTED_VALUE, 8);
+        assert_eq!(RM_STABILITY_DETAIL_FOUND_VALUE, 16);
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut out = 7.5_f64;
+        let result = call(&["out"], [&raw mut out], || {
+            std::panic::resume_unwind(std::boxed::Box::new(()));
+        });
+        let mut d = dirty_detail();
+        assert_eq!(finish(result, &raw mut d), 5);
+        assert_detail(&d, 5, "", "the library had an internal error");
+        assert_eq!(out.to_bits(), 7.5_f64.to_bits());
+    }
+
     macro_rules! suite {
         ($m:ident, $t:ty, $sfx:literal, $load:ident, $sec:ident, $stress:ident) => {
             mod $m {
                 use super::*;
                 const MARK: $t = 7.5;
 
+                fn failed_call(case: usize) {
+                    let mut out: $t = MARK;
+                    match case {
+                        0 => detail_case!($load, 257, "e", "must be finite and greater than 0",
+                            -1.0, 1e6, 3000.0, &raw mut out),
+                        1 => detail_case!($load, 769, "l_eff", "must be finite",
+                            200_000.0, 1e6, <$t>::NAN, &raw mut out),
+                        2 => detail_case!($sec, 257, "sigma", "must be less than the Euler stress",
+                            300.0, 200_000.0, 100.0, 0.25, &raw mut out),
+                        _ => detail_case!($load, 1028, "out", "the pointer is null",
+                            200_000.0, 1e6, 3000.0, null_mut()),
+                    }
+                    assert_eq!(out.to_bits(), MARK.to_bits());
+                }
+
+                #[test]
+                fn details_and_success_reset() {
+                    for case in 0..4 { failed_call(case); }
+                    let mut d = fault_of(&Error::NotFinite, &[]).detail();
+                    let mut out: $t = MARK;
+                    // SAFETY: output and detail are separate writable values.
+                    assert_eq!(unsafe { $load(200_000.0, 1e6, 3000.0, &raw mut out, &raw mut d) }, 0);
+                    assert_detail(&d, 0, "", "");
+                }
+
+                #[cfg(feature = "std")]
+                #[test]
+                fn independent_threads() {
+                    std::thread::scope(|scope| {
+                        for case in 0..4 { scope.spawn(move || failed_call(case)); }
+                    });
+                }
+
                 #[test]
                 fn bits() {
                     let mut o: $t = MARK;
                     // SAFETY: `o` is a valid writable value.
                     unsafe {
-                        assert_eq!($load(200_000.0, 1e6, 3000.0, &raw mut o), 0);
+                        assert_eq!($load(200_000.0, 1e6, 3000.0, &raw mut o, null_mut()), 0);
                         assert_eq!(
                             o.to_bits(),
                             c::euler_load::<$t>(200_000.0, 1e6, 3000.0)
                                 .unwrap()
                                 .to_bits()
                         );
-                        assert_eq!($stress(250.0, 200_000.0, 50.0, &raw mut o), 0);
+                        assert_eq!($stress(250.0, 200_000.0, 50.0, &raw mut o, null_mut()), 0);
                         assert_eq!(
                             o.to_bits(),
                             c::johnson_stress::<$t>(250.0, 200_000.0, 50.0)
@@ -254,13 +380,13 @@ mod tests {
                     let mut out: $t = MARK;
                     // SAFETY: `out` is a valid writable value.
                     unsafe {
-                        assert_eq!($load(-1.0, 1e6, 3000.0, &raw mut out), 257);
-                        assert_eq!($load(200_000.0, 1e6, <$t>::NAN, &raw mut out), 769);
-                        assert_eq!($sec(300.0, 200_000.0, 100.0, 0.25, &raw mut out), 257);
+                        assert_eq!($load(-1.0, 1e6, 3000.0, &raw mut out, null_mut()), 257);
+                        assert_eq!($load(200_000.0, 1e6, <$t>::NAN, &raw mut out, null_mut()), 769);
+                        assert_eq!($sec(300.0, 200_000.0, 100.0, 0.25, &raw mut out, null_mut()), 257);
                     }
                     assert_eq!(out.to_bits(), MARK.to_bits());
                     // SAFETY: a null output is checked first.
-                    assert_eq!(unsafe { $load(200_000.0, 1e6, 3000.0, null_mut()) }, 1028);
+                    assert_eq!(unsafe { $load(200_000.0, 1e6, 3000.0, null_mut(), null_mut()) }, 1028);
                 }
             }
         };
@@ -287,7 +413,7 @@ mod tests {
         ($f:ident, $core:expr, $($x:expr),+) => {{
             let mut o = 0.0;
             // SAFETY: `o` is a valid writable value.
-            let r = unsafe { $f($($x,)+ &raw mut o) };
+            let r = unsafe { $f($($x,)+ &raw mut o, null_mut()) };
             assert_eq!(r, 0);
             assert_eq!(o.to_bits(), $core.unwrap().to_bits());
         }};
@@ -372,8 +498,10 @@ mod tests {
         assert_eq!(c::euler_load::<f32>(3e38, 1e10, 1.0), Err(Error::NotFinite));
         let mut f = 1.0_f32;
         // SAFETY: `f` is writable.
-        let r = unsafe { rm_stability_euler_load_f32(3e38, 1e10, 1.0, &raw mut f) };
+        let r = unsafe { rm_stability_euler_load_f32(3e38, 1e10, 1.0, &raw mut f, null_mut()) };
         assert_eq!(r, 2);
+        detail_case!(rm_stability_euler_load_f32, 2, "", "", 3e38, 1e10, 1.0, &raw mut f);
+        assert_eq!(f.to_bits(), 1.0_f32.to_bits());
     }
 
     #[test]
