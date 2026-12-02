@@ -96,12 +96,26 @@ func TestEulerLoadInputs(t *testing.T) {
 type replayCapture struct {
 	*testing.T
 	message string
+	calls   int
 }
 
-func (c *replayCapture) Errorf(format string, args ...any) { c.message = fmt.Sprintf(format, args...) }
+func (c *replayCapture) Errorf(format string, args ...any) {
+	c.calls++
+	c.message = fmt.Sprintf(format, args...)
+}
 
 func TestReplayRejectsWrongResult(t *testing.T) {
-	c := &replayCapture{T: t}
-	replay3(c, "euler_load", func(e, i, l float64) (float64, error) { p, err := EulerLoad(e, i, l); return p * (1 + 1e-6), err })
-	require(t, strings.HasPrefix(c.message, "failed rows"), c.message)
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		c := &replayCapture{T: t}
+		report := replay3(c, "euler_load", func(e, i, l float64) (float64, error) { p, err := EulerLoad(e, i, l); return p * factor, err })
+		require(t, c.calls == 1 && strings.HasPrefix(c.message, "failed rows") && report.Rows == 12 && report.Worst > 16, c.message, report)
+	}
+}
+
+func TestReplayRejectsMissingRowsAndValues(t *testing.T) {
+	for _, name := range []string{"absent", "euler_load"} {
+		c := &replayCapture{T: t}
+		replay[float64](c, "cases", name, "-", func([]float64) ([]float64, error) { return nil, nil })
+		require(t, c.calls == 1 && strings.HasPrefix(c.message, "failed rows"), c.message)
+	}
 }
