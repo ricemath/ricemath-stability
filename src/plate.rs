@@ -300,3 +300,85 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
     let v = factor * (z * (z / q) + q);
     finite(v * v)
 }
+
+/// The coefficient `k` for simply supported loaded edges, one unloaded edge simply supported
+/// and the other free. With `alpha = a/b` and `sigma_cr = k pi^2 D/(b^2 t)`.
+/// With `b = 1`, `w = Y(y) sin(m pi x/a)`, `q = m pi/alpha`, `s = pi sqrt(k)`,
+/// `A = sqrt(s q + q^2)` and `B = sqrt(s q - q^2)` the eigen-equation is
+/// `B (A^2 - nu q^2)^2 tanh(A) = A (B^2 + nu q^2)^2 tan(B)`. The code solves its pole-free form
+/// (both sides multiplied by `cos B`) with `m = 1`, which governs because `k_m(alpha) = k_1(alpha/m)`
+/// and `k_1` falls with `alpha`. The search runs in `k` over `(1/alpha^2, (alpha + 1/alpha)^2]`
+/// on 64 steps spaced by a constant ratio. The first sign change brackets the lowest root, which
+/// bisection refines. libm evaluates tanh in double precision, rounded to `T`.
+///
+/// # Usage
+///
+/// Call it for an outstand plate: loaded edges and the edge `y = 0` simply supported, the edge
+/// `y = b` free. `alpha = a/b` is finite and positive; `nu` is Poisson's ratio in `(-1, 1/2]`.
+/// The result is the dimensionless `k`; use it in [`plate_critical_stress`] with `b` the width of
+/// the outstand. Do not use it for other edge conditions.
+///
+/// # Errors
+///
+/// `InvalidInput` `"alpha"` when `alpha` is not finite and greater than 0, or when the lowest
+/// root is not inside the search interval (the root is then not supported for this `alpha` and
+/// `nu`); `"nu"` when `nu` is not finite or lies outside `(-1, 1/2]`; `NotFinite` when an
+/// intermediate value overflows the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::plate::plate_k_compression_free_edge;
+/// let k = plate_k_compression_free_edge(20.0_f64, 0.3).unwrap();
+/// assert!(k > 0.4 && k < 0.5);
+/// ```
+///
+/// # See also
+///
+/// - [`plate_k_compression`]: simply supported unloaded edges.
+/// - [`plate_k_compression_clamped`]: clamped unloaded edges.
+/// - [`plate_critical_stress`]: the stress from `k`.
+pub fn plate_k_compression_free_edge<T: Float>(alpha: T, nu: T) -> Result<T, Error> {
+    check_positive("alpha", alpha)?;
+    check_nu(nu)?;
+    let lo = finite(T::ONE / (alpha * alpha))?;
+    let hi = finite((alpha + T::ONE / alpha) * (alpha + T::ONE / alpha))?;
+    let ratio = T::from_f64(libm::exp(
+        libm::log(hi.to_f64() / lo.to_f64()) / 64.0,
+    ));
+    let mut kp = lo * ratio;
+    let mut fp = free_edge_f(alpha, nu, kp)?;
+    for step in 2..=64_u32 {
+        let k = if step == 64 { hi } else { kp * ratio };
+        let f = free_edge_f(alpha, nu, k)?;
+        if fp == T::ZERO {
+            return Ok(kp);
+        }
+        if (fp < T::ZERO && f > T::ZERO) || (fp > T::ZERO && f < T::ZERO) {
+            let sign = if fp < T::ZERO { T::ONE } else { -T::ONE };
+            return crate::solve::bisect(
+                |x: T| sign * free_edge_f(alpha, nu, x).unwrap_or(T::NAN),
+                kp,
+                k,
+            );
+        }
+        kp = k;
+        fp = f;
+    }
+    Err(invalid(
+        "alpha",
+        "the lowest root is not inside the search interval",
+    ))
+}
+
+/// Pole-free eigen-function of the free-edge plate at the coefficient `k` (`m = 1`).
+fn free_edge_f<T: Float>(alpha: T, nu: T, k: T) -> Result<T, Error> {
+    let q = T::PI / alpha;
+    let s = T::PI * k.sqrt();
+    let a = (s * q + q * q).sqrt();
+    let b = (s * q - q * q).max(T::ZERO).sqrt();
+    let u = a * a - nu * q * q;
+    let v = b * b + nu * q * q;
+    let tanh = T::from_f64(libm::tanh(a.to_f64()));
+    finite(b * (u * u) * tanh * b.cos() - a * (v * v) * b.sin())
+}
