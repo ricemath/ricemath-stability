@@ -11,7 +11,10 @@ fn replay<T: Float>(text: &str) {
             panic!("invalid row: {line}");
         };
         assert_eq!(*function, "stepped_column_factor");
-        let args: Vec<T> = args.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let args: Vec<T> = args
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let &[e, i1, l1, n1, i2, l2, n2] = args.as_slice() else {
             panic!("invalid arguments: {line}");
         };
@@ -25,11 +28,18 @@ fn replay<T: Float>(text: &str) {
         } else {
             assert_eq!(*error, "-");
             let oracle: f64 = oracle.parse().unwrap();
-            let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+            let bound =
+                k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
             let got = result.unwrap().to_f64();
-            assert!((got - oracle).abs() <= bound, "{case}: {got} vs {oracle}, bound {bound}");
+            assert!(
+                (got - oracle).abs() <= bound,
+                "{case}: {got} vs {oracle}, bound {bound}"
+            );
             let x: f64 = x.parse().unwrap();
-            assert!((x - oracle).abs() <= 1e-12 * oracle.abs(), "route X: {case}");
+            assert!(
+                (x - oracle).abs() <= 1e-12 * oracle.abs(),
+                "route X: {case}"
+            );
             counts.0 += 1;
         }
     }
@@ -45,20 +55,30 @@ fn fixture_rows_f64_and_f32() {
 fn properties<T: Float>() {
     let f = T::from_f64;
     for split in [0.25, 1.0, 4.0] {
-        let factor = stepped_column_factor(f(200.0), f(3.0), f(split), T::ONE, f(3.0), T::ONE, T::ONE).unwrap();
+        let factor =
+            stepped_column_factor(f(200.0), f(3.0), f(split), T::ONE, f(3.0), T::ONE, T::ONE)
+                .unwrap();
         let uniform = euler_load(f(200.0), f(3.0), f(2.0 * (split + 1.0))).unwrap();
         assert!((factor - uniform).abs() <= f(16.0) * T::EPSILON * uniform);
     }
-    let base = stepped_column_factor(f(200.0), T::ONE, T::ONE, T::ONE, T::ONE, T::ONE, f(0.2)).unwrap();
-    let stiff_base = stepped_column_factor(f(200.0), T::TWO, T::ONE, T::ONE, T::ONE, T::ONE, f(0.2)).unwrap();
-    let stiff_top = stepped_column_factor(f(200.0), T::ONE, T::ONE, T::ONE, T::TWO, T::ONE, f(0.2)).unwrap();
+    let base =
+        stepped_column_factor(f(200.0), T::ONE, T::ONE, T::ONE, T::ONE, T::ONE, f(0.2)).unwrap();
+    let stiff_base =
+        stepped_column_factor(f(200.0), T::TWO, T::ONE, T::ONE, T::ONE, T::ONE, f(0.2)).unwrap();
+    let stiff_top =
+        stepped_column_factor(f(200.0), T::ONE, T::ONE, T::ONE, T::TWO, T::ONE, f(0.2)).unwrap();
     assert!(stiff_base > base && stiff_top > base);
-    for (index, name) in ["e", "i1", "l1", "n1", "i2", "l2", "n2"].into_iter().enumerate() {
+    for (index, name) in ["e", "i1", "l1", "n1", "i2", "l2", "n2"]
+        .into_iter()
+        .enumerate()
+    {
         for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
             let mut args = [T::ONE; 7];
             *args.get_mut(index).unwrap() = bad;
             let [e, i1, l1, n1, i2, l2, n2] = args;
-            assert!(matches!(stepped_column_factor(e, i1, l1, n1, i2, l2, n2), Err(Error::InvalidInput { name: got, .. }) if got == name));
+            assert!(
+                matches!(stepped_column_factor(e, i1, l1, n1, i2, l2, n2), Err(Error::InvalidInput { name: got, .. }) if got == name)
+            );
         }
     }
 }
