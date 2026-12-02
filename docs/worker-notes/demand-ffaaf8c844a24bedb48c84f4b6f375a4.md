@@ -4,3 +4,4 @@ Will run focused Go tests, perturbation checks, and the project gate; no git wri
 Inherited implementation has 498 lines, above the 400-line packet limit; checking baseline tests before reducing duplication and fixing lint issues.
 Baseline focused race tests passed all 89 rows per precision. Added replay guards for absent rows, missing values, and perturbations 1e-6 and 2^-40; awaiting lint before cleanup.
 - 2026-12-02T18:19:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ffaaf8c844a24bedb48c84f4b6f375a4.md, go/euler_test.go.
+Full Go race tests and golangci-lint passed. Gate reached staticcheck but its default cache is read-only; will rerun with temporary caches. Replay now parses every numeric field, including unselected route X and error-row scale fields, as Rust does.
