@@ -86,6 +86,7 @@ def mirror(args: list[float], dtype: type[np.float32 | np.float64]) -> float:
 
 def generate(dtype: type[np.float32 | np.float64], date: str) -> None:
     """Write 18 numerical cases and eight error rows, with measured bounds."""
+    info = np.finfo(np.float32) if dtype == np.float32 else np.finfo(np.float64)
     lines = [(f"# generator: tools/oracle/gen_stepped_column.py 1.0; date {date}; "
               f"precision 60 dps; python {sys.version.split()[0]}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}"),
@@ -98,7 +99,7 @@ def generate(dtype: type[np.float32 | np.float64], date: str) -> None:
             for load in (0.2, 1.0):
                 args = [float(dtype(v)) for v in (200.0, 1.0, 1.0, 1.0, ratio, length, load)]
                 oracle, x = references(args)
-                err = abs(mirror(args, dtype) - oracle) / (float(np.finfo(np.dtype(dtype)).eps) * oracle)
+                err = abs(mirror(args, dtype) - oracle) / (float(info.eps) * oracle)
                 k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
                 encoded = ",".join(map(repr, args))
                 lines.append(f"stepped_column_factor\t-\tc{len(lines)-3}\t{encoded}"
@@ -106,7 +107,7 @@ def generate(dtype: type[np.float32 | np.float64], date: str) -> None:
     for index, name in enumerate(("e", "i1", "l1", "n1", "i2", "l2", "n2", "overflow")):
         args = [1.0] * 7
         if name == "overflow":
-            args[0] = args[1] = args[4] = float(np.finfo(np.dtype(dtype)).max)
+            args[0] = args[1] = args[4] = float(info.max)
             error = "NotFinite"
         else:
             args[index] = (0.0, -1.0, math.nan, math.inf)[index % 4]
