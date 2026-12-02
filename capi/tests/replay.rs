@@ -192,3 +192,48 @@ fn replay_cases_f32() {
         (655, 72, 4),
     );
 }
+
+#[test]
+fn input_checks() {
+    let start = Instant::now();
+    for (file, text, dispatch, nulls) in [
+        ("f64", include_str!("../../tests/fixtures/cases.tsv"), replay_f64 as Dispatch,
+            null_f64 as fn(&str, &[f64]) -> Option<usize>),
+        ("f32", include_str!("../../tests/fixtures/cases_f32.tsv"), replay_f32 as Dispatch,
+            null_f32 as fn(&str, &[f64]) -> Option<usize>),
+    ] {
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let [function, args, error] = ["function", "args", "error"]
+            .map(|name| columns.iter().position(|c| *c == name).unwrap());
+        let mut seen = BTreeSet::new();
+        let (mut invalid, mut named, mut null) = (0, 0, 0);
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields[error] != "-" || !seen.insert(fields[function]) {
+                continue;
+            }
+            let name = fields[function];
+            let values: Vec<f64> = fields[args].split(',').map(|v| v.parse().unwrap()).collect();
+            assert!(dispatch(name, &values).unwrap().valid, "{file}: {name}: valid inputs");
+            for k in 0..values.len() {
+                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                    let mut changed = values.clone();
+                    changed[k] = bad;
+                    let check = dispatch(name, &changed).unwrap();
+                    assert!(matches!(check.error, Some(Error::InvalidInput { .. })),
+                        "{file}: {name}: input {k}: {bad}");
+                    assert!(check.valid, "{file}: {name}: input {k}: {bad}");
+                    assert_eq!(c::rm_stability_error_kind(check.code), 1);
+                    named += usize::from(check.code == 1 + 256 * i32::try_from(k + 1).unwrap());
+                    invalid += 1;
+                }
+            }
+            null += nulls(name, &values).unwrap();
+        }
+        assert_eq!(seen.len(), 21);
+        assert_eq!((invalid, null), (462, 23));
+        println!("{file}: {invalid} non-finite, {named} name replaced argument, {null} null outputs");
+    }
+    println!("input_checks: {:.6} seconds", start.elapsed().as_secs_f64());
+}
