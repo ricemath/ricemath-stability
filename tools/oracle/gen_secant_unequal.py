@@ -29,8 +29,10 @@ def maximum(args: list, route: str) -> object:
     if route == "S":
         k = 2*u
         d = (b-a*mp.cos(k))/mp.sin(k)
-        moment = lambda t: a*mp.cos(k*t)+d*mp.sin(k*t)
-        derivative = lambda t: -a*mp.sin(k*t)+d*mp.cos(k*t)
+        def moment(t: object) -> object:
+            return a*mp.cos(k*t)+d*mp.sin(k*t)
+        def derivative(t: object) -> object:
+            return -a*mp.sin(k*t)+d*mp.cos(k*t)
         peak = b
         if derivative(0) > 0 and derivative(1) < 0:
             t = mp.findroot(derivative, (0, 1), solver="bisect", maxsteps=220)
@@ -42,7 +44,7 @@ def maximum(args: list, route: str) -> object:
     return s*(1+b*amp)
 
 
-def reference(args: list[float], inverse: bool) -> tuple[float, float]:
+def reference(args: list[float], *, inverse: bool) -> tuple[float, float]:
     """High precision O/S agreement and independent scipy inverse."""
     p = list(map(mp.mpf, args))
     if inverse:
@@ -72,7 +74,7 @@ def reference(args: list[float], inverse: bool) -> tuple[float, float]:
     return float(o), float(x)
 
 
-def mirror(args: list[float], inverse: bool, dtype: type) -> float:
+def mirror(args: list[float], dtype: type, *, inverse: bool) -> float:
     """Float operations, stable hypot amplitude and pole-free inverse residual."""
     f = dtype
     s, e, length, a, b = map(f, args)
@@ -110,8 +112,9 @@ def write(dtype: type, date: str) -> None:
                     inverse = ratio is None
                     s = 250 if inverse else ratio*math.pi**2*200000/length**2
                     args = [float(dtype(v)) for v in (s, 200000, length, beta*b, b)]
-                    o, x = reference(args, inverse)
-                    error = abs(mirror(args, inverse, dtype)-o)/(np.finfo(dtype).eps*abs(o)) if o else 0
+                    o, x = reference(args, inverse=inverse)
+                    error = (abs(mirror(args, dtype, inverse=inverse)-o)
+                             / (np.finfo(dtype).eps*abs(o))) if o else 0
                     k = 2.0**math.ceil(math.log2(max(16, 4*error)))
                     name = "secant_yield_stress_unequal" if inverse else "secant_max_stress_unequal"
                     rows.append([name, "-", str(len(rows)), ",".join(map(repr,args)), "0", "-",
@@ -121,7 +124,8 @@ def write(dtype: type, date: str) -> None:
         errors = [(i, v, key) for i, key in enumerate(("yield_stress" if inverse else "sigma",
                   "e", "slenderness", "ecc_a", "ecc_b")) for v in (math.nan, math.inf)]
         errors += [(3, 0.4, "ecc_a"), (3, -0.4, "ecc_a"), (4, -0.1, "ecc_b"),
-                   (0, -1, "yield_stress" if inverse else "sigma"), (1, 0, "e"), (2, 0, "slenderness")]
+                   (0, -1, "yield_stress" if inverse else "sigma"),
+                   (1, 0, "e"), (2, 0, "slenderness")]
         if not inverse:
             errors.append((0, float(dtype(math.pi))**2*200000/80**2, "sigma"))
         for index, value, key in errors:
@@ -129,8 +133,9 @@ def write(dtype: type, date: str) -> None:
             args[index] = float(dtype(value))
             rows.append([name, "-", str(len(rows)), ",".join(map(repr,args)), "0",
                          f"InvalidInput:{key}", "-", "-", "-", "-"])
-    header = [f"# generator: tools/oracle/gen_secant_unequal.py 1.0; python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
+    header = [("# generator: tools/oracle/gen_secant_unequal.py 1.0; "
+               f"python {platform.python_version()}; mpmath {mp.__version__}; "
+               f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
               f"# {dtype.__name__}; rounded inputs; O/S 60 digits; agreement 1e-30 relative",
               "# O closed form/bisection; S exact moment field, findroot M'; X numpy/scipy brentq",
               "# |y-o| <= k eps |o|; k smallest power of two >= max(16, 4*mirror error/(eps |o|))",
