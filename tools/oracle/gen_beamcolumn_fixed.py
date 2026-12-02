@@ -68,8 +68,13 @@ def mirror(p, dtype, kind):
 
 
 def crosscheck(p):
-    """Route X: numpy float64 closed forms, using a convergent series at tiny p."""
-    return tuple(float(mirror(p, np.float64, i)) for i in range(3))
+    """Route X: numpy float64 closed forms, independently of the stable mirror."""
+    if p == 0:
+        return (1.0,) * 3
+    u = np.pi / 2 * np.sqrt(np.float64(p))
+    return (float(3 * (np.sin(u) - u * np.cos(u)) / (u**2 * np.sin(u))),
+            float(6 * (u - np.sin(u)) / (u**2 * np.sin(u))),
+            float(np.tan(u / 2) / (u / 2)))
 
 
 def write(dtype, date):

@@ -24,13 +24,7 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10);
         let result = evaluate(f[0], T::from_f64(f[3].parse().unwrap()));
-        if f[5] != "-" {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name: "p", .. })),
-                "{line}"
-            );
-            errors += 1;
-        } else {
+        if f[5] == "-" {
             let number = |i: usize| f[i].parse::<f64>().unwrap();
             let y = result.unwrap().to_f64();
             let bound = number(8) * T::EPSILON.to_f64() * number(7);
@@ -40,6 +34,12 @@ fn replay<T: Float>(text: &str) {
                 "{line}: X"
             );
             values += 1;
+        } else {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: "p", .. })),
+                "{line}"
+            );
+            errors += 1;
         }
     }
     assert_eq!((values, errors), (36, 12));
@@ -73,7 +73,8 @@ fn properties<T: Float>() {
     let p = T::from_f64(1e-6);
     let first = T::ONE + p * T::PI * T::PI / T::from_u32(60);
     assert!(
-        (amplification_fixed_uniform_end(p).unwrap() - first).abs() <= T::from_u32(4) * T::EPSILON
+        (amplification_fixed_uniform_end(p).unwrap() - first).abs()
+            <= p * p / T::from_u32(20) + T::from_u32(4) * T::EPSILON
     );
 }
 #[test]
