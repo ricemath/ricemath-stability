@@ -8,6 +8,7 @@ import platform
 import sys
 
 import numpy as np
+from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 mp = importlib.import_module("mpmath")
@@ -18,7 +19,7 @@ mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def maximum(args: list, route: str):
+def maximum(args: list, route: str) -> mpf | np.floating | float:
     """O closed form; S exact moment field with stationary point from M'=0; X numpy."""
     s, e, length, a, b = args
     m = np if route == "X" else mp
@@ -91,7 +92,7 @@ def mirror(args: list[float], dtype: type, *, inverse: bool) -> float:
     hi = min(s, q*q*e)
     if not b or a == -b:
         return float(min(hi, s/(f(1)+b)))
-    def residual(v: np.floating):
+    def residual(v: np.floating) -> np.floating:
         sn, cs, interior = parts(v)
         if interior:
             return (v-s)*(f(2)*sn*cs)+v*b*np.hypot((f(1)+beta)*sn,(f(1)-beta)*cs)
