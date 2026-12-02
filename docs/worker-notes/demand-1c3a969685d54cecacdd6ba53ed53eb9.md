@@ -4,3 +4,4 @@ Generate independent reference data and validate the closed forms against displa
 Run focused Rust tests and the project gate; record results and any blocking issues here.
 Focused tests fail on the unchanged module: all three fixed-ended imports are absent. Generator O/S displacement checks passed; implementation follows.
 Implemented all three functions and spec; focused generated and property tests now run. Next: lint and full gate.
+Focused tests pass (0.01 s); first gate stopped at test parser if_not_else lint. Correcting lint without exceptions and rerunning.
