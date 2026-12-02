@@ -7,3 +7,4 @@ The tests failed on the absent functions as expected. Implemented the Rust opera
 All 178 fixture rows and property/solver tests passed with the race detector; the replay guard rejected a 1e-6 perturbation. Strict lint is running while reducing repeated test and validation code.
 Strict lint found unused future math wrappers, NaN-style warnings, and replay statement count; added helper edge checks and began consolidating validation. Lint cache must be redirected to writable temporary storage.
 Consolidated ordered input checks and split replay value checks to meet lint complexity limits; all fixture tolerances remain unchanged. Redirected the linter cache to /tmp and am checking the smaller implementation.
+Mutation check: multiplying EulerLoad by 1+2^-40 made TestEulerReplay fail on all eight successful float64 load rows (16 route O/X failures, message starts failed rows); restored the implementation. Include this result in the launcher commit message.
