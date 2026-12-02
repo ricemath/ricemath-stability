@@ -4,28 +4,24 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib
 import math
 import pathlib
 import sys
+from functools import partial
+from typing import Any
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.optimize import brentq
+# Oracle packages are optional at gate time and loaded only by this generator.
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+optimize = importlib.import_module("scipy.optimize")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+fo = importlib.import_module("formulas")
+# mpmath has no bundled typing interface for its arbitrary-precision scalars.
+MPFloat = Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-
-
-def bisect(function: object, hi: object) -> object:
-    """Bisect a positive-to-negative first-root bracket at 60 digits."""
-    lo = mp.mpf(0)
-    for _ in range(180):
-        mid = (lo + hi) / 2
-        if function(mid) > 0:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + hi) / 2
 
 
 def references(args: list[float]) -> tuple[float, float]:
@@ -34,34 +30,32 @@ def references(args: list[float]) -> tuple[float, float]:
     hi = min((mp.pi / (2 * length)) ** 2 * e * inertia / force
              for inertia, length, force in ((i1, l1, n1), (i2, l2, n2)))
 
-    def equation(value: object) -> object:
-        a, b = mp.sqrt(value * n1 / (e * i1)) * l1, mp.sqrt(value * n2 / (e * i2)) * l2
-        return n1 * mp.cos(a) * mp.cos(b) - mp.sqrt(n1 * n2 * i2 / i1) * mp.sin(a) * mp.sin(b)
+    def equation(value: MPFloat, *, coarse: bool = False) -> MPFloat:
+        backend = math if coarse else mp
+        modulus, j1, h1, p1, j2, h2, p2 = args if coarse else (e, i1, l1, n1, i2, l2, n2)
+        a = backend.sqrt(value * p1 / (modulus * j1)) * h1
+        b = backend.sqrt(value * p2 / (modulus * j2)) * h2
+        return (backend.sqrt(p1 * p2 * j2 / j1) * backend.sin(a) * backend.sin(b)
+                - p1 * backend.cos(a) * backend.cos(b))
 
-    def shoot(value: object) -> object:
+    def shoot(value: MPFloat) -> MPFloat:
         # State is [rotation, moment]; rotation'=M/EI, M'=-lambda*n*rotation.
         state = mp.matrix([0, 1])
         for inertia, length, force in ((i1, l1, n1), (i2, l2, n2)):
             state = mp.expm(mp.matrix([[0, length / (e * inertia)],
                                       [-value * force * length, 0]])) * state
-        return state[1]
+        return -state[1]
 
-    oracle = bisect(equation, hi)
-    shooting = bisect(shoot, hi)
+    oracle = fo.bisect(equation, mp.mpf(0), hi, steps=180)
+    shooting = fo.bisect(shoot, mp.mpf(0), hi, steps=180)
     if abs(oracle - shooting) > mp.mpf("1e-30") * abs(oracle):
         msg = f"O/S disagreement for {args}"
         raise ValueError(msg)
-    e, i1, l1, n1, i2, l2, n2 = args
-
-    def coarse(value: float) -> float:
-        a, b = math.sqrt(value * n1 / (e * i1)) * l1, math.sqrt(value * n2 / (e * i2)) * l2
-        return (n1 * math.cos(a) * math.cos(b)
-                - math.sqrt(n1 * n2 * i2 / i1) * math.sin(a) * math.sin(b))
-
-    return float(oracle), brentq(coarse, 0, float(hi), xtol=1e-300, rtol=1e-14)
+    return float(oracle), optimize.brentq(
+        partial(equation, coarse=True), 0, float(hi), xtol=1e-300, rtol=1e-14)
 
 
-def mirror(args: list[float], dtype: type) -> float:
+def mirror(args: list[float], dtype: type[np.float32 | np.float64]) -> float:
     """Measure roundoff of the specified bisection method in each float type."""
     e, i1, l1, n1, i2, l2, n2 = map(dtype, args)
     pi2 = dtype(math.pi / 2)
@@ -69,7 +63,7 @@ def mirror(args: list[float], dtype: type) -> float:
     hi = min(q1 * q1 * e * i1 / n1, q2 * q2 * e * i2 / n2)
     ratio = np.sqrt((n1 * i2) / (n2 * i1))
 
-    def equation(value: object) -> object:
+    def equation(value: np.floating) -> np.floating:
         a, b = np.sqrt(value * n1 / (e * i1)) * l1, np.sqrt(value * n2 / (e * i2)) * l2
         return n2 * ratio * np.sin(a) * np.sin(b) - n1 * np.cos(a) * np.cos(b)
 
@@ -89,7 +83,7 @@ def mirror(args: list[float], dtype: type) -> float:
     raise ValueError(msg)
 
 
-def generate(dtype: type, date: str) -> None:
+def generate(dtype: type[np.float32 | np.float64], date: str) -> None:
     """Write 18 numerical cases and eight error rows, with measured bounds."""
     lines = [(f"# generator: tools/oracle/gen_stepped_column.py 1.0; date {date}; "
               f"precision 60 dps; python {sys.version.split()[0]}; mpmath {mp.__version__}; "
@@ -123,16 +117,11 @@ def generate(dtype: type, date: str) -> None:
         "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Generate both fixture files with an explicit reproducible date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     dt.date.fromisoformat(date)
-    mp.mp.dps = 60
-    for dtype in (np.float64, np.float32):
-        generate(dtype, date)
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            generate(dtype, date)
