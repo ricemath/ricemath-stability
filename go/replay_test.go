@@ -6,17 +6,14 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"testing"
 
 	"github.com/ricemath/ricemath-stability-rust/go/internal/fixture"
 )
 
 type (
-	replayTester interface {
-		Helper()
-		Fatalf(string, ...any)
-		Errorf(string, ...any)
-		Logf(string, ...any)
-	}
+	replayTester = testing.TB
+
 	replayReport struct {
 		Rows, ErrorRows, XRows int
 		Worst                  float64
