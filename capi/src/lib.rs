@@ -741,4 +741,93 @@ mod tests {
         assert_eq!(s(rm_stability_error_kind_name(99)), "unknown");
         assert_eq!(s(rm_stability_version()), ricemath_stability::VERSION);
     }
+    macro_rules! export_tests {
+        ($( $kind:ident $core:ident: $f64:ident, $f32:ident ($($a:expr),+); )+) => {
+            mod exports_f64 {
+                use super::*;
+                $(use super::$f64 as $core;)+
+                export_tests!(@suite f64; $( $kind $core ($($a),+); )+);
+            }
+            mod exports_f32 {
+                use super::*;
+                $(use super::$f32 as $core;)+
+                export_tests!(@suite f32; $( $kind $core ($($a),+); )+);
+            }
+        };
+        (@value $t:ty, $core:ident ($($a:expr),+)) => {{
+            let expected = c::$core::<$t>($($a),+);
+            assert!(expected.is_ok());
+            let mut out: $t = 7.5;
+            // SAFETY: out is writable and null detail is permitted.
+            assert_eq!(unsafe { $core($($a,)+ &raw mut out, null_mut()) }, 0);
+            assert_eq!(out.to_bits(), expected.unwrap().to_bits());
+        }};
+        (@pair $t:ty, $core:ident ($($a:expr),+)) => {{
+            let expected = c::$core::<$t>($($a),+);
+            assert!(expected.is_ok());
+            let [mut k, mut m]: [$t; 2] = [7.5, 7.5];
+            // SAFETY: both outputs are separate writable values; null detail is permitted.
+            assert_eq!(unsafe { $core($($a,)+ &raw mut k, &raw mut m, null_mut()) }, 0);
+            let [ek, em] = expected.unwrap();
+            assert_eq!([k.to_bits(), m.to_bits()], [ek.to_bits(), em.to_bits()]);
+        }};
+        (@suite $t:ty; $( $kind:ident $core:ident ($($a:expr),+); )+) => {
+            #[test]
+            fn all_exports_match_core_bits() {
+                $(export_tests!(@$kind $t, $core ($($a),+));)+
+                export_tests!(@value $t, k_sway (0.5, 10.0));
+            }
+
+            #[test]
+            fn invalid_calls_preserve_outputs_and_details() {
+                let mut out: $t = 7.5;
+                let mut m: $t = 8.5;
+                detail_case!(flexural_torsional_symmetric, 769, "h", "must be at most 1",
+                    3.0, 2.0, 2.0, &raw mut out);
+                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                detail_case!(plate_k_biaxial, 513, "phi", "must be finite and at most 2",
+                    1.5, 3.0, &raw mut out, &raw mut m);
+                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                assert_eq!(m.to_bits(), (8.5 as $t).to_bits());
+                detail_case!(plate_k_compression, 772, "out_m", "the pointer is null",
+                    1.5, &raw mut out, null_mut());
+                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                // SAFETY: out is writable and null detail is permitted.
+                assert_eq!(unsafe { amplification_end_moments(0.5, 2.0, &raw mut out, null_mut()) }, 513);
+                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                // SAFETY: out is writable and null detail is permitted.
+                assert_eq!(unsafe { amplification_uniform_load(1.0, &raw mut out, null_mut()) }, 257);
+                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                // SAFETY: out is writable and null detail is permitted.
+                assert_eq!(unsafe { ltb_moment(2e5, 8e4, 1e6, 1e4, 1e10, 0.0, 1.0, 1.0,
+                    &raw mut out, null_mut()) }, 1537);
+                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+            }
+        };
+    }
+
+    export_tests! {
+        value euler_load: rm_stability_euler_load, rm_stability_euler_load_f32 (200_000.0, 1e6, 3000.0);
+        value euler_stress: rm_stability_euler_stress, rm_stability_euler_stress_f32 (200_000.0, 100.0);
+        value euler_slenderness: rm_stability_euler_slenderness, rm_stability_euler_slenderness_f32 (200_000.0, 250.0);
+        value secant_max_stress: rm_stability_secant_max_stress, rm_stability_secant_max_stress_f32 (50.0, 200_000.0, 100.0, 0.25);
+        value secant_yield_stress: rm_stability_secant_yield_stress, rm_stability_secant_yield_stress_f32 (250.0, 200_000.0, 100.0, 0.25);
+        value johnson_transition: rm_stability_johnson_transition, rm_stability_johnson_transition_f32 (250.0, 200_000.0);
+        value johnson_stress: rm_stability_johnson_stress, rm_stability_johnson_stress_f32 (250.0, 200_000.0, 50.0);
+        value rankine_stress: rm_stability_rankine_stress, rm_stability_rankine_stress_f32 (250.0, 200_000.0, 100.0);
+        value k_braced: rm_stability_k_braced, rm_stability_k_braced_f32 (1.0, 1.0);
+        value k_sway: rm_stability_k_sway, rm_stability_k_sway_f32 (1.0, 1.0);
+        value torsional_load: rm_stability_torsional_load, rm_stability_torsional_load_f32 (200_000.0, 80_000.0, 1e4, 1e10, 3000.0, 100.0);
+        value flexural_torsional_symmetric: rm_stability_flexural_torsional_symmetric, rm_stability_flexural_torsional_symmetric_f32 (3.0, 2.0, 0.5);
+        value flexural_torsional_load: rm_stability_flexural_torsional_load, rm_stability_flexural_torsional_load_f32 (3.0, 5.0, 4.0, 0.5, 0.25, 2.0);
+        value ltb_moment: rm_stability_ltb_moment, rm_stability_ltb_moment_f32 (2e5, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0);
+        value ltb_length: rm_stability_ltb_length, rm_stability_ltb_length_f32 (2e5, 8e4, 1e6, 1e4, 1e10,
+            c::ltb_moment(2e5, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0).unwrap());
+        pair plate_k_compression: rm_stability_plate_k_compression, rm_stability_plate_k_compression_f32 (1.5);
+        pair plate_k_biaxial: rm_stability_plate_k_biaxial, rm_stability_plate_k_biaxial_f32 (1.5, 0.5);
+        value plate_critical_stress: rm_stability_plate_critical_stress, rm_stability_plate_critical_stress_f32 (4.0, 200_000.0, 0.3, 10.0, 500.0);
+        value amplification_uniform_load: rm_stability_amplification_uniform_load, rm_stability_amplification_uniform_load_f32 (0.5);
+        value amplification_point_load: rm_stability_amplification_point_load, rm_stability_amplification_point_load_f32 (0.5);
+        value amplification_end_moments: rm_stability_amplification_end_moments, rm_stability_amplification_end_moments_f32 (0.5, -0.5);
+    }
 }
