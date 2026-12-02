@@ -1,4 +1,5 @@
 //! Replay every fixture row through the C ABI and compare it with the Rust core.
+#![cfg(test)]
 
 use core::ptr::null_mut;
 use ricemath_stability::{self as r, Error, Float};
@@ -15,8 +16,8 @@ fn detail(dirty: bool) -> RmStabilityErrorDetail {
         index: u64::from(dirty),
         expected_value: f64::from(u8::from(dirty)),
         found_value: f64::from(u8::from(dirty)),
-        field: [i8::from(dirty); 32],
-        reason: [i8::from(dirty); 128],
+        field: [core::ffi::c_char::from(dirty); 32],
+        reason: [core::ffi::c_char::from(dirty); 128],
     }
 }
 
