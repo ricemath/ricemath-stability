@@ -117,7 +117,7 @@ def write(dtype: type, date: str) -> None:
     """Generate value rows and error rows."""
     rows = []
     for alpha in (0.1, 0.5, 1, 2, 5, 20, 1e3, 1e6):
-        for nu in (0, 0.3, 0.5, -0.5):
+        for nu in (0, 0.3, 0.5):
             a, n = float(dtype(alpha)), float(dtype(nu))
             ref = reference(a, n)
             measured = mirror(a, n, dtype)
@@ -134,7 +134,8 @@ def write(dtype: type, date: str) -> None:
             rows.append([NAME, "-", f"a{alpha}n{nu}", args, "0", "-",
                          repr(o), repr(abs(o)), repr(k), repr(x)])
     errors = [(0.0, 0.3, "InvalidInput:alpha"), (math.nan, 0.3, "InvalidInput:alpha"),
-              (2.0, 0.6, "InvalidInput:nu"), (2.0, -1.0, "InvalidInput:nu")]
+              (2.0, 0.6, "InvalidInput:nu"), (2.0, -1.0, "InvalidInput:nu"),
+              (2.0, -0.5, "InvalidInput:nu"), (0.1, -0.5, "InvalidInput:nu")]
     for a, n, error in errors:
         rows.append([NAME, "-", f"error{len(rows)}", f"{a!r},{n!r}", "0", error,
                      "-", "-", "-", "-"])
