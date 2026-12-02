@@ -79,12 +79,12 @@ int main(void)
 {
     const char *const names[] = {"ok", "invalid_input", "not_finite", "not_converged",
                                 "null_pointer", "panic", "unknown_error"};
-    float out = 0;
+    float overflow = 0;
     SUITE(double, , 1e-12, 1e-9, 1e-12);
     SUITE(float, _f32, 1e-6, 1e-3, 1e-5);
     CHECK(rm_stability_error_kind(257) == 1);
     CHECK(strcmp(rm_stability_error_kind_name(257), "invalid_input") == 0);
-    CHECK(rm_stability_euler_load_f32(3e38f, 1e10f, 1.0f, &out, NULL) == 2);
+    CHECK(rm_stability_euler_load_f32(3e38f, 1e10f, 1.0f, &overflow, NULL) == 2);
     CHECK(strcmp(rm_stability_error_kind_name(2), "not_finite") == 0);
     for (int32_t k = 0; k < 7; ++k) {
         CHECK(strcmp(rm_stability_error_kind_name(k), names[k]) == 0);
