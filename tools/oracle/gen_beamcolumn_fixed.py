@@ -1,24 +1,26 @@
 """Generate fixed-ended beam-column references from formulas and displacement shooting."""
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
 
 NAMES = ("amplification_fixed_uniform_end", "amplification_fixed_uniform_mid",
          "amplification_fixed_point_load")
 PS = (0, 1e-12, 1e-6, 0.01, 0.5, 0.999, 1, 1.001, 2, 3.5, 3.99, 3.9999)
 
 
-def shooting(p: mp.mpf, *, point: bool) -> tuple[mp.mpf, mp.mpf]:
+def shooting(p: float, *, point: bool) -> tuple[object, object]:
     """Route S: clamp at zero; midpoint slope=0, third derivative=0 or -1/2."""
     a = mp.zeros(5)
     a[0, 1], a[1, 2], a[2, 3] = 1, 1, 1
-    a[3, 2], a[3, 4] = -p * mp.pi**2, 0 if point else 1
+    a[3, 2], a[3, 4] = -mp.mpf(p) * mp.pi**2, 0 if point else 1
     h = mp.expm(a / 2)
     system = mp.matrix([[h[1, 2], h[1, 3]], [h[3, 2], h[3, 3]]])
     rhs = mp.matrix([-h[1, 4], (-mp.mpf(1) / 2 if point else 0) - h[3, 4]])
@@ -56,7 +58,7 @@ def mirror(p: float, dtype: type[np.float32 | np.float64], kind: int) -> np.floa
 def write(dtype: type[np.float32 | np.float64], date: str) -> None:
     """Write each bound from the independent type-rounded mirror (design point D10)."""
     rows = []
-    eps = float(np.finfo(dtype).eps)
+    eps = float(np.finfo(dtype(0)).eps)
     for raw in PS:
         p = float(dtype(raw))
         v = mp.pi / 2 * mp.sqrt(mp.mpf(p))
@@ -64,7 +66,7 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
         expected = (3 * (mp.sin(v) - v * mp.cos(v)) / (v**2 * mp.sin(v)),
                     6 * (v - mp.sin(v)) / (v**2 * mp.sin(v)),
                     mp.tan(v / 2) / (v / 2)) if p else (mp.mpf(1),) * 3
-        uniform, point = shooting(mp.mpf(p), point=False), shooting(mp.mpf(p), point=True)
+        uniform, point = shooting(p, point=False), shooting(p, point=True)
         for o, s in zip((*expected, expected[2]), (*uniform, *point), strict=True):
             if abs(o - s) > mp.mpf("1e-30") * abs(o):
                 msg = f"O/S disagree for p={p}: {o}, {s}"
@@ -102,6 +104,6 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 60
-    write(np.float64, parser.parse_args().date)
-    write(np.float32, parser.parse_args().date)
+    with mp.workdps(60):
+        write(np.float64, parser.parse_args().date)
+        write(np.float32, parser.parse_args().date)
