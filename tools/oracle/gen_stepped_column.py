@@ -12,6 +12,7 @@ from functools import partial
 from typing import Any
 
 import numpy as np
+
 # Oracle packages are optional at gate time and loaded only by this generator.
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
@@ -97,7 +98,7 @@ def generate(dtype: type[np.float32 | np.float64], date: str) -> None:
             for load in (0.2, 1.0):
                 args = [float(dtype(v)) for v in (200.0, 1.0, 1.0, 1.0, ratio, length, load)]
                 oracle, x = references(args)
-                err = abs(mirror(args, dtype) - oracle) / (float(np.finfo(dtype).eps) * oracle)
+                err = abs(mirror(args, dtype) - oracle) / (float(np.finfo(np.dtype(dtype)).eps) * oracle)
                 k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
                 encoded = ",".join(map(repr, args))
                 lines.append(f"stepped_column_factor\t-\tc{len(lines)-3}\t{encoded}"
@@ -105,7 +106,7 @@ def generate(dtype: type[np.float32 | np.float64], date: str) -> None:
     for index, name in enumerate(("e", "i1", "l1", "n1", "i2", "l2", "n2", "overflow")):
         args = [1.0] * 7
         if name == "overflow":
-            args[0] = args[1] = args[4] = float(np.finfo(dtype).max)
+            args[0] = args[1] = args[4] = float(np.finfo(np.dtype(dtype)).max)
             error = "NotFinite"
         else:
             args[index] = (0.0, -1.0, math.nan, math.inf)[index % 4]
