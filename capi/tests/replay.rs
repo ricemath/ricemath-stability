@@ -1,0 +1,193 @@
+//! Replay every fixture row through the C ABI and compare it with the Rust core.
+
+use core::ptr::null_mut;
+use ricemath_stability::{self as r, Error, Float};
+use ricemath_stability_capi::{self as c, RmStabilityErrorDetail, error_code, fault_of};
+use std::collections::BTreeSet;
+use std::time::Instant;
+
+fn detail(dirty: bool) -> RmStabilityErrorDetail {
+    RmStabilityErrorDetail {
+        code: if dirty { -1 } else { 0 },
+        set: if dirty { 31 } else { 0 },
+        expected: u64::from(dirty),
+        found: u64::from(dirty),
+        index: u64::from(dirty),
+        expected_value: f64::from(u8::from(dirty)),
+        found_value: f64::from(u8::from(dirty)),
+        field: [i8::from(dirty); 32],
+        reason: [i8::from(dirty); 128],
+    }
+}
+
+fn detail_matches(got: &RmStabilityErrorDetail, error: Option<&Error>, names: &[&str]) -> bool {
+    let want = error.map_or_else(|| detail(false), |e| fault_of(e, names).detail());
+    got == &want
+        && got.expected_value.to_bits() == want.expected_value.to_bits()
+        && got.found_value.to_bits() == want.found_value.to_bits()
+}
+
+struct Check {
+    valid: bool,
+    code: i32,
+    error: Option<Error>,
+    names: &'static [&'static str],
+    components: usize,
+}
+
+macro_rules! table {
+    ($(($core:path, $c64:ident, $c32:ident, $count:literal, [$($arg:ident),+], [$($out:ident),+]);)+) => {
+        const PLAN: &[&str] = &[$(stringify!($c64)),+];
+        table!(@dispatch replay_f64, f64, 0x7ff8_dead_beef_0001;
+            $(($core, $c64, $count, [$($arg),+], [$($out),+]));+);
+        table!(@dispatch replay_f32, f32, 0x7fc0_dead;
+            $(($core, $c32, $count, [$($arg),+], [$($out),+]));+);
+    };
+    (@values $v:ident; out) => { [$v] };
+    (@values $v:ident; out_k, out_m) => { $v };
+    (@dispatch $dispatch:ident, $t:ty, $bits:literal;
+        $(($core:path, $c:ident, $count:literal, [$($arg:ident),+], [$($out:ident),+]));+) => {
+        fn $dispatch(name: &str, args: &[f64]) -> Option<Check> {
+            $(if name == stringify!($c).trim_start_matches("rm_stability_").trim_end_matches("_f32") {
+                assert_eq!(args.len(), $count, "{name}: argument count");
+                let mut args = args.iter().copied();
+                $(let $arg = <$t as Float>::from_f64(args.next().unwrap());)+
+                let core = $core($($arg),+).map(|v| table!(@values v; $($out),+));
+                let names: &'static [&'static str] = &[$(stringify!($arg),)+ $(stringify!($out)),+];
+                let marker = <$t>::from_bits($bits);
+                $(let mut $out = marker;)+
+                let mut d = detail(true);
+                // SAFETY: outputs and detail are separate, aligned, writable local values.
+                let code = unsafe { c::$c($($arg,)+ $(&raw mut $out,)+ &raw mut d) };
+                let outputs = [$($out),+];
+                let valid = match &core {
+                    Ok(want) => code == 0 && outputs.iter().zip(want)
+                        .all(|(got, want)| got.to_bits() == want.to_bits()),
+                    Err(e) => {
+                        $($out = marker;)+
+                        // SAFETY: outputs are separate writable locals; null detail is permitted.
+                        let again = unsafe { c::$c($($arg,)+ $(&raw mut $out,)+ null_mut()) };
+                        code == error_code(e, names) && again == code
+                            && outputs.iter().chain([$($out),+].iter())
+                                .all(|v| v.to_bits() == marker.to_bits())
+                    }
+                } && detail_matches(&d, core.as_ref().err(), names);
+                return Some(Check { valid, code, error: core.err(), names, components: outputs.len() });
+            })+
+            None
+        }
+    };
+}
+
+table! {
+    (r::euler::euler_load, rm_stability_euler_load, rm_stability_euler_load_f32, 3, [e, i, l_eff], [out]);
+    (r::euler::euler_stress, rm_stability_euler_stress, rm_stability_euler_stress_f32, 2, [e, slenderness], [out]);
+    (r::euler::euler_slenderness, rm_stability_euler_slenderness, rm_stability_euler_slenderness_f32, 2, [e, stress], [out]);
+    (r::secant::secant_max_stress, rm_stability_secant_max_stress, rm_stability_secant_max_stress_f32, 4, [sigma, e, slenderness, ecc], [out]);
+    (r::secant::secant_yield_stress, rm_stability_secant_yield_stress, rm_stability_secant_yield_stress_f32, 4, [yield_stress, e, slenderness, ecc], [out]);
+    (r::johnson::johnson_transition, rm_stability_johnson_transition, rm_stability_johnson_transition_f32, 2, [yield_stress, e], [out]);
+    (r::johnson::johnson_stress, rm_stability_johnson_stress, rm_stability_johnson_stress_f32, 3, [yield_stress, e, slenderness], [out]);
+    (r::johnson::rankine_stress, rm_stability_rankine_stress, rm_stability_rankine_stress_f32, 3, [yield_stress, e, slenderness], [out]);
+    (r::alignment::k_braced, rm_stability_k_braced, rm_stability_k_braced_f32, 2, [ga, gb], [out]);
+    (r::alignment::k_sway, rm_stability_k_sway, rm_stability_k_sway_f32, 2, [ga, gb], [out]);
+    (r::torsional::torsional_load, rm_stability_torsional_load, rm_stability_torsional_load_f32, 6, [e, g, j, cw, l_z, r0], [out]);
+    (r::torsional::flexural_torsional_symmetric, rm_stability_flexural_torsional_symmetric, rm_stability_flexural_torsional_symmetric_f32, 3, [py, pz, h], [out]);
+    (r::torsional::flexural_torsional_load, rm_stability_flexural_torsional_load, rm_stability_flexural_torsional_load_f32, 6, [px, py, pz, x0, y0, r0], [out]);
+    (r::ltb::ltb_moment, rm_stability_ltb_moment, rm_stability_ltb_moment_f32, 8, [e, g, iy, j, cw, l, k, kw], [out]);
+    (r::ltb::ltb_length, rm_stability_ltb_length, rm_stability_ltb_length_f32, 6, [e, g, iy, j, cw, m], [out]);
+    (r::plate::plate_k_compression, rm_stability_plate_k_compression, rm_stability_plate_k_compression_f32, 1, [alpha], [out_k, out_m]);
+    (r::plate::plate_k_biaxial, rm_stability_plate_k_biaxial, rm_stability_plate_k_biaxial_f32, 2, [alpha, phi], [out_k, out_m]);
+    (r::plate::plate_critical_stress, rm_stability_plate_critical_stress, rm_stability_plate_critical_stress_f32, 5, [k, e, nu, t, b], [out]);
+    (r::beamcolumn::amplification_uniform_load, rm_stability_amplification_uniform_load, rm_stability_amplification_uniform_load_f32, 1, [p], [out]);
+    (r::beamcolumn::amplification_point_load, rm_stability_amplification_point_load, rm_stability_amplification_point_load_f32, 1, [p], [out]);
+    (r::beamcolumn::amplification_end_moments, rm_stability_amplification_end_moments, rm_stability_amplification_end_moments_f32, 2, [p, beta], [out]);
+}
+
+fn fixture_matches(check: &Check, error: &str) -> bool {
+    if let Some(name) = error.strip_prefix("InvalidInput:") {
+        let position = check.names.iter().position(|n| *n == name).unwrap();
+        check.code == 1 + 256 * i32::try_from(position + 1).unwrap()
+            && matches!(&check.error, Some(Error::InvalidInput { name: got, .. }) if *got == name)
+    } else if error == "NotFinite" {
+        check.code == 2 && matches!(check.error, Some(Error::NotFinite))
+    } else {
+        error == "-" && check.error.is_none() && check.code == 0
+    }
+}
+
+type Dispatch = fn(&str, &[f64]) -> Option<Check>;
+
+fn replay(file: &str, text: &str, dispatch: Dispatch, counts: (usize, usize, usize)) {
+    let start = Instant::now();
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+    let [function, case, args, index, error] = ["function", "case", "args", "index", "error"]
+        .map(|name| columns.iter().position(|c| *c == name).unwrap());
+    let mut seen = BTreeSet::new();
+    let mut differences = Vec::new();
+    let (mut rows, mut invalid, mut not_finite) = (0, 0, 0);
+    for line in lines {
+        let fields: Vec<_> = line.split('\t').collect();
+        let name = fields[function];
+        let values: Vec<f64> = fields[args]
+            .split(',')
+            .map(|s| s.parse().unwrap())
+            .collect();
+        let component: usize = fields[index].parse().unwrap();
+        let check = dispatch(name, &values);
+        if let Some(check) = &check {
+            invalid += usize::from(matches!(check.error, Some(Error::InvalidInput { .. })));
+            not_finite += usize::from(matches!(check.error, Some(Error::NotFinite)));
+        }
+        if !check.as_ref().is_some_and(|c| {
+            c.valid && component < c.components && fixture_matches(c, fields[error])
+        }) {
+            differences.push(format!("{file}: {name} {} index {component}", fields[case]));
+        }
+        seen.insert(name);
+        rows += 1;
+    }
+    println!(
+        "{file}: {rows} rows, {invalid} InvalidInput, {not_finite} NotFinite, {:.6} seconds",
+        start.elapsed().as_secs_f64()
+    );
+    assert!(
+        differences.is_empty(),
+        "{} differing rows (first 20):\n{}",
+        differences.len(),
+        differences
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert_eq!((rows, invalid, not_finite), counts, "{file}: counts");
+    assert_eq!(seen.len(), PLAN.len(), "{file}: function count");
+    for name in PLAN {
+        assert!(
+            seen.contains(name.trim_start_matches("rm_stability_")),
+            "{file}: missing {name}"
+        );
+    }
+}
+
+#[test]
+fn replay_cases_f64() {
+    replay(
+        "cases.tsv",
+        include_str!("../../tests/fixtures/cases.tsv"),
+        replay_f64,
+        (656, 72, 0),
+    );
+}
+
+#[test]
+fn replay_cases_f32() {
+    replay(
+        "cases_f32.tsv",
+        include_str!("../../tests/fixtures/cases_f32.tsv"),
+        replay_f32,
+        (655, 72, 4),
+    );
+}
