@@ -14,12 +14,14 @@ func value[T Float](v T, err error) T {
 	}
 	return v
 }
+
 func require(t replayTester, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
-		t.Fatalf("%v",detail)
+		t.Fatalf("%v", detail)
 	}
 }
+
 func near[T Float](t *testing.T, got, want, bound T) {
 	t.Helper()
 	if abs(got-want) > bound || isNaN(got) {

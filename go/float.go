@@ -45,21 +45,28 @@ func checkFinite[T Float](name string, v T) error {
 }
 
 func checkPositive[T Float](name string, v T) error {
+	return checkDomain(name, v, v > 0, "must be finite and greater than 0")
+}
+
+func checkNonnegative[T Float](name string, v T) error {
+	return checkDomain(name, v, v >= 0, "must be finite and not negative")
+}
+
+func checkDomain[T Float](name string, v T, ok bool, reason string) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
 	}
-	if v <= 0 {
-		return &InvalidInputError{Name: name, Reason: "must be finite and greater than 0"}
+	if !ok {
+		return &InvalidInputError{Name: name, Reason: reason}
 	}
 	return nil
 }
 
-func checkNonnegative[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	if v < 0 {
-		return &InvalidInputError{Name: name, Reason: "must be finite and not negative"}
+func positives[T Float](names []string, values ...T) error {
+	for j, name := range names {
+		if err := checkPositive(name, values[j]); err != nil {
+			return err
+		}
 	}
 	return nil
 }
