@@ -43,30 +43,30 @@ func TestErrors(t *testing.T) {
 		{&NotFiniteError{}, ErrNotFinite, "the result is not finite in the type"},
 		{&NotConvergedError{Steps: 9}, ErrNotConverged, "no convergence after 9 steps"},
 	}
-	for _, c := range cases {
+	for i, c := range cases {
 		wrapped := fmt.Errorf("wrapped: %w", c.err)
 		if c.err.Error() != c.text {
 			t.Errorf("text: %s", c.err)
 		}
 		for _, target := range []error{ErrInvalidInput, ErrNotFinite, ErrNotConverged, errors.New("other")} {
-			if errors.Is(wrapped, target) != (target == c.sentinel) {
+			if errors.Is(wrapped, target) != errors.Is(target, c.sentinel) {
 				t.Errorf("Is(%v, %v)", wrapped, target)
 			}
 		}
-		switch original := c.err.(type) {
-		case *InvalidInputError:
+		switch i {
+		case 0:
 			var got *InvalidInputError
-			if !errors.As(wrapped, &got) || *got != *original {
+			if !errors.As(wrapped, &got) || got.Name != "e" || got.Reason != "must be finite" {
 				t.Fatal("invalid input fields")
 			}
-		case *NotFiniteError:
+		case 1:
 			var got *NotFiniteError
 			if !errors.As(wrapped, &got) {
 				t.Fatal("not finite type")
 			}
-		case *NotConvergedError:
+		case 2:
 			var got *NotConvergedError
-			if !errors.As(wrapped, &got) || got.Steps != original.Steps {
+			if !errors.As(wrapped, &got) || got.Steps != 9 {
 				t.Fatal("convergence steps")
 			}
 		}
