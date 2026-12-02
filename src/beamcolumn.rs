@@ -370,8 +370,9 @@ fn deflection_ratio<T: Float>(u: T, uniform: bool) -> Result<T, Error> {
         }
         finite(sum / u.cos())
     } else if uniform {
-        finite(T::from_u32(24) * (T::ONE / u.cos() - T::ONE - z * T::HALF)
-            / (T::from_u32(5) * z * z))
+        finite(
+            T::from_u32(24) * (T::ONE / u.cos() - T::ONE - z * T::HALF) / (T::from_u32(5) * z * z),
+        )
     } else {
         finite(T::from_u32(3) * (u.tan() - u) / (u * z))
     }
