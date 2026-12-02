@@ -13,6 +13,7 @@ func choose[T any](ok bool, a, b T) T {
 	}
 	return b
 }
+
 func epsilon[T Float]() T                         { return fromF64[T](choose(is32[T](), 0x1p-23, 0x1p-52)) }
 func fromF64[T Float](v float64) T                { return T(v) }
 func fmin[T Float](x, y T) T                      { return choose(x < y, x, y) }

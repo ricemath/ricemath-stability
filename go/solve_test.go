@@ -39,6 +39,7 @@ func TestBisectNoBracketAndNaNAreErrors(t *testing.T) {
 
 func TestFloatHelpers(t *testing.T) {
 	type named float32
+	require(t, checkFinite("x", 1.0) == nil && errorMatches("InvalidInput:x", checkFinite("x", math.NaN())), "finite checks")
 	require(t, is32[named]() && !is32[float64](), "precision")
 	near(t, hypot(float32(3), 4), float32(5), 0)
 	near(t, tan(0.0), 0.0, 0)
