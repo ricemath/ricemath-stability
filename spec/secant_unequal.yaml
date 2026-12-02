@@ -1,0 +1,27 @@
+name: secant_unequal
+module: secant
+status: implemented
+row: SECANT-UNEQUAL-END-ECCENTRICITY
+items: [secant_max_stress_unequal, secant_yield_stress_unequal]
+signatures: "pub fn secant_max_stress_unequal<T: Float>(sigma: T, e: T, slenderness: T, ecc_a: T, ecc_b: T) -> Result<T, Error>; pub fn secant_yield_stress_unequal<T: Float>(yield_stress: T, e: T, slenderness: T, ecc_a: T, ecc_b: T) -> Resu <<cut 13 chars by kit>>
+summary: "Exact elastic maximum stress and first-yield inverse for unequal end eccentricities"
+fixture: ../data/secant_unequal.tsv secant_max_stress_unequal
+formula: "u=lambda/2*sqrt(sigma/E); beta=ecc_a/ecc_b; A=sqrt((1-beta)^2+4*beta*sin(u)^2)/(2*sin(u)*cos(u)) if beta>cos(2*u), else 1; sigma_max=sigma*(1+ecc_b*A)"
+range_note: "Finite sigma>=0, E>0, lambda>0, ecc_b>=0, |ecc_a|<=ecc_b; forward below Euler. Inverse yield_stress>0, capped at Euler when yield is not reached. Equal positive ends delegate to the equal-end functions."
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability; task mathematics only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Closed form and bisection at 60 digits; S exact moment field with findroot of M', agreement 1e-30 relative"
+    test: tests/secant_unequal.rs
+  - route: X
+    what: "Numpy formula and scipy brentq"
+    test: tests/secant_unequal.rs
+  - route: P
+    what: "Equal ends preserve bits; inverse round trip; stress nondecreasing in beta; zero eccentricity"
+    test: tests/secant_unequal.rs
+types: [f32, f64]
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -11 bytes)
