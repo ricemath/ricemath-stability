@@ -11,6 +11,7 @@ from collections.abc import Callable
 from typing import TypeVar
 
 import numpy as np
+from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 mp = importlib.import_module("mpmath")
@@ -21,10 +22,10 @@ mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "plate_k_compression_free_edge"
 STEPS = 64
-Scalar = TypeVar("Scalar", float, np.floating, mp.mpf)
+Scalar = TypeVar("Scalar", float, np.floating, mpf)
 
 
-def pole_free(k: mp.mpf, alpha: mp.mpf, nu: mp.mpf, m: int = 1) -> mp.mpf:
+def pole_free(k: mpf, alpha: mpf, nu: mpf, m: int = 1) -> mpf:
     """B (A^2 - nu q^2)^2 tanh(A) cos(B) - A (B^2 + nu q^2)^2 sin(B)."""
     q = m*mp.pi/alpha
     s = mp.pi*mp.sqrt(k)
@@ -34,7 +35,7 @@ def pole_free(k: mp.mpf, alpha: mp.mpf, nu: mp.mpf, m: int = 1) -> mp.mpf:
             - a*(b*b + nu*q*q)**2*mp.sin(b))
 
 
-def determinant(k: mp.mpf, alpha: mp.mpf, nu: mp.mpf, m: int) -> mp.mpf:
+def determinant(k: mpf, alpha: mpf, nu: mpf, m: int) -> mpf:
     """4x4 boundary determinant: Y=Y''=0 at y=0; Y''-nu q^2 Y=0, Y'''-(2-nu) q^2 Y'=0 at y=1."""
     q = m*mp.pi/alpha
     s = mp.pi*mp.sqrt(k)
@@ -54,7 +55,7 @@ def first_bracket(fun: Callable[[Scalar], Scalar], lo: Scalar, hi: Scalar,
                   one: Callable[[float | Scalar], Scalar]) -> tuple[Scalar, Scalar] | None:
     """First scan interval with a sign change; points lo*r, repeated products, last hi."""
     ratio = one(math.exp(math.log(float(hi / lo)) / STEPS))
-    pts = [one(lo) * ratio]
+    pts = [one(one(lo) * ratio)]
     for step in range(2, STEPS + 1):
         pts.append(one(hi) if step == STEPS else one(pts[-1] * ratio))
     for p, n in itertools.pairwise(pts):
