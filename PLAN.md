@@ -106,6 +106,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | BEAM-COLUMN-AMPLIFICATION | `beamcolumn`: 3 items | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 21 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without conflicts.
@@ -117,7 +118,7 @@ beams, plates with clamped or free edges and in shear, stiffened plates, columns
 axial load, columns on elastic foundations, inelastic (tangent modulus) buckling with a caller stress-strain
 curve, frame buckling by the stiffness method (with `ricemath-frame`, STRUCT-3), design-code checks
 (separate crates after owner decision D13 and the legal check R4-7), units, the Python package,
-calculator pages, C ABI and WebAssembly, the platform matrix.
+calculator pages, WebAssembly, the platform matrix.
 
 ## Not measured or not done in the seed
 
