@@ -52,7 +52,7 @@ fn properties<T: Float>() {
         for a in [1.0, 2.0, 5.0, 20.0, 1000.0, 1.0e6] {
             let alpha = T::from_f64(a);
             let k = plate_k_compression_free_edge(alpha, nu).unwrap();
-            assert!(k < previous, "k falls with alpha");
+            assert!(k < previous, "k falls with alpha: alpha={a}, nu={}, k={}, previous={}", nu.to_f64(), k.to_f64(), previous.to_f64());
             previous = k;
             assert!(k > T::ONE / (alpha * alpha));
             assert!(k < plate_k_compression(alpha).unwrap()[0]);
@@ -67,6 +67,10 @@ fn properties<T: Float>() {
 fn route_p_monotone_bounded_and_long_plate_limit() {
     properties::<f64>();
     properties::<f32>();
+    let report = common::replay::<f64, _>("plate_k_compression", "-", |c| {
+        Ok(plate_k_compression(c.arg(0))?.to_vec())
+    });
+    assert!(report.rows > 0);
 }
 
 #[test]

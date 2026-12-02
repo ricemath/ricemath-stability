@@ -314,7 +314,7 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Call it for an outstand plate: loaded edges and the edge `y = 0` simply supported, the edge
-/// `y = b` free. `alpha = a/b` is finite and positive; `nu` is Poisson's ratio in `(-1, 1/2]`.
+/// `y = b` free. `alpha = a/b` is finite and positive; `nu` is Poisson's ratio in `[0, 1/2]`.
 /// The result is the dimensionless `k`; use it in [`plate_critical_stress`] with `b` the width of
 /// the outstand. Do not use it for other edge conditions.
 ///
@@ -322,7 +322,7 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 ///
 /// `InvalidInput` `"alpha"` when `alpha` is not finite and greater than 0, or when the lowest
 /// root is not inside the search interval (the root is then not supported for this `alpha` and
-/// `nu`); `"nu"` when `nu` is not finite or lies outside `(-1, 1/2]`; `NotFinite` when an
+/// `nu`); `"nu"` when `nu` is not finite or lies outside `[0, 1/2]`; `NotFinite` when an
 /// intermediate value overflows the type.
 ///
 /// # Examples
@@ -341,6 +341,9 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 pub fn plate_k_compression_free_edge<T: Float>(alpha: T, nu: T) -> Result<T, Error> {
     check_positive("alpha", alpha)?;
     check_nu(nu)?;
+    if nu < T::ZERO {
+        return Err(invalid("nu", "must be nonnegative"));
+    }
     let lo = finite(T::ONE / (alpha * alpha))?;
     let hi = finite((alpha + T::ONE / alpha) * (alpha + T::ONE / alpha))?;
     let ratio = T::from_f64(libm::exp(
