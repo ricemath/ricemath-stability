@@ -15,8 +15,8 @@ static void check(int ok, const char *name)
 }
 #define CHECK(x) check((x), #x)
 #define FN(name, suffix) rm_stability_##name##suffix
-#define SUITE(T, S, relative, inverse, plate_tol) do { \
-    T out = 0, m = 0, sigma = 0; \
+#define SUITE(T, S, relative, inverse, plate_tol) static void FN(checks, S)(void) { \
+    T out = 0; T m = 0; T sigma = 0; \
     CHECK(FN(euler_load, S)(200000, 1e6, 3000, &out, NULL) == 0 && isfinite(out)); \
     CHECK(FN(euler_stress, S)(200000, 100, &out, NULL) == 0); \
     CHECK(fabs((double)out / 197.3920880217872 - 1) <= (relative)); \
@@ -51,12 +51,13 @@ static void check(int ok, const char *name)
     CHECK(FN(euler_load, S)(-1, 1e6, 3000, &out, NULL) == 257 && out == (T)7.5); \
     CHECK(FN(flexural_torsional_symmetric, S)(3, 2, 2, &out, NULL) == 769); \
     CHECK(FN(euler_load, S)(200000, 1e6, 3000, NULL, NULL) == 1028); \
-} while (0)
+}
 
 static void detail_checks(void)
 {
     rm_stability_error_detail d;
-    unsigned char zero[sizeof d] = {0};
+    unsigned nonzero = 0;
+    const unsigned char *bytes = (const unsigned char *)&d;
     double out = 0;
     CHECK(sizeof d == 208);
     CHECK(offsetof(rm_stability_error_detail, code) == 0);
@@ -72,16 +73,20 @@ static void detail_checks(void)
     CHECK(d.code == 257 && d.set == 0 && strcmp(d.field, "e") == 0);
     CHECK(strcmp(d.reason, "must be finite and greater than 0") == 0);
     CHECK(rm_stability_euler_load(200000, 1e6, 3000, &out, &d) == 0);
-    CHECK(memcmp(&d, zero, sizeof d) == 0);
+    for (size_t i = 0; i < sizeof d; ++i) { nonzero |= bytes[i]; }
+    CHECK(nonzero == 0);
 }
+
+SUITE(double, , 1e-12, 1e-9, 1e-12)
+SUITE(float, _f32, 1e-6, 1e-3, 1e-5)
 
 int main(void)
 {
     const char *const names[] = {"ok", "invalid_input", "not_finite", "not_converged",
                                 "null_pointer", "panic", "unknown_error"};
     float overflow = 0;
-    SUITE(double, , 1e-12, 1e-9, 1e-12);
-    SUITE(float, _f32, 1e-6, 1e-3, 1e-5);
+    rm_stability_checks();
+    rm_stability_checks_f32();
     CHECK(rm_stability_error_kind(257) == 1);
     CHECK(strcmp(rm_stability_error_kind_name(257), "invalid_input") == 0);
     CHECK(rm_stability_euler_load_f32(3e38f, 1e10f, 1.0f, &overflow, NULL) == 2);
