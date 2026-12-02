@@ -141,17 +141,15 @@ pub fn secant_yield_stress<T: Float>(
 ///
 /// # Usage
 ///
-/// Pass average stress `sigma >= 0`, positive modulus `e` and slenderness `L_eff/r`.
-/// The signed ratios satisfy `|ecc_a| <= ecc_b`; negative `ecc_a` gives double curvature.
-/// Both ratios are eccentricity times extreme-fibre distance divided by radius squared.
-/// The result has the stress units of `sigma` and `e`. Loads must be below Euler.
-/// Zero eccentricities return `sigma`; equal ends preserve [`secant_max_stress`] bits.
+/// Pass finite `sigma >= 0` below Euler, positive modulus `e` and slenderness `L_eff/r`.
+/// Dimensionless end ratios are eccentricity times extreme-fibre distance over radius squared,
+/// with `|ecc_a| <= ecc_b`; negative `ecc_a` gives double curvature. Stress units agree.
+/// Zero ends return `sigma`; equal ends preserve [`secant_max_stress`] bits.
 ///
 /// # Errors
 ///
-/// `InvalidInput` names `sigma`, `e`, `slenderness`, `ecc_a` or `ecc_b` for nonfinite
-/// values, invalid signs, end ordering, or a load at or above Euler (`sigma`).
-/// `NotFinite` means the result overflows.
+/// `InvalidInput` names any nonfinite or out-of-range argument (including `sigma` at Euler).
+/// `NotFinite` means overflow.
 ///
 /// # Examples
 ///
@@ -207,13 +205,11 @@ fn check_ends<T: Float>(a: T, b: T) -> Result<(), Error> {
 ///
 /// # Usage
 ///
-/// `yield_stress`, modulus `e` and slenderness must be finite and positive.
-/// Dimensionless end ratios obey `|ecc_a| <= ecc_b`, with finite `ecc_b >= 0`.
-/// Stress units must agree. Returns a value in `[0, min(yield_stress, Euler stress)]`.
-/// For zero or exactly opposite end ratios, the endpoint stress controls until Euler;
-/// the returned Euler limit can precede yield. Equal positive ends preserve
-/// [`secant_yield_stress`] bits. Bisection uses the relation multiplied by `2 sin(u) cos(u)`
-/// on the interior-maximum branch, so the searched equation has no pole.
+/// Pass finite positive `yield_stress`, modulus `e` and slenderness; stress units agree.
+/// Finite dimensionless end ratios obey `|ecc_a| <= ecc_b`, with `ecc_b >= 0`.
+/// Returns `[0, min(yield_stress, Euler stress)]`; zero or opposite ends can reach Euler first.
+/// Equal positive ends preserve [`secant_yield_stress`] bits. The interior-maximum residual
+/// is multiplied by `2 sin(u) cos(u)` for pole-free bisection.
 ///
 /// # Errors
 ///

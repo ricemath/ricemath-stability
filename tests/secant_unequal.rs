@@ -79,16 +79,8 @@ fn rows_and_properties<T: Float>(text: &str) {
 fn generated_rows_and_route_p_f64_and_f32() {
     rows_and_properties::<f64>(include_str!("data/secant_unequal.tsv"));
     rows_and_properties::<f32>(include_str!("data/secant_unequal_f32.tsv"));
-    assert!(
-        common::replay::<f64, _>("secant_max_stress", "-", |c| {
-            Ok(vec![secant_max_stress(
-                c.arg(0),
-                c.arg(1),
-                c.arg(2),
-                c.arg(3),
-            )?])
-        })
-        .rows
-            > 0
-    );
+    let replay = common::replay::<f64, _>("secant_max_stress", "-", |c| {
+        secant_max_stress(c.arg(0), c.arg(1), c.arg(2), c.arg(3)).map(|v| vec![v])
+    });
+    assert!(replay.rows > 0);
 }
