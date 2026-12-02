@@ -3,3 +3,4 @@ Write tests first, preserve fixture tolerances and typed input errors, and avoid
 Run focused Go tests, a deliberate replay perturbation, and the declared project gate.
 The launcher handles commits; this required worker note is the only additional task artifact.
 Read the Rust methods, fixture checks, and property tests; wrote the Go test files before implementation and started the expected failing build.
+The tests failed on the absent functions as expected. Implemented the Rust operation order and replay formulas; focused race tests are running. Next reduce formatted code to the task line limit and run strict Go lint.
