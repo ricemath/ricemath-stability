@@ -534,8 +534,11 @@ mod tests {
                     for case in 0..4 {
                         failed_call(case);
                     }
-                    let mut d = fault_of(&Error::NotFinite, &[]).detail();
+                    let mut d = dirty_detail();
                     let mut out: $t = MARK;
+                    // SAFETY: output and detail are separate writable values.
+                    let code = unsafe { $load(-1.0, 1e6, 3000.0, &raw mut out, &raw mut d) };
+                    assert_detail(&d, code, "e", "must be finite and greater than 0");
                     assert_eq!(
                         // SAFETY: output and detail are separate writable values.
                         unsafe { $load(200_000.0, 1e6, 3000.0, &raw mut out, &raw mut d) },
@@ -557,47 +560,25 @@ mod tests {
                 #[test]
                 fn bits() {
                     let mut o: $t = MARK;
-                    // SAFETY: `o` is a valid writable value.
-                    unsafe {
-                        assert_eq!($load(200_000.0, 1e6, 3000.0, &raw mut o, null_mut()), 0);
-                        assert_eq!(
-                            o.to_bits(),
-                            c::euler_load::<$t>(200_000.0, 1e6, 3000.0)
-                                .unwrap()
-                                .to_bits()
-                        );
-                        assert_eq!($stress(250.0, 200_000.0, 50.0, &raw mut o, null_mut()), 0);
-                        assert_eq!(
-                            o.to_bits(),
-                            c::johnson_stress::<$t>(250.0, 200_000.0, 50.0)
-                                .unwrap()
-                                .to_bits()
-                        );
-                    }
-                    let _ = $sec;
-                }
-
-                #[test]
-                fn errors() {
-                    let mut out: $t = MARK;
-                    // SAFETY: `out` is a valid writable value.
-                    unsafe {
-                        assert_eq!($load(-1.0, 1e6, 3000.0, &raw mut out, null_mut()), 257);
-                        assert_eq!(
-                            $load(200_000.0, 1e6, <$t>::NAN, &raw mut out, null_mut()),
-                            769
-                        );
-                        assert_eq!(
-                            $sec(300.0, 200_000.0, 100.0, 0.25, &raw mut out, null_mut()),
-                            257
-                        );
-                    }
-                    assert_eq!(out.to_bits(), MARK.to_bits());
+                    // SAFETY: `o` is a valid writable value; null detail is permitted.
+                    let code = unsafe { $load(200_000.0, 1e6, 3000.0, &raw mut o, null_mut()) };
+                    assert_eq!(code, 0);
                     assert_eq!(
-                        // SAFETY: a null output is checked first.
-                        unsafe { $load(200_000.0, 1e6, 3000.0, null_mut(), null_mut()) },
-                        1028
+                        o.to_bits(),
+                        c::euler_load::<$t>(200_000.0, 1e6, 3000.0)
+                            .unwrap()
+                            .to_bits()
                     );
+                    // SAFETY: `o` is a valid writable value; null detail is permitted.
+                    let code = unsafe { $stress(250.0, 200_000.0, 50.0, &raw mut o, null_mut()) };
+                    assert_eq!(code, 0);
+                    assert_eq!(
+                        o.to_bits(),
+                        c::johnson_stress::<$t>(250.0, 200_000.0, 50.0)
+                            .unwrap()
+                            .to_bits()
+                    );
+                    let _ = $sec;
                 }
             }
         };
