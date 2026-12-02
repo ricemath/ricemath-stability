@@ -14,12 +14,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit closed forms; S independent displacement expm and linear system, uniform and central force, relative agreement 1e-30"
     test: tests/beamcolumn_fixed.rs
   - route: X
-    what: "numpy float64 closed forms; bounds from separate float64/float32 stable mirror"
     test: tests/beamcolumn_fixed.rs
   - route: P
-    what: "Exact zero, tiny inputs, monotonicity, finite p=1, series boundary, nearest subcritical input, uniform end small-load slope"
     test: tests/beamcolumn_fixed.rs
 types: [f32, f64]

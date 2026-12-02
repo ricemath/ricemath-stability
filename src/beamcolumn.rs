@@ -195,7 +195,6 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, false)
 }
-
 /// Mid-span amplification `6 (u - sin(u)) / (u^2 sin(u))` for fixed ends.
 /// # Usage
 /// Multiply by `q L^2 / 24` for the mid-span moment under uniform load.
@@ -214,7 +213,6 @@ pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
 pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, true)
 }
-
 /// End and mid-span amplification `tan(u/2) / (u/2)` for a central point load.
 /// # Usage
 /// Multiply by `F L / 8` for either moment magnitude of a fixed-ended member.
@@ -235,7 +233,6 @@ pub fn amplification_fixed_point_load<T: Float>(p: T) -> Result<T, Error> {
     let h = u * T::HALF;
     finite(if h > T::ZERO { h.tan() / h } else { T::ONE })
 }
-
 fn check_fixed_p<T: Float>(p: T) -> Result<(), Error> {
     check_nonnegative("p", p)?;
     if p >= T::from_u32(4) {
@@ -243,7 +240,6 @@ fn check_fixed_p<T: Float>(p: T) -> Result<(), Error> {
     }
     Ok(())
 }
-
 fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
     check_fixed_p(p)?;
     if p == T::ZERO {
