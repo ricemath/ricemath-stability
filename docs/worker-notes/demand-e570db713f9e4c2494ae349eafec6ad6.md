@@ -1,2 +1,3 @@
 Plan: change 400->800 in AGENTS.md row-cap rule; check tools/tests for the number; run gate.
 Edited AGENTS.md line 53 400->800; running gate.
+- 2026-12-02T19:58:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-e570db713f9e4c2494ae349eafec6ad6.md.
