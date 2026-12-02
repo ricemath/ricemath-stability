@@ -1,9 +1,5 @@
-# generator: tools/oracle/gen_beamcolumn_fixed.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
-# float32; inputs rounded to type; O/S precision 60 decimal digits
-# O: closed forms; S: independent displacement expm and linear solve; relative agreement 1e-30
-# bound: |y-o| <= k eps scale; scale=|o|; eps of input type
-# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))
-# X: numpy float64; |y-x| <= k eps scale + |x-o|
+# generator: tools/oracle/gen_beamcolumn_fixed.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; # float32; inputs rounded to type; O/S precision 60 decimal digits
+# O: closed forms; S: independent displacement expm and linear solve; relative agreement 1e-30; # bound: |y-o| <= k eps scale; scale=|o|; eps of input type; # k: smallest power of two >= max(16, 4 * mirror error/(eps scale)); # X: numpy float64; |y-x| <= k eps scale + |x-o|
 function	method	case	args	index	error	o	scale	k	x
 amplification_fixed_uniform_end	-	p0	0.0	0	-	1.0	1.0	16	1.0
 amplification_fixed_uniform_mid	-	p0	0.0	0	-	1.0	1.0	16	1.0
