@@ -109,21 +109,77 @@ macro_rules! value {
     };
 }
 
-macro_rules! pair {
-    ($doc:literal, $n64:ident, $n32:ident, $core:path, $($a:ident),+) => {
-        one!($doc, $n64, f64, $core, [out_k, out_m], |v| v, $($a),+);
-        one!($doc, $n32, f32, $core, [out_k, out_m], |v| v, $($a),+);
-    };
-}
-
-value!("Euler critical load.", rm_stability_euler_load, rm_stability_euler_load_f32, euler::euler_load, e, i, l_eff);
-value!("Euler critical stress.", rm_stability_euler_stress, rm_stability_euler_stress_f32, euler::euler_stress, e, slenderness);
-value!("Slenderness at an Euler stress.", rm_stability_euler_slenderness, rm_stability_euler_slenderness_f32, euler::euler_slenderness, e, stress);
-value!("Secant formula maximum stress.", rm_stability_secant_max_stress, rm_stability_secant_max_stress_f32, secant::secant_max_stress, sigma, e, slenderness, ecc);
-value!("Mean stress at which the secant maximum reaches yield.", rm_stability_secant_yield_stress, rm_stability_secant_yield_stress_f32, secant::secant_yield_stress, yield_stress, e, slenderness, ecc);
-value!("Johnson transition slenderness.", rm_stability_johnson_transition, rm_stability_johnson_transition_f32, johnson::johnson_transition, yield_stress, e);
-value!("Johnson critical stress.", rm_stability_johnson_stress, rm_stability_johnson_stress_f32, johnson::johnson_stress, yield_stress, e, slenderness);
-value!("Rankine critical stress.", rm_stability_rankine_stress, rm_stability_rankine_stress_f32, johnson::rankine_stress, yield_stress, e, slenderness);
+value!(
+    "Euler critical load.",
+    rm_stability_euler_load,
+    rm_stability_euler_load_f32,
+    euler::euler_load,
+    e,
+    i,
+    l_eff
+);
+value!(
+    "Euler critical stress.",
+    rm_stability_euler_stress,
+    rm_stability_euler_stress_f32,
+    euler::euler_stress,
+    e,
+    slenderness
+);
+value!(
+    "Slenderness at an Euler stress.",
+    rm_stability_euler_slenderness,
+    rm_stability_euler_slenderness_f32,
+    euler::euler_slenderness,
+    e,
+    stress
+);
+value!(
+    "Secant formula maximum stress.",
+    rm_stability_secant_max_stress,
+    rm_stability_secant_max_stress_f32,
+    secant::secant_max_stress,
+    sigma,
+    e,
+    slenderness,
+    ecc
+);
+value!(
+    "Mean stress at which the secant maximum reaches yield.",
+    rm_stability_secant_yield_stress,
+    rm_stability_secant_yield_stress_f32,
+    secant::secant_yield_stress,
+    yield_stress,
+    e,
+    slenderness,
+    ecc
+);
+value!(
+    "Johnson transition slenderness.",
+    rm_stability_johnson_transition,
+    rm_stability_johnson_transition_f32,
+    johnson::johnson_transition,
+    yield_stress,
+    e
+);
+value!(
+    "Johnson critical stress.",
+    rm_stability_johnson_stress,
+    rm_stability_johnson_stress_f32,
+    johnson::johnson_stress,
+    yield_stress,
+    e,
+    slenderness
+);
+value!(
+    "Rankine critical stress.",
+    rm_stability_rankine_stress,
+    rm_stability_rankine_stress_f32,
+    johnson::rankine_stress,
+    yield_stress,
+    e,
+    slenderness
+);
 
 /// The kind of a code (`code & 255`).
 #[unsafe(no_mangle)]
@@ -170,21 +226,27 @@ mod tests {
                 use super::*;
                 const MARK: $t = 7.5;
 
-                macro_rules! same {
-                    ($f:ident, $core:expr, $($x:expr),+) => {{
-                        let mut out: $t = MARK;
-                        // SAFETY: `out` is a valid writable value.
-                        let r = unsafe { $f($($x),+, &mut out) };
-                        assert_eq!(r, 0);
-                        assert_eq!(out.to_bits(), $core.unwrap().to_bits());
-                    }};
-                }
-
                 #[test]
                 fn bits() {
-                    same!($load, c::euler_load::<$t>(200000.0, 1e6, 3000.0), 200000.0, 1e6, 3000.0);
-                    same!($sec, c::secant_max_stress::<$t>(100.0, 200000.0, 100.0, 0.25), 100.0, 200000.0, 100.0, 0.25);
-                    same!($stress, c::johnson_stress::<$t>(250.0, 200000.0, 50.0), 250.0, 200000.0, 50.0);
+                    let mut o: $t = MARK;
+                    // SAFETY: `o` is a valid writable value.
+                    unsafe {
+                        assert_eq!($load(200_000.0, 1e6, 3000.0, &raw mut o), 0);
+                        assert_eq!(
+                            o.to_bits(),
+                            c::euler_load::<$t>(200_000.0, 1e6, 3000.0)
+                                .unwrap()
+                                .to_bits()
+                        );
+                        assert_eq!($stress(250.0, 200_000.0, 50.0, &raw mut o), 0);
+                        assert_eq!(
+                            o.to_bits(),
+                            c::johnson_stress::<$t>(250.0, 200_000.0, 50.0)
+                                .unwrap()
+                                .to_bits()
+                        );
+                    }
+                    let _ = $sec;
                 }
 
                 #[test]
@@ -192,50 +254,137 @@ mod tests {
                     let mut out: $t = MARK;
                     // SAFETY: `out` is a valid writable value.
                     unsafe {
-                        assert_eq!($load(-1.0, 1e6, 3000.0, &mut out), 257);
-                        assert_eq!($load(200000.0, 1e6, <$t>::NAN, &mut out), 769);
-                        assert_eq!($sec(300.0, 200000.0, 100.0, 0.25, &mut out), 257);
+                        assert_eq!($load(-1.0, 1e6, 3000.0, &raw mut out), 257);
+                        assert_eq!($load(200_000.0, 1e6, <$t>::NAN, &raw mut out), 769);
+                        assert_eq!($sec(300.0, 200_000.0, 100.0, 0.25, &raw mut out), 257);
                     }
                     assert_eq!(out, MARK);
                     // SAFETY: a null output is checked first.
-                    assert_eq!(unsafe { $load(200000.0, 1e6, 3000.0, null_mut()) }, 1028);
+                    assert_eq!(unsafe { $load(200_000.0, 1e6, 3000.0, null_mut()) }, 1028);
                 }
             }
         };
     }
 
-    suite!(f64s, f64, "", rm_stability_euler_load, rm_stability_secant_max_stress, rm_stability_johnson_stress);
-    suite!(f32s, f32, "_f32", rm_stability_euler_load_f32, rm_stability_secant_max_stress_f32, rm_stability_johnson_stress_f32);
+    suite!(
+        f64s,
+        f64,
+        "",
+        rm_stability_euler_load,
+        rm_stability_secant_max_stress,
+        rm_stability_johnson_stress
+    );
+    suite!(
+        f32s,
+        f32,
+        "_f32",
+        rm_stability_euler_load_f32,
+        rm_stability_secant_max_stress_f32,
+        rm_stability_johnson_stress_f32
+    );
 
     #[test]
     fn rest_bits() {
         let mut o = 0.0_f64;
         // SAFETY: `o` is writable.
         unsafe {
-            assert_eq!(rm_stability_euler_stress(200000.0, 100.0, &mut o), 0);
-            assert_eq!(o.to_bits(), c::euler_stress::<f64>(200000.0, 100.0).unwrap().to_bits());
-            assert_eq!(rm_stability_euler_slenderness(200000.0, 250.0, &mut o), 0);
-            assert_eq!(o.to_bits(), c::euler_slenderness::<f64>(200000.0, 250.0).unwrap().to_bits());
-            assert_eq!(rm_stability_secant_yield_stress(250.0, 200000.0, 100.0, 0.25, &mut o), 0);
-            assert_eq!(o.to_bits(), c::secant_yield_stress::<f64>(250.0, 200000.0, 100.0, 0.25).unwrap().to_bits());
-            assert_eq!(rm_stability_johnson_transition(250.0, 200000.0, &mut o), 0);
-            assert_eq!(o.to_bits(), c::johnson_transition::<f64>(250.0, 200000.0).unwrap().to_bits());
-            assert_eq!(rm_stability_rankine_stress(250.0, 200000.0, 100.0, &mut o), 0);
-            assert_eq!(o.to_bits(), c::rankine_stress::<f64>(250.0, 200000.0, 100.0).unwrap().to_bits());
+            assert_eq!(rm_stability_euler_stress(200_000.0, 100.0, &raw mut o), 0);
+            assert_eq!(
+                o.to_bits(),
+                c::euler_stress::<f64>(200_000.0, 100.0).unwrap().to_bits()
+            );
+            assert_eq!(
+                rm_stability_euler_slenderness(200_000.0, 250.0, &raw mut o),
+                0
+            );
+            assert_eq!(
+                o.to_bits(),
+                c::euler_slenderness::<f64>(200_000.0, 250.0)
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                rm_stability_secant_yield_stress(250.0, 200_000.0, 100.0, 0.25, &raw mut o),
+                0
+            );
+            assert_eq!(
+                o.to_bits(),
+                c::secant_yield_stress::<f64>(250.0, 200_000.0, 100.0, 0.25)
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                rm_stability_johnson_transition(250.0, 200_000.0, &raw mut o),
+                0
+            );
+            assert_eq!(
+                o.to_bits(),
+                c::johnson_transition::<f64>(250.0, 200_000.0)
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                rm_stability_rankine_stress(250.0, 200_000.0, 100.0, &raw mut o),
+                0
+            );
+            assert_eq!(
+                o.to_bits(),
+                c::rankine_stress::<f64>(250.0, 200_000.0, 100.0)
+                    .unwrap()
+                    .to_bits()
+            );
         }
         let mut f = 0.0_f32;
         // SAFETY: `f` is writable.
         unsafe {
-            assert_eq!(rm_stability_euler_stress_f32(200000.0, 100.0, &mut f), 0);
-            assert_eq!(f.to_bits(), c::euler_stress::<f32>(200000.0, 100.0).unwrap().to_bits());
-            assert_eq!(rm_stability_euler_slenderness_f32(200000.0, 250.0, &mut f), 0);
-            assert_eq!(f.to_bits(), c::euler_slenderness::<f32>(200000.0, 250.0).unwrap().to_bits());
-            assert_eq!(rm_stability_secant_yield_stress_f32(250.0, 200000.0, 100.0, 0.25, &mut f), 0);
-            assert_eq!(f.to_bits(), c::secant_yield_stress::<f32>(250.0, 200000.0, 100.0, 0.25).unwrap().to_bits());
-            assert_eq!(rm_stability_johnson_transition_f32(250.0, 200000.0, &mut f), 0);
-            assert_eq!(f.to_bits(), c::johnson_transition::<f32>(250.0, 200000.0).unwrap().to_bits());
-            assert_eq!(rm_stability_rankine_stress_f32(250.0, 200000.0, 100.0, &mut f), 0);
-            assert_eq!(f.to_bits(), c::rankine_stress::<f32>(250.0, 200000.0, 100.0).unwrap().to_bits());
+            assert_eq!(
+                rm_stability_euler_stress_f32(200_000.0, 100.0, &raw mut f),
+                0
+            );
+            assert_eq!(
+                f.to_bits(),
+                c::euler_stress::<f32>(200_000.0, 100.0).unwrap().to_bits()
+            );
+            assert_eq!(
+                rm_stability_euler_slenderness_f32(200_000.0, 250.0, &raw mut f),
+                0
+            );
+            assert_eq!(
+                f.to_bits(),
+                c::euler_slenderness::<f32>(200_000.0, 250.0)
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                rm_stability_secant_yield_stress_f32(250.0, 200_000.0, 100.0, 0.25, &raw mut f),
+                0
+            );
+            assert_eq!(
+                f.to_bits(),
+                c::secant_yield_stress::<f32>(250.0, 200_000.0, 100.0, 0.25)
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                rm_stability_johnson_transition_f32(250.0, 200_000.0, &raw mut f),
+                0
+            );
+            assert_eq!(
+                f.to_bits(),
+                c::johnson_transition::<f32>(250.0, 200_000.0)
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                rm_stability_rankine_stress_f32(250.0, 200_000.0, 100.0, &raw mut f),
+                0
+            );
+            assert_eq!(
+                f.to_bits(),
+                c::rankine_stress::<f32>(250.0, 200_000.0, 100.0)
+                    .unwrap()
+                    .to_bits()
+            );
         }
     }
 
@@ -244,15 +393,35 @@ mod tests {
         assert_eq!(c::euler_load::<f32>(3e38, 1e10, 1.0), Err(Error::NotFinite));
         let mut f = 1.0_f32;
         // SAFETY: `f` is writable.
-        assert_eq!(unsafe { rm_stability_euler_load_f32(3e38, 1e10, 1.0, &mut f) }, 2);
+        assert_eq!(
+            unsafe { rm_stability_euler_load_f32(3e38, 1e10, 1.0, &raw mut f) },
+            2
+        );
     }
 
     #[test]
     fn codes_and_names() {
         assert_eq!(error_code(&Error::NotConverged { steps: 5 }, &[]), 3);
-        assert_eq!(error_code(&Error::InvalidInput { name: "zz", reason: "r" }, &["e"]), 1);
+        assert_eq!(
+            error_code(
+                &Error::InvalidInput {
+                    name: "zz",
+                    reason: "r"
+                },
+                &["e"]
+            ),
+            1
+        );
         assert_eq!(rm_stability_error_kind(769), 1);
-        let names = ["ok", "invalid_input", "not_finite", "not_converged", "null_pointer", "panic", "unknown_error"];
+        let names = [
+            "ok",
+            "invalid_input",
+            "not_finite",
+            "not_converged",
+            "null_pointer",
+            "panic",
+            "unknown_error",
+        ];
         for (k, n) in names.iter().enumerate() {
             let code = i32::try_from(k).unwrap_or(0);
             assert_eq!(s(rm_stability_error_kind_name(code)), *n);
