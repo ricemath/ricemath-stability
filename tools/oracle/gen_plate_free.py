@@ -11,7 +11,6 @@ from collections.abc import Callable
 from typing import TypeVar
 
 import numpy as np
-from mpmath import mpf
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 mp = importlib.import_module("mpmath")
@@ -22,10 +21,10 @@ mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "plate_k_compression_free_edge"
 STEPS = 64
-Scalar = TypeVar("Scalar", float, np.floating, mpf)
+Scalar = TypeVar("Scalar", float, np.floating)
 
 
-def pole_free(k: mpf, alpha: mpf, nu: mpf, m: int = 1) -> mpf:
+def pole_free(k: Scalar, alpha: Scalar, nu: Scalar, m: int = 1) -> Scalar:
     """B (A^2 - nu q^2)^2 tanh(A) cos(B) - A (B^2 + nu q^2)^2 sin(B)."""
     q = m*mp.pi/alpha
     s = mp.pi*mp.sqrt(k)
@@ -35,7 +34,7 @@ def pole_free(k: mpf, alpha: mpf, nu: mpf, m: int = 1) -> mpf:
             - a*(b*b + nu*q*q)**2*mp.sin(b))
 
 
-def determinant(k: mpf, alpha: mpf, nu: mpf, m: int) -> mpf:
+def determinant(k: Scalar, alpha: Scalar, nu: Scalar, m: int) -> Scalar:
     """4x4 boundary determinant: Y=Y''=0 at y=0; Y''-nu q^2 Y=0, Y'''-(2-nu) q^2 Y'=0 at y=1."""
     q = m*mp.pi/alpha
     s = mp.pi*mp.sqrt(k)
