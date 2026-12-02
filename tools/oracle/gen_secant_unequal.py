@@ -18,25 +18,22 @@ mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def maximum(args: list, route: str) -> object:
+def maximum(args: list, route: str):
     """O closed form; S exact moment field with stationary point from M'=0; X numpy."""
     s, e, length, a, b = args
     m = np if route == "X" else mp
     u = length/2*m.sqrt(s/e)
-    if s == 0 or b == 0:
+    if 0 in (s, b):
         return s
     beta = a/b
     if route == "S":
         k = 2*u
         d = (b-a*mp.cos(k))/mp.sin(k)
-        def moment(t: object) -> object:
-            return a*mp.cos(k*t)+d*mp.sin(k*t)
-        def derivative(t: object) -> object:
-            return -a*mp.sin(k*t)+d*mp.cos(k*t)
         peak = b
-        if derivative(0) > 0 and derivative(1) < 0:
-            t = mp.findroot(derivative, (0, 1), solver="bisect", maxsteps=220)
-            peak = max(peak, abs(moment(t)))
+        if d*k > 0 and k*(-a*mp.sin(k)+d*mp.cos(k)) < 0:
+            t = mp.findroot(lambda t: -a*mp.sin(k*t)+d*mp.cos(k*t),
+                            (0, 1), solver="bisect", maxsteps=220)
+            peak = max(peak, abs(a*mp.cos(k*t)+d*mp.sin(k*t)))
         return s*(1+peak)
     amp = 1
     if beta > m.cos(2*u):
@@ -46,7 +43,7 @@ def maximum(args: list, route: str) -> object:
 
 def reference(args: list[float], *, inverse: bool) -> tuple[float, float]:
     """High precision O/S agreement and independent scipy inverse."""
-    p = list(map(mp.mpf, args))
+    p = list(map(fo.mpf, args))
     if inverse:
         sy, e, length, a, b = p
         hi = min(sy, mp.pi**2*e/length**2)
@@ -82,7 +79,7 @@ def mirror(args: list[float], dtype: type, *, inverse: bool) -> float:
     if a == b and b > 0:
         return float(base.secant_yield(s,e,length,b) if inverse else base.secant_max(s,e,length,b))
     beta = a/b if b else f(0)
-    def parts(v: object) -> tuple:
+    def parts(v: np.floating) -> tuple:
         u = length*f(0.5)*np.sqrt(v/e)
         sn, cs = np.sin(u), np.cos(u)
         return sn, cs, beta > cs*cs-sn*sn
@@ -94,7 +91,7 @@ def mirror(args: list[float], dtype: type, *, inverse: bool) -> float:
     hi = min(s, q*q*e)
     if not b or a == -b:
         return float(min(hi, s/(f(1)+b)))
-    def residual(v: object) -> object:
+    def residual(v: np.floating):
         sn, cs, interior = parts(v)
         if interior:
             return (v-s)*(f(2)*sn*cs)+v*b*np.hypot((f(1)+beta)*sn,(f(1)-beta)*cs)
@@ -110,7 +107,7 @@ def write(dtype: type, date: str) -> None:
             for b in (1e-6, 0.3, 2):
                 for ratio in (0, 0.3, 0.9, 0.9999, None):
                     inverse = ratio is None
-                    s = 250 if inverse else ratio*math.pi**2*200000/length**2
+                    s = 250 if ratio is None else ratio*math.pi**2*200000/length**2
                     args = [float(dtype(v)) for v in (s, 200000, length, beta*b, b)]
                     o, x = reference(args, inverse=inverse)
                     error = (abs(mirror(args, dtype, inverse=inverse)-o)
