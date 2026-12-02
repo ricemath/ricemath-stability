@@ -1,0 +1,21 @@
+name: beamcolumn_deflection
+module: beamcolumn
+status: implemented
+row: BEAM-COLUMN-DEFLECTION-AMPLIFICATION
+items: [deflection_amplification_uniform_load, deflection_amplification_point_load, deflection_amplification_fixed_uniform_load, deflection_amplification_fixed_point_load]
+summary: "Exact mid-span deflection amplification of pinned and fixed-ended elastic beam-columns"
+fixture: ../data/beamcolumn_deflection.tsv deflection_amplification_uniform_load
+formula: "u=(pi/2)*sqrt(p); pinned uniform=24*(sec(u)-1-u^2/2)/(5*u^4); pinned point=3*(tan(u)-u)/u^3; fixed uniform=12*(2*u*tan(u/2)-u^2)/u^4; fixed point=12*(2*tan(u/2)-u)/u^3"
+range_note: "p=P/Pe uses pinned Euler Pe; finite [0,1) for pinned and [0,4) for fixed; zero gives 1. Invalid input names p; overflow gives NotFinite. Evaluate the normalized numerator Taylor series through at most 16 corrections for arguments <=1, divided by cos(argument); fixed formulas reduce to the pinned point expression at argument u/2. Generator verifies coefficients using mpmath.taylor."
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability; task mathematics only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    test: tests/beamcolumn_deflection.rs
+  - route: X
+    test: tests/beamcolumn_deflection.rs
+  - route: P
+    test: tests/beamcolumn_deflection.rs
+types: [f32, f64]
