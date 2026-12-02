@@ -54,11 +54,13 @@ func readReplay[T Float](t replayTester, group string) *fixture.Table {
 	seen := make(map[string]bool)
 	for _, c := range table.Rows {
 		seen[c[0]+" "+c[1]] = true
+		o, scale, k, x := number(t, c[6]), number(t, c[7]), number(t, c[8]), number(t, c[9])
 		if c[5] == "-" {
-			require(t, number(t, c[8]) >= 16 && number(t, c[7]) > 0 && isFinite(number(t, c[6])), "invalid bound", c)
+			require(t, k >= 16 && scale > 0 && isFinite(o), "invalid bound", c)
 		} else {
-			require(t, isNaN(number(t, c[6])) && isNaN(number(t, c[8])) && c[9] == "-", "invalid error row", c)
+			require(t, isNaN(o) && isNaN(k) && c[9] == "-", "invalid error row", c)
 		}
+		_ = x // Parse route X even for functions not selected by this replay.
 		args, err := fixture.Floats(c[3], ",")
 		require(t, err == nil && len(args) > 0, "invalid arguments", c)
 		_, err = strconv.ParseUint(c[4], 10, 32)
