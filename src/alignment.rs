@@ -177,6 +177,22 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 ///
 /// `InvalidInput` `"k"` when `k` is not finite or not in `(1/2, 1)`, or when the result is not
 /// finite and greater than 0. `InvalidInput` `"gb"` when `gb` is not finite and greater than 0.
+///
+/// # Usage
+///
+/// Use it in design to find the end restraint that gives a target `K`; the reverse of [`k_braced`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::alignment::g_for_k_braced;
+/// let ga = g_for_k_braced(0.8_f64, 5.0).unwrap();
+/// assert!(ga > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`k_braced`]: the forward chart.
 pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
     check_positive("gb", gb)?;
     if !(k.is_finite() && k > T::HALF && k < T::ONE) {
@@ -198,6 +214,22 @@ pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
 ///
 /// `InvalidInput` `"k"` when `k` is not finite or not greater than 1, or when the result is
 /// not finite and greater than 0. `InvalidInput` `"gb"` when `gb` is not finite and greater than 0.
+///
+/// # Usage
+///
+/// Use it in design to find the end restraint that gives a target `K > 1`; the reverse of [`k_sway`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::alignment::g_for_k_sway;
+/// let ga = g_for_k_sway(2.0_f64, 5.0).unwrap();
+/// assert!(ga > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`k_sway`]: the forward chart.
 pub fn g_for_k_sway<T: Float>(k: T, gb: T) -> Result<T, Error> {
     check_positive("gb", gb)?;
     if !(k.is_finite() && k > T::ONE) {
@@ -258,6 +290,21 @@ fn fun_g<T: Float>(w: T) -> T {
 /// # Errors
 ///
 /// `InvalidInput` `"p"` when `p` is not finite or not in `[0, 4)`.
+///
+/// # Usage
+///
+/// Use it for the end stiffness of a compressed member in a stiffness method; `p` is the load over the Euler load of the member.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::alignment::stability_functions;
+/// assert_eq!(stability_functions(0.0_f64).unwrap(), [4.0, 2.0]);
+/// ```
+///
+/// # See also
+///
+/// - [`crate::euler_load`]: the Euler load that scales `p`.
 pub fn stability_functions<T: Float>(p: T) -> Result<[T; 2], Error> {
     if !(p.is_finite() && p >= T::ZERO && p < T::from_u32(4)) {
         return Err(invalid("p", "must be finite and in [0, 4)"));
