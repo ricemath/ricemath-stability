@@ -13,7 +13,6 @@ import (
 
 type (
 	replayTester = testing.TB
-
 	replayReport struct {
 		Rows, ErrorRows, XRows int
 		Worst                  float64
@@ -40,27 +39,21 @@ func errorMatches(want string, err error) bool {
 
 func readReplay[T Float](t replayTester, group string) *fixture.Table {
 	t.Helper()
-	suffix := ".tsv"
-	if is32[T]() {
-		suffix = "_f32.tsv"
-	}
-	folder := "../tests/data/"
-	if group == "cases" {
-		folder = "../tests/fixtures/"
-	}
+	suffix := choose(is32[T](), "_f32.tsv", ".tsv")
+	folder := choose(group == "cases", "../tests/fixtures/", "../tests/data/")
 	table, err := fixture.Read(folder + group + suffix)
 	require(t, err == nil, err)
 	require(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "invalid columns", table.Columns)
 	seen := make(map[string]bool)
 	for _, c := range table.Rows {
 		seen[c[0]+" "+c[1]] = true
-		o, scale, k, x := number(t, c[6]), number(t, c[7]), number(t, c[8]), number(t, c[9])
+		o, scale, k := number(t, c[6]), number(t, c[7]), number(t, c[8])
 		if c[5] == "-" {
 			require(t, k >= 16 && scale > 0 && isFinite(o), "invalid bound", c)
 		} else {
 			require(t, isNaN(o) && isNaN(k) && c[9] == "-", "invalid error row", c)
 		}
-		_ = x // Parse route X even for functions not selected by this replay.
+		_ = number(t, c[9]) // Parse every field, including unselected rows.
 		args, err := fixture.Floats(c[3], ",")
 		require(t, err == nil && len(args) > 0, "invalid arguments", c)
 		_, err = strconv.ParseUint(c[4], 10, 32)

@@ -16,22 +16,12 @@ func TestBisectFindsTheLastBit(t *testing.T) {
 }
 func product[T Float](x, y T) T { return T(x * y) }
 func TestBisectNoBracketAndNaNAreErrors(t *testing.T) {
-	for _, fn := range []func(float64) float64{func(x float64) float64 { return product(x, x) + 1 }, func(x float64) float64 { return 1 - x }, func(x float64) float64 {
-		if x > 0.7 {
-			return math.NaN()
-		}
-		return x - 0.9
-	}} {
+	for _, fn := range []func(float64) float64{func(x float64) float64 { return product(x, x) + 1 }, func(x float64) float64 { return 1 - x }, func(x float64) float64 { return choose(x > 0.7, math.NaN(), x-0.9) }} {
 		_, e := bisect(fn, 0, 2)
 		var n *NotConvergedError
 		require(t, errors.As(e, &n) && n.Steps == 0, e)
 	}
-	_, e := bisect(func(x float64) float64 {
-		if x == 0.5 {
-			return math.NaN()
-		}
-		return x - 0.7
-	}, 0, 1)
+	_, e := bisect(func(x float64) float64 { return choose(x == 0.5, math.NaN(), x-0.7) }, 0, 1)
 	require(t, errors.Is(e, ErrNotConverged), e)
 	_, e = bisect(func(x float64) float64 { return x - 0.5 }, math.NaN(), 1)
 	require(t, errors.Is(e, ErrNotConverged), e)

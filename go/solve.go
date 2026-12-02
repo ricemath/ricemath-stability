@@ -17,10 +17,7 @@ func bisect[T Float](f func(T) T, lo, hi T) (T, error) {
 	for step := uint32(0); step < maxSteps; step++ {
 		m := a + T((b-a)*0.5)
 		if m <= a || m >= b {
-			if abs(fa) <= abs(fb) {
-				return a, nil
-			}
-			return b, nil
+			return choose(abs(fa) <= abs(fb), a, b), nil
 		}
 		fm := f(m)
 		switch {
