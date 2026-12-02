@@ -28,7 +28,7 @@
 //! are the elastic values of the stated model; the crate adds no recommended value of a design
 //! code.
 
-use crate::error::{Error, check_positive, finite};
+use crate::error::{Error, check_positive, finite, invalid};
 use crate::float::Float;
 use crate::solve::bisect;
 
@@ -163,4 +163,110 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
         T::PI,
     )?;
     finite(T::PI / x)
+}
+
+/// The end restraint `G` of one end of a braced column for a target `K` and the other end `gb`.
+///
+/// With `x = pi / K` and `ct = x cos x / sin x` the braced chart equation is linear in `ga`:
+///
+/// ```text
+/// ga = (1 - 2 tan(x/2) / x - (gb/2)(1 - ct)) / ((gb/4) x^2 + (1/2)(1 - ct))
+/// ```
+///
+/// # Errors
+///
+/// `InvalidInput` `"k"` when `k` is not finite or not in `(1/2, 1)`, or when the result is not
+/// finite and greater than 0. `InvalidInput` `"gb"` when `gb` is not finite and greater than 0.
+pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
+    check_positive("gb", gb)?;
+    if !(k.is_finite() && k > T::HALF && k < T::ONE) {
+        return Err(invalid("k", "must be finite and in (1/2, 1)"));
+    }
+    let x = T::PI / k;
+    let ct = x * x.cos() / x.sin();
+    let one_ct = T::ONE - ct;
+    let num = T::ONE - T::TWO * (x * T::HALF).tan() / x - gb * T::HALF * one_ct;
+    let den = gb * T::from_f64(0.25) * x * x + T::HALF * one_ct;
+    positive_k(num / den)
+}
+
+/// The end restraint `G` of one end of a sway column for a target `K` and the other end `gb`.
+///
+/// With `x = pi / K` and `ct = x cos x / sin x`: `ga = (36 + 6 gb ct) / (gb x^2 - 6 ct)`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"k"` when `k` is not finite or not greater than 1, or when the result is
+/// not finite and greater than 0. `InvalidInput` `"gb"` when `gb` is not finite and greater than 0.
+pub fn g_for_k_sway<T: Float>(k: T, gb: T) -> Result<T, Error> {
+    check_positive("gb", gb)?;
+    if !(k.is_finite() && k > T::ONE) {
+        return Err(invalid("k", "must be finite and greater than 1"));
+    }
+    let x = T::PI / k;
+    let ct = x * x.cos() / x.sin();
+    let six = T::from_u32(6);
+    let ga = (T::from_u32(36) + six * gb * ct) / (gb * x * x - six * ct);
+    positive_k(ga)
+}
+
+fn positive_k<T: Float>(ga: T) -> Result<T, Error> {
+    if ga.is_finite() && ga > T::ZERO {
+        Ok(ga)
+    } else {
+        Err(invalid("k", "no positive end restraint gives this K"))
+    }
+}
+
+/// Series of `f(v) = sin v - v cos v` (`is_f`) or `g(v) = v - sin v` for `|v| <= 1`.
+fn series<T: Float>(v: T, is_f: bool) -> T {
+    let v2 = v * v;
+    let mut term = v * v2 / T::from_u32(6);
+    let mut sum = T::ZERO;
+    let mut sign = T::ONE;
+    for k in 1..=14_u32 {
+        let weight = if is_f { T::from_u32(2 * k) } else { T::ONE };
+        sum = sum + sign * weight * term;
+        term = term * v2 / (T::from_u32(2 * k + 2) * T::from_u32(2 * k + 3));
+        sign = -sign;
+    }
+    sum
+}
+
+fn fun_f<T: Float>(v: T) -> T {
+    if v.abs() <= T::ONE {
+        series(v, true)
+    } else {
+        v.sin() - v * v.cos()
+    }
+}
+
+fn fun_g<T: Float>(w: T) -> T {
+    if w.abs() <= T::ONE {
+        series(w, false)
+    } else {
+        w - w.sin()
+    }
+}
+
+/// The stability functions `[s, s c]` of a compressed member, with `p = P / P_euler`.
+///
+/// With `w = pi sqrt(p)`, `f(v) = sin v - v cos v` and `g(w) = w - sin w`:
+/// `s = w f(w) / (4 sin(w/2) f(w/2))` and `s c = w g(w) / (4 sin(w/2) f(w/2))`.
+/// Series are used for arguments with `|v| <= 1`. At `p = 0` the result is `[4, 2]`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"p"` when `p` is not finite or not in `[0, 4)`.
+pub fn stability_functions<T: Float>(p: T) -> Result<[T; 2], Error> {
+    if !(p.is_finite() && p >= T::ZERO && p < T::from_u32(4)) {
+        return Err(invalid("p", "must be finite and in [0, 4)"));
+    }
+    if p == T::ZERO {
+        return Ok([T::from_u32(4), T::TWO]);
+    }
+    let w = T::PI * p.sqrt();
+    let h = w * T::HALF;
+    let den = T::from_u32(4) * h.sin() * fun_f(h);
+    Ok([finite(w * fun_f(w) / den)?, finite(w * fun_g(w) / den)?])
 }
