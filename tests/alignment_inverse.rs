@@ -1,8 +1,6 @@
 //! Tests of the stability functions and the end restraint for a target K.
 
-use ricemath_stability::alignment::{
-    g_for_k_braced, g_for_k_sway, stability_functions,
-};
+use ricemath_stability::alignment::{g_for_k_braced, g_for_k_sway, stability_functions};
 use ricemath_stability::{Error, Float, k_braced, k_sway};
 
 fn run<T: Float>(text: &str) -> (usize, usize) {
