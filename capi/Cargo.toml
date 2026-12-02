@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-stability-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C library over ricemath-stability: stateless status codes, f64 and f32 functions."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-stability = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-stability/std"]
+
+[lints]
+workspace = true
