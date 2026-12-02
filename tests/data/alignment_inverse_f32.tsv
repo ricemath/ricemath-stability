@@ -1,0 +1,36 @@
+# generator: tools/oracle/gen_alignment_inverse.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; date 2026-12-01; precision 60 digits
+# bound: |y-o| <= k eps scale; eps of float32; k from float mirror
+function	method	case	args	index	error	o	scale	k	x
+g_for_k_braced	-	braced0	0.550000011920929,0.10000000149011612	0	-	0.10563251175648211	0.10563251175648211	16.0	-
+g_for_k_braced	-	braced1	0.6000000238418579,1.0	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_braced	-	braced2	0.699999988079071,2.0	0	-	0.15738989614769805	0.15738989614769805	64.0	-
+g_for_k_braced	-	braced3	0.800000011920929,5.0	0	-	0.5359561492338086	0.5359561492338086	32.0	-
+g_for_k_braced	-	braced4	0.8999999761581421,10.0	0	-	1.8039070152923278	1.8039070152923278	32.0	-
+g_for_k_braced	-	braced5	0.949999988079071,0.5	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_sway	-	sway0	1.100000023841858,0.10000000149011612	0	-	0.5097395542398193	0.5097395542398193	16.0	-
+g_for_k_sway	-	sway1	1.2999999523162842,1.0	0	-	0.8841130064271038	0.8841130064271038	32.0	-
+g_for_k_sway	-	sway2	1.7000000476837158,2.0	0	-	2.9735075381504754	2.9735075381504754	16.0	-
+g_for_k_sway	-	sway3	2.0,5.0	0	-	2.918050088899328	2.918050088899328	16.0	-
+g_for_k_sway	-	sway4	2.5,10.0	0	-	4.534589871750429	4.534589871750429	16.0	-
+g_for_k_sway	-	sway5	3.0,0.5	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_braced	-	bad0	1.0,1.0	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_braced	-	bad1	0.5,1.0	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_braced	-	bad2	0.699999988079071,0.0	0	InvalidInput:gb	nan	nan	nan	-
+g_for_k_sway	-	bad3	1.0,1.0	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_sway	-	bad4	nan,1.0	0	InvalidInput:k	nan	nan	nan	-
+g_for_k_sway	-	bad5	2.0,-1.0	0	InvalidInput:gb	nan	nan	nan	-
+stability_functions	-	p0	0.0	0	-	4.0	4.0	16.0	-
+stability_functions	-	p0	0.0	1	-	2.0	2.0	16.0	-
+stability_functions	-	p1	0.009999999776482582	0	-	3.9868234841334087	3.9868234841334087	32.0	-
+stability_functions	-	p1	0.009999999776482582	1	-	2.003299946255069	2.003299946255069	64.0	-
+stability_functions	-	p2	0.25	0	-	3.6597923663254877	3.6597923663254877	16.0	-
+stability_functions	-	p2	0.25	1	-	2.088996039530591	2.088996039530591	16.0	-
+stability_functions	-	p3	1.0	0	-	2.4674011002723395	2.4674011002723395	16.0	-
+stability_functions	-	p3	1.0	1	-	2.4674011002723395	2.4674011002723395	16.0	-
+stability_functions	-	p4	2.0457000732421875	0	-	0.00015372643675254025	0.00015372643675254025	32768.0	-
+stability_functions	-	p4	2.0457000732421875	1	-	3.6032535251643734	3.6032535251643734	16.0	-
+stability_functions	-	p5	3.990000009536743	0	-	-798.4840263716437	798.4840263716437	1024.0	-
+stability_functions	-	p5	3.990000009536743	1	-	798.5086542027357	798.5086542027357	1024.0	-
+stability_functions	-	bad0	4.0	0	InvalidInput:p	nan	nan	nan	-
+stability_functions	-	bad1	-0.5	0	InvalidInput:p	nan	nan	nan	-
+stability_functions	-	bad2	nan	0	InvalidInput:p	nan	nan	nan	-
