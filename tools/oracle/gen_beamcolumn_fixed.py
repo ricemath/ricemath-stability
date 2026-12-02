@@ -14,15 +14,6 @@ NAMES = ("amplification_fixed_uniform_end", "amplification_fixed_uniform_mid",
 PS = (0, 1e-12, 1e-6, 0.01, 0.5, 0.999, 1, 1.001, 2, 3.5, 3.99, 3.9999)
 
 
-def oracle(p: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
-    """Route O: closed forms at 60 decimal digits."""
-    if p == 0:
-        return (mp.mpf(1),) * 3
-    u = mp.pi / 2 * mp.sqrt(p)
-    return (3 * (mp.sin(u) - u * mp.cos(u)) / (u**2 * mp.sin(u)),
-            6 * (u - mp.sin(u)) / (u**2 * mp.sin(u)), mp.tan(u / 2) / (u / 2))
-
-
 def shooting(p: mp.mpf, *, point: bool) -> tuple[mp.mpf, mp.mpf]:
     """Route S: clamp at zero; midpoint slope=0, third derivative=0 or -1/2."""
     a = mp.zeros(5)
@@ -68,7 +59,11 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
     eps = float(np.finfo(dtype).eps)
     for raw in PS:
         p = float(dtype(raw))
-        expected = oracle(mp.mpf(p))
+        v = mp.pi / 2 * mp.sqrt(mp.mpf(p))
+        # Route O: 60-digit closed forms.
+        expected = (3 * (mp.sin(v) - v * mp.cos(v)) / (v**2 * mp.sin(v)),
+                    6 * (v - mp.sin(v)) / (v**2 * mp.sin(v)),
+                    mp.tan(v / 2) / (v / 2)) if p else (mp.mpf(1),) * 3
         uniform, point = shooting(mp.mpf(p), point=False), shooting(mp.mpf(p), point=True)
         for o, s in zip((*expected, expected[2]), (*uniform, *point), strict=True):
             if abs(o - s) > mp.mpf("1e-30") * abs(o):
@@ -108,6 +103,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     mp.mp.dps = 60
-    date = parser.parse_args().date
-    for kind in (np.float64, np.float32):
-        write(kind, date)
+    write(np.float64, parser.parse_args().date)
+    write(np.float32, parser.parse_args().date)

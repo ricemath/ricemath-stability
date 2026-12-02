@@ -179,8 +179,7 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 
 /// End-moment amplification `3 (sin(u) - u cos(u)) / (u^2 sin(u))` for fixed ends.
 /// # Usage
-/// Multiply by `q L^2 / 12` for the end-moment magnitude under uniform load.
-/// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
+/// End-moment baseline: `q L^2 / 12`; `p = P / P_e` uses pinned Euler, finite in `[0, 4)`.
 /// Set `u = (pi/2) sqrt(p)`; for `u <= 1` use `3 sum / (sin(u)/u)` with
 /// the numerator series divided by `u^3`; otherwise use the printed order. Zero gives 1.
 /// # Errors
@@ -197,8 +196,7 @@ pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
 }
 /// Mid-span amplification `6 (u - sin(u)) / (u^2 sin(u))` for fixed ends.
 /// # Usage
-/// Multiply by `q L^2 / 24` for the mid-span moment under uniform load.
-/// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
+/// Mid-span baseline: `q L^2 / 24`; `p = P / P_e` uses pinned Euler, finite in `[0, 4)`.
 /// Set `u = (pi/2) sqrt(p)`; for `u <= 1` return `6 sum / (sin(u)/u)`
 /// from the numerator series divided by `u^3`; otherwise use the printed order. Zero gives 1.
 /// # Errors
@@ -215,8 +213,7 @@ pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
 }
 /// End and mid-span amplification `tan(u/2) / (u/2)` for a central point load.
 /// # Usage
-/// Multiply by `F L / 8` for either moment magnitude of a fixed-ended member.
-/// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
+/// Both moment baselines: `F L / 8`; `p = P / P_e` uses pinned Euler, finite in `[0, 4)`.
 /// Evaluate `u = (pi/2) sqrt(p)`, then `h = u * 0.5`, then `tan(h) / h`.
 /// # Errors
 /// Returns `InvalidInput` named `"p"` outside finite `[0, 4)`; overflow gives `NotFinite`.
@@ -229,8 +226,7 @@ pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_uniform_mid`].
 pub fn amplification_fixed_point_load<T: Float>(p: T) -> Result<T, Error> {
     check_fixed_p(p)?;
-    let u = T::FRAC_PI_2 * p.sqrt();
-    let h = u * T::HALF;
+    let h = (T::FRAC_PI_2 * p.sqrt()) * T::HALF;
     finite(if h > T::ZERO { h.tan() / h } else { T::ONE })
 }
 fn check_fixed_p<T: Float>(p: T) -> Result<(), Error> {
