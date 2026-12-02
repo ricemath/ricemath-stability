@@ -7,7 +7,8 @@ import math
 import pathlib
 import platform
 import sys
-from typing import Any
+from collections.abc import Callable
+from typing import TypeVar
 
 import numpy as np
 
@@ -20,9 +21,10 @@ mi = importlib.import_module("mirror")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NAME = "plate_k_compression_free_edge"
 STEPS = 64
+Scalar = TypeVar("Scalar", float, np.floating, mp.mpf)
 
 
-def pole_free(k: Any, alpha: Any, nu: Any, m: int = 1) -> Any:
+def pole_free(k: mp.mpf, alpha: mp.mpf, nu: mp.mpf, m: int = 1) -> mp.mpf:
     """B (A^2 - nu q^2)^2 tanh(A) cos(B) - A (B^2 + nu q^2)^2 sin(B)."""
     q = m*mp.pi/alpha
     s = mp.pi*mp.sqrt(k)
@@ -32,7 +34,7 @@ def pole_free(k: Any, alpha: Any, nu: Any, m: int = 1) -> Any:
             - a*(b*b + nu*q*q)**2*mp.sin(b))
 
 
-def determinant(k: Any, alpha: Any, nu: Any, m: int) -> Any:
+def determinant(k: mp.mpf, alpha: mp.mpf, nu: mp.mpf, m: int) -> mp.mpf:
     """4x4 boundary determinant: Y=Y''=0 at y=0; Y''-nu q^2 Y=0, Y'''-(2-nu) q^2 Y'=0 at y=1."""
     q = m*mp.pi/alpha
     s = mp.pi*mp.sqrt(k)
@@ -48,7 +50,8 @@ def determinant(k: Any, alpha: Any, nu: Any, m: int) -> Any:
         [(a**3 - t2*a)*sh, (a**3 - t2*a)*ch, (b**3 + t2*b)*sn, (-b**3 - t2*b)*c]]))
 
 
-def first_bracket(fun: Any, lo: Any, hi: Any, one: Any) -> tuple | None:
+def first_bracket(fun: Callable[[Scalar], Scalar], lo: Scalar, hi: Scalar,
+                  one: Callable[[float | Scalar], Scalar]) -> tuple[Scalar, Scalar] | None:
     """First scan interval with a sign change; points lo*r, repeated products, last hi."""
     ratio = one(math.exp(math.log(float(hi / lo)) / STEPS))
     pts = [one(lo) * ratio]
@@ -143,7 +146,8 @@ def write(dtype: type, date: str) -> None:
                f"python {platform.python_version()}; mpmath {mp.__version__}; "
                f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
               f"# {dtype.__name__}; inputs rounded to type; O/S precision {fo.DPS} decimal digits",
-              "# O: scalar bisection of the pole-free equation; S: 4x4 boundary determinant, m=1..4",
+              ("# O: scalar bisection of the pole-free equation; "
+               "S: 4x4 boundary determinant, m=1..4"),
               "# O/S agreement 1e-30; S shows m=1 governs; no root in the interval: error row",
               "# bound: |y-o| <= k eps scale; scale=|o|; eps of input type",
               "# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))",

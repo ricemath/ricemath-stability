@@ -5,3 +5,4 @@ Confirmed focused tests fail to compile because both data files are absent; adde
 Oracle generation is running; retained spec resolves correctly through tests/fixtures/../data, so no path workaround is needed.
 Generated O/S/X data; negative-nu regression failed before the fix and now passes. Route P exposed long-plate f32 cancellation; evaluating the residual in double precision and matching the independent mirror.
 All three focused tests now pass, including generated f64/f32 rows and long-plate monotonicity; the gate passes fixture/spec checks and is running remaining checks.
+First gate stopped on two test-only f64-to-f32 casts; replaced them with Float conversions, documented double-precision residual in the spec, and restarted the gate. Protected paths match supplied source head.
