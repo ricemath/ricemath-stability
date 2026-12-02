@@ -7,3 +7,4 @@ Derived shared fixed-ended expression 3*(tan(h)-h)/h^3; use normalized sine/cosi
 - 2026-12-02T04:03:53Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-21548d36036f4eb4beed545bbd80ffab.md, spec/beamcolumn_deflection.yaml, src/beamcolumn.rs, tests/beamcolumn_deflection.rs.
 Implemented normalized numerator series and generated both datasets; 60-digit O/S and Taylor coefficient checks pass.
 Focused replay and property tests pass for f32 and f64. Gate first caught a missing signatures key; corrected the new spec and restarted the gate.
+Rust lint checks pass. Fixed Python lint errors in the new generator without exceptions; retained 28 generated rows per type within the row line budget.
