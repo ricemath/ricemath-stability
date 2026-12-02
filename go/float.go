@@ -21,6 +21,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -34,7 +35,7 @@ func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
 func tan[T Float](x T) T         { return T(math.Tan(float64(x))) }
 func floor[T Float](x T) T       { return T(math.Floor(float64(x))) }
-func isNaN[T Float](x T) bool    { return x != x }
+func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func checkFinite[T Float](name string, v T) error {
 	if !isFinite(v) {
@@ -62,6 +63,7 @@ func checkNonnegative[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func finite[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NotFiniteError{}

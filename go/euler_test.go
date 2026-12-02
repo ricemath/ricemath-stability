@@ -8,17 +8,21 @@ import (
 	"testing"
 )
 
-func must[T Float](t *testing.T, v T, err error) T {
-	t.Helper()
+func value[T Float](v T, err error) T {
 	if err != nil {
-		t.Fatal(err)
+		panic(err)
 	}
 	return v
 }
-
+func require(t *testing.T, ok bool, detail ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail...)
+	}
+}
 func near[T Float](t *testing.T, got, want, bound T) {
 	t.Helper()
-	if !(abs(got-want) <= bound) {
+	if abs(got-want) > bound || isNaN(got) {
 		t.Fatalf("got %v want %v bound %v", got, want, bound)
 	}
 }
@@ -41,63 +45,48 @@ func eulerReplay[T Float](t *testing.T, counts []int) {
 	b := replay2(t, "euler_stress", EulerStress[T])
 	c := replay2(t, "euler_slenderness", EulerSlenderness[T])
 	for j, r := range []replayReport{a, b, c} {
-		if r.Rows != []int{12, 25, 9}[j] || r.ErrorRows != counts[j] {
-			t.Fatal(r)
-		}
+		require(t, r.Rows == []int{12, 25, 9}[j] && r.ErrorRows == counts[j], r)
 	}
 	f := replay4(t, "foundation", "euler_load_foundation", EulerLoadFoundation[T])
 	s := replay7(t, "stepped_column", "stepped_column_factor", SteppedColumnFactor[T])
-	if f.Rows != 17 || s.Rows != 26 || s.ErrorRows != 8 {
-		t.Fatal(f, s)
-	}
+	require(t, f.Rows == 17 && f.ErrorRows == 5 && s.Rows == 26 && s.ErrorRows == 8, f, s)
 }
 
 func TestEulerSlendernessInvertsStress(t *testing.T) {
 	for _, s := range []float64{1, 100, 250, 1e4} {
-		l, err := EulerSlenderness(2e5, s)
-		v, e := EulerStress(2e5, must(t, l, err))
-		near(t, must(t, v, e), s, 4*epsilon[float64]()*s)
+		near(t, value(EulerStress(2e5, value(EulerSlenderness(2e5, s)))), s, 4*epsilon[float64]()*s)
 	}
 }
 
 func TestEulerLoadLengthAndArea(t *testing.T) {
-	p, e := EulerLoad(2e5, 1e6, 3000.0)
-	q, f := EulerLoad(2e5, 1e6, 6000.0)
-	near(t, must(t, p, e), 4*must(t, q, f), 4*epsilon[float64]()*p)
-	a, b := EulerStress(float32(2e5), 50)
-	c, d := EulerStress(float32(2e5), 100)
-	near(t, must(t, a, b), 4*must(t, c, d), 4*epsilon[float32]()*a)
-	p, e = EulerLoad(200000.0, 1e6, 3000)
-	s, f := EulerStress(200000.0, 3000/math.Sqrt(1e6/1000.0))
-	near(t, must(t, p, e), must(t, s, f)*1000, 8*epsilon[float64]()*p)
+	p := value(EulerLoad(2e5, 1e6, 3000.0))
+	near(t, p, 4*value(EulerLoad(2e5, 1e6, 6000.0)), 4*epsilon[float64]()*p)
+	s := value(EulerStress(float32(2e5), 50))
+	near(t, s, 4*value(EulerStress(float32(2e5), 100)), 4*epsilon[float32]()*s)
+	near(t, value(EulerLoad(3.0, 1.0, 10.0)), 4*value(EulerStress(3.0, 20.0)), 1e-15)
+}
+
+func foundation[T Float](e, i, l, k T) [2]T {
+	v, err := EulerLoadFoundation(e, i, l, k)
+	if err != nil {
+		panic(err)
+	}
+	return v
 }
 
 func TestEulerLoadFoundationProperties(t *testing.T) {
-	z, err := EulerLoadFoundation(200e9, 8e-6, 4.0, 0)
-	p, e := EulerLoad(200e9, 8e-6, 4.0)
-	if err != nil || z != [2]float64{must(t, p, e), 1} {
-		t.Fatal(z, err)
-	}
-	low, e := EulerLoadFoundation(200e9, 8e-6, 4.0, 1e5)
-	high, f := EulerLoadFoundation(200e9, 8e-6, 4.0, 1e6)
-	if e != nil || f != nil || high[0] < low[0] {
-		t.Fatal(low, high, e, f)
-	}
-	long, e := EulerLoadFoundation(200e9, 8e-6, 1e8, 1e6)
-	limit := 2 * math.Sqrt(1e6*200e9*8e-6)
-	if e != nil || long[0] < limit*(1-1e-12) || math.Abs(long[0]-limit)/limit >= 1e-7 {
-		t.Fatal(long, e)
-	}
+	require(t, foundation(200e9, 8e-6, 4.0, 0) == [2]float64{value(EulerLoad(200e9, 8e-6, 4.0)), 1}, "zero foundation")
+	require(t, foundation(200e9, 8e-6, 4.0, 1e6)[0] >= foundation(200e9, 8e-6, 4.0, 1e5)[0], "monotonic foundation")
+	long, limit := foundation(200e9, 8e-6, 1e8, 1e6)[0], 2*math.Sqrt(1e6*200e9*8e-6)
+	require(t, long >= limit*(1-1e-12) && math.Abs(long-limit)/limit < 1e-7, long, limit)
 	for j, name := range []string{"e", "i", "l", "k_f"} {
 		v := []float64{1, 1, 1, 0}
 		v[j] = -1
 		_, e := EulerLoadFoundation(v[0], v[1], v[2], v[3])
 		inputError(t, e, name)
 	}
-	_, e = EulerLoadFoundation(math.MaxFloat64, math.MaxFloat64, 1.0, 0)
-	if !errors.Is(e, ErrNotFinite) {
-		t.Fatal(e)
-	}
+	_, e := EulerLoadFoundation(float32(1e30), float32(1e30), 1, 0)
+	require(t, errors.Is(e, ErrNotFinite), e)
 }
 
 func TestSteppedColumnFactorProperties(t *testing.T) {
@@ -107,16 +96,12 @@ func TestSteppedColumnFactorProperties(t *testing.T) {
 
 func steppedProperties[T Float](t *testing.T) {
 	for _, split := range []float64{0.25, 1, 4} {
-		p, e := SteppedColumnFactor(T(200), T(3), T(split), T(1), T(3), T(1), T(1))
-		q, f := EulerLoad(T(200), T(3), T(2*(split+1)))
-		near(t, must(t, p, e), must(t, q, f), 16*epsilon[T]()*q)
+		p := value(SteppedColumnFactor(T(200), T(3), T(split), T(1), T(3), T(1), T(1)))
+		q := value(EulerLoad(T(200), T(3), T(2*(split+1))))
+		near(t, p, q, 16*epsilon[T]()*q)
 	}
-	base, e := SteppedColumnFactor(T(200), T(1), T(1), T(1), T(1), T(1), T(0.2))
-	a, f := SteppedColumnFactor(T(200), T(2), T(1), T(1), T(1), T(1), T(0.2))
-	b, g := SteppedColumnFactor(T(200), T(1), T(1), T(1), T(2), T(1), T(0.2))
-	if must(t, a, f) <= must(t, base, e) || must(t, b, g) <= base {
-		t.Fatal(base, a, b)
-	}
+	base := value(SteppedColumnFactor(T(200), T(1), T(1), T(1), T(1), T(1), T(0.2)))
+	require(t, value(SteppedColumnFactor(T(200), T(2), T(1), T(1), T(1), T(1), T(0.2))) > base && value(SteppedColumnFactor(T(200), T(1), T(1), T(1), T(2), T(1), T(0.2))) > base, "stiffness monotonicity")
 	for j, name := range []string{"e", "i1", "l1", "n1", "i2", "l2", "n2"} {
 		for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 			v := []T{1, 1, 1, 1, 1, 1, 1}
@@ -134,14 +119,12 @@ func TestEulerLoadInputs(t *testing.T) {
 	inputError(t, e, "i")
 	_, e = EulerLoad(1.0, 1.0, -1.0)
 	inputError(t, e, "l_eff")
-	_, e = EulerStress(1.0, 0.0)
+	_, e = EulerStress(1.0, math.Inf(1))
 	inputError(t, e, "slenderness")
-	_, e = EulerSlenderness(1.0, -1.0)
+	_, e = EulerSlenderness(1.0, 0.0)
 	inputError(t, e, "stress")
 	_, e = EulerLoad(float32(math.MaxFloat32), float32(math.MaxFloat32), 1)
-	if !errors.Is(e, ErrNotFinite) {
-		t.Fatal(e)
-	}
+	require(t, errors.Is(e, ErrNotFinite), e)
 }
 
 type replayCapture struct {
@@ -154,7 +137,5 @@ func (c *replayCapture) Errorf(format string, args ...any) { c.message = fmt.Spr
 func TestReplayRejectsWrongResult(t *testing.T) {
 	c := &replayCapture{T: t}
 	replay3(c, "euler_load", func(e, i, l float64) (float64, error) { p, err := EulerLoad(e, i, l); return p * (1 + 1e-6), err })
-	if !strings.HasPrefix(c.message, "failed rows") {
-		t.Fatal(c.message)
-	}
+	require(t, strings.HasPrefix(c.message, "failed rows"), c.message)
 }
