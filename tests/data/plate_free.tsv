@@ -1,0 +1,38 @@
+# generator: tools/oracle/gen_plate_free.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# float64; inputs rounded to type; O/S precision 60 decimal digits
+# O: scalar bisection of the pole-free equation; S: 4x4 boundary determinant, m=1..4
+# O/S agreement 1e-30; S shows m=1 governs; no root in the interval: error row
+# bound: |y-o| <= k eps scale; scale=|o|; eps of input type
+# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))
+# X: scipy brentq of the pole-free equation; |y-x| <= k eps scale + |x-o|
+function	method	case	args	index	error	o	scale	k	x
+plate_k_compression_free_edge	-	a0.1n0	0.1,0.0	0	-	100.50059685034591	100.50059685034591	16.0	100.50059685034593
+plate_k_compression_free_edge	-	a0.1n0.3	0.1,0.3	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_free_edge	-	a0.1n0.5	0.1,0.5	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_free_edge	-	a0.5n0	0.5,0.0	0	-	4.512097903471229	4.512097903471229	16.0	4.512097903471229
+plate_k_compression_free_edge	-	a0.5n0.3	0.5,0.3	0	-	4.355764106300971	4.355764106300971	16.0	4.355764106300971
+plate_k_compression_free_edge	-	a0.5n0.5	0.5,0.5	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_free_edge	-	a1n0	1.0,0.0	0	-	1.5351788062974918	1.5351788062974918	16.0	1.5351788062974918
+plate_k_compression_free_edge	-	a1n0.3	1.0,0.3	0	-	1.401598125984699	1.401598125984699	16.0	1.401598125984699
+plate_k_compression_free_edge	-	a1n0.5	1.0,0.5	0	-	1.212815491560365	1.212815491560365	16.0	1.212815491560365
+plate_k_compression_free_edge	-	a2n0	2.0,0.0	0	-	0.82068593719395	0.82068593719395	16.0	0.8206859371939501
+plate_k_compression_free_edge	-	a2n0.3	2.0,0.3	0	-	0.6681384319156028	0.6681384319156028	16.0	0.6681384319156028
+plate_k_compression_free_edge	-	a2n0.5	2.0,0.5	0	-	0.5286137548828375	0.5286137548828375	16.0	0.5286137548828375
+plate_k_compression_free_edge	-	a5n0	5.0,0.0	0	-	0.6395021187648577	0.6395021187648577	16.0	0.6395021187648577
+plate_k_compression_free_edge	-	a5n0.3	5.0,0.3	0	-	0.46422501348251993	0.46422501348251993	16.0	0.4642250134825199
+plate_k_compression_free_edge	-	a5n0.5	5.0,0.5	0	-	0.3397208972866992	0.3397208972866992	16.0	0.3397208972866992
+plate_k_compression_free_edge	-	a20n0	20.0,0.0	0	-	0.609858697056853	0.609858697056853	32.0	0.609858697056853
+plate_k_compression_free_edge	-	a20n0.3	20.0,0.3	0	-	0.42796412011645746	0.42796412011645746	16.0	0.42796412011645746
+plate_k_compression_free_edge	-	a20n0.5	20.0,0.5	0	-	0.30619586771843005	0.30619586771843005	16.0	0.30619586771843005
+plate_k_compression_free_edge	-	a1000.0n0	1000.0,0.0	0	-	0.6079278732830844	0.6079278732830844	1024.0	0.6079278732830844
+plate_k_compression_free_edge	-	a1000.0n0.3	1000.0,0.3	0	-	0.4255499372978426	0.4255499372978426	4096.0	0.4255499372978426
+plate_k_compression_free_edge	-	a1000.0n0.5	1000.0,0.5	0	-	0.3039644437841841	0.3039644437841841	2048.0	0.3039644437841841
+plate_k_compression_free_edge	-	a1000000.0n0	1000000.0,0.0	0	-	0.607927101854798	0.607927101854798	524288.0	0.6079271018547981
+plate_k_compression_free_edge	-	a1000000.0n0.3	1000000.0,0.3	0	-	0.42554897129878466	0.42554897129878466	2097152.0	0.42554897129878466
+plate_k_compression_free_edge	-	a1000000.0n0.5	1000000.0,0.5	0	-	0.30396355092790617	0.30396355092790617	2097152.0	0.30396355092790617
+plate_k_compression_free_edge	-	error24	0.0,0.3	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_free_edge	-	error25	nan,0.3	0	InvalidInput:alpha	-	-	-	-
+plate_k_compression_free_edge	-	error26	2.0,0.6	0	InvalidInput:nu	-	-	-	-
+plate_k_compression_free_edge	-	error27	2.0,-1.0	0	InvalidInput:nu	-	-	-	-
+plate_k_compression_free_edge	-	error28	2.0,-0.5	0	InvalidInput:nu	-	-	-	-
+plate_k_compression_free_edge	-	error29	0.1,-0.5	0	InvalidInput:nu	-	-	-	-

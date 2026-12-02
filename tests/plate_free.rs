@@ -46,7 +46,7 @@ fn generated_rows_f64_and_f32() {
 }
 
 fn properties<T: Float>() {
-    for nu in [0.0, 0.3, 0.5, -0.5] {
+    for nu in [0.0, 0.3, 0.5] {
         let nu = T::from_f64(nu);
         let mut previous = T::INFINITY;
         for a in [1.0, 2.0, 5.0, 20.0, 1000.0, 1.0e6] {
@@ -67,4 +67,20 @@ fn properties<T: Float>() {
 fn route_p_monotone_bounded_and_long_plate_limit() {
     properties::<f64>();
     properties::<f32>();
+}
+
+#[test]
+fn negative_poisson_ratio_is_rejected() {
+    for alpha in [0.1, 1.0, 1.0e6] {
+        for nu in [-0.5, -f64::EPSILON] {
+            assert!(matches!(
+                plate_k_compression_free_edge(alpha, nu),
+                Err(Error::InvalidInput { name: "nu", .. })
+            ));
+            assert!(matches!(
+                plate_k_compression_free_edge(alpha as f32, nu as f32),
+                Err(Error::InvalidInput { name: "nu", .. })
+            ));
+        }
+    }
 }
