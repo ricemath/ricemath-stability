@@ -73,7 +73,7 @@ def write(dtype: type, date: str) -> None:
             error = abs(float(mirror(p, dtype, kind))-value)/(eps*abs(value))
             k = 2**math.ceil(math.log2(max(16, 4*error)))
             rows.append(f"{name}\t-\tp{raw}\t{p!r}\t0\t-\t{value!r}\t{abs(value)!r}\t{k}\t{x!r}")
-        rows.extend(f"{name}\t-\tinvalid\t{p!r}\t0\tInvalidInput:p\tnan\tnan\tnan\t-"
+        rows.extend(f"{name}\t-\tinvalid\t{float(dtype(p))!r}\t0\tInvalidInput:p\tnan\tnan\tnan\t-"
                     for p in (-0.001, float(limit), math.nan, math.inf))
     header = (f"# generator: tools/oracle/gen_beamcolumn_deflection.py 1.0; python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}; "
