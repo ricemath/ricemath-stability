@@ -31,8 +31,8 @@ def bisect(function: object, hi: object) -> object:
 def references(args: list[float]) -> tuple[float, float]:
     """Compute O, independent state-transfer shooting S, and scipy route X."""
     e, i1, l1, n1, i2, l2, n2 = map(mp.mpf, args)
-    hi = min((mp.pi / (2 * l)) ** 2 * e * i / n
-             for i, l, n in ((i1, l1, n1), (i2, l2, n2)))
+    hi = min((mp.pi / (2 * length)) ** 2 * e * inertia / force
+             for inertia, length, force in ((i1, l1, n1), (i2, l2, n2)))
 
     def equation(value: object) -> object:
         a, b = mp.sqrt(value * n1 / (e * i1)) * l1, mp.sqrt(value * n2 / (e * i2)) * l2
@@ -55,7 +55,8 @@ def references(args: list[float]) -> tuple[float, float]:
 
     def coarse(value: float) -> float:
         a, b = math.sqrt(value * n1 / (e * i1)) * l1, math.sqrt(value * n2 / (e * i2)) * l2
-        return n1 * math.cos(a) * math.cos(b) - math.sqrt(n1 * n2 * i2 / i1) * math.sin(a) * math.sin(b)
+        return (n1 * math.cos(a) * math.cos(b)
+                - math.sqrt(n1 * n2 * i2 / i1) * math.sin(a) * math.sin(b))
 
     return float(oracle), brentq(coarse, 0, float(hi), xtol=1e-300, rtol=1e-14)
 
@@ -64,8 +65,8 @@ def mirror(args: list[float], dtype: type) -> float:
     """Measure roundoff of the specified bisection method in each float type."""
     e, i1, l1, n1, i2, l2, n2 = map(dtype, args)
     pi2 = dtype(math.pi / 2)
-    hi = min((pi2 / l) ** dtype(2) * e * i / n
-             for i, l, n in ((i1, l1, n1), (i2, l2, n2)))
+    q1, q2 = pi2 / l1, pi2 / l2
+    hi = min(q1 * q1 * e * i1 / n1, q2 * q2 * e * i2 / n2)
     ratio = np.sqrt((n1 * i2) / (n2 * i1))
 
     def equation(value: object) -> object:
@@ -90,11 +91,12 @@ def mirror(args: list[float], dtype: type) -> float:
 
 def generate(dtype: type, date: str) -> None:
     """Write 18 numerical cases and eight error rows, with measured bounds."""
-    lines = [f"# generator: tools/oracle/gen_stepped_column.py 1.0; date {date}; precision 60 dps; "
-             f"python {sys.version.split()[0]}; mpmath {mp.__version__}; "
-             f"numpy {np.__version__}; scipy {scipy.__version__}",
-             f"# bound: |y-o| <= k eps scale; eps of {dtype.__name__}; "
-             "k is power of two >= max(16, four times mirror error/eps/scale); X bound 1e-12 relative",
+    lines = [(f"# generator: tools/oracle/gen_stepped_column.py 1.0; date {date}; "
+              f"precision 60 dps; python {sys.version.split()[0]}; mpmath {mp.__version__}; "
+              f"numpy {np.__version__}; scipy {scipy.__version__}"),
+             (f"# bound: |y-o| <= k eps scale; eps of {dtype.__name__}; "
+              "k is power of two >= max(16, four times mirror error/eps/scale); "
+              "X bound 1e-12 relative"),
              "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"]
     for ratio in (0.1, 1.0, 10.0):
         for length in (0.25, 1.0, 4.0):
@@ -103,7 +105,8 @@ def generate(dtype: type, date: str) -> None:
                 oracle, x = references(args)
                 err = abs(mirror(args, dtype) - oracle) / (float(np.finfo(dtype).eps) * oracle)
                 k = 2 ** math.ceil(math.log2(max(16, 4 * err)))
-                lines.append(f"stepped_column_factor\t-\tc{len(lines)-3}\t{','.join(map(repr, args))}"
+                encoded = ",".join(map(repr, args))
+                lines.append(f"stepped_column_factor\t-\tc{len(lines)-3}\t{encoded}"
                              f"\t0\t-\t{oracle!r}\t{oracle!r}\t{k}\t{x!r}")
     for index, name in enumerate(("e", "i1", "l1", "n1", "i2", "l2", "n2", "overflow")):
         args = [1.0] * 7
