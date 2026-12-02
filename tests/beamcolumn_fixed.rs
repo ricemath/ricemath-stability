@@ -1,16 +1,16 @@
 //! Fixed-ended amplification: generated O/S/X rows and route P checks.
 mod common;
 use ricemath_stability::beamcolumn::{
-    amplification_fixed_point_load, amplification_fixed_uniform_end,
-    amplification_fixed_uniform_mid,
+    amplification_fixed_point_load as point, amplification_fixed_uniform_end as end,
+    amplification_fixed_uniform_mid as mid,
 };
 use ricemath_stability::{Error, Float};
 
 fn evaluate<T: Float>(name: &str, p: T) -> Result<T, Error> {
     match name {
-        "amplification_fixed_uniform_end" => amplification_fixed_uniform_end(p),
-        "amplification_fixed_uniform_mid" => amplification_fixed_uniform_mid(p),
-        "amplification_fixed_point_load" => amplification_fixed_point_load(p),
+        "amplification_fixed_uniform_end" => end(p),
+        "amplification_fixed_uniform_mid" => mid(p),
+        "amplification_fixed_point_load" => point(p),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -50,31 +50,26 @@ fn generated_rows_f64_and_f32() {
     replay::<f32>(include_str!("data/beamcolumn_fixed_f32.tsv"));
 }
 fn properties<T: Float>() {
-    for name in [
-        "amplification_fixed_uniform_end",
-        "amplification_fixed_uniform_mid",
-        "amplification_fixed_point_load",
-    ] {
-        assert_eq!(evaluate(name, T::ZERO).unwrap(), T::ONE);
-        assert_eq!(evaluate(name, -T::ZERO).unwrap(), T::ONE);
+    for f in [end::<T> as fn(T) -> Result<T, Error>, mid, point] {
+        assert_eq!(f(T::ZERO).unwrap(), T::ONE);
+        assert_eq!(f(-T::ZERO).unwrap(), T::ONE);
         for p in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
-            assert_eq!(evaluate(name, p).unwrap(), T::ONE);
+            assert_eq!(f(p).unwrap(), T::ONE);
         }
         let mut previous = T::ONE;
         for p in [
             0.01, 0.4, 0.405, 0.406, 0.5, 0.999, 1.0, 1.001, 2.0, 3.5, 3.9999,
         ] {
-            let value = evaluate(name, T::from_f64(p)).unwrap();
-            assert!(value.is_finite() && value > previous, "{name}: {p}");
+            let value = f(T::from_f64(p)).unwrap();
+            assert!(value.is_finite() && value > previous, "p={p}");
             previous = value;
         }
-        assert!(evaluate(name, T::from_u32(4) - T::TWO * T::EPSILON).unwrap() > previous);
+        assert!(f(T::from_u32(4) - T::TWO * T::EPSILON).unwrap() > previous);
     }
     let p = T::from_f64(1e-6);
     let first = T::ONE + p * T::PI * T::PI / T::from_u32(60);
     assert!(
-        (amplification_fixed_uniform_end(p).unwrap() - first).abs()
-            <= p * p / T::from_u32(20) + T::from_u32(4) * T::EPSILON
+        (end(p).unwrap() - first).abs() <= p * p / T::from_u32(20) + T::from_u32(4) * T::EPSILON
     );
 }
 #[test]
