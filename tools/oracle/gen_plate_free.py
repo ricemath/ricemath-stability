@@ -91,18 +91,18 @@ def reference(alpha: float, nu: float) -> tuple[float, float, float] | None:
 
 def mirror(alpha: float, nu: float, dtype: type) -> float | None:
     """Numpy float mirror of the crate: scan, orientation, bisection, operation order."""
-    f, a, n, pi = dtype, dtype(alpha), dtype(nu), dtype(math.pi)
+    f, a, n, pi = dtype, dtype(alpha), dtype(nu), math.pi
     lo = f(1)/(a*a)
     hi = (a + f(1)/a)*(a + f(1)/a)
 
     def fun(k: np.floating) -> np.floating:
-        q = pi/a
-        s = pi*np.sqrt(k)
-        av = np.sqrt(s*q + q*q)
-        bv = np.sqrt(max(s*q - q*q, f(0)))
-        u = av*av - n*q*q
-        w = bv*bv + n*q*q
-        return bv*(u*u)*f(np.tanh(float(av)))*np.cos(bv) - av*(w*w)*np.sin(bv)
+        q = pi/float(a)
+        s = pi*math.sqrt(float(k))
+        av = math.sqrt(s*q + q*q)
+        bv = math.sqrt(max(s*q - q*q, 0.0))
+        u = av*av - float(n)*q*q
+        w = bv*bv + float(n)*q*q
+        return f(bv*(u*u)*math.tanh(av)*math.cos(bv) - av*(w*w)*math.sin(bv))
 
     br = first_bracket(fun, lo, hi, f)
     if br is None:

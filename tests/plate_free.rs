@@ -12,7 +12,10 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "{line}");
         assert_eq!(f[0], "plate_k_compression_free_edge");
-        let args: Vec<T> = f[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let args: Vec<T> = f[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let result = plate_k_compression_free_edge(args[0], args[1]);
         if f[5] != "-" {
             counts[1] += 1;
@@ -52,7 +55,13 @@ fn properties<T: Float>() {
         for a in [1.0, 2.0, 5.0, 20.0, 1000.0, 1.0e6] {
             let alpha = T::from_f64(a);
             let k = plate_k_compression_free_edge(alpha, nu).unwrap();
-            assert!(k < previous, "k falls with alpha: alpha={a}, nu={}, k={}, previous={}", nu.to_f64(), k.to_f64(), previous.to_f64());
+            assert!(
+                k < previous,
+                "k falls with alpha: alpha={a}, nu={}, k={}, previous={}",
+                nu.to_f64(),
+                k.to_f64(),
+                previous.to_f64()
+            );
             previous = k;
             assert!(k > T::ONE / (alpha * alpha));
             assert!(k < plate_k_compression(alpha).unwrap()[0]);
@@ -82,7 +91,7 @@ fn negative_poisson_ratio_is_rejected() {
                 Err(Error::InvalidInput { name: "nu", .. })
             ));
             assert!(matches!(
-                plate_k_compression_free_edge(alpha as f32, nu as f32),
+                plate_k_compression_free_edge(f32::from_f64(alpha), f32::from_f64(nu)),
                 Err(Error::InvalidInput { name: "nu", .. })
             ));
         }
