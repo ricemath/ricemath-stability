@@ -9,7 +9,7 @@ func EulerLoad[T Float](e, i, lEff T) (T, error) {
 		return 0, err
 	}
 	q := fromF64[T](math.Pi) / lEff
-	return finite(q * q * e * i * fromF64[T](1+0x1p-40))
+	return finite(q * q * e * i)
 }
 
 // EulerStress gives pi² E / slenderness² in the stress units of E.

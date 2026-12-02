@@ -14,12 +14,14 @@ func value[T any](v T, err error) T {
 	}
 	return v
 }
+
 func require(t replayTester, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
 		t.Fatalf("%v", detail)
 	}
 }
+
 func near[T Float](t *testing.T, got, want, bound T) {
 	t.Helper()
 	require(t, abs(got-want) <= bound, got, want, bound)
@@ -97,6 +99,7 @@ type replayCapture struct {
 }
 
 func (c *replayCapture) Errorf(format string, args ...any) { c.message = fmt.Sprintf(format, args...) }
+
 func TestReplayRejectsWrongResult(t *testing.T) {
 	c := &replayCapture{T: t}
 	replay3(c, "euler_load", func(e, i, l float64) (float64, error) { p, err := EulerLoad(e, i, l); return p * (1 + 1e-6), err })
