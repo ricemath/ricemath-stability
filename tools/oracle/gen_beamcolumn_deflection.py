@@ -7,7 +7,6 @@ import platform
 from collections.abc import Callable
 
 import numpy as np
-from mpmath import mpf
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
@@ -32,14 +31,15 @@ def shooting(p: float, kind: int) -> object:
     return (h * state)[0] / baseline
 
 
-def ratio(u: mpf | np.floating, cos: Callable, tan: Callable, *, uniform: bool) -> mpf | np.floating | int:
+def ratio(u: float, cos: Callable[[float], float], tan: Callable[[float], float], *,
+          uniform: bool) -> float:
     """Evaluate closed forms for O and independently rounded float64 X."""
     if u == 0:
         return 1
     return 24*(1/cos(u)-1-u*u/2)/(5*u**4) if uniform else 3*(tan(u)-u)/u**3
 
 
-def mirror(p: float, dtype: type[np.float32 | np.float64], kind: int) -> np.floating:
+def mirror(p: float, dtype: type, kind: int) -> np.floating:
     """Type-rounded stable mirror; recurrence coefficients checked against Taylor below."""
     f = dtype
     u = f(np.pi/2)*np.sqrt(f(p))
@@ -61,9 +61,9 @@ def mirror(p: float, dtype: type[np.float32 | np.float64], kind: int) -> np.floa
     return total/np.cos(u)
 
 
-def write(dtype: type[np.float32 | np.float64], date: str) -> None:
+def write(dtype: type, date: str) -> None:
     """Generate data only after O/S agreement; derive bounds from the float mirror."""
-    rows, eps = [], float(np.finfo(dtype(0)).eps)
+    rows, eps = [], float(np.finfo(dtype).eps)
     for kind, name in enumerate(NAMES):
         limit = 1 if kind < 2 else 4
         for raw in (0, 0.406, limit-0.001):
