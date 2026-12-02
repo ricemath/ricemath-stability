@@ -1,5 +1,5 @@
-//! Moment amplification of elastic pinned and fixed-ended beam-columns: the ratio of the largest moment
-//! with the axial load to the largest moment without it.
+//! Moment and mid-span deflection amplification of elastic pinned and fixed-ended beam-columns:
+//! ratios of responses with the axial load to their values without it.
 //!
 //! The spec file holds the formulas, input rules, citations and validation routes.
 //! Public signatures:
@@ -269,9 +269,8 @@ fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
 
 /// Exact mid-span deflection amplification `24 (sec(u) - 1 - u^2/2) / (5 u^4)`.
 /// # Usage
-/// Divide mid-span deflection by the beam value `5 q L^4 / (384 E I)`.
+/// Zero returns 1. Divide mid-span deflection by the beam value `5 q L^4 / (384 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 1)`; `u = (pi/2) sqrt(p)`.
-/// Zero returns 1. Small arguments use a normalized numerator series.
 /// # Errors
 /// Returns `InvalidInput` named `"p"` outside the stated range; overflow gives `NotFinite`.
 /// # Examples
@@ -289,9 +288,8 @@ pub fn deflection_amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
 
 /// Exact mid-span deflection amplification `3 (tan(u) - u) / u^3`.
 /// # Usage
-/// Divide mid-span deflection by the beam value `Q L^3 / (48 E I)`.
+/// Zero returns 1. Divide mid-span deflection by the beam value `Q L^3 / (48 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 1)`; `u = (pi/2) sqrt(p)`.
-/// Zero returns 1. Small arguments use a normalized numerator series.
 /// # Errors
 /// Returns `InvalidInput` named `"p"` outside the stated range; overflow gives `NotFinite`.
 /// # Examples
@@ -309,9 +307,8 @@ pub fn deflection_amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 
 /// Exact mid-span deflection amplification `12 (2 u tan(u/2) - u^2) / u^4`.
 /// # Usage
-/// Divide mid-span deflection by the beam value `q L^4 / (384 E I)`.
+/// Zero returns 1. Divide mid-span deflection by the beam value `q L^4 / (384 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 4)`; `u = (pi/2) sqrt(p)`.
-/// Zero returns 1. Small arguments use a normalized numerator series.
 /// # Errors
 /// Returns `InvalidInput` named `"p"` outside the stated range; overflow gives `NotFinite`.
 /// # Examples
@@ -329,9 +326,8 @@ pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, 
 
 /// Exact mid-span deflection amplification `12 (2 tan(u/2) - u) / u^3`.
 /// # Usage
-/// Divide mid-span deflection by the beam value `Q L^3 / (192 E I)`.
+/// Zero returns 1. Divide mid-span deflection by the beam value `Q L^3 / (192 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 4)`; `u = (pi/2) sqrt(p)`.
-/// Zero returns 1. Small arguments use a normalized numerator series.
 /// # Errors
 /// Returns `InvalidInput` named `"p"` outside the stated range; overflow gives `NotFinite`.
 /// # Examples
@@ -342,9 +338,7 @@ pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, 
 /// # See also
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 pub fn deflection_amplification_fixed_point_load<T: Float>(p: T) -> Result<T, Error> {
-    check_fixed_p(p)?;
-    let u = T::FRAC_PI_2 * p.sqrt() * T::HALF;
-    deflection_ratio(u, false)
+    deflection_amplification_fixed_uniform_load(p)
 }
 
 fn deflection_ratio<T: Float>(u: T, uniform: bool) -> Result<T, Error> {

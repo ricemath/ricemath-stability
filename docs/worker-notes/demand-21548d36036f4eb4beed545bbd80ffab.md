@@ -8,3 +8,4 @@ Derived shared fixed-ended expression 3*(tan(h)-h)/h^3; use normalized sine/cosi
 Implemented normalized numerator series and generated both datasets; 60-digit O/S and Taylor coefficient checks pass.
 Focused replay and property tests pass for f32 and f64. Gate first caught a missing signatures key; corrected the new spec and restarted the gate.
 Rust lint checks pass. Fixed Python lint errors in the new generator without exceptions; retained 28 generated rows per type within the row line budget.
+Gate reached GATE GREEN, including host no_std tests and microcontroller build; final cleanup shares identical fixed-ended calculations and keeps total additions below 400 lines.

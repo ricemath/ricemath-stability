@@ -62,11 +62,7 @@ fn properties<T: Float>() {
         assert!(f(T::from_f64(limit) - T::TWO * T::EPSILON).unwrap() > previous);
         let p = T::from_f64(1e-4);
         let z = T::FRAC_PI_2 * T::FRAC_PI_2 * p;
-        let coefficient = T::from_f64(match i {
-            0 => 61.0 / 150.0,
-            1 => 0.4,
-            _ => 0.1,
-        });
+        let coefficient = T::from_f64([61.0 / 150.0, 0.4, 0.1, 0.1][i]);
         assert!(
             (f(p).unwrap() - (T::ONE + coefficient * z)).abs()
                 <= z * z + T::from_u32(4) * T::EPSILON
