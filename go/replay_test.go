@@ -137,7 +137,7 @@ func replay7[T Float](t replayTester, group, name string, f func(T, T, T, T, T, 
 func checkValues[T Float](t replayTester, group string, c []string, v T, at string, r *replayReport, failures *[]string) {
 	y, o, scale, k := float64(v), number(t, c[6]), number(t, c[7]), number(t, c[8])
 	bound := k * float64(epsilon[T]()) * scale
-	r.Worst = math.Max(r.Worst, math.Abs(y-o)/(float64(epsilon[T]())*scale))
+	r.Worst = fmax(math.Abs(y-o)/(float64(epsilon[T]())*scale), r.Worst)
 	if math.Abs(y-o) > bound || math.IsNaN(y) {
 		*failures = append(*failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
 	}
