@@ -2,10 +2,9 @@ package stability
 
 import "math"
 
-// Abs and floor are exact; sqrt is correctly rounded for float64. For float32,
-// sqrt rounds the float64 result again and can differ from libm sqrtf on a tie.
-// Hypot, sin, cos and tan use Go algorithms rather than Rust libm; float32 calls
-// compute in float64 then round. Fixture tolerances cover these differences.
+// Abs, floor and correctly rounded sqrt match libm for both precisions.
+// Hypot, sin, cos and tan use Go algorithms, computing float32 in float64 then
+// rounding; they agree with Rust libm within the fixture tolerances.
 func is32[T Float]() bool { return T(1+0x1p-30) == 1 }
 
 func epsilon[T Float]() T {
