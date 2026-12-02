@@ -39,6 +39,10 @@ struct Check {
 macro_rules! table {
     ($(($core:path, $c64:ident, $c32:ident, $count:literal, [$($arg:ident),+], [$($out:ident),+]);)+) => {
         const PLAN: &[&str] = &[$(stringify!($c64)),+];
+        table!(@null null_f64, f64, 0x7ff8_dead_beef_0001;
+            $(($c64, $count, [$($arg),+], [$($out),+]));+);
+        table!(@null null_f32, f32, 0x7fc0_dead;
+            $(($c32, $count, [$($arg),+], [$($out),+]));+);
         table!(@dispatch replay_f64, f64, 0x7ff8_dead_beef_0001;
             $(($core, $c64, $count, [$($arg),+], [$($out),+]));+);
         table!(@dispatch replay_f32, f32, 0x7fc0_dead;
@@ -46,6 +50,46 @@ macro_rules! table {
     };
     (@values $v:ident; out) => { [$v] };
     (@values $v:ident; out_k, out_m) => { $v };
+    (@pointer $p:ident, $out:ident) => {{
+        let _ = stringify!($out);
+        $p.next().unwrap()
+    }};
+    (@null $dispatch:ident, $t:ty, $bits:literal;
+        $(($c:ident, $count:literal, [$($arg:ident),+], [$($out:ident),+]));+) => {
+        fn $dispatch(name: &str, args: &[f64]) -> Option<usize> {
+            $(if name == stringify!($c).trim_start_matches("rm_stability_").trim_end_matches("_f32") {
+                let mut args = args.iter().copied();
+                $(let $arg = <$t as Float>::from_f64(args.next().unwrap());)+
+                let outputs = [$(stringify!($out)),+];
+                for (j, field) in outputs.iter().enumerate() {
+                    let marker = <$t>::from_bits($bits);
+                    $(let mut $out = marker;)+
+                    let mut pointers = [$(&raw mut $out),+];
+                    pointers[j] = null_mut();
+                    let mut pointers = pointers.into_iter();
+                    let mut d = detail(true);
+                    // SAFETY: each output is null or a separate writable local, as is detail.
+                    let code = unsafe {
+                        c::$c($($arg,)+ $(table!(@pointer pointers, $out),)+ &raw mut d)
+                    };
+                    let want = 4 + 256 * i32::try_from($count + j + 1).unwrap();
+                    assert_eq!(code, want, "{name}: null {field}");
+                    assert!([$($out),+].iter().all(|v| v.to_bits() == marker.to_bits()));
+                    let mut expected = detail(false);
+                    expected.code = want;
+                    for (dst, src) in expected.field.iter_mut().zip(field.bytes()) {
+                        *dst = core::ffi::c_char::from_ne_bytes([src]);
+                    }
+                    for (dst, src) in expected.reason.iter_mut().zip(b"the pointer is null") {
+                        *dst = core::ffi::c_char::from_ne_bytes([*src]);
+                    }
+                    assert_eq!(d, expected, "{name}: null {field} detail");
+                }
+                return Some(outputs.len());
+            })+
+            None
+        }
+    };
     (@dispatch $dispatch:ident, $t:ty, $bits:literal;
         $(($core:path, $c:ident, $count:literal, [$($arg:ident),+], [$($out:ident),+]));+) => {
         fn $dispatch(name: &str, args: &[f64]) -> Option<Check> {
@@ -191,4 +235,74 @@ fn replay_cases_f32() {
         replay_f32,
         (655, 72, 4),
     );
+}
+
+#[test]
+fn input_checks() {
+    type InputRun = (
+        &'static str,
+        &'static str,
+        Dispatch,
+        fn(&str, &[f64]) -> Option<usize>,
+    );
+    let start = Instant::now();
+    let runs: [InputRun; 2] = [
+        (
+            "f64",
+            include_str!("../../tests/fixtures/cases.tsv"),
+            replay_f64,
+            null_f64,
+        ),
+        (
+            "f32",
+            include_str!("../../tests/fixtures/cases_f32.tsv"),
+            replay_f32,
+            null_f32,
+        ),
+    ];
+    for (file, text, dispatch, nulls) in runs {
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let [function, args, error] = ["function", "args", "error"]
+            .map(|name| columns.iter().position(|c| *c == name).unwrap());
+        let mut seen = BTreeSet::new();
+        let (mut invalid, mut named, mut null) = (0, 0, 0);
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields[error] != "-" || !seen.insert(fields[function]) {
+                continue;
+            }
+            let name = fields[function];
+            let values: Vec<f64> = fields[args]
+                .split(',')
+                .map(|v| v.parse().unwrap())
+                .collect();
+            assert!(
+                dispatch(name, &values).unwrap().valid,
+                "{file}: {name}: valid inputs"
+            );
+            for k in 0..values.len() {
+                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                    let mut changed = values.clone();
+                    changed[k] = bad;
+                    let check = dispatch(name, &changed).unwrap();
+                    assert!(
+                        matches!(check.error, Some(Error::InvalidInput { .. })),
+                        "{file}: {name}: input {k}: {bad}"
+                    );
+                    assert!(check.valid, "{file}: {name}: input {k}: {bad}");
+                    assert_eq!(c::rm_stability_error_kind(check.code), 1);
+                    named += usize::from(check.code == 1 + 256 * i32::try_from(k + 1).unwrap());
+                    invalid += 1;
+                }
+            }
+            null += nulls(name, &values).unwrap();
+        }
+        assert_eq!(seen.len(), 21);
+        assert_eq!((invalid, null), (204, 23));
+        println!(
+            "{file}: {invalid} non-finite, {named} name replaced argument, {null} null outputs"
+        );
+    }
+    println!("input_checks: {:.6} seconds", start.elapsed().as_secs_f64());
 }
