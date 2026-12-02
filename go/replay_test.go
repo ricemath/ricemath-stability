@@ -26,7 +26,7 @@ type (
 func number(t replayTester, s string) float64 {
 	t.Helper()
 	v, ok, err := fixture.Float(s)
-	require(t,err==nil,"bad number",s,err)
+	require(t, err == nil, "bad number", s, err)
 	if !ok {
 		return math.NaN()
 	}
@@ -52,21 +52,24 @@ func readReplay[T Float](t replayTester, group string) *fixture.Table {
 		folder = "../tests/fixtures/"
 	}
 	table, err := fixture.Read(folder + group + suffix)
-	require(t,err==nil,err)
-	require(t,strings.Join(table.Columns," ")=="function method case args index error o scale k x","invalid columns",table.Columns)
+	require(t, err == nil, err)
+	require(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "invalid columns", table.Columns)
 	seen := make(map[string]bool)
 	for _, c := range table.Rows {
 		seen[c[0]+" "+c[1]] = true
 		if c[5] == "-" {
-			require(t,number(t,c[8])>=16 && number(t,c[7])>0 && isFinite(number(t,c[6])),"invalid bound",c)
-		} else {require(t,isNaN(number(t,c[6])) && isNaN(number(t,c[8])) && c[9]=="-","invalid error row",c)}
+			require(t, number(t, c[8]) >= 16 && number(t, c[7]) > 0 && isFinite(number(t, c[6])), "invalid bound", c)
+		} else {
+			require(t, isNaN(number(t, c[6])) && isNaN(number(t, c[8])) && c[9] == "-", "invalid error row", c)
+		}
 		args, err := fixture.Floats(c[3], ",")
-		require(t,err==nil && len(args)>0,"invalid arguments",c)
-		_,err = strconv.ParseUint(c[4],10,32); require(t,err==nil,"invalid index",c)
+		require(t, err == nil && len(args) > 0, "invalid arguments", c)
+		_, err = strconv.ParseUint(c[4], 10, 32)
+		require(t, err == nil, "invalid index", c)
 	}
 	if group == "cases" {
 		for _, name := range strings.Fields("euler_load euler_stress euler_slenderness secant_max_stress secant_yield_stress johnson_transition johnson_stress rankine_stress k_braced k_sway torsional_load flexural_torsional_symmetric flexural_torsional_load ltb_moment ltb_length plate_k_compression plate_k_biaxial plate_critical_stress amplification_uniform_load amplification_point_load amplification_end_moments") {
-			require(t,seen[name+" -"],"no rows of",name)
+			require(t, seen[name+" -"], "no rows of", name)
 		}
 	}
 	return table
@@ -74,7 +77,7 @@ func readReplay[T Float](t replayTester, group string) *fixture.Table {
 
 // replay checks |y-o| <= k*eps*scale and |y-x| <= k*eps*scale+|x-o|.
 // It checks every file row, selects function/method, compares errors by kind/name,
-// collects all failed checks, and returns counts and worst |y-o|/(eps*scale).
+// collects all failed checks, and returns counts and worst |y-o|/(float64(epsilon[T]())*scale).
 func replay[T Float](t replayTester, group, function, method string, f func([]T) ([]T, error)) replayReport {
 	t.Helper()
 	table := readReplay[T](t, group)
@@ -86,7 +89,7 @@ func replay[T Float](t replayTester, group, function, method string, f func([]T)
 		}
 		r.Rows++
 		raw, err := fixture.Floats(c[3], ",")
-		require(t,err==nil,err)
+		require(t, err == nil, err)
 		args := make([]T, len(raw))
 		for j, v := range raw {
 			args[j] = T(v)
@@ -101,12 +104,12 @@ func replay[T Float](t replayTester, group, function, method string, f func([]T)
 			continue
 		}
 		index, e := strconv.Atoi(c[4])
-		require(t,e==nil,e)
+		require(t, e == nil, e)
 		if err != nil || index >= len(values) {
 			failures = append(failures, fmt.Sprintf("%s: missing value or error %v", at, err))
 			continue
 		}
-        checkValues(t,group,c,values[index],at,&r,&failures)
+		checkValues(t, group, c, values[index], at, &r, &failures)
 	}
 	if r.Rows == 0 {
 		failures = append(failures, "no rows of "+function+" "+method)
@@ -134,22 +137,21 @@ func replay7[T Float](t replayTester, group, name string, f func(T, T, T, T, T, 
 	return replay(t, group, name, "-", func(a []T) ([]T, error) { v, e := f(a[0], a[1], a[2], a[3], a[4], a[5], a[6]); return []T{v}, e })
 }
 
-
-func checkValues[T Float](t replayTester,group string,c []string,v T,at string,r *replayReport,failures *[]string) {
-		y, o, scale, k := float64(v), number(t, c[6]), number(t, c[7]), number(t, c[8])
-		bound := k * float64(epsilon[T]()) * scale
-		r.Worst = math.Max(r.Worst, math.Abs(y-o)/(eps*scale))
-		if math.Abs(y-o) > bound || math.IsNaN(y) {
-			*failures = append(*failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
+func checkValues[T Float](t replayTester, group string, c []string, v T, at string, r *replayReport, failures *[]string) {
+	y, o, scale, k := float64(v), number(t, c[6]), number(t, c[7]), number(t, c[8])
+	bound := k * float64(epsilon[T]()) * scale
+	r.Worst = math.Max(r.Worst, math.Abs(y-o)/(float64(epsilon[T]())*scale))
+	if math.Abs(y-o) > bound || math.IsNaN(y) {
+		*failures = append(*failures, fmt.Sprintf("%s: route O got %g oracle %g bound %g", at, y, o, bound))
+	}
+	if c[9] != "-" {
+		r.XRows++
+		x := number(t, c[9])
+		if math.Abs(y-x) > bound+math.Abs(x-o) {
+			*failures = append(*failures, at+": route X")
 		}
-		if c[9] != "-" {
-			r.XRows++
-			x := number(t, c[9])
-			if math.Abs(y-x) > bound+math.Abs(x-o) {
-				*failures = append(*failures, at+": route X")
-			}
-			if group == "stepped_column" && math.Abs(x-o) > 1e-12*math.Abs(o) {
-				*failures = append(*failures, at+": independent route X")
-			}
+		if group == "stepped_column" && math.Abs(x-o) > 1e-12*math.Abs(o) {
+			*failures = append(*failures, at+": independent route X")
 		}
+	}
 }
