@@ -112,6 +112,13 @@ Route X supplies numpy/scipy comparisons for 580 `f64` rows and 576 `f32` rows; 
 Each fixture sets its own bound `abs(result - oracle) <= k * eps * scale`; the report's `worst` is measured in units of `eps * scale`, not relative error or decimal digits.
 Near critical loads, conditioning can magnify error; the report is evidence for the tested cases, not a uniform accuracy guarantee.
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result,
+in f64 and f32, also without `std`; see [docs/c-api.md](docs/c-api.md).
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+The C library is not published.
+
 ## Citations and licence
 
 The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
