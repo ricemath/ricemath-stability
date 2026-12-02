@@ -1,4 +1,5 @@
 //! Compare concurrent C calls with a single-thread replay, including caller-owned details.
+#![cfg(test)]
 
 use ricemath_stability::Float;
 use ricemath_stability_capi::{self as c, RmStabilityErrorDetail};

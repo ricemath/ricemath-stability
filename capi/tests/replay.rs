@@ -239,13 +239,13 @@ fn replay_cases_f32() {
 
 #[test]
 fn input_checks() {
-    let start = Instant::now();
     type InputRun = (
         &'static str,
         &'static str,
         Dispatch,
         fn(&str, &[f64]) -> Option<usize>,
     );
+    let start = Instant::now();
     let runs: [InputRun; 2] = [
         (
             "f64",
