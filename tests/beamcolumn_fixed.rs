@@ -1,0 +1,75 @@
+//! Fixed-ended amplification: generated O/S/X rows and route P checks.
+mod common;
+use ricemath_stability::beamcolumn::{
+    amplification_fixed_point_load as point, amplification_fixed_uniform_end as end,
+    amplification_fixed_uniform_mid as mid, amplification_point_load as pinned,
+};
+use ricemath_stability::{Error, Float};
+
+fn replay<T: Float>(text: &str) {
+    let mut values = 0;
+    let mut errors = 0;
+    for line in text
+        .lines()
+        .filter(|l| l.contains('\t') && !l.starts_with("function"))
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 10);
+        let p = T::from_f64(f[3].parse().unwrap());
+        let result = match f[0] {
+            "amplification_fixed_uniform_end" => end(p),
+            "amplification_fixed_uniform_mid" => mid(p),
+            "amplification_fixed_point_load" => point(p),
+            name => panic!("unknown function {name}"),
+        };
+        if f[5] == "-" {
+            let number = |i: usize| f[i].parse::<f64>().unwrap();
+            let y = result.unwrap().to_f64();
+            let bound = number(8) * T::EPSILON.to_f64() * number(7);
+            assert!((y - number(6)).abs() <= bound, "{line}: {y}");
+            assert!(
+                (y - number(9)).abs() <= bound + (number(9) - number(6)).abs(),
+                "{line}: X"
+            );
+            values += 1;
+        } else {
+            assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
+            errors += 1;
+        }
+    }
+    assert_eq!((values, errors), (36, 12));
+}
+#[test]
+fn generated_rows_f64_and_f32() {
+    replay::<f64>(include_str!("data/beamcolumn_fixed.tsv"));
+    replay::<f32>(include_str!("data/beamcolumn_fixed_f32.tsv"));
+}
+fn properties<T: Float>() {
+    let functions: [fn(T) -> Result<T, Error>; 3] = [end, mid, point];
+    for f in functions {
+        assert_eq!(f(T::ZERO).unwrap(), T::ONE);
+        for p in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
+            assert_eq!(f(p).unwrap(), T::ONE);
+        }
+        let mut previous = T::ONE;
+        for p in [0.01, 0.405, 0.406, 0.5, 0.999, 1.0, 1.001, 2.0, 3.9999] {
+            let value = f(T::from_f64(p)).unwrap();
+            assert!(value.is_finite() && value > previous, "p={p}");
+            previous = value;
+        }
+        assert!(f(T::from_u32(4) - T::TWO * T::EPSILON).unwrap() > previous);
+    }
+    let p = T::from_f64(1e-6);
+    let first = T::ONE + p * T::PI * T::PI / T::from_u32(60);
+    let remainder = p * p / T::from_u32(20) + T::from_u32(4) * T::EPSILON;
+    assert!((end(p).unwrap() - first).abs() <= remainder);
+}
+#[test]
+fn route_p_limits_monotonicity_and_regular_pinned_euler_load() {
+    properties::<f64>();
+    properties::<f32>();
+    let report = common::replay::<f64, _>("amplification_point_load", "-", |c| {
+        Ok(vec![pinned(c.arg(0))?])
+    });
+    assert!(report.rows > 0);
+}

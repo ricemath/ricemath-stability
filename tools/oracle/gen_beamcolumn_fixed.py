@@ -1,0 +1,109 @@
+"""Generate fixed-ended beam-column references from formulas and displacement shooting."""
+
+import argparse
+import importlib
+import math
+import pathlib
+import platform
+
+import numpy as np
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
+
+NAMES = ("amplification_fixed_uniform_end", "amplification_fixed_uniform_mid",
+         "amplification_fixed_point_load")
+PS = (0, 1e-12, 1e-6, 0.01, 0.5, 0.999, 1, 1.001, 2, 3.5, 3.99, 3.9999)
+
+
+def shooting(p: float, *, point: bool) -> tuple[object, object]:
+    """Route S: clamp at zero; midpoint slope=0, third derivative=0 or -1/2."""
+    a = mp.zeros(5)
+    a[0, 1], a[1, 2], a[2, 3] = 1, 1, 1
+    a[3, 2], a[3, 4] = -mp.mpf(p) * mp.pi**2, 0 if point else 1
+    h = mp.expm(a / 2)
+    system = mp.matrix([[h[1, 2], h[1, 3]], [h[3, 2], h[3, 3]]])
+    rhs = mp.matrix([-h[1, 4], (-mp.mpf(1) / 2 if point else 0) - h[3, 4]])
+    curvature, shear = mp.lu_solve(system, rhs)
+    mid = h * mp.matrix([0, 0, curvature, shear, 1])
+    return (curvature * 8, -mid[2] * 8) if point else (curvature * 12, -mid[2] * 24)
+
+
+def mirror(p: float, dtype: type[np.float32 | np.float64], kind: int) -> np.floating:
+    """Type-rounded stable algorithm; every arithmetic operation matches Rust order."""
+    f = dtype
+    u = f(np.pi / 2) * np.sqrt(f(p))
+    if u == 0:
+        return f(1)
+    if kind == 2:
+        h = u * f(0.5)
+        return np.tan(h) / h
+    if u <= f(1):
+        z = u * u
+        term = f(1) / f(6 if kind == 1 else 3)
+        total = term
+        for n in range(1, 17):
+            term = -term * z / f((2 * n + 2) * (2 * n + 3))
+            if kind == 0:
+                term = term * f(n + 1) / f(n)
+            following = total + term
+            if following == total:
+                break
+            total = following
+        return f(6 if kind == 1 else 3) * total / (np.sin(u) / u)
+    numerator = u - np.sin(u) if kind == 1 else np.sin(u) - u * np.cos(u)
+    return f(6 if kind == 1 else 3) * numerator / (u * u * np.sin(u))
+
+
+def write(dtype: type[np.float32 | np.float64], date: str) -> None:
+    """Write each bound from the independent type-rounded mirror (design point D10)."""
+    rows = []
+    eps = float(np.finfo(dtype(0)).eps)
+    for raw in PS:
+        p = float(dtype(raw))
+        v = mp.pi / 2 * mp.sqrt(mp.mpf(p))
+        # Route O: 60-digit closed forms.
+        expected = (3 * (mp.sin(v) - v * mp.cos(v)) / (v**2 * mp.sin(v)),
+                    6 * (v - mp.sin(v)) / (v**2 * mp.sin(v)),
+                    mp.tan(v / 2) / (v / 2)) if p else (mp.mpf(1),) * 3
+        uniform, point = shooting(p, point=False), shooting(p, point=True)
+        for o, s in zip((*expected, expected[2]), (*uniform, *point), strict=True):
+            if abs(o - s) > mp.mpf("1e-30") * abs(o):
+                msg = f"O/S disagree for p={p}: {o}, {s}"
+                raise ValueError(msg)
+        u = np.pi / 2 * np.sqrt(p)
+        # Route X: direct numpy float64 closed forms, independent of the stable mirror.
+        xs = (3 * (np.sin(u) - u * np.cos(u)) / (u**2 * np.sin(u)),
+              6 * (u - np.sin(u)) / (u**2 * np.sin(u)), np.tan(u / 2) / (u / 2)) if p else (1.,) * 3
+        for i, (name, o, x) in enumerate(zip(NAMES, expected, xs, strict=True)):
+            value = float(o)
+            error = abs(float(mirror(p, dtype, i)) - value) / (eps * abs(value))
+            k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
+            rows.append(f"{name}\t-\tp{raw}\t{p!r}\t0\t-\t{value!r}\t{abs(value)!r}\t{k}\t{float(x)!r}")
+    for name in NAMES:
+        rows.extend(
+            f"{name}\t-\tinvalid\t{float(dtype(p))!r}\t0\tInvalidInput:p\tnan\tnan\tnan\t-"
+            for p in (-1e-3, 4, math.nan, math.inf)
+        )
+    header = ("# generator: tools/oracle/gen_beamcolumn_fixed.py 1.0; "
+              f"python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {scipy.__version__}; date {date}; "
+              f"# {dtype.__name__}; inputs rounded to type; O/S precision 60 decimal digits\n"
+              "# O: closed forms; S: independent displacement expm and linear solve; "
+              "relative agreement 1e-30; "
+              "# bound: |y-o| <= k eps scale; scale=|o|; eps of input type; "
+              "# k: smallest power of two >= max(16, 4 * mirror error/(eps scale)); "
+              "# X: numpy float64; |y-x| <= k eps scale + |x-o|\n"
+              "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx\n")
+    suffix = "_f32" if dtype == np.float32 else ""
+    path = pathlib.Path(__file__).resolve().parents[2] / f"tests/data/beamcolumn_fixed{suffix}.tsv"
+    path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    with mp.workdps(60):
+        write(np.float64, parser.parse_args().date)
+        write(np.float32, parser.parse_args().date)
