@@ -8,3 +8,4 @@ All 178 fixture rows and property/solver tests passed with the race detector; th
 Strict lint found unused future math wrappers, NaN-style warnings, and replay statement count; added helper edge checks and began consolidating validation. Lint cache must be redirected to writable temporary storage.
 Consolidated ordered input checks and split replay value checks to meet lint complexity limits; all fixture tolerances remain unchanged. Redirected the linter cache to /tmp and am checking the smaller implementation.
 Mutation check: multiplying EulerLoad by 1+2^-40 made TestEulerReplay fail on all eight successful float64 load rows (16 route O/X failures, message starts failed rows); restored the implementation. Include this result in the launcher commit message.
+The 2^-40 mutation was detected and undone. Started the full declared gate with CPU limits and a writable linter cache; no fixture, seed module, or gate configuration was changed.
