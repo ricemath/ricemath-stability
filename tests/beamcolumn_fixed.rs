@@ -6,14 +6,6 @@ use ricemath_stability::beamcolumn::{
 };
 use ricemath_stability::{Error, Float};
 
-fn evaluate<T: Float>(name: &str, p: T) -> Result<T, Error> {
-    match name {
-        "amplification_fixed_uniform_end" => end(p),
-        "amplification_fixed_uniform_mid" => mid(p),
-        "amplification_fixed_point_load" => point(p),
-        _ => panic!("unknown function {name}"),
-    }
-}
 fn replay<T: Float>(text: &str) {
     let mut values = 0;
     let mut errors = 0;
@@ -23,7 +15,13 @@ fn replay<T: Float>(text: &str) {
     {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10);
-        let result = evaluate(f[0], T::from_f64(f[3].parse().unwrap()));
+        let p = T::from_f64(f[3].parse().unwrap());
+        let result = match f[0] {
+            "amplification_fixed_uniform_end" => end(p),
+            "amplification_fixed_uniform_mid" => mid(p),
+            "amplification_fixed_point_load" => point(p),
+            name => panic!("unknown function {name}"),
+        };
         if f[5] == "-" {
             let number = |i: usize| f[i].parse::<f64>().unwrap();
             let y = result.unwrap().to_f64();
@@ -47,7 +45,8 @@ fn generated_rows_f64_and_f32() {
     replay::<f32>(include_str!("data/beamcolumn_fixed_f32.tsv"));
 }
 fn properties<T: Float>() {
-    for f in [end::<T> as fn(T) -> Result<T, Error>, mid, point] {
+    let functions: [fn(T) -> Result<T, Error>; 3] = [end, mid, point];
+    for f in functions {
         assert_eq!(f(T::ZERO).unwrap(), T::ONE);
         for p in [T::MIN_POSITIVE, T::MIN_POSITIVE * T::EPSILON] {
             assert_eq!(f(p).unwrap(), T::ONE);
