@@ -22,21 +22,21 @@ fn rows<T: Float>(text: &str) {
         } else {
             secant_max_stress_unequal(a[0], a[1], a[2], a[3], a[4])
         };
-        if f[5] != "-" {
-            count[2] += 1;
-            match y.unwrap_err() {
-                Error::InvalidInput { name, .. } => {
-                    assert_eq!(f[5], format!("InvalidInput:{name}"))
-                }
-                error => panic!("unexpected {error}"),
-            }
-        } else {
+        if f[5] == "-" {
             count[usize::from(inverse)] += 1;
             let n = |i: usize| f[i].parse::<f64>().unwrap();
             let y = y.unwrap().to_f64();
             let bound = n(8) * T::EPSILON.to_f64() * n(7);
             assert!((y - n(6)).abs() <= bound, "{line}: {y}");
             assert!((y - n(9)).abs() <= bound + (n(9) - n(6)).abs(), "{line}: X");
+        } else {
+            count[2] += 1;
+            match y.unwrap_err() {
+                Error::InvalidInput { name, .. } => {
+                    assert_eq!(f[5], format!("InvalidInput:{name}"));
+                }
+                error => panic!("unexpected {error}"),
+            }
         }
     }
     assert!(count[0] >= 180 && count[1] >= 45 && count[2] >= 5);
