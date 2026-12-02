@@ -10,7 +10,9 @@
 extern crate std;
 
 use core::ffi::{CStr, c_char};
-use ricemath_stability::{Error, Float, euler, johnson, secant};
+use ricemath_stability::{
+    Error, Float, alignment, beamcolumn, euler, johnson, ltb, plate, secant, torsional,
+};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a
 // firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -315,6 +317,137 @@ value!(
     yield_stress,
     e,
     slenderness
+);
+
+macro_rules! pair {
+    ($doc:literal, $n64:ident, $n32:ident, $core:path, $($a:ident),+) => {
+        one!($doc, $n64, f64, $core, [out_k, out_m], |v| v, $($a),+);
+        one!($doc, $n32, f32, $core, [out_k, out_m], |v| v, $($a),+);
+    };
+}
+
+value!(
+    "Braced-frame effective length factor; inputs and result are dimensionless.",
+    rm_stability_k_braced,
+    rm_stability_k_braced_f32,
+    alignment::k_braced,
+    ga,
+    gb
+);
+value!(
+    "Sway-frame effective length factor; inputs and result are dimensionless.",
+    rm_stability_k_sway,
+    rm_stability_k_sway_f32,
+    alignment::k_sway,
+    ga,
+    gb
+);
+value!(
+    "Torsional buckling load in force units; use one consistent unit system.",
+    rm_stability_torsional_load,
+    rm_stability_torsional_load_f32,
+    torsional::torsional_load,
+    e,
+    g,
+    j,
+    cw,
+    l_z,
+    r0
+);
+value!(
+    "Symmetric flexural-torsional load in the input force units; h is dimensionless.",
+    rm_stability_flexural_torsional_symmetric,
+    rm_stability_flexural_torsional_symmetric_f32,
+    torsional::flexural_torsional_symmetric,
+    py,
+    pz,
+    h
+);
+value!(
+    "Flexural-torsional buckling load in force units; use consistent force and length units.",
+    rm_stability_flexural_torsional_load,
+    rm_stability_flexural_torsional_load_f32,
+    torsional::flexural_torsional_load,
+    px,
+    py,
+    pz,
+    x0,
+    y0,
+    r0
+);
+value!(
+    "Lateral-torsional critical moment in force times length; use one consistent unit system.",
+    rm_stability_ltb_moment,
+    rm_stability_ltb_moment_f32,
+    ltb::ltb_moment,
+    e,
+    g,
+    iy,
+    j,
+    cw,
+    l,
+    k,
+    kw
+);
+value!(
+    "Lateral-torsional critical span in length units; use one consistent unit system.",
+    rm_stability_ltb_length,
+    rm_stability_ltb_length_f32,
+    ltb::ltb_length,
+    e,
+    g,
+    iy,
+    j,
+    cw,
+    m
+);
+pair!(
+    "Dimensionless plate coefficient k and half-wave count m as a float; alpha is dimensionless.",
+    rm_stability_plate_k_compression,
+    rm_stability_plate_k_compression_f32,
+    plate::plate_k_compression,
+    alpha
+);
+pair!(
+    "Dimensionless biaxial plate coefficient k and half-wave count m as a float; inputs are dimensionless.",
+    rm_stability_plate_k_biaxial,
+    rm_stability_plate_k_biaxial_f32,
+    plate::plate_k_biaxial,
+    alpha,
+    phi
+);
+value!(
+    "Critical plate stress in the units of e; use one consistent unit system.",
+    rm_stability_plate_critical_stress,
+    rm_stability_plate_critical_stress_f32,
+    plate::plate_critical_stress,
+    k,
+    e,
+    nu,
+    t,
+    b
+);
+value!(
+    "Uniform-load moment amplification; input and result are dimensionless, angles in radians.",
+    rm_stability_amplification_uniform_load,
+    rm_stability_amplification_uniform_load_f32,
+    beamcolumn::amplification_uniform_load,
+    p
+);
+value!(
+    "Point-load moment amplification; input and result are dimensionless, angles in radians.",
+    rm_stability_amplification_point_load,
+    rm_stability_amplification_point_load_f32,
+    beamcolumn::amplification_point_load,
+    p
+);
+value!(
+    "End-moment amplification; inputs and result are dimensionless, angles in radians.",
+    rm_stability_amplification_end_moments,
+    rm_stability_amplification_end_moments_f32,
+    beamcolumn::amplification_end_moments,
+    p,
+    beta
 );
 
 /// The kind of a code (`code & 255`).
@@ -780,28 +913,30 @@ mod tests {
 
             #[test]
             fn invalid_calls_preserve_outputs_and_details() {
-                let mut out: $t = 7.5;
-                let mut m: $t = 8.5;
+                const MARK: $t = 7.5;
+                const M_MARK: $t = 8.5;
+                let mut out: $t = MARK;
+                let mut m: $t = M_MARK;
                 detail_case!(flexural_torsional_symmetric, 769, "h", "must be at most 1",
                     3.0, 2.0, 2.0, &raw mut out);
-                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), MARK.to_bits());
                 detail_case!(plate_k_biaxial, 513, "phi", "must be finite and at most 2",
                     1.5, 3.0, &raw mut out, &raw mut m);
-                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
-                assert_eq!(m.to_bits(), (8.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), MARK.to_bits());
+                assert_eq!(m.to_bits(), M_MARK.to_bits());
                 detail_case!(plate_k_compression, 772, "out_m", "the pointer is null",
                     1.5, &raw mut out, null_mut());
-                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), MARK.to_bits());
                 // SAFETY: out is writable and null detail is permitted.
                 assert_eq!(unsafe { amplification_end_moments(0.5, 2.0, &raw mut out, null_mut()) }, 513);
-                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), MARK.to_bits());
                 // SAFETY: out is writable and null detail is permitted.
                 assert_eq!(unsafe { amplification_uniform_load(1.0, &raw mut out, null_mut()) }, 257);
-                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), MARK.to_bits());
                 // SAFETY: out is writable and null detail is permitted.
                 assert_eq!(unsafe { ltb_moment(2e5, 8e4, 1e6, 1e4, 1e10, 0.0, 1.0, 1.0,
                     &raw mut out, null_mut()) }, 1537);
-                assert_eq!(out.to_bits(), (7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), MARK.to_bits());
             }
         };
     }
