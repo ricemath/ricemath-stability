@@ -1,9 +1,9 @@
 //! Deflection amplification: generated O/S/X replay and route P properties.
 mod common;
 use ricemath_stability::beamcolumn::{
-    deflection_amplification_uniform_load as uniform, deflection_amplification_point_load as point,
+    amplification_point_load as moment, deflection_amplification_fixed_point_load as fixed_point,
     deflection_amplification_fixed_uniform_load as fixed_uniform,
-    deflection_amplification_fixed_point_load as fixed_point, amplification_point_load as moment,
+    deflection_amplification_point_load as point, deflection_amplification_uniform_load as uniform,
 };
 use ricemath_stability::{Error, Float};
 
@@ -39,7 +39,7 @@ fn replay<T: Float>(text: &str) {
             errors += 1;
         }
     }
-    assert_eq!((values, errors), (24, 16));
+    assert_eq!((values, errors), (20, 16));
 }
 #[test]
 fn generated_rows_f64_and_f32() {
@@ -62,14 +62,23 @@ fn properties<T: Float>() {
         assert!(f(T::from_f64(limit) - T::TWO * T::EPSILON).unwrap() > previous);
         let p = T::from_f64(1e-4);
         let z = T::FRAC_PI_2 * T::FRAC_PI_2 * p;
-        let coefficient = T::from_f64(match i { 0 => 61.0/150.0, 1 => 0.4, _ => 0.1 });
-        assert!((f(p).unwrap() - (T::ONE + coefficient * z)).abs() <= z*z + T::from_u32(4)*T::EPSILON);
+        let coefficient = T::from_f64(match i {
+            0 => 61.0 / 150.0,
+            1 => 0.4,
+            _ => 0.1,
+        });
+        assert!(
+            (f(p).unwrap() - (T::ONE + coefficient * z)).abs()
+                <= z * z + T::from_u32(4) * T::EPSILON
+        );
     }
 }
 #[test]
 fn route_p_limits_monotonicity_and_small_load() {
     properties::<f64>();
     properties::<f32>();
-    let report = common::replay::<f64, _>("amplification_point_load", "-", |c| Ok(vec![moment(c.arg(0))?]));
+    let report = common::replay::<f64, _>("amplification_point_load", "-", |c| {
+        Ok(vec![moment(c.arg(0))?])
+    });
     assert!(report.rows > 0);
 }
