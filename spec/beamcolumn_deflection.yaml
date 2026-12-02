@@ -3,6 +3,7 @@ module: beamcolumn
 status: implemented
 row: BEAM-COLUMN-DEFLECTION-AMPLIFICATION
 items: [deflection_amplification_uniform_load, deflection_amplification_point_load, deflection_amplification_fixed_uniform_load, deflection_amplification_fixed_point_load]
+signatures: "pub fn deflection_amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>; pub fn deflection_amplification_point_load<T: Float>(p: T) -> Result<T, Error>; pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, Error>; pub fn deflection_amplification_fixed_point_load<T: Float>(p: T) -> Result<T, Error>"
 summary: "Exact mid-span deflection amplification of pinned and fixed-ended elastic beam-columns"
 fixture: ../data/beamcolumn_deflection.tsv deflection_amplification_uniform_load
 formula: "u=(pi/2)*sqrt(p); pinned uniform=24*(sec(u)-1-u^2/2)/(5*u^4); pinned point=3*(tan(u)-u)/u^3; fixed uniform=12*(2*u*tan(u/2)-u^2)/u^4; fixed point=12*(2*tan(u/2)-u)/u^3"
