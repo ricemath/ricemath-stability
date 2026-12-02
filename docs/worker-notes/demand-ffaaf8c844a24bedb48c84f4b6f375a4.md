@@ -6,3 +6,4 @@ Baseline focused race tests passed all 89 rows per precision. Added replay guard
 - 2026-12-02T18:19:41Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ffaaf8c844a24bedb48c84f4b6f375a4.md, go/euler_test.go.
 Full Go race tests and golangci-lint passed. Gate reached staticcheck but its default cache is read-only; will rerun with temporary caches. Replay now parses every numeric field, including unselected route X and error-row scale fields, as Rust does.
 Actual EulerLoad mutation by 1+2^-40 failed with 16 route failures and was restored. Temporary caches let gate pass Go lint and race tests; reducing inherited line count without removing coverage.
+Gate ended GATE GREEN with temporary caches. Simplified replay path selection and bisection endpoint choice; retained all fixture checks and Rust test properties. Running final focused race tests and a clean gate after those edits.
