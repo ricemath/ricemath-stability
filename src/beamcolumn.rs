@@ -1,4 +1,4 @@
-//! Moment amplification of an elastic pinned beam-column: the ratio of the largest moment
+//! Moment amplification of elastic pinned and fixed-ended beam-columns: the ratio of the largest moment
 //! with the axial load to the largest moment without it.
 //!
 //! The spec file holds the formulas, input rules, citations and validation routes.
@@ -178,88 +178,64 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 }
 
 /// End-moment amplification `3 (sin(u) - u cos(u)) / (u^2 sin(u))` for fixed ends.
-///
 /// # Usage
-///
 /// Multiply by `q L^2 / 12` for the end-moment magnitude under uniform load.
 /// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
 /// Compute `u = (pi/2) sqrt(p)`. For `u <= 1`, sum the numerator series
 /// after dividing by `u^3`, then return `3 sum / (sin(u)/u)`; otherwise
 /// evaluate the printed closed form, multiplying `u * u * sin(u)` in order.
 /// Zero returns exactly 1; the fixed-ended pole is at `p = 4`.
-///
 /// # Errors
-///
 /// Returns `InvalidInput` named `"p"` outside the finite interval `[0, 4)`,
 /// or `NotFinite` if the result overflows.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_uniform_end;
 /// assert_eq!(amplification_fixed_uniform_end(0.0_f64).unwrap(), 1.0);
 /// assert!(amplification_fixed_uniform_end(1.0_f64).unwrap().is_finite());
 /// ```
-///
 /// # See also
-///
 /// [`amplification_fixed_uniform_mid`], [`amplification_fixed_point_load`].
 pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, false)
 }
 
 /// Mid-span amplification `6 (u - sin(u)) / (u^2 sin(u))` for fixed ends.
-///
 /// # Usage
-///
 /// Multiply by `q L^2 / 24` for the mid-span moment under uniform load.
 /// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
 /// Compute `u = (pi/2) sqrt(p)`. For `u <= 1`, sum `(u - sin(u))/u^3`
 /// and return `6 sum / (sin(u)/u)`; otherwise evaluate the printed form
 /// with denominator `u * u * sin(u)`. Zero returns exactly 1.
-///
 /// # Errors
-///
 /// Returns `InvalidInput` named `"p"` outside the finite interval `[0, 4)`,
 /// or `NotFinite` if the result overflows.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_uniform_mid;
 /// assert_eq!(amplification_fixed_uniform_mid(0.0_f32).unwrap(), 1.0);
 /// ```
-///
 /// # See also
-///
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_point_load`].
 pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, true)
 }
 
 /// End and mid-span amplification `tan(u/2) / (u/2)` for a central point load.
-///
 /// # Usage
-///
 /// Multiply by `F L / 8` for either moment magnitude of a fixed-ended member.
 /// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
 /// Evaluate `u = (pi/2) sqrt(p)`, then `h = u * 0.5`, then `tan(h) / h`.
 /// Zero returns exactly 1; `p = 1` is regular and `p = 4` is excluded.
-///
 /// # Errors
-///
 /// Returns `InvalidInput` named `"p"` outside the finite interval `[0, 4)`,
 /// or `NotFinite` if the result overflows.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_point_load;
 /// assert_eq!(amplification_fixed_point_load(0.0_f64).unwrap(), 1.0);
 /// ```
-///
 /// # See also
-///
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_uniform_mid`].
 pub fn amplification_fixed_point_load<T: Float>(p: T) -> Result<T, Error> {
     check_fixed_p(p)?;
