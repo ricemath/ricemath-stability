@@ -14,10 +14,10 @@ func value[T Float](v T, err error) T {
 	}
 	return v
 }
-func require(t *testing.T, ok bool, detail ...any) {
+func require(t replayTester, ok bool, detail ...any) {
 	t.Helper()
 	if !ok {
-		t.Fatal(detail...)
+		t.Fatalf("%v",detail)
 	}
 }
 func near[T Float](t *testing.T, got, want, bound T) {

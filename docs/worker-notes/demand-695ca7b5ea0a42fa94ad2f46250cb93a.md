@@ -5,3 +5,4 @@ The launcher handles commits; this required worker note is the only additional t
 Read the Rust methods, fixture checks, and property tests; wrote the Go test files before implementation and started the expected failing build.
 The tests failed on the absent functions as expected. Implemented the Rust operation order and replay formulas; focused race tests are running. Next reduce formatted code to the task line limit and run strict Go lint.
 All 178 fixture rows and property/solver tests passed with the race detector; the replay guard rejected a 1e-6 perturbation. Strict lint is running while reducing repeated test and validation code.
+Strict lint found unused future math wrappers, NaN-style warnings, and replay statement count; added helper edge checks and began consolidating validation. Lint cache must be redirected to writable temporary storage.
