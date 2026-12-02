@@ -137,6 +137,137 @@ pub fn secant_yield_stress<T: Float>(
     finite(bisect(g, T::ZERO, hi)?)
 }
 
+/// Largest compressive stress with unequal dimensionless end eccentricities.
+///
+/// # Usage
+///
+/// Pass average stress `sigma >= 0`, positive modulus `e` and slenderness `L_eff/r`.
+/// The signed ratios satisfy `|ecc_a| <= ecc_b`; negative `ecc_a` gives double curvature.
+/// Both ratios are eccentricity times extreme-fibre distance divided by radius squared.
+/// The result has the stress units of `sigma` and `e`. Loads must be below Euler.
+/// Zero eccentricities return `sigma`; equal ends preserve [`secant_max_stress`] bits.
+///
+/// # Errors
+///
+/// `InvalidInput` names `sigma`, `e`, `slenderness`, `ecc_a` or `ecc_b` for nonfinite
+/// values, invalid signs, end ordering, or a load at or above Euler (`sigma`).
+/// `NotFinite` means the result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::secant::secant_max_stress_unequal;
+/// let s = secant_max_stress_unequal(100.0_f64, 200_000.0, 80.0, -0.3, 0.3).unwrap();
+/// assert!((s - 130.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`secant_yield_stress_unequal`] inverts this relation at first yield.
+pub fn secant_max_stress_unequal<T: Float>(
+    sigma: T,
+    e: T,
+    slenderness: T,
+    ecc_a: T,
+    ecc_b: T,
+) -> Result<T, Error> {
+    check_nonnegative("sigma", sigma)?;
+    check_positive("e", e)?;
+    check_positive("slenderness", slenderness)?;
+    check_ends(ecc_a, ecc_b)?;
+    if ecc_a == ecc_b {
+        return secant_max_stress(sigma, e, slenderness, ecc_b);
+    }
+    let u = slenderness * T::HALF * (sigma / e).sqrt();
+    let c = u.cos();
+    if u >= T::FRAC_PI_2 || c <= T::ZERO {
+        return Err(invalid("sigma", "must be less than the Euler stress"));
+    }
+    let sn = u.sin();
+    let beta = ecc_a / ecc_b;
+    let amp = if beta > c * c - sn * sn {
+        // This hypot is the closed-form radicand without cancellation near beta=-1.
+        ((T::ONE + beta) * sn).hypot((T::ONE - beta) * c) / (T::TWO * sn * c)
+    } else {
+        T::ONE
+    };
+    finite(sigma * (T::ONE + ecc_b * amp))
+}
+
+fn check_ends<T: Float>(a: T, b: T) -> Result<(), Error> {
+    check_nonnegative("ecc_b", b)?;
+    crate::error::check_finite("ecc_a", a)?;
+    if a.abs() > b {
+        return Err(invalid("ecc_a", "absolute value must not exceed ecc_b"));
+    }
+    Ok(())
+}
+
+/// Average stress at first yield for unequal end eccentricities, bounded by Euler.
+///
+/// # Usage
+///
+/// `yield_stress`, modulus `e` and slenderness must be finite and positive.
+/// Dimensionless end ratios obey `|ecc_a| <= ecc_b`, with finite `ecc_b >= 0`.
+/// Stress units must agree. Returns a value in `[0, min(yield_stress, Euler stress)]`.
+/// For zero or exactly opposite end ratios, the endpoint stress controls until Euler;
+/// the returned Euler limit can precede yield. Equal positive ends preserve
+/// [`secant_yield_stress`] bits. Bisection uses the relation multiplied by `2 sin(u) cos(u)`
+/// on the interior-maximum branch, so the searched equation has no pole.
+///
+/// # Errors
+///
+/// `InvalidInput` names any nonfinite input or an input outside the ranges above.
+/// `NotConverged` means bisection failed; `NotFinite` means the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::secant::secant_yield_stress_unequal;
+/// let s = secant_yield_stress_unequal(250.0_f64, 200_000.0, 80.0, -1.0, 1.0).unwrap();
+/// assert!((s - 125.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`secant_max_stress_unequal`] computes the forward largest stress.
+pub fn secant_yield_stress_unequal<T: Float>(
+    yield_stress: T,
+    e: T,
+    slenderness: T,
+    ecc_a: T,
+    ecc_b: T,
+) -> Result<T, Error> {
+    check_positive("yield_stress", yield_stress)?;
+    check_positive("e", e)?;
+    check_positive("slenderness", slenderness)?;
+    check_ends(ecc_a, ecc_b)?;
+    if ecc_a == ecc_b && ecc_b > T::ZERO {
+        return secant_yield_stress(yield_stress, e, slenderness, ecc_b);
+    }
+    let q = T::PI / slenderness;
+    let hi = yield_stress.min(q * q * e);
+    if ecc_b == T::ZERO || ecc_a == -ecc_b {
+        return finite(hi.min(yield_stress / (T::ONE + ecc_b)));
+    }
+    let beta = ecc_a / ecc_b;
+    let g = |s: T| {
+        let u = slenderness * T::HALF * (s / e).sqrt();
+        let sn = u.sin();
+        let c = u.cos();
+        if beta > c * c - sn * sn {
+            (s - yield_stress) * (T::TWO * sn * c)
+                + s * ecc_b * ((T::ONE + beta) * sn).hypot((T::ONE - beta) * c)
+        } else {
+            (s - yield_stress) + s * ecc_b
+        }
+    };
+    if g(hi) <= T::ZERO {
+        return finite(hi);
+    }
+    finite(bisect(g, T::ZERO, hi)?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{secant_max_stress, secant_yield_stress};
