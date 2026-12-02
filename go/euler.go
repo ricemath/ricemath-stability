@@ -2,8 +2,7 @@ package stability
 
 import "math"
 
-// EulerLoad gives pi² E I / L_eff² in force units (E: stress, I: length⁴).
-// InvalidInputError names the first nonpositive or nonfinite input; overflow gives NotFiniteError.
+// EulerLoad gives pi² E I / L_eff² in force units. InvalidInputError names the first invalid input; overflow gives NotFiniteError.
 func EulerLoad[T Float](e, i, lEff T) (T, error) {
 	if err := positives([]string{"e", "i", "l_eff"}, e, i, lEff); err != nil {
 		return 0, err
@@ -12,8 +11,7 @@ func EulerLoad[T Float](e, i, lEff T) (T, error) {
 	return finite(q * q * e * i)
 }
 
-// EulerStress gives pi² E / slenderness² in the stress units of E.
-// InvalidInputError names the first nonpositive or nonfinite input; overflow gives NotFiniteError.
+// EulerStress gives pi² E / slenderness² in stress units. InvalidInputError names the first invalid input; overflow gives NotFiniteError.
 func EulerStress[T Float](e, slenderness T) (T, error) {
 	if err := positives([]string{"e", "slenderness"}, e, slenderness); err != nil {
 		return 0, err
@@ -22,8 +20,7 @@ func EulerStress[T Float](e, slenderness T) (T, error) {
 	return finite(q * q * e)
 }
 
-// EulerSlenderness gives dimensionless pi sqrt(E) / sqrt(stress), with consistent stress units.
-// InvalidInputError names the first nonpositive or nonfinite input; overflow gives NotFiniteError.
+// EulerSlenderness gives dimensionless pi sqrt(E)/sqrt(stress). InvalidInputError names the first invalid input; overflow gives NotFiniteError.
 func EulerSlenderness[T Float](e, stress T) (T, error) {
 	if err := positives([]string{"e", "stress"}, e, stress); err != nil {
 		return 0, err
