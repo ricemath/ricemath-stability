@@ -4,6 +4,11 @@
 //! every pointer is checked and the core succeeds. Returned strings are static.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+// Host static and dynamic libraries need a panic runtime even with the std feature disabled.
+// Firmware uses the handler below and never links std.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
+
 use core::ffi::{CStr, c_char};
 use ricemath_stability::{Error, Float, euler, johnson, secant};
 
@@ -462,7 +467,7 @@ mod tests {
     fn panic_detail() {
         let mut out = 7.5_f64;
         let result = call(&["out"], [&raw mut out], || {
-            std::panic::resume_unwind(std::boxed::Box::new(()));
+            std::panic::resume_unwind(Box::new(()));
         });
         let mut d = dirty_detail();
         assert_eq!(finish(result, &raw mut d), 5);
@@ -531,8 +536,8 @@ mod tests {
                     }
                     let mut d = fault_of(&Error::NotFinite, &[]).detail();
                     let mut out: $t = MARK;
-                    // SAFETY: output and detail are separate writable values.
                     assert_eq!(
+                        // SAFETY: output and detail are separate writable values.
                         unsafe { $load(200_000.0, 1e6, 3000.0, &raw mut out, &raw mut d) },
                         0
                     );
@@ -588,8 +593,8 @@ mod tests {
                         );
                     }
                     assert_eq!(out.to_bits(), MARK.to_bits());
-                    // SAFETY: a null output is checked first.
                     assert_eq!(
+                        // SAFETY: a null output is checked first.
                         unsafe { $load(200_000.0, 1e6, 3000.0, null_mut(), null_mut()) },
                         1028
                     );
