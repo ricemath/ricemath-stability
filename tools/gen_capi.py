@@ -98,7 +98,7 @@ def validate_templates(source: str) -> None:
 def declarations(source: str) -> list[str]:
     """Translate macro calls and fixed functions in their Rust source order."""
     out, group, names = [], "", set()
-    events = re.finditer(r"^(?:\w+!\([\s\S]*?^\);|"
+    events = re.finditer(r"^(?:\w+!\([\s\S]*?\);|\w+!.*|"
                          r'pub (?:unsafe )?extern "C" fn [^\n]+)', source, re.MULTILINE)
     for event in events:
         macro = re.fullmatch(r'(value|pair)!\(\s*"[^"\n]*",\s*(\w+),\s*(\w+),'
