@@ -7,3 +7,4 @@ Implemented all three functions and spec; focused generated and property tests n
 Focused tests pass (0.01 s); first gate stopped at test parser if_not_else lint. Correcting lint without exceptions and rerunning.
 Corrected the first-order property remainder; all focused checks pass. Gate lint findings fixed in parser and generator, without lint exceptions.
 - 2026-12-02T01:58:58Z launcher: no commit for 60 s; 336 s elapsed. Files changed so far: docs/worker-notes/demand-1c3a969685d54cecacdd6ba53ed53eb9.md, spec/beamcolumn_fixed.yaml, src/beamcolumn.rs, tests/beamcolumn_fixed.rs, tests/data/beamcolumn_fixed.tsv, tests/data/beamcolumn_fixed_f32.tsv, tools/oracle/gen_beamcolumn_fixed.py.
+Full gate reached GATE GREEN, including no_std target. Final compacting pass keeps the numerical method and test coverage; rerunning gate after these final edits.

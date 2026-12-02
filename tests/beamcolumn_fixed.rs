@@ -19,7 +19,7 @@ fn replay<T: Float>(text: &str) {
     let mut errors = 0;
     for line in text
         .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        .filter(|l| l.contains('\t') && !l.starts_with("function"))
     {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10);
@@ -35,10 +35,7 @@ fn replay<T: Float>(text: &str) {
             );
             values += 1;
         } else {
-            let Error::InvalidInput { name, .. } = result.unwrap_err() else {
-                panic!("{line}")
-            };
-            assert_eq!(name, "p");
+            assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
             errors += 1;
         }
     }
@@ -65,9 +62,8 @@ fn properties<T: Float>() {
     }
     let p = T::from_f64(1e-6);
     let first = T::ONE + p * T::PI * T::PI / T::from_u32(60);
-    assert!(
-        (end(p).unwrap() - first).abs() <= p * p / T::from_u32(20) + T::from_u32(4) * T::EPSILON
-    );
+    let remainder = p * p / T::from_u32(20) + T::from_u32(4) * T::EPSILON;
+    assert!((end(p).unwrap() - first).abs() <= remainder);
 }
 #[test]
 fn route_p_limits_monotonicity_and_regular_pinned_euler_load() {

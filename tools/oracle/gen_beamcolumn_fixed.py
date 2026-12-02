@@ -24,11 +24,7 @@ def oracle(p: mp.mpf) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
 
 
 def shooting(p: mp.mpf, *, point: bool) -> tuple[mp.mpf, mp.mpf]:
-    """Route S: displacement shooting, clamp at zero and symmetry at x=1/2.
-
-    Solve initial curvature and shear from midpoint slope=0 and third derivative=0
-    (uniform) or -1/2 (unit point load); extract end and midpoint curvatures.
-    """
+    """Route S: clamp at zero; midpoint slope=0, third derivative=0 or -1/2."""
     a = mp.zeros(5)
     a[0, 1], a[1, 2], a[2, 3] = 1, 1, 1
     a[3, 2], a[3, 4] = -p * mp.pi**2, 0 if point else 1
@@ -83,11 +79,10 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
         xs = (3 * (np.sin(u) - u * np.cos(u)) / (u**2 * np.sin(u)),
               6 * (u - np.sin(u)) / (u**2 * np.sin(u)), np.tan(u / 2) / (u / 2)) if p else (1.,) * 3
         for i, (name, o, x) in enumerate(zip(NAMES, expected, xs, strict=True)):
-            x = float(x)
             value = float(o)
             error = abs(float(mirror(p, dtype, i)) - value) / (eps * abs(value))
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
-            rows.append(f"{name}\t-\tp{raw}\t{p!r}\t0\t-\t{value!r}\t{abs(value)!r}\t{k}\t{x!r}")
+            rows.append(f"{name}\t-\tp{raw}\t{p!r}\t0\t-\t{value!r}\t{abs(value)!r}\t{k}\t{float(x)!r}")
     for name in NAMES:
         rows.extend(
             f"{name}\t-\tinvalid\t{float(dtype(p))!r}\t0\tInvalidInput:p\tnan\tnan\tnan\t-"
@@ -105,8 +100,7 @@ def write(dtype: type[np.float32 | np.float64], date: str) -> None:
               "# X: numpy float64; |y-x| <= k eps scale + |x-o|\n"
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx\n")
     suffix = "_f32" if dtype == np.float32 else ""
-    path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-    path = path / f"beamcolumn_fixed{suffix}.tsv"
+    path = pathlib.Path(__file__).resolve().parents[2] / f"tests/data/beamcolumn_fixed{suffix}.tsv"
     path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
