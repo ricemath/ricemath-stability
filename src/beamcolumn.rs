@@ -176,3 +176,133 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
     }
     Ok(())
 }
+
+/// End-moment amplification `3 (sin(u) - u cos(u)) / (u^2 sin(u))` for fixed ends.
+///
+/// # Usage
+///
+/// Multiply by `q L^2 / 12` for the end-moment magnitude under uniform load.
+/// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
+/// Compute `u = (pi/2) sqrt(p)`. For `u <= 1`, sum the numerator series
+/// after dividing by `u^3`, then return `3 sum / (sin(u)/u)`; otherwise
+/// evaluate the printed closed form, multiplying `u * u * sin(u)` in order.
+/// Zero returns exactly 1; the fixed-ended pole is at `p = 4`.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` named `"p"` outside the finite interval `[0, 4)`,
+/// or `NotFinite` if the result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_fixed_uniform_end;
+/// assert_eq!(amplification_fixed_uniform_end(0.0_f64).unwrap(), 1.0);
+/// assert!(amplification_fixed_uniform_end(1.0_f64).unwrap().is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`amplification_fixed_uniform_mid`], [`amplification_fixed_point_load`].
+pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
+    fixed_uniform(p, false)
+}
+
+/// Mid-span amplification `6 (u - sin(u)) / (u^2 sin(u))` for fixed ends.
+///
+/// # Usage
+///
+/// Multiply by `q L^2 / 24` for the mid-span moment under uniform load.
+/// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
+/// Compute `u = (pi/2) sqrt(p)`. For `u <= 1`, sum `(u - sin(u))/u^3`
+/// and return `6 sum / (sin(u)/u)`; otherwise evaluate the printed form
+/// with denominator `u * u * sin(u)`. Zero returns exactly 1.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` named `"p"` outside the finite interval `[0, 4)`,
+/// or `NotFinite` if the result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_fixed_uniform_mid;
+/// assert_eq!(amplification_fixed_uniform_mid(0.0_f32).unwrap(), 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`amplification_fixed_uniform_end`], [`amplification_fixed_point_load`].
+pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
+    fixed_uniform(p, true)
+}
+
+/// End and mid-span amplification `tan(u/2) / (u/2)` for a central point load.
+///
+/// # Usage
+///
+/// Multiply by `F L / 8` for either moment magnitude of a fixed-ended member.
+/// `p = P / P_e` uses the pinned Euler load and must be finite in `[0, 4)`.
+/// Evaluate `u = (pi/2) sqrt(p)`, then `h = u * 0.5`, then `tan(h) / h`.
+/// Zero returns exactly 1; `p = 1` is regular and `p = 4` is excluded.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` named `"p"` outside the finite interval `[0, 4)`,
+/// or `NotFinite` if the result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_fixed_point_load;
+/// assert_eq!(amplification_fixed_point_load(0.0_f64).unwrap(), 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`amplification_fixed_uniform_end`], [`amplification_fixed_uniform_mid`].
+pub fn amplification_fixed_point_load<T: Float>(p: T) -> Result<T, Error> {
+    check_fixed_p(p)?;
+    let u = T::FRAC_PI_2 * p.sqrt();
+    let h = u * T::HALF;
+    finite(if h > T::ZERO { h.tan() / h } else { T::ONE })
+}
+
+fn check_fixed_p<T: Float>(p: T) -> Result<(), Error> {
+    check_nonnegative("p", p)?;
+    if p >= T::from_u32(4) {
+        return Err(invalid("p", "must be less than 4"));
+    }
+    Ok(())
+}
+
+fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
+    check_fixed_p(p)?;
+    if p == T::ZERO {
+        return Ok(T::ONE);
+    }
+    let u = T::FRAC_PI_2 * p.sqrt();
+    let factor = T::from_u32(if mid { 6 } else { 3 });
+    if u <= T::ONE {
+        // Divide the series by u^3 before evaluation to preserve tiny inputs.
+        let z = u * u;
+        let mut term = T::ONE / factor;
+        let mut sum = term;
+        for n in 1..=16 {
+            term = -term * z / T::from_u32((2 * n + 2) * (2 * n + 3));
+            if !mid {
+                term = term * T::from_u32(n + 1) / T::from_u32(n);
+            }
+            let next = sum + term;
+            if next == sum {
+                break;
+            }
+            sum = next;
+        }
+        finite(factor * sum / (u.sin() / u))
+    } else {
+        let sn = u.sin();
+        let numerator = if mid { u - sn } else { sn - u * u.cos() };
+        finite(factor * numerator / (u * u * sn))
+    }
+}
