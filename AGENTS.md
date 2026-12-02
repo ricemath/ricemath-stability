@@ -111,3 +111,11 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is caller-owned `detail`; null is allowed.
+`rm_stability_error_kind`, `rm_stability_error_kind_name` and `rm_stability_version` omit it.
+Use compact `Fault` errors and `finish` to write the complete detail once, after panic handling.
+Write order: null checks, core call, outputs on success, detail, return code.
+The code identifies the C argument position; `field` gives the core input name.
+No error state is stored between calls; each call in progress uses its own struct.
