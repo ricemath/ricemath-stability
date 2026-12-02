@@ -2,3 +2,4 @@ Implement the fixed-ended beam-column amplification functions within the task fi
 Read the plan and local numerical/test conventions, then write failing focused tests first.
 Generate independent reference data and validate the closed forms against displacement solutions.
 Run focused Rust tests and the project gate; record results and any blocking issues here.
+Focused tests fail on the unchanged module: all three fixed-ended imports are absent. Generator O/S displacement checks passed; implementation follows.

@@ -1,0 +1,55 @@
+# generator: tools/oracle/gen_beamcolumn_fixed.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# float64; inputs rounded to type; O/S precision 60 decimal digits
+# O: closed forms; S: independent displacement expm and linear solve; relative agreement 1e-30
+# bound: |y-o| <= k eps scale; scale=|o|; eps of input type
+# k: smallest power of two >= max(16, 4 * mirror error/(eps scale))
+# X: numpy float64; |y-x| <= k eps scale + |x-o|
+function	method	case	args	index	error	o	scale	k	x
+amplification_fixed_uniform_end	-	p0	0.0	0	-	1.0	1.0	16	1.0
+amplification_fixed_uniform_mid	-	p0	0.0	0	-	1.0	1.0	16	1.0
+amplification_fixed_point_load	-	p0	0.0	0	-	1.0	1.0	16	1.0
+amplification_fixed_uniform_end	-	p1e-12	1e-12	0	-	1.0000000000001645	1.0000000000001645	16	1.0000000000001643
+amplification_fixed_uniform_mid	-	p1e-12	1e-12	0	-	1.0000000000002878	1.0000000000002878	16	1.0000000000002878
+amplification_fixed_point_load	-	p1e-12	1e-12	0	-	1.0000000000002056	1.0000000000002056	16	1.0000000000002056
+amplification_fixed_uniform_end	-	p1e-06	1e-06	0	-	1.0000001644934453	1.0000001644934453	16	1.0000001644934453
+amplification_fixed_uniform_mid	-	p1e-06	1e-06	0	-	1.0000002878635366	1.0000002878635366	16	1.0000002878635366
+amplification_fixed_point_load	-	p1e-06	1e-06	0	-	1.0000002056168091	1.0000002056168091	16	1.0000002056168091
+amplification_fixed_uniform_end	-	p0.01	0.01	0	-	1.0016488090683902	1.0016488090683902	16	1.0016488090683902
+amplification_fixed_uniform_mid	-	p0.01	0.01	0	-	1.0028861428809428	1.0028861428809428	16	1.0028861428809428
+amplification_fixed_point_load	-	p0.01	0.01	0	-	1.0020612536725744	1.0020612536725744	16	1.0020612536725744
+amplification_fixed_uniform_end	-	p0.5	0.5	0	-	1.093272277388092	1.093272277388092	16	1.093272277388092
+amplification_fixed_uniform_mid	-	p0.5	0.5	0	-	1.1653596767662895	1.1653596767662895	16	1.1653596767662893
+amplification_fixed_point_load	-	p0.5	0.5	0	-	1.1173014105141579	1.1173014105141579	16	1.1173014105141579
+amplification_fixed_uniform_end	-	p0.999	0.999	0	-	1.215570148735904	1.215570148735904	16	1.215570148735904
+amplification_fixed_uniform_mid	-	p0.999	0.999	0	-	1.3874885564224646	1.3874885564224646	16	1.3874885564224646
+amplification_fixed_point_load	-	p0.999	0.999	0	-	1.2728762846314243	1.2728762846314243	16	1.2728762846314243
+amplification_fixed_uniform_end	-	p1	1.0	0	-	1.2158542037080533	1.2158542037080533	16	1.215854203708053
+amplification_fixed_uniform_mid	-	p1	1.0	0	-	1.3880102267893815	1.3880102267893815	16	1.3880102267893815
+amplification_fixed_point_load	-	p1	1.0	0	-	1.2732395447351628	1.2732395447351628	16	1.2732395447351625
+amplification_fixed_uniform_end	-	p1.001	1.001	0	-	1.2161384403886297	1.2161384403886297	16	1.21613844038863
+amplification_fixed_uniform_mid	-	p1.001	1.001	0	-	1.3885322547229895	1.3885322547229895	16	1.3885322547229892
+amplification_fixed_point_load	-	p1.001	1.001	0	-	1.2736030451667497	1.2736030451667497	16	1.2736030451667497
+amplification_fixed_uniform_end	-	p2	2.0	0	-	1.635939164702471	1.635939164702471	16	1.635939164702471
+amplification_fixed_uniform_mid	-	p2	2.0	0	-	2.17860605201685	2.17860605201685	16	2.17860605201685
+amplification_fixed_point_load	-	p2	2.0	0	-	1.8168281271405975	1.8168281271405975	16	1.8168281271405975
+amplification_fixed_uniform_end	-	p3.5	3.5	0	-	5.309465743277881	5.309465743277881	64	5.309465743277872
+amplification_fixed_uniform_mid	-	p3.5	3.5	0	-	9.43723229655885	9.43723229655885	32	9.437232296558834
+amplification_fixed_point_load	-	p3.5	3.5	0	-	6.685387927704871	6.685387927704871	32	6.685387927704859
+amplification_fixed_uniform_end	-	p3.99	3.99	0	-	243.62658109229395	243.62658109229395	1024	243.62658109228073
+amplification_fixed_uniform_mid	-	p3.99	3.99	0	-	486.0380177780013	486.0380177780013	1024	486.0380177779748
+amplification_fixed_point_load	-	p3.99	3.99	0	-	324.43039332086306	324.43039332086306	1024	324.43039332084544
+amplification_fixed_uniform_end	-	p3.9999	3.9999	0	-	24317.5400173849	24317.5400173849	256	24317.540017384705
+amplification_fixed_uniform_mid	-	p3.9999	3.9999	0	-	48633.864187669686	48633.864187669686	256	48633.864187669285
+amplification_fixed_point_load	-	p3.9999	3.9999	0	-	32422.981407479827	32422.981407479827	256	32422.981407479558
+amplification_fixed_uniform_end	-	invalid	-0.001	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_end	-	invalid	4.0	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_end	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_end	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_mid	-	invalid	-0.001	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_mid	-	invalid	4.0	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_mid	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_uniform_mid	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_point_load	-	invalid	-0.001	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_point_load	-	invalid	4.0	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_point_load	-	invalid	nan	0	InvalidInput:p	nan	nan	nan	-
+amplification_fixed_point_load	-	invalid	inf	0	InvalidInput:p	nan	nan	nan	-
