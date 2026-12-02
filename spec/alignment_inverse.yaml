@@ -1,0 +1,29 @@
+# Spec of the stability functions and the end restraint for a target K.
+name: alignment_inverse
+module: alignment
+status: implemented
+row: STAB-STABILITY-FUNCTIONS-AND-G-FOR-K
+items: [g_for_k_braced, g_for_k_sway, stability_functions]
+signatures: |
+  pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error>
+  pub fn g_for_k_sway<T: Float>(k: T, gb: T) -> Result<T, Error>
+  pub fn stability_functions<T: Float>(p: T) -> Result<[T; 2], Error>
+summary: "end restraint G for a target K (braced and sway) and the stability functions s and s c of a compressed member"
+fixture: ../data/alignment_inverse.tsv g_for_k_braced
+formula: "x = pi / K, ct = x cos x / sin x; braced ga = (1 - 2 tan(x/2)/x - (gb/2)(1 - ct)) / ((gb/4) x^2 + (1 - ct)/2); sway ga = (36 + 6 gb ct) / (gb x^2 - 6 ct); w = pi sqrt(p), s = w f(w) / (4 sin(w/2) f(w/2)), s c = w g(w) / (4 sin(w/2) f(w/2)), f = sin v - v cos v, g = w - sin w"
+range_note: "k in (1/2, 1) braced, k > 1 sway, gb > 0, p in [0, 4); series used for |v| <= 1"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (book; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S in the generator: shooting for the end moments of a unit rotation, and the chart equation residual below 1e-40)"
+    test: tests/alignment_inverse.rs
+  - route: X
+    what: "numpy float64 and float32 evaluation of the same forms"
+    test: tests/alignment_inverse.rs
+  - route: P
+    what: "round trips through k_braced and k_sway, [4, 2] at p = 0, s falls as p rises, input errors"
+    test: tests/alignment_inverse.rs
+types: [f32, f64]
