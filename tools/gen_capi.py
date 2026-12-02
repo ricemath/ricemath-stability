@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import re
 import sys
+from typing import NoReturn
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = pathlib.Path("capi/include/ricemath_stability.h")
@@ -48,7 +49,7 @@ extern "C" {
 """
 
 
-def reject(source: str, offset: int) -> None:
+def reject(source: str, offset: int) -> NoReturn:
     """Stop at an unsupported export and identify its source line."""
     line = source.count("\n", 0, offset) + 1
     print(f"capi/src/lib.rs:{line}: unsupported C export: "
