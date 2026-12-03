@@ -7,3 +7,5 @@ Added replay and Rust property-test ports before implementation; next confirm mi
 - 2026-12-03T04:32:24Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-e8bae3bb99e54368be1559deb9ad0337.md, go/plate_test.go, go/torsional_test.go.
 Confirmed test compilation fails on absent APIs. Implemented all eight functions with Rust validation and arithmetic ordering.
 Focused race tests are running; all requested property ports and the 40-function coverage map are written.
+Focused tests passed mechanics and API parity; corrected the free-edge replay error-count assertion from six to the nine existing error rows.
+Both precision replays and all properties pass. Lint flagged the API parity source path; cleaned the path with filepath.Clean without an exception.
