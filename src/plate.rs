@@ -386,3 +386,17 @@ fn free_edge_f<T: Float>(alpha: T, nu: T, k: T) -> Result<T, Error> {
         b * (u * u) * libm::tanh(a) * libm::cos(b) - a * (v * v) * libm::sin(b),
     ))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::smaller;
+
+    #[test]
+    fn smaller_keeps_the_first_pair_on_equal_coefficients() {
+        // Equal coefficients keep the smaller half-wave number, the first pair.
+        assert_eq!(smaller(2.0_f64, 3.0, 2.0, 4.0), Ok([2.0, 3.0]));
+        // A strictly smaller second coefficient wins, and a larger one loses.
+        assert_eq!(smaller(2.0_f64, 3.0, 1.5, 4.0), Ok([1.5, 4.0]));
+        assert_eq!(smaller(2.0_f64, 3.0, 2.5, 4.0), Ok([2.0, 3.0]));
+    }
+}
