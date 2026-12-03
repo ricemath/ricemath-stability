@@ -19,11 +19,14 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Why a call failed.
 #[derive(Clone, Copy, Debug)]
 pub enum Fault {
+    /// A wrong argument count, an unknown function number or a list that is too long.
     BadCall(&'static str),
+    /// An error of the core function.
     Core(ricemath_stability_capi::Fault),
 }
 
 impl Fault {
+    /// The detail record of the C library for this fault.
     #[must_use]
     pub fn detail(&self) -> RmStabilityErrorDetail {
         match self {
