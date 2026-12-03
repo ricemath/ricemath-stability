@@ -3,3 +3,4 @@ Write replay and property tests first, preserving Rust checks and arithmetic ord
 Verify API coverage, run focused Go tests, and finish with the project gate.
 Reviewed Rust methods and Go replay conventions; CodeGraph has zero indexed files, so source reads use the checkout directly.
 - 2026-12-03T04:30:54Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-e8bae3bb99e54368be1559deb9ad0337.md.
+Added replay and Rust property-test ports before implementation; next confirm missing APIs fail compilation.
