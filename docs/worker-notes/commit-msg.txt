@@ -1,7 +1,0 @@
-STAB-REFACTORY-1: clear PLR0913/PLR0917 and S603 in oracle and lint tools
-
-Variadic params replace long argument lists (callers unchanged); check_lints
-runs ruff through asyncio; ruff-baseline emptied; MANIFEST sha lines updated.
-Gate green, fixtures byte-identical.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
