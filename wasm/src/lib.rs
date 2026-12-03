@@ -19,20 +19,16 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Why a call failed.
 #[derive(Clone, Copy, Debug)]
 pub enum Fault {
-    /// The call itself is wrong (count, number or length); the text says which.
     BadCall(&'static str),
-    /// The core function gave an error.
     Core(ricemath_stability_capi::Fault),
 }
 
 impl Fault {
-    /// The status code of the fault.
     #[must_use]
     pub fn code(&self) -> i32 {
         self.detail().code
     }
 
-    /// The full detail record of the fault.
     #[must_use]
     pub fn detail(&self) -> RmStabilityErrorDetail {
         match self {
@@ -215,37 +211,119 @@ pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
 mod exports {
     use super::*;
 
-    /// Call function `function` in f64; the status.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_call(function: u32) -> i32 { run(function, false) }
-    /// Call function `function` with the arguments rounded to f32; the status.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_call_f32(function: u32) -> i32 { run(function, true) }
-    /// Address of the result list of the last call.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_result_ptr() -> u32 { STATE.with(|c| address(c.borrow().result.as_ptr())) }
-    /// Number of values in the result list of the last call.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_result_len() -> u32 { STATE.with(|c| u32::try_from(c.borrow().result.len()).unwrap_or(0)) }
-    /// Address of the detail record (`RmStabilityErrorDetail`) of the last call.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_error_ptr() -> u32 { STATE.with(|c| address(&raw const c.borrow().detail)) }
-    /// Number of functions.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
-    /// Address of the static name of function `function`; 0 for an unknown number.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_function_name(function: u32) -> u32 {
         usize::try_from(function).ok().and_then(|i| TABLE.get(i)).map_or(0, |e| address(e.name.as_ptr()))
     }
-    /// Address of the static name of a status.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_status_name(status: i32) -> u32 {
         if status == RM_STABILITY_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(rm_stability_error_kind_name(status)) }
     }
-    /// Address of the static version string.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_version() -> u32 { address(c"0.1.0".as_ptr()) }
 }
 pub use exports::*;
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // One valid call per function; the core is called directly with the same values.
+    macro_rules! same {
+        ($idx:expr, $core:path, $kind:ident, [$($a:expr),+]) => {{
+            let (mut out, mut want) = (Vec::new(), Vec::new());
+            call::<f64>($idx, &[$($a),+], &mut out).unwrap();
+            emit!($kind, $core($(<f64 as Float>::from_f64($a)),+).unwrap(), want);
+            assert_eq!(out, want, "f64 function {}", $idx);
+            call::<f32>($idx, &[$($a),+], &mut out).unwrap();
+            want.clear();
+            emit!($kind, $core($(<f32 as Float>::from_f64($a)),+).unwrap(), want);
+            assert_eq!(out, want, "f32 function {}", $idx);
+        }};
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn every_function_gives_the_core_bits() {
+        same!(0, euler::euler_load, v, [200e9, 8e-6, 3.0]); same!(1, euler::stepped_column_factor, v, [200e9, 8e-6, 1.5, 1.0, 4e-6, 1.5, 1.0]);
+        same!(2, euler::euler_load_foundation, p, [200e9, 8e-6, 3.0, 1e5]); same!(3, euler::euler_stress, v, [200e9, 80.0]);
+        same!(4, euler::euler_slenderness, v, [200e9, 250e6]); same!(5, secant::secant_max_stress, v, [100e6, 200e9, 80.0, 0.1]);
+        same!(6, secant::secant_yield_stress, v, [250e6, 200e9, 80.0, 0.1]); same!(7, secant::secant_max_stress_unequal, v, [100e6, 200e9, 80.0, 0.05, 0.1]);
+        same!(8, secant::secant_yield_stress_unequal, v, [250e6, 200e9, 80.0, 0.05, 0.1]); same!(9, alignment::k_braced, v, [1.0, 2.0]);
+        same!(10, alignment::k_sway, v, [1.0, 2.0]); same!(11, alignment::g_for_k_braced, v, [0.8, 1.0]);
+        same!(12, alignment::g_for_k_sway, v, [1.5, 1.0]); same!(13, alignment::stability_functions, p, [0.5]);
+        same!(14, beamcolumn::amplification_uniform_load, v, [0.5]); same!(15, beamcolumn::amplification_point_load, v, [0.5]);
+        same!(16, beamcolumn::amplification_end_moments, v, [0.5, 0.5]); same!(17, beamcolumn::amplification_fixed_uniform_end, v, [0.5]);
+        same!(18, beamcolumn::amplification_fixed_uniform_mid, v, [0.5]); same!(19, beamcolumn::amplification_fixed_point_load, v, [0.5]);
+        same!(20, beamcolumn::deflection_amplification_uniform_load, v, [0.5]); same!(21, beamcolumn::deflection_amplification_point_load, v, [0.5]);
+        same!(22, beamcolumn::deflection_amplification_fixed_uniform_load, v, [0.5]); same!(23, beamcolumn::deflection_amplification_fixed_point_load, v, [0.5]);
+        same!(24, johnson::johnson_transition, v, [250e6, 200e9]); same!(25, johnson::johnson_stress, v, [250e6, 200e9, 60.0]);
+        same!(26, johnson::rankine_stress, v, [250e6, 200e9, 60.0]); same!(27, johnson::tangent_modulus, v, [70e9, 250e6, 10.0, 100e6]);
+        same!(28, johnson::tangent_modulus_stress, v, [70e9, 250e6, 10.0, 60.0]); same!(29, ltb::ltb_moment, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0]);
+        same!(30, ltb::ltb_length, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 1e4]); same!(31, ltb::ltb_moment_monosymmetric, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 0.01, 4.0]);
+        same!(32, plate::plate_k_compression, p, [1.5]); same!(33, plate::plate_k_biaxial, p, [1.5, 0.5]);
+        same!(34, plate::plate_critical_stress, v, [4.0, 200e9, 0.3, 0.01, 0.5]); same!(35, plate::plate_k_compression_clamped, p, [1.5]);
+        same!(36, plate::plate_k_compression_free_edge, v, [1.5, 0.3]); same!(37, torsional::torsional_load, v, [200e9, 77e9, 1e-8, 1e-9, 3.0, 0.1]);
+        same!(38, torsional::flexural_torsional_symmetric, v, [1e6, 2e6, 0.8]); same!(39, torsional::flexural_torsional_load, v, [1e6, 2e6, 3e6, 0.01, 0.02, 0.1]);
+    }
+
+    fn status_of(function: u32, args: &[f64]) -> (i32, usize, RmStabilityErrorDetail) {
+        let _ = rm_stability_wasm_args(u32::try_from(args.len()).unwrap());
+        STATE.with(|c| c.borrow_mut().args.copy_from_slice(args));
+        let status = rm_stability_wasm_call(function);
+        STATE.with(|c| (status, c.borrow().result.len(), c.borrow().detail))
+    }
+
+    #[test]
+    fn one_core_error_per_module_gives_its_code_and_field() {
+        let cases: [(u32, &[f64], &str); 8] = [
+            (0, &[-1.0, 8e-6, 3.0], "e"),
+            (5, &[100e6, -1.0, 80.0, 0.1], "e"),
+            (9, &[-1.0, 2.0], "ga"),
+            (14, &[f64::NAN], "p"),
+            (24, &[-1.0, 200e9], "yield_stress"),
+            (29, &[-1.0, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0], "e"),
+            (34, &[4.0, -1.0, 0.3, 0.01, 0.5], "e"),
+            (37, &[-1.0, 77e9, 1e-8, 1e-9, 3.0, 0.1], "e"),
+        ];
+        for (function, args, name) in cases {
+            let (status, len, detail) = status_of(function, args);
+            assert_eq!(status & 255, 1, "function {function}");
+            assert_ne!(status >> 8, 0, "function {function}");
+            assert_eq!((len, detail.code), (0, status));
+            let got = detail.field.iter().map(|c| c.to_ne_bytes()[0]);
+            assert_eq!(got.take_while(|b| *b != 0).collect::<Vec<u8>>(), name.as_bytes());
+        }
+    }
+
+    #[test]
+    fn a_wrong_call_gives_100_and_an_empty_result() {
+        for (function, args) in [(0_u32, &[1.0, 2.0][..]), (0, &[1.0; 4]), (40, &[1.0]), (u32::MAX, &[])] {
+            let (status, len, detail) = status_of(function, args);
+            assert_eq!((status, len, detail.code), (RM_STABILITY_WASM_BAD_CALL, 0, 100));
+        }
+        let mut out = vec![1.0];
+        let big = vec![0.0; MAX_VALUES + 1];
+        assert!(matches!(call::<f64>(0, &big, &mut out), Err(Fault::BadCall(_))));
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn names_and_counts() {
+        assert_eq!((FUNCTION_NAMES.len(), rm_stability_wasm_function_count()), (40, 40));
+        assert_eq!(rm_stability_wasm_function_name(40), 0);
+        assert!(FUNCTION_NAMES.iter().zip(TABLE.iter()).all(|(n, e)| *n == e.name));
+    }
+}
 
