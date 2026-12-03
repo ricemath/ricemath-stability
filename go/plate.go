@@ -2,9 +2,9 @@ package stability
 
 import "math"
 
-// PlateKCompression returns dimensionless [k,m], minimizing
-// k=(m/alpha+alpha/m)^2 over the two modes next to alpha=a/b. Ties keep smaller m.
-// InvalidInputError names nonfinite or nonpositive alpha; NotFiniteError reports overflow.
+// PlateKCompression minimizes dimensionless k=(m/alpha+alpha/m)^2 for alpha=a/b,
+// returning [k,m]; ties keep smaller m. InvalidInputError names nonfinite or
+// nonpositive alpha; NotFiniteError reports overflow.
 func PlateKCompression[T Float](alpha T) ([2]T, error) {
 	if err := checkPositive("alpha", alpha); err != nil {
 		return [2]T{}, err
@@ -13,10 +13,9 @@ func PlateKCompression[T Float](alpha T) ([2]T, error) {
 	return plateSmaller(compressionK(m, alpha), m, compressionK(m+1, alpha), m+1)
 }
 
-// PlateKBiaxial returns dimensionless [k,m], minimizing (mu+1)^2/(mu+phi),
-// where mu=(m/alpha)^2, alpha=a/b and phi=sigma_y/sigma_x. Ties keep smaller m.
-// InvalidInputError names nonfinite or nonpositive alpha, or nonfinite phi or
-// phi>2. NotFiniteError reports overflow.
+// PlateKBiaxial minimizes dimensionless (mu+1)^2/(mu+phi), mu=(m/alpha)^2,
+// alpha=a/b, phi=sigma_y/sigma_x, returning [k,m]; ties keep smaller m.
+// InvalidInputError names invalid alpha or phi>2/nonfinite; NotFiniteError reports overflow.
 func PlateKBiaxial[T Float](alpha, phi T) ([2]T, error) {
 	if err := checkPositive("alpha", alpha); err != nil {
 		return [2]T{}, err
@@ -29,10 +28,9 @@ func PlateKBiaxial[T Float](alpha, phi T) ([2]T, error) {
 	return plateSmaller(biaxialK(m, alpha, phi), m, biaxialK(m+1, alpha, phi), m+1)
 }
 
-// PlateCriticalStress returns k*pi^2*e/(12*(1-nu^2))*(t/b)^2, in units of e.
-// k and nu are dimensionless; thickness t and width b use the same length units.
-// InvalidInputError names the first nonfinite or nonpositive k, e, t or b,
-// or nu outside (-1,0.5]. NotFiniteError reports a nonfinite result.
+// PlateCriticalStress returns k*pi^2*e/(12*(1-nu^2))*(t/b)^2 in units of e;
+// k,nu are dimensionless, t,b use length units. InvalidInputError names nonfinite
+// or nonpositive k,e,t,b or nu outside (-1,0.5]; NotFiniteError reports overflow.
 func PlateCriticalStress[T Float](k, e, nu, t, b T) (T, error) {
 	if err := positives([]string{"k", "e"}, k, e); err != nil {
 		return 0, err
@@ -76,9 +74,9 @@ func plateSmaller[T Float](k0, m0, k1, m1 T) ([2]T, error) {
 	return best, nil
 }
 
-// PlateKCompressionClamped returns dimensionless [k,m] for alpha=a/b, solving
+// PlateKCompressionClamped returns dimensionless [k,m], alpha=a/b, solving
 // z*tan(z)+R*tanh(R)=0, R=sqrt(z^2+2*Q^2), Q=m*pi/(2*alpha),
-// k=(2*(z^2+Q^2)/(pi*Q))^2. InvalidInputError names invalid alpha;
+// k=(2*(z^2+Q^2)/(pi*Q))^2. InvalidInputError names nonpositive/nonfinite alpha;
 // NotFiniteError reports overflow; NotConvergedError reports mode or root failure.
 func PlateKCompressionClamped[T Float](alpha T) ([2]T, error) {
 	if err := checkPositive("alpha", alpha); err != nil {
