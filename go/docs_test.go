@@ -10,9 +10,9 @@ import (
 	"testing"
 )
 
-func readGoDocFile(t *testing.T, path string) string {
+func readGoDoc(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile("../docs/go.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,8 +31,12 @@ func goDocBlocks(doc, language string) []string {
 
 // Given marked examples, when documentation is checked, then code and output agree exactly.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readGoDocFile(t, "../docs/go.md")
-	source := readGoDocFile(t, "example_test.go")
+	doc := readGoDoc(t)
+	data, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(data)
 	blocks := goDocBlocks(doc, "go")
 	marked := regexp.MustCompile(`(?m)^\t// docs:start\n([\s\S]*?)^\t// docs:end\n\n\t// Output:\n([\s\S]*?)^}`)
 	matches := marked.FindAllStringSubmatch(source, -1)
@@ -79,7 +83,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given the existing Rust-to-Go map, when documentation is checked, then every API name appears.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readGoDocFile(t, "../docs/go.md")
+	doc := readGoDoc(t)
 	file, err := parser.ParseFile(token.NewFileSet(), "torsional_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
