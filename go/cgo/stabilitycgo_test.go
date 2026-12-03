@@ -18,9 +18,9 @@ import (
 
 // entry holds the pure Go and cgo functions of one Rust function, for both precisions.
 type entry struct {
-	name           string
-	go64, cgo64    any
-	go32, cgo32    any
+	name        string
+	go64, cgo64 any
+	go32, cgo32 any
 }
 
 var table = []entry{
