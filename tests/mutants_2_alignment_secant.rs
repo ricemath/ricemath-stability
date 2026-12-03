@@ -2,13 +2,13 @@
 //! Each test names the boundary or the bits that a changed operator would break.
 
 use core::f64::consts::FRAC_PI_2;
+use ricemath_stability::Error;
 use ricemath_stability::alignment::{g_for_k_braced, g_for_k_sway};
 use ricemath_stability::beamcolumn::deflection_amplification_uniform_load;
 use ricemath_stability::ltb::ltb_moment_monosymmetric;
 use ricemath_stability::secant::{
     secant_max_stress, secant_max_stress_unequal, secant_yield_stress_unequal,
 };
-use ricemath_stability::Error;
 
 const BRACED_K: Error = Error::InvalidInput {
     name: "k",
@@ -22,7 +22,16 @@ const SWAY_K: Error = Error::InvalidInput {
 #[test]
 fn braced_k_range_is_open_and_exact() {
     // Given a k outside (1/2, 1) or on its limit, when the inverse runs, then the range error.
-    for k in [0.3_f64, 0.5, 1.0, 1.5, 0.0, -1.0, f64::NEG_INFINITY, f64::INFINITY] {
+    for k in [
+        0.3_f64,
+        0.5,
+        1.0,
+        1.5,
+        0.0,
+        -1.0,
+        f64::NEG_INFINITY,
+        f64::INFINITY,
+    ] {
         assert_eq!(g_for_k_braced(k, 5.0), Err(BRACED_K), "k = {k}");
     }
     assert_eq!(g_for_k_braced(f64::NAN, 5.0), Err(BRACED_K));
@@ -45,7 +54,10 @@ fn secant_max_stress_at_euler_stress_is_an_error() {
     // in floats, so only the comparison of u with pi/2 gives the error.
     let sigma = FRAC_PI_2 * FRAC_PI_2;
     let r = secant_max_stress(sigma, 1.0_f64, 2.0, 0.1);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "sigma", .. })), "{r:?}");
+    assert!(
+        matches!(r, Err(Error::InvalidInput { name: "sigma", .. })),
+        "{r:?}"
+    );
 }
 
 #[test]
