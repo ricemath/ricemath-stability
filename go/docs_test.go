@@ -34,7 +34,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := readGoDocFile(t, "../docs/go.md")
 	source := readGoDocFile(t, "example_test.go")
 	blocks := goDocBlocks(doc, "go")
-	marked := regexp.MustCompile(`(?m)^\t// docs:start\n([\s\S]*?)^\t// docs:end\n\t// Output:\n([\s\S]*?)^}`)
+	marked := regexp.MustCompile(`(?m)^\t// docs:start\n([\s\S]*?)^\t// docs:end\n\n\t// Output:\n([\s\S]*?)^}`)
 	matches := marked.FindAllStringSubmatch(source, -1)
 	if len(matches) != 2 {
 		t.Fatalf("example_test.go: got %d marked examples, want 2", len(matches))

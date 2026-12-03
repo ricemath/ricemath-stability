@@ -17,6 +17,7 @@ func ExampleEulerLoad() {
 	}
 	fmt.Printf("euler_load: %.10g N\n", load)
 	// docs:end
+
 	// Output:
 	// euler_load: 986960.4401 N
 }
@@ -64,6 +65,7 @@ func Example_errors() {
 		fmt.Printf("error: %s\n", input)
 	}
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: e
