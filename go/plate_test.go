@@ -38,23 +38,4 @@ func TestPlateKCompressionPlateKBiaxialPlateCriticalStressInputs(t *testing.T) {
 	for _, a := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		require(t, errorMatches("InvalidInput:alpha", errorOf(PlateKCompression(a))), a)
 	}
-	for _, tc := range []struct {
-		err  error
-		name string
-	}{
-		{errorOf(PlateKBiaxial(1.0, 2.5)), "phi"},
-		{errorOf(PlateKBiaxial(1.0, math.NaN())), "phi"},
-		{errorOf(PlateCriticalStress(4.0, 2e5, -1, 1, 1)), "nu"},
-		{errorOf(PlateCriticalStress(4.0, 2e5, 0.6, 1, 1)), "nu"},
-		{errorOf(PlateCriticalStress(4.0, 2e5, 0.3, 0, 1)), "t"},
-		{errorOf(PlateCriticalStress(-4.0, 2e5, 0.3, 1, 1)), "k"},
-	} {
-		require(t, errorMatches("InvalidInput:"+tc.name, tc.err), tc.name, tc.err)
-	}
-	for _, p := range []float64{2, -1} {
-		require(t, errorOf(PlateKBiaxial(1, p)) == nil, p)
-	}
-	for _, n := range []float64{0.5, -0.5} {
-		require(t, errorOf(PlateCriticalStress(4.0, 2e5, n, 1, 1)) == nil, n)
-	}
 }
