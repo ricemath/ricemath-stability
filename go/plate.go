@@ -80,12 +80,10 @@ func plateSmaller[T Float](k0, m0, k1, m1 T) ([2]T, error) {
 	return [2]T{k, m}, nil
 }
 
-// PlateKCompressionClamped returns dimensionless [k,m] for simply supported
-// loaded edges and clamped unloaded edges, with alpha=a/b. Each mode solves
-// z*tan(z)+R*tanh(R)=0, R=sqrt(z^2+2*Q^2), Q=m*pi/(2*alpha), then
-// k=(2*(z^2+Q^2)/(pi*Q))^2. Ties keep smaller m. InvalidInputError names
-// nonfinite or nonpositive alpha; NotFiniteError reports overflow;
-// NotConvergedError reports unrepresentable modes or root failure.
+// PlateKCompressionClamped returns dimensionless [k,m] for alpha=a/b, solving
+// z*tan(z)+R*tanh(R)=0, R=sqrt(z^2+2*Q^2), Q=m*pi/(2*alpha),
+// k=(2*(z^2+Q^2)/(pi*Q))^2. InvalidInputError names invalid alpha;
+// NotFiniteError reports overflow; NotConvergedError reports mode or root failure.
 func PlateKCompressionClamped[T Float](alpha T) ([2]T, error) {
 	if err := checkPositive("alpha", alpha); err != nil {
 		return [2]T{}, err
@@ -155,12 +153,10 @@ func clampedK[T Float](alpha, m T) (T, error) {
 	return finite(v * v)
 }
 
-// PlateKCompressionFreeEdge returns dimensionless k for simply supported loaded
-// edges and one simply supported and one free unloaded edge. alpha=a/b and nu
-// are dimensionless. It finds the lowest zero of b*u^2*tanh(a)*cos(b)-a*v^2*sin(b),
-// with q=pi/alpha, s=pi*sqrt(k), a=sqrt(s*q+q^2), b=sqrt(s*q-q^2),
-// u=a^2-nu*q^2 and v=b^2+nu*q^2. InvalidInputError names nonpositive or
-// nonfinite alpha, nu outside [0,0.5], or alpha when no bracket is found.
+// PlateKCompressionFreeEdge returns dimensionless k, the lowest zero of
+// b*u^2*tanh(a)*cos(b)-a*v^2*sin(b), q=pi/alpha, s=pi*sqrt(k),
+// a=sqrt(s*q+q^2), b=sqrt(s*q-q^2), u=a^2-nu*q^2, v=b^2+nu*q^2.
+// InvalidInputError names invalid alpha, nu outside [0,0.5], or unbracketed alpha;
 // NotFiniteError reports overflow; NotConvergedError reports root failure.
 func PlateKCompressionFreeEdge[T Float](alpha, nu T) (T, error) {
 	if err := checkPositive("alpha", alpha); err != nil {
