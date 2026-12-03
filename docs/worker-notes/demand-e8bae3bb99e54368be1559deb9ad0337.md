@@ -12,3 +12,5 @@ Both precision replays and all properties pass. Lint flagged the API parity sour
 Focused race tests pass all 431 replay rows; golangci-lint now reports zero issues. Full gate has passed Rust/C workspace tests and is checking no_std.
 Full gate passed no_std host tests, microcontroller builds, C smoke checks, and generated documentation checks; Go validation is in progress.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with writable temporary cache locations.
+No property tests were omitted. The implementation and tests total 596 Go lines, with the required worker notes as the only additional file.
+The rerun passes all Go race tests, formatting, staticcheck, golangci-lint, and benchmarks. Waiting for the final cross-platform builds.
