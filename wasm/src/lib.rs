@@ -288,7 +288,12 @@ mod tests {
         same!(11, alignment::g_for_k_braced, v, [0.8, 1.0]);
         same!(12, alignment::g_for_k_sway, v, [1.5, 1.0]);
         same!(13, alignment::stability_functions, p, [0.5]);
-        same!(14, beamcolumn::amplification_uniform_load, v, [0.5]);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn every_function_gives_the_core_bits_b() {
+        same!(14,beamcolumn::amplification_uniform_load, v, [0.5]);
         same!(15, beamcolumn::amplification_point_load, v, [0.5]);
         same!(16, beamcolumn::amplification_end_moments, v, [0.5, 0.5]);
         same!(17, beamcolumn::amplification_fixed_uniform_end, v, [0.5]);
@@ -301,7 +306,12 @@ mod tests {
         same!(24, johnson::johnson_transition, v, [250e6, 200e9]);
         same!(25, johnson::johnson_stress, v, [250e6, 200e9, 60.0]);
         same!(26, johnson::rankine_stress, v, [250e6, 200e9, 60.0]);
-        same!(27, johnson::tangent_modulus, v, [70e9, 250e6, 10.0, 100e6]);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn every_function_gives_the_core_bits_c() {
+        same!(27,johnson::tangent_modulus, v, [70e9, 250e6, 10.0, 100e6]);
         same!(28, johnson::tangent_modulus_stress, v, [70e9, 250e6, 10.0, 60.0]);
         same!(29, ltb::ltb_moment, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0]);
         same!(30, ltb::ltb_length, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 1e4]);
