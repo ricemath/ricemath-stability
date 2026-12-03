@@ -24,11 +24,11 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 
 from __future__ import annotations
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -217,6 +217,16 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
     return out
 
 
+async def run_ruff(ruff: str, root: pathlib.Path, py: list[str]) -> tuple[str, str]:
+    """Run ruff on the Python files with no shell; return its stdout and stderr text."""
+    proc = await asyncio.create_subprocess_exec(
+        ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+        "--exit-zero", *py, cwd=root, stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE)
+    out, err = await proc.communicate()
+    return out.decode(), err.decode()
+
+
 def check_r5(root: pathlib.Path) -> list[str]:
     """R5: the ruff baseline form, and its pairs when ruff is installed."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -234,14 +244,12 @@ def check_r5(root: pathlib.Path) -> list[str]:
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
         return []
-    run = subprocess.run(["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                          "json", "--exit-zero", "."], cwd=root, capture_output=True, text=True,
-                         check=False)
+    out, err = asyncio.run(run_ruff(ruff, root, py))
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
-                 for d in json.loads(run.stdout or "[]")}
+                 for d in json.loads(out or "[]")}
     except ValueError:
-        return [f"ruff: no json output: {run.stderr.strip()[:200]}"]
+        return [f"ruff: no json output: {err.strip()[:200]}"]
     if found != listed:
         return [(f"tools/lint/ruff-baseline.toml: pairs differ from ruff: extra "
                  f"{sorted(listed - found)}, missing {sorted(found - listed)}")]
