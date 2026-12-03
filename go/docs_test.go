@@ -54,7 +54,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		}
 		for _, line := range strings.Split(strings.TrimSuffix(match[2], "\n"), "\n") {
 			output.WriteString(strings.TrimPrefix(line, "\t// "))
-			output.WriteByte( n)
+			output.WriteByte('\n')
 		}
 	}
 	marker := "<!-- expected output of go/example_test.go -->\n"
