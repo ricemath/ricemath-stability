@@ -18,7 +18,7 @@ record of the C library (`capi/`, see `docs/c-api.md`).
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stability-wasm`.
 All addresses are `u32` offsets in the module memory. All argument and result values are f64.
 
-### Exports
+Exports:
 
 | Export | Meaning |
 | --- | --- |
@@ -33,30 +33,23 @@ All addresses are `u32` offsets in the module memory. All argument and result va
 | `rm_stability_wasm_status_name(status) -> u32` | Address of a zero-ended status name. |
 | `rm_stability_wasm_version() -> u32` | Address of the version string. |
 
-### Call order
-
+Call order:
 1. `args(count)`, then write `count` f64 values at the address (little endian). Read the address again
    after every call to `args`: the memory can grow.
 2. `call(function)` or `call_f32(function)`.
 3. Read the status. When it is 0, read `result_len` f64 values at `result_ptr`. Otherwise read the
    detail record at `error_ptr`.
 
-### Record layout
-
-The detail record is `RmStabilityErrorDetail` of `capi/` (`repr(C)`): `code` i32, `set` u32,
+Record layout: the detail record is `RmStabilityErrorDetail` of `capi/` (`repr(C)`): `code` i32, `set` u32,
 `expected` u64, `found` u64, `index` u64, `expected_value` f64, `found_value` f64, `field` 32 bytes,
 `reason` 128 bytes (zero ended UTF-8). For status 100 only `code` and `reason` are set.
 
-### Status codes
-
-0 is success. A core error gives the C code `kind + 256 * (k + 1)` (`k` the position of the input in the
+Status codes: 0 is success. A core error gives the C code `kind + 256 * (k + 1)` (`k` the position of the input in the
 argument list; kinds: 1 invalid input, 2 not finite, 3 not converged). 100
 (`RM_STABILITY_WASM_BAD_CALL`, name `bad_call`) is a wrong argument count, an unknown function number or
 a list above 16777216 values; the result list is empty.
 
-### Function numbers
-
-Format: `number name(arguments)`. One result value, except `[2]` (a pair: two values, in order).
+Function numbers. Format: `number name(arguments)`. One result value, except `[2]` (a pair: two values, in order).
 Slice arguments are the rest of the list.
 
 | Module | Functions |

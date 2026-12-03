@@ -262,52 +262,24 @@ mod tests {
         same!(0, euler::euler_load, v, [200e9, 8e-6, 3.0]); same!(1, euler::stepped_column_factor, v, [200e9, 8e-6, 1.5, 1.0, 4e-6, 1.5, 1.0]);
         same!(2, euler::euler_load_foundation, p, [200e9, 8e-6, 3.0, 1e5]); same!(3, euler::euler_stress, v, [200e9, 80.0]);
         same!(4, euler::euler_slenderness, v, [200e9, 250e6]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_1() {
         same!(5, secant::secant_max_stress, v, [100e6, 200e9, 80.0, 0.1]);
         same!(6, secant::secant_yield_stress, v, [250e6, 200e9, 80.0, 0.1]); same!(7, secant::secant_max_stress_unequal, v, [100e6, 200e9, 80.0, 0.05, 0.1]);
         same!(8, secant::secant_yield_stress_unequal, v, [250e6, 200e9, 80.0, 0.05, 0.1]); same!(9, alignment::k_braced, v, [1.0, 2.0]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_2() {
         same!(10, alignment::k_sway, v, [1.0, 2.0]); same!(11, alignment::g_for_k_braced, v, [0.8, 1.0]);
         same!(12, alignment::g_for_k_sway, v, [1.5, 1.0]); same!(13, alignment::stability_functions, p, [0.5]);
         same!(14, beamcolumn::amplification_uniform_load, v, [0.5]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_3() {
         same!(15, beamcolumn::amplification_point_load, v, [0.5]);
         same!(16, beamcolumn::amplification_end_moments, v, [0.5, 0.5]); same!(17, beamcolumn::amplification_fixed_uniform_end, v, [0.5]);
         same!(18, beamcolumn::amplification_fixed_uniform_mid, v, [0.5]); same!(19, beamcolumn::amplification_fixed_point_load, v, [0.5]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_4() {
         same!(20, beamcolumn::deflection_amplification_uniform_load, v, [0.5]); same!(21, beamcolumn::deflection_amplification_point_load, v, [0.5]);
         same!(22, beamcolumn::deflection_amplification_fixed_uniform_load, v, [0.5]); same!(23, beamcolumn::deflection_amplification_fixed_point_load, v, [0.5]);
         same!(24, johnson::johnson_transition, v, [250e6, 200e9]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_5() {
         same!(25, johnson::johnson_stress, v, [250e6, 200e9, 60.0]);
         same!(26, johnson::rankine_stress, v, [250e6, 200e9, 60.0]); same!(27, johnson::tangent_modulus, v, [70e9, 250e6, 10.0, 100e6]);
         same!(28, johnson::tangent_modulus_stress, v, [70e9, 250e6, 10.0, 60.0]); same!(29, ltb::ltb_moment, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_6() {
         same!(30, ltb::ltb_length, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 1e4]); same!(31, ltb::ltb_moment_monosymmetric, v, [200e9, 77e9, 1e-6, 1e-8, 1e-9, 0.01, 4.0]);
         same!(32, plate::plate_k_compression, p, [1.5]); same!(33, plate::plate_k_biaxial, p, [1.5, 0.5]);
         same!(34, plate::plate_critical_stress, v, [4.0, 200e9, 0.3, 0.01, 0.5]);
-    }
-    #[test]
-    #[rustfmt::skip]
-    fn core_bits_7() {
         same!(35, plate::plate_k_compression_clamped, p, [1.5]);
         same!(36, plate::plate_k_compression_free_edge, v, [1.5, 0.3]); same!(37, torsional::torsional_load, v, [200e9, 77e9, 1e-8, 1e-9, 3.0, 0.1]);
         same!(38, torsional::flexural_torsional_symmetric, v, [1e6, 2e6, 0.8]); same!(39, torsional::flexural_torsional_load, v, [1e6, 2e6, 3e6, 0.01, 0.02, 0.1]);
