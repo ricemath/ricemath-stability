@@ -5,3 +5,5 @@ Validate the focused Go tests and project gate; keep changes to the four task fi
 - 2026-12-03T04:21:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4ec049c33f4a45e9b1fdf94b018f5cc8.md.
 Read Rust formulas and tests and existing Go helpers; wrote both replay/property test files first and started the expected missing-function check. Fixture totals are 136 base, 279 tangent and 141 monosymmetric rows per precision.
 Confirmed tests fail on absent APIs; implemented all eight with ordered checks and typed arithmetic. Running the focused race tests; all Rust property ports fit within the line budget.
+Formatting tools report no changes. The focused race build is still compiling; the gate passed fixture/spec checks and has reached Rust compilation. No fixtures or shared helpers changed.
+Focused race tests passed: all 1112 selected fixture rows across both precisions, including named input errors and O/X checks. Every requested Rust property test is ported; waiting for full gate validation.
