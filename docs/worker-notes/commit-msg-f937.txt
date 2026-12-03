@@ -1,0 +1,6 @@
+STAB-MUTANTS-2: tests that kill mutants in alignment, secant, solve, beamcolumn, ltb
+
+New tests in tests/mutants_2_alignment_secant.rs and cfg(test) modules of solve.rs and
+alignment.rs; docs/mutants/2-alignment-secant.md lists 5 equivalent mutants.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
