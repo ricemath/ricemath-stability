@@ -317,3 +317,17 @@ pub fn stability_functions<T: Float>(p: T) -> Result<[T; 2], Error> {
     let den = T::from_u32(4) * h.sin() * fun_f(h);
     Ok([finite(w * fun_f(w) / den)?, finite(w * fun_g(w) / den)?])
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::positive_k;
+
+    #[test]
+    fn positive_k_rejects_zero_and_accepts_the_least_positive() {
+        assert!(positive_k(0.0_f64).is_err());
+        assert!(positive_k(-0.0_f64).is_err());
+        assert_eq!(positive_k(f64::MIN_POSITIVE).unwrap(), f64::MIN_POSITIVE);
+        assert!(positive_k(f64::NAN).is_err());
+        assert!(positive_k(f64::INFINITY).is_err());
+    }
+}
