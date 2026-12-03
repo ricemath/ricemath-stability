@@ -1,0 +1,3 @@
+This attempt addresses the 400-line post-check budget for the Go plate and torsional port.
+I will preserve the existing implementations and replay coverage while reusing existing Go helpers.
+I will change the four task files, run focused Go tests, and run the declared project gate.
