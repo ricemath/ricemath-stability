@@ -1,7 +1,7 @@
 # Go library
 
-`go/` is a pure Go port of every public function of the Rust crate. Results describe mechanics, not design strengths.
-The package uses only the Go standard library and does not call Rust or C.
+`go/` is a pure Go port of every public function of the Rust crate. Results describe mechanics, not design strengths. The package uses
+only the Go standard library and does not call Rust or C.
 
 ## Status
 
@@ -19,9 +19,9 @@ The package uses only the Go standard library and does not call Rust or C.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-stability-rust/go`; its package name is
-`stability`. Until publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace`
-line pointing to the clone's `go/` directory:
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-stability-rust/go`; its package name is `stability`. Until
+publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace` line pointing to the clone's `go/`
+directory:
 
 ```go.mod
 require github.com/ricemath/ricemath-stability-rust/go v0.0.0
@@ -33,16 +33,14 @@ Import `stability "github.com/ricemath/ricemath-stability-rust/go"` in your prog
 
 ## API
 
-All 40 functions accept `float32` and `float64`, including named types with those underlying types, through the type set
-`Float` (`~float32 | ~float64`). Every argument in a call has the same type. Select it explicitly, for example
-`stability.EulerLoad[float32](200e9, 8e-6, 4)`, or let Go infer `float64` from floating-point constants. Functions
-return `(T, error)`, except the coefficient and mode pairs, which return `([2]T, error)`. Use results only when the
-error is nil.
+All 40 functions accept `float32` and `float64`, including named types with those underlying types, through the type set `Float`
+(`~float32 | ~float64`). Every argument in a call has the same type. Select it explicitly, for example
+`stability.EulerLoad[float32](200e9, 8e-6, 4)`, or let Go infer `float64` from floating-point constants. Functions return `(T, error)`,
+except the coefficient and mode pairs, which return `([2]T, error)`. Use results only when the error is nil.
 
-Use one consistent unit system; angles are in radians. In the table, F is force, L is length and 1 means dimensionless.
-Stress and moduli have units F/L²; second moments and torsion constants have units L⁴, and warping constants L⁶. Section
-properties and effective lengths are caller inputs. The module comments in [`go/`](../go/) give argument order, domains
-and error details.
+Use one consistent unit system; angles are in radians. In the table, F is force, L is length and 1 means dimensionless. Stress and
+moduli have units F/L²; second moments and torsion constants have units L⁴, and warping constants L⁶. Section properties and effective
+lengths are caller inputs. The module comments in [`go/`](../go/) give argument order, domains and error details.
 
 | Rust function | Go function | Result units |
 |---|---|---|
@@ -99,14 +97,13 @@ and error details.
 
 ## Errors
 
-Use `errors.Is` with the three sentinels `stability.ErrInvalidInput`, `stability.ErrNotFinite` and
-`stability.ErrNotConverged` to check the kind. Use `errors.As` to obtain `*stability.InvalidInputError` (fields `Name`,
-`Reason`), `*stability.NotFiniteError` (no fields), or `*stability.NotConvergedError` (field `Steps`, a `uint32`). Both
-checks also work through wrapped errors.
+Use `errors.Is` with the three sentinels `stability.ErrInvalidInput`, `stability.ErrNotFinite` and `stability.ErrNotConverged` to check
+the kind. Use `errors.As` to obtain `*stability.InvalidInputError` (fields `Name`, `Reason`), `*stability.NotFiniteError` (no fields),
+or `*stability.NotConvergedError` (field `Steps`, a `uint32`). Both checks also work through wrapped errors.
 
-Invalid input includes nonfinite values and values outside the function's domain. The input error identifies the first
-failing check. A nonfinite computed result returns `ErrNotFinite`; a failed root search returns `ErrNotConverged`. The
-concrete error types preserve the Rust `Display` texts:
+Invalid input includes nonfinite values and values outside the function's domain. The input error identifies the first failing check. A
+nonfinite computed result returns `ErrNotFinite`; a failed root search returns `ErrNotConverged`. The concrete error types preserve the
+Rust `Display` texts:
 
 | Error | Text |
 |---|---|
@@ -116,26 +113,24 @@ concrete error types preserve the Rust `Display` texts:
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. Go's `math` transcendental functions do not use the Rust `libm`
-algorithms, and the Go port computes the `float32` transcendental operations in `float64` before rounding back to
-`float32`. A Go result can differ from Rust in the last bits: results are not bit-identical. The Go tests hold every
-replayed result within each fixture row's tolerance, using the same bounds as the Rust tests: `|y - o| <= k * eps *
-scale`. The independent route X check also includes the stored difference between X and O. Bounds and precision are
-recorded in each file.
+The Go functions take the steps of the Rust code. Go's `math` transcendental functions do not use the Rust `libm` algorithms, and the Go
+port computes the `float32` transcendental operations in `float64` before rounding back to `float32`. A Go result can differ from Rust
+in the last bits: results are not bit-identical. The Go tests hold every replayed result within each fixture row's tolerance, using the
+same bounds as the Rust tests: `|y - o| <= k * eps * scale`. The independent route X check also includes the stored difference between X
+and O. Bounds and precision are recorded in each file.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product to the selected type, so
-no architecture fuses the operations into an FMA (fused multiply-add).
+Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds the product to the selected type, so no architecture
+fuses the operations into an FMA (fused multiply-add).
 
 ## Tests
 
-Tests replay `tests/fixtures/cases.tsv` and `cases_f32.tsv`, plus both the `.tsv` and `_f32.tsv` files under
-`tests/data/` for `foundation`, `stepped_column`, `secant_unequal`, `tangent_modulus`, `alignment_inverse`, `ltb_mono`,
-`beamcolumn_fixed`, `beamcolumn_deflection`, `plate_clamped` and `plate_free`. They check both precisions, result
-bounds, error kinds and input names, with additional property and input-domain tests. Fixtures come from the oracle
-generators; Go tests do not regenerate them.
+Tests replay `tests/fixtures/cases.tsv` and `cases_f32.tsv`, plus both the `.tsv` and `_f32.tsv` files under `tests/data/` for
+`foundation`, `stepped_column`, `secant_unequal`, `tangent_modulus`, `alignment_inverse`, `ltb_mono`, `beamcolumn_fixed`,
+`beamcolumn_deflection`, `plate_clamped` and `plate_free`. They check both precisions, result bounds, error kinds and input names, with
+additional property and input-domain tests. Fixtures come from the oracle generators; Go tests do not regenerate them.
 
-Run the project gate from the repository root with `tools/gate.sh`. Its Go steps run these commands from `go/` (format
-checks run from the root):
+Run the project gate from the repository root with `tools/gate.sh`. Its Go steps run these commands from `go/` (format checks run from
+the root):
 
 ```sh
 go build ./...
@@ -152,15 +147,15 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The last target checks big-endian builds. Cross builds compile the library; they do not run target executables. The gate
-skips optional lint tools when unavailable. Without a C compiler it runs tests without the race detector, with
-`CGO_ENABLED=0`. No third-party Go module is needed.
+The last target checks big-endian builds. Cross builds compile the library; they do not run target executables. The gate skips optional
+lint tools when unavailable. Without a C compiler it runs tests without the race detector, with `CGO_ENABLED=0`. No third-party Go
+module is needed.
 
 ## Example
 
-[`go/example_test.go`](../go/example_test.go) has five examples checked by `go test`: Euler load, secant maximum stress,
-braced K, uniform-load amplification and errors. Each uses the first corresponding good row of `cases.tsv`, or its first
-error row for the error example. Numeric results use 10 significant digits.
+[`go/example_test.go`](../go/example_test.go) has five examples checked by `go test`: Euler load, secant maximum stress, braced K,
+uniform-load amplification and errors. Each uses the first corresponding good row of `cases.tsv`, or its first error row for the error
+example. Numeric results use 10 significant digits.
 
 The marked Euler example uses N and m. Run this code inside a function with the `fmt` and `stability` imports:
 
@@ -186,8 +181,8 @@ if errors.As(err, &input) {
 }
 ```
 
-Combined output: `TestDocsGoHoldsTheExample` checks their code and output
-against this document; `TestDocsGoNamesEveryFunction` checks the 40 function names against the API map.
+Combined output: `TestDocsGoHoldsTheExample` checks their code and output against this document; `TestDocsGoNamesEveryFunction` checks
+the 40 function names against the API map.
 
 <!-- expected output of go/example_test.go -->
 ```text
