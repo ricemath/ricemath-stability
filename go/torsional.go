@@ -2,10 +2,10 @@ package stability
 
 import "math"
 
-// TorsionalLoad returns (g*j+(pi/lz)^2*e*cw)/r0^2, a force.
-// Use consistent units: e and g are stresses, j is length^4, cw is length^6,
-// and lz and r0 are lengths. InvalidInputError names the first nonfinite or
-// nonpositive input (cw may be zero); NotFiniteError reports overflow.
+// TorsionalLoad returns (g*j+(pi/lz)^2*e*cw)/r0^2, a force; e,g are stresses,
+// j is length^4, cw length^6, and lz,r0 lengths in consistent units.
+// InvalidInputError names nonfinite or nonpositive inputs (cw may be zero);
+// NotFiniteError reports overflow.
 func TorsionalLoad[T Float](e, g, j, cw, lz, r0 T) (T, error) {
 	if err := positives([]string{"e", "g", "j"}, e, g, j); err != nil {
 		return 0, err
@@ -20,10 +20,10 @@ func TorsionalLoad[T Float](e, g, j, cw, lz, r0 T) (T, error) {
 	return finite((T(g*j) + T(q*q*e*cw)) / r0 / r0)
 }
 
-// FlexuralTorsionalSymmetric returns 2*py*pz/(py+pz+d), where
-// d=hypot(py-pz,2*sqrt(1-h)*sqrt(py)*sqrt(pz)). Loads and result use force
-// units; h is dimensionless. InvalidInputError names the first nonfinite or
-// nonpositive input, or h>1. NotFiniteError reports a nonfinite result.
+// FlexuralTorsionalSymmetric returns 2*py*pz/(py+pz+d) in force units,
+// d=hypot(py-pz,2*sqrt(1-h)*sqrt(py)*sqrt(pz)); h is dimensionless.
+// InvalidInputError names nonfinite or nonpositive inputs, or h>1;
+// NotFiniteError reports overflow.
 func FlexuralTorsionalSymmetric[T Float](py, pz, h T) (T, error) {
 	if err := positives([]string{"py", "pz", "h"}, py, pz, h); err != nil {
 		return 0, err
@@ -36,12 +36,11 @@ func FlexuralTorsionalSymmetric[T Float](py, pz, h T) (T, error) {
 	return finite(2 * (py / w) * pz)
 }
 
-// FlexuralTorsionalLoad returns the lowest root of
+// FlexuralTorsionalLoad returns the lowest root, in force units, of
 // (p-px)*(p-py)*(p-pz)-p^2*((x0/r0)^2*(p-py)+(y0/r0)^2*(p-px))=0.
-// Loads and result use force units; offsets x0, y0 and radius r0 use length.
-// InvalidInputError names the first invalid input: loads and r0 must be finite
-// and positive, offsets finite, and r0^2>x0^2+y0^2. NotConvergedError reports
-// root failure; NotFiniteError reports a nonfinite result.
+// Offsets and r0 use length units. InvalidInputError names nonfinite inputs,
+// nonpositive loads/r0, or r0^2<=x0^2+y0^2. NotConvergedError reports root
+// failure; NotFiniteError reports overflow.
 func FlexuralTorsionalLoad[T Float](px, py, pz, x0, y0, r0 T) (T, error) {
 	if err := positives([]string{"px", "py", "pz"}, px, py, pz); err != nil {
 		return 0, err

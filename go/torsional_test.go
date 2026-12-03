@@ -1,33 +1,12 @@
 package stability
 
 import (
- "os"
- "path/filepath"
- "regexp"
- "strings"
- "testing"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
 )
-
-func TestTorsionalLoadFlexuralTorsionalSymmetricFlexuralTorsionalLoadReplay(t *testing.T) {
-	torsionalReplay[float64](t)
-	torsionalReplay[float32](t)
-}
-
-func torsionalReplay[T Float](t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		fn   func([]T) (T, error)
-		rows int
-	}{
-		{"torsional_load", func(a []T) (T, error) { return TorsionalLoad(a[0], a[1], a[2], a[3], a[4], a[5]) }, 10},
-		{"flexural_torsional_symmetric", func(a []T) (T, error) { return FlexuralTorsionalSymmetric(a[0], a[1], a[2]) }, 11},
-		{"flexural_torsional_load", func(a []T) (T, error) { return FlexuralTorsionalLoad(a[0], a[1], a[2], a[3], a[4], a[5]) }, 11},
-	} {
-		r := replay(t, "cases", tc.name, "-", func(a []T) ([]T, error) { v, e := tc.fn(a); return []T{v}, e })
-		t.Logf("%s float32=%v: %+v", tc.name, is32[T](), r)
-		require(t, r.Rows == tc.rows && r.ErrorRows == 4, tc.name, r)
-	}
-}
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{

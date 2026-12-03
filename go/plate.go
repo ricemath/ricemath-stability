@@ -67,17 +67,13 @@ func biaxialK[T Float](m, alpha, phi T) T {
 }
 
 func plateSmaller[T Float](k0, m0, k1, m1 T) ([2]T, error) {
-	k, m := k0, m0
-	if k1 < k0 {
-		k, m = k1, m1
+	best := choose(k1 < k0, [2]T{k1, m1}, [2]T{k0, m0})
+	for _, v := range best {
+		if _, err := finite(v); err != nil {
+			return [2]T{}, err
+		}
 	}
-	if _, err := finite(k); err != nil {
-		return [2]T{}, err
-	}
-	if _, err := finite(m); err != nil {
-		return [2]T{}, err
-	}
-	return [2]T{k, m}, nil
+	return best, nil
 }
 
 // PlateKCompressionClamped returns dimensionless [k,m] for alpha=a/b, solving
@@ -122,10 +118,7 @@ func PlateKCompressionClamped[T Float](alpha T) ([2]T, error) {
 		if e != nil {
 			return [2]T{}, e
 		}
-		best, err = plateSmaller(best[0], best[1], next, m)
-		if err != nil {
-			return [2]T{}, err
-		}
+		best = choose(next < best[0], [2]T{next, m}, best)
 	}
 	return best, nil
 }
@@ -195,10 +188,7 @@ func PlateKCompressionFreeEdge[T Float](alpha, nu T) (T, error) {
 			return kp, nil
 		}
 		if (fp < 0 && f > 0) || (fp > 0 && f < 0) {
-			sign := T(1)
-			if fp > 0 {
-				sign = -1
-			}
+			sign := choose(fp > 0, T(-1), T(1))
 			return bisect(func(x T) T {
 				v, e := freeEdgeF(alpha, nu, x)
 				if e != nil {
