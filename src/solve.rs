@@ -80,6 +80,37 @@ mod tests {
     use crate::float::Float;
 
     #[test]
+    fn exact_root_at_midpoint_stops_after_three_evaluations() {
+        // f(lo), f(hi) and f(mid): a zero at the midpoint ends the search at once.
+        let mut calls = 0_u32;
+        let r = bisect(
+            |x: f64| {
+                calls += 1;
+                x - 2.0
+            },
+            1.0,
+            3.0,
+        );
+        assert_eq!(r.unwrap().to_bits(), 2.0_f64.to_bits());
+        assert_eq!(calls, 3);
+    }
+
+    #[test]
+    fn root_at_the_end_needs_two_evaluations() {
+        let mut calls = 0_u32;
+        let r = bisect(
+            |x: f64| {
+                calls += 1;
+                x - 1.0
+            },
+            1.0,
+            3.0,
+        );
+        assert_eq!(r.unwrap().to_bits(), 1.0_f64.to_bits());
+        assert_eq!(calls, 2);
+    }
+
+    #[test]
     fn finds_the_last_bit() {
         let r = bisect(|x: f64| x * x - 2.0, 1.0, 2.0).unwrap();
         assert!((r - core::f64::consts::SQRT_2).abs() <= f64::EPSILON);
