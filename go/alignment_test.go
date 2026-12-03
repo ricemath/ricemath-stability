@@ -118,9 +118,10 @@ func alignmentInputs[T Float](t *testing.T) {
 			}
 		}
 		alignmentInputError(t, errorOf(fn(T(0), T(0))), "ga", "must be finite and greater than 0")
-		_, err := fn(fromF64[T](math.MaxFloat64), fromF64[T](math.MaxFloat64))
+		huge := fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
+		_, err := fn(huge, huge)
 		var convergence *NotConvergedError
-		require(t, errors.As(err, &convergence) || is32[T](), err)
+		require(t, errors.As(err, &convergence) && convergence.Steps == 0, err)
 	}
 }
 

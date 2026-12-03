@@ -58,7 +58,7 @@ func GForKBraced[T Float](k, gb T) (T, error) {
 	if err := checkPositive("gb", gb); err != nil {
 		return 0, err
 	}
-	if !(isFinite(k) && k > 0.5 && k < 1) {
+	if !isFinite(k) || k <= 0.5 || k >= 1 {
 		return 0, &InvalidInputError{Name: "k", Reason: "must be finite and in (1/2, 1)"}
 	}
 	x := T(math.Pi) / k
@@ -77,7 +77,7 @@ func GForKSway[T Float](k, gb T) (T, error) {
 	if err := checkPositive("gb", gb); err != nil {
 		return 0, err
 	}
-	if !(isFinite(k) && k > 1) {
+	if !isFinite(k) || k <= 1 {
 		return 0, &InvalidInputError{Name: "k", Reason: "must be finite and greater than 1"}
 	}
 	x := T(math.Pi) / k
@@ -132,7 +132,7 @@ func alignmentG[T Float](v T) T {
 // for arguments of magnitude <= 1. InvalidInputError names p unless finite
 // and in [0, 4); a nonfinite component returns NotFiniteError.
 func Functions[T Float](p T) ([2]T, error) {
-	if !(isFinite(p) && p >= 0 && p < 4) {
+	if !isFinite(p) || p < 0 || p >= 4 {
 		return [2]T{}, &InvalidInputError{Name: "p", Reason: "must be finite and in [0, 4)"}
 	}
 	if p == 0 {
