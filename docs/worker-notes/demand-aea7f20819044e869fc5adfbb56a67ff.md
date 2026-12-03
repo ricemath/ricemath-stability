@@ -1,0 +1,3 @@
+# Worker notes: demand-aea7f20819044e869fc5adfbb56a67ff
+
+- 2026-12-03T06:51:18Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: tools/gate.sh, tools/lint/check_lints.py.
