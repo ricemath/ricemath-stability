@@ -15,7 +15,7 @@ only the Go standard library and does not call Rust or C.
 | 6 | Lateral-torsional buckling and beam-column amplification | Done |
 | 7 | Plate and torsional buckling; complete API coverage | Done |
 | 8 | This document, checked examples and README link | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -30,6 +30,40 @@ replace github.com/ricemath/ricemath-stability-rust/go => /path/to/clone/go
 ```
 
 Import `stability "github.com/ricemath/ricemath-stability-rust/go"` in your program.
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-stability-rust/go/cgo` (package name `stabilitycgo`) gives the Rust results through
+the C library. It wraps all 21 calculation functions currently declared in the C header, with `float64` signatures and `F32` variants
+for `float32`. Functions without a C entry point remain available in the pure Go package; the cgo package comment lists them.
+Errors use the types of package `stability`, and each call owns its error detail record, including concurrent calls.
+
+Build the static library from the repository root before building or testing the cgo package:
+
+```sh
+cargo build --release -p ricemath-stability-capi
+```
+
+Then import `stabilitycgo "github.com/ricemath/ricemath-stability-rust/go/cgo"` and call, for example,
+`stabilitycgo.EulerLoad(200e9, 8e-6, 4.0)`. This requires cgo and a C compiler. With `CGO_ENABLED=0`, only the package documentation is
+built; calculation functions are unavailable. The configured link flags target the repository's static archive and Linux system libraries.
+
+One benchmark run on an 11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz, using the first good fixture row for each function:
+
+```sh
+cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkEulerLoadGo` | 840.0 |
+| `BenchmarkEulerLoadCgo` | 9119 |
+| `BenchmarkPlateKCompressionGo` | 530.0 |
+| `BenchmarkPlateKCompressionCgo` | 5694 |
+
+These single-iteration measurements include startup effects and are not steady-state performance estimates. Choose pure Go by default
+for portability, cross compilation and avoiding C call overhead. Choose cgo when the exact Rust results are needed. Fixture agreement
+tests check both precisions against the oracle bounds; equal bits are reported separately because pure Go math can round differently.
 
 ## API
 
