@@ -157,6 +157,7 @@ fn address<P>(p: *const P) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
 
+#[rustfmt::skip]
 fn run(function: u32, narrow: bool) -> i32 {
     STATE.with(|cell| {
         let mut guard = cell.borrow_mut();
@@ -166,11 +167,12 @@ fn run(function: u32, narrow: bool) -> i32 {
         s.detail.code
     })
 }
-
 /// Size the argument list to `count` values (zero filled); its address, 0 above 16777216.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
-    let Some(n) = usize::try_from(count).ok().filter(|&n| n <= MAX_VALUES) else { return 0 };
+    let Some(n) = usize::try_from(count).ok().filter(|&n| n <= MAX_VALUES) else {
+        return 0;
+    };
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
         s.args.clear();
@@ -178,12 +180,10 @@ pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
         address(s.args.as_ptr())
     })
 }
-
 #[rustfmt::skip]
 mod exports {
     use super::{FUNCTION_NAMES, RM_STABILITY_WASM_BAD_CALL, STATE, TABLE, address, run};
     use ricemath_stability_capi::rm_stability_error_kind_name;
-
     /// Run function `function` in f64; the status.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_call(function: u32) -> i32 { run(function, false) }
