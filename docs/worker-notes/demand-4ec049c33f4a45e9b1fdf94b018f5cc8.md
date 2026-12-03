@@ -3,3 +3,4 @@ Read the project plan, source formulas, fixture contracts and existing Go helper
 Write failing tests before implementation, then preserve Rust checks and arithmetic order.
 Validate the focused Go tests and project gate; keep changes to the four task files plus this required record.
 - 2026-12-03T04:21:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4ec049c33f4a45e9b1fdf94b018f5cc8.md.
+Read Rust formulas and tests and existing Go helpers; wrote both replay/property test files first and started the expected missing-function check. Fixture totals are 136 base, 279 tangent and 141 monosymmetric rows per precision.
