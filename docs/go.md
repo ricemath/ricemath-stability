@@ -36,7 +36,7 @@ replace github.com/ricemath/ricemath-stability-rust/go => /path/to/clone/go
 Import the package in your program:
 
 ```go
-import "github.com/ricemath/ricemath-stability-rust/go"
+import stability "github.com/ricemath/ricemath-stability-rust/go"
 ```
 
 ## API
