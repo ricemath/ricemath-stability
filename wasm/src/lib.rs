@@ -1,9 +1,8 @@
 //! WebAssembly module over `ricemath-stability`: a plain C ABI, no import, no wasm-bindgen.
 //!
-//! The host writes the argument list (f64 values) into the module memory, calls a numbered
-//! function and reads the result list (f64 values) back. The f32 call rounds each argument to f32
-//! and widens each result to f64. Status 0 is success, else the C code of a core error
-//! (`ricemath-stability-capi`) or [`RM_STABILITY_WASM_BAD_CALL`].
+//! The host writes f64 arguments into the module memory, calls a numbered function and reads the
+//! f64 results back; the f32 call rounds arguments to f32. Status 0 is success, else a C code of
+//! `ricemath-stability-capi` or [`RM_STABILITY_WASM_BAD_CALL`].
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_stability::{
@@ -50,13 +49,7 @@ const fn empty_detail() -> RmStabilityErrorDetail {
 }
 
 type Run = fn(&[f64], &mut Vec<f64>) -> Result<(), Fault>;
-
-struct Entry {
-    name: &'static CStr,
-    run64: Run,
-    run32: Run,
-}
-
+struct Entry { name: &'static CStr, run64: Run, run32: Run }
 macro_rules! emit {
     (v, $r:expr, $o:expr) => {
         $o.push($r.to_f64())
@@ -138,17 +131,13 @@ table! {
 /// (`out` is empty); [`Fault::Core`] for an error of the core function.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    let entry = usize::try_from(function).ok().and_then(|i| TABLE.get(i));
-    let outcome = match entry {
+    let outcome = match usize::try_from(function).ok().and_then(|i| TABLE.get(i)) {
         _ if args.len() > MAX_VALUES => Err(Fault::BadCall("too many values")),
         None => Err(Fault::BadCall("unknown function")),
         Some(e) if T::MANTISSA_DIGITS == f32::MANTISSA_DIGITS => (e.run32)(args, out),
         Some(e) => (e.run64)(args, out),
     };
-    if outcome.is_err() {
-        out.clear();
-    }
-    outcome
+    outcome.inspect_err(|_| out.clear())
 }
 
 struct State {
@@ -171,11 +160,7 @@ fn run(function: u32, narrow: bool) -> i32 {
     STATE.with(|cell| {
         let mut guard = cell.borrow_mut();
         let s = &mut *guard;
-        let outcome = if narrow {
-            call::<f32>(function, &s.args, &mut s.result)
-        } else {
-            call::<f64>(function, &s.args, &mut s.result)
-        };
+        let outcome = if narrow { call::<f32>(function, &s.args, &mut s.result) } else { call::<f64>(function, &s.args, &mut s.result) };
         s.detail = outcome.err().map_or_else(empty_detail, |f| f.detail());
         s.detail.code
     })
@@ -185,9 +170,7 @@ fn run(function: u32, narrow: bool) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
     let n = usize::try_from(count).unwrap_or(usize::MAX);
-    if n > MAX_VALUES {
-        return 0;
-    }
+    if n > MAX_VALUES { return 0; }
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
         s.args.clear();
@@ -196,7 +179,6 @@ pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
     })
 }
 
-// One-line exports; each is a thin read of the state or the tables.
 #[rustfmt::skip]
 mod exports {
     use super::{FUNCTION_NAMES, RM_STABILITY_WASM_BAD_CALL, STATE, TABLE, address, run};
@@ -325,7 +307,6 @@ mod tests {
         assert_eq!(out, Vec::<f64>::new());
     }
     #[test]
-    #[rustfmt::skip]
     fn names_and_counts() {
         assert_eq!((FUNCTION_NAMES.len(), rm_stability_wasm_function_count()), (40, 40));
         assert_eq!(rm_stability_wasm_function_name(40), 0);
