@@ -14,3 +14,4 @@ Full gate passed no_std host tests, microcontroller builds, C smoke checks, and 
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with writable temporary cache locations.
 No property tests were omitted. The implementation and tests total 596 Go lines, with the required worker notes as the only additional file.
 The rerun passes all Go race tests, formatting, staticcheck, golangci-lint, and benchmarks. Waiting for the final cross-platform builds.
+Completed: tools/gate.sh exited zero with GATE GREEN using temporary writable caches; 431 replay rows, all property ports, and 40-function API parity pass. No requested work remains.
