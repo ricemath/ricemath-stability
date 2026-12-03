@@ -58,7 +58,7 @@ pub(crate) fn bisect<T: Float, F: FnMut(T) -> T>(mut f: F, lo: T, hi: T) -> Resu
             return Ok(if fa.abs() <= fb.abs() { a } else { b });
         }
         let fm = f(m);
-        if fm < T::ZERO {
+        if fm <= T::ZERO {
             a = m;
             fa = fm;
         } else if fm > T::ZERO {
