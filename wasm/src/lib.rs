@@ -49,6 +49,7 @@ const fn empty_detail() -> RmStabilityErrorDetail {
 }
 
 type Run = fn(&[f64], &mut Vec<f64>) -> Result<(), Fault>;
+#[rustfmt::skip]
 struct Entry { name: &'static CStr, run64: Run, run32: Run }
 macro_rules! emit {
     (v, $r:expr, $o:expr) => {
@@ -169,8 +170,7 @@ fn run(function: u32, narrow: bool) -> i32 {
 /// Size the argument list to `count` values (zero filled); its address, 0 above 16777216.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
-    let n = usize::try_from(count).unwrap_or(usize::MAX);
-    if n > MAX_VALUES { return 0; }
+    let Some(n) = usize::try_from(count).ok().filter(|&n| n <= MAX_VALUES) else { return 0 };
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
         s.args.clear();
@@ -307,6 +307,7 @@ mod tests {
         assert_eq!(out, Vec::<f64>::new());
     }
     #[test]
+    #[rustfmt::skip]
     fn names_and_counts() {
         assert_eq!((FUNCTION_NAMES.len(), rm_stability_wasm_function_count()), (40, 40));
         assert_eq!(rm_stability_wasm_function_name(40), 0);
