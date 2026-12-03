@@ -25,11 +25,6 @@ pub enum Fault {
 
 impl Fault {
     #[must_use]
-    pub fn code(&self) -> i32 {
-        self.detail().code
-    }
-
-    #[must_use]
     pub fn detail(&self) -> RmStabilityErrorDetail {
         match self {
             Self::Core(fault) => fault.detail(),
@@ -45,18 +40,10 @@ impl Fault {
     }
 }
 
+#[rustfmt::skip]
 const fn empty_detail() -> RmStabilityErrorDetail {
-    RmStabilityErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    RmStabilityErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+        found_value: 0.0, field: [0; 32], reason: [0; 128] }
 }
 
 type Run = fn(&[f64], &mut Vec<f64>) -> Result<(), Fault>;
@@ -303,27 +290,48 @@ mod tests {
             assert_ne!(status >> 8, 0, "function {function}");
             assert_eq!((len, detail.code), (0, status));
             let got = detail.field.iter().map(|c| c.to_ne_bytes()[0]);
-            assert_eq!(got.take_while(|b| *b != 0).collect::<Vec<u8>>(), name.as_bytes());
+            assert_eq!(
+                got.take_while(|b| *b != 0).collect::<Vec<u8>>(),
+                name.as_bytes()
+            );
         }
     }
 
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
-        for (function, args) in [(0_u32, &[1.0, 2.0][..]), (0, &[1.0; 4]), (40, &[1.0]), (u32::MAX, &[])] {
+        for (function, args) in [
+            (0_u32, &[1.0, 2.0][..]),
+            (0, &[1.0; 4]),
+            (40, &[1.0]),
+            (u32::MAX, &[]),
+        ] {
             let (status, len, detail) = status_of(function, args);
-            assert_eq!((status, len, detail.code), (RM_STABILITY_WASM_BAD_CALL, 0, 100));
+            assert_eq!(
+                (status, len, detail.code),
+                (RM_STABILITY_WASM_BAD_CALL, 0, 100)
+            );
         }
         let mut out = vec![1.0];
         let big = vec![0.0; MAX_VALUES + 1];
-        assert!(matches!(call::<f64>(0, &big, &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            call::<f64>(0, &big, &mut out),
+            Err(Fault::BadCall(_))
+        ));
         assert!(out.is_empty());
     }
 
     #[test]
     fn names_and_counts() {
-        assert_eq!((FUNCTION_NAMES.len(), rm_stability_wasm_function_count()), (40, 40));
+        assert_eq!(
+            (FUNCTION_NAMES.len(), rm_stability_wasm_function_count()),
+            (40, 40)
+        );
         assert_eq!(rm_stability_wasm_function_name(40), 0);
-        assert!(FUNCTION_NAMES.iter().zip(TABLE.iter()).all(|(n, e)| *n == e.name));
+        assert!(
+            FUNCTION_NAMES
+                .iter()
+                .zip(TABLE.iter())
+                .all(|(n, e)| *n == e.name)
+        );
     }
 }
-
