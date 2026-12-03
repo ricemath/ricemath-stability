@@ -3,6 +3,8 @@ package stability_test
 import (
 	"errors"
 	"fmt"
+
+	stability "github.com/ricemath/ricemath-stability-rust/go"
 )
 
 func ExampleEulerLoad() {
