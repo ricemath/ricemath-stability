@@ -9,3 +9,5 @@ Formatting tools report no changes. The focused race build is still compiling; t
 Focused race tests passed: all 1112 selected fixture rows across both precisions, including named input errors and O/X checks. Every requested Rust property test is ported; waiting for full gate validation.
 The first gate passed Rust, C and Node checks but stopped at staticcheck's read-only cache. Golangci-lint found zero issues. Rerunning unchanged gate with XDG and golangci caches under /tmp.
 With writable caches, the gate passed all formatting and lint checks (zero issues) and the complete Go race suite. Only the configured cross builds remain.
+Cross-platform builds are still running; the final diff is limited to four Go files and this mandated note. All focused and full Go runtime tests and lint checks have passed.
+Complete: tools/gate.sh exited 0 and ended GATE GREEN with writable temporary lint caches. All eight APIs, 1112 fixture replays and every requested Rust property port are delivered; no omissions.
