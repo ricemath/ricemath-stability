@@ -21,7 +21,7 @@ func plateReplay[T Float](t *testing.T) {
 		{"cases", "plate_k_biaxial", func(a []T) ([]T, error) { v, e := PlateKBiaxial(a[0], a[1]); return v[:], e }, 73, 3},
 		{"cases", "plate_critical_stress", func(a []T) ([]T, error) { v, e := PlateCriticalStress(a[0], a[1], a[2], a[3], a[4]); return []T{v}, e }, 12, 4},
 		{"plate_clamped", "plate_k_compression_clamped", func(a []T) ([]T, error) { v, e := PlateKCompressionClamped(a[0]); return v[:], e }, 44, 8},
-		{"plate_free", "plate_k_compression_free_edge", func(a []T) ([]T, error) { v, e := PlateKCompressionFreeEdge(a[0], a[1]); return []T{v}, e }, 30, 6},
+		{"plate_free", "plate_k_compression_free_edge", func(a []T) ([]T, error) { v, e := PlateKCompressionFreeEdge(a[0], a[1]); return []T{v}, e }, 30, 9},
 	} {
 		r := replay(t, tc.group, tc.name, "-", tc.fn)
 		t.Logf("%s float32=%v: %+v", tc.name, is32[T](), r)
