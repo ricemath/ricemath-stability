@@ -10,3 +10,5 @@ Focused race tests are running; all requested property ports and the 40-function
 Focused tests passed mechanics and API parity; corrected the free-edge replay error-count assertion from six to the nine existing error rows.
 Both precision replays and all properties pass. Lint flagged the API parity source path; cleaned the path with filepath.Clean without an exception.
 Focused race tests pass all 431 replay rows; golangci-lint now reports zero issues. Full gate has passed Rust/C workspace tests and is checking no_std.
+Full gate passed no_std host tests, microcontroller builds, C smoke checks, and generated documentation checks; Go validation is in progress.
+Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with writable temporary cache locations.
