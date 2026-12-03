@@ -56,47 +56,17 @@ a list above 16777216 values; the result list is empty.
 
 ### Function numbers
 
-A pair result gives two values in order. The other functions give one value.
+Format: `number name(arguments)`. One result value, except `[2]` (a pair: two values, in order).
+Slice arguments are the rest of the list.
 
-| No | Function | Arguments | Result |
-| --- | --- | --- | --- |
-| 0 | `euler_load` | e, i, l_eff | 1 |
-| 1 | `stepped_column_factor` | e, i1, l1, n1, i2, l2, n2 | 1 |
-| 2 | `euler_load_foundation` | e, i, l, k_f | 2 |
-| 3 | `euler_stress` | e, slenderness | 1 |
-| 4 | `euler_slenderness` | e, stress | 1 |
-| 5 | `secant_max_stress` | sigma, e, slenderness, ecc | 1 |
-| 6 | `secant_yield_stress` | yield_stress, e, slenderness, ecc | 1 |
-| 7 | `secant_max_stress_unequal` | sigma, e, slenderness, ecc_a, ecc_b | 1 |
-| 8 | `secant_yield_stress_unequal` | yield_stress, e, slenderness, ecc_a, ecc_b | 1 |
-| 9 | `k_braced` | ga, gb | 1 |
-| 10 | `k_sway` | ga, gb | 1 |
-| 11 | `g_for_k_braced` | k, gb | 1 |
-| 12 | `g_for_k_sway` | k, gb | 1 |
-| 13 | `stability_functions` | p | 2 |
-| 14 | `amplification_uniform_load` | p | 1 |
-| 15 | `amplification_point_load` | p | 1 |
-| 16 | `amplification_end_moments` | p, beta | 1 |
-| 17 | `amplification_fixed_uniform_end` | p | 1 |
-| 18 | `amplification_fixed_uniform_mid` | p | 1 |
-| 19 | `amplification_fixed_point_load` | p | 1 |
-| 20 | `deflection_amplification_uniform_load` | p | 1 |
-| 21 | `deflection_amplification_point_load` | p | 1 |
-| 22 | `deflection_amplification_fixed_uniform_load` | p | 1 |
-| 23 | `deflection_amplification_fixed_point_load` | p | 1 |
-| 24 | `johnson_transition` | yield_stress, e | 1 |
-| 25 | `johnson_stress` | yield_stress, e, slenderness | 1 |
-| 26 | `rankine_stress` | yield_stress, e, slenderness | 1 |
-| 27 | `tangent_modulus` | e, sigma_02, n, sigma | 1 |
-| 28 | `tangent_modulus_stress` | e, sigma_02, n, slenderness | 1 |
-| 29 | `ltb_moment` | e, g, iy, j, cw, l, k, kw | 1 |
-| 30 | `ltb_length` | e, g, iy, j, cw, m | 1 |
-| 31 | `ltb_moment_monosymmetric` | e, g, iy, j, cw, beta_x, l | 1 |
-| 32 | `plate_k_compression` | alpha | 2 |
-| 33 | `plate_k_biaxial` | alpha, phi | 2 |
-| 34 | `plate_critical_stress` | k, e, nu, t, b | 1 |
-| 35 | `plate_k_compression_clamped` | alpha | 2 |
-| 36 | `plate_k_compression_free_edge` | alpha, nu | 1 |
-| 37 | `torsional_load` | e, g, j, cw, l_z, r0 | 1 |
-| 38 | `flexural_torsional_symmetric` | py, pz, h | 1 |
-| 39 | `flexural_torsional_load` | px, py, pz, x0, y0, r0 | 1 |
+| Module | Functions |
+| --- | --- |
+| euler | 0 `euler_load(e, i, l_eff)`; 1 `stepped_column_factor(e, i1, l1, n1, i2, l2, n2)`; 2 `euler_load_foundation(e, i, l, k_f)` [2]; 3 `euler_stress(e, slenderness)`; 4 `euler_slenderness(e, stress)` |
+| secant | 5 `secant_max_stress(sigma, e, slenderness, ecc)`; 6 `secant_yield_stress(yield_stress, e, slenderness, ecc)`; 7 `secant_max_stress_unequal(sigma, e, slenderness, ecc_a, ecc_b)`; 8 `secant_yield_stress_unequal(yield_stress, e, slenderness, ecc_a, ecc_b)` |
+| alignment | 9 `k_braced(ga, gb)`; 10 `k_sway(ga, gb)`; 11 `g_for_k_braced(k, gb)`; 12 `g_for_k_sway(k, gb)`; 13 `stability_functions(p)` [2] |
+| beamcolumn | 14 `amplification_uniform_load(p)`; 15 `amplification_point_load(p)`; 16 `amplification_end_moments(p, beta)`; 17 `amplification_fixed_uniform_end(p)`; 18 `amplification_fixed_uniform_mid(p)`; 19 `amplification_fixed_point_load(p)`; 20 `deflection_amplification_uniform_load(p)`; 21 `deflection_amplification_point_load(p)`; 22 `deflection_amplification_fixed_uniform_load(p)`; 23 `deflection_amplification_fixed_point_load(p)` |
+| johnson | 24 `johnson_transition(yield_stress, e)`; 25 `johnson_stress(yield_stress, e, slenderness)`; 26 `rankine_stress(yield_stress, e, slenderness)`; 27 `tangent_modulus(e, sigma_02, n, sigma)`; 28 `tangent_modulus_stress(e, sigma_02, n, slenderness)` |
+| ltb | 29 `ltb_moment(e, g, iy, j, cw, l, k, kw)`; 30 `ltb_length(e, g, iy, j, cw, m)`; 31 `ltb_moment_monosymmetric(e, g, iy, j, cw, beta_x, l)` |
+| plate | 32 `plate_k_compression(alpha)` [2]; 33 `plate_k_biaxial(alpha, phi)` [2]; 34 `plate_critical_stress(k, e, nu, t, b)`; 35 `plate_k_compression_clamped(alpha)` [2]; 36 `plate_k_compression_free_edge(alpha, nu)` |
+| torsional | 37 `torsional_load(e, g, j, cw, l_z, r0)`; 38 `flexural_torsional_symmetric(py, pz, h)`; 39 `flexural_torsional_load(px, py, pz, x0, y0, r0)` |
+
