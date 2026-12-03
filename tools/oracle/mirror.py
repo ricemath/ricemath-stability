@@ -159,11 +159,10 @@ class Mirror:
 
     # ---- torsional and flexural-torsional --------------------------------------------------
 
-    def torsional(self, e: float, g: float, j: float, cw: float, lz: float,
-                  r0: float) -> np.floating | None:
-        """Return the torsional buckling load."""
+    def torsional(self, *params: float) -> np.floating | None:
+        """Return the torsional buckling load; params = (E, G, J, Cw, lz, r0)."""
         f = self.f
-        e, g, j, cw, lz, r0 = (f(v) for v in (e, g, j, cw, lz, r0))
+        e, g, j, cw, lz, r0 = (f(v) for v in params)
         q = self.pi / lz
         return self.fin((g * j + q * q * e * cw) / r0 / r0)
 
@@ -175,11 +174,13 @@ class Mirror:
         w = (py + pz) + d
         return self.fin(f(2) * (py / w) * pz)
 
-    def ft_general(self, px: float, py: float, pz: float, x0: float, y0: float,
-                   r0: float) -> np.floating | None:
-        """Return the smallest root of the cubic by the method of src/torsional.rs."""
+    def ft_general(self, *params: float) -> np.floating | None:
+        """Return the smallest root of the cubic by the method of src/torsional.rs.
+
+        params = (Px, Py, Pz, x0, y0, r0).
+        """
         f = self.f
-        px, py, pz, x0, y0, r0 = (f(v) for v in (px, py, pz, x0, y0, r0))
+        px, py, pz, x0, y0, r0 = (f(v) for v in params)
         m = min(px, py, pz)
         xr, yr, zr = px / m, py / m, pz / m
         a = (x0 / r0) * (x0 / r0)
@@ -193,20 +194,18 @@ class Mirror:
 
     # ---- lateral-torsional buckling --------------------------------------------------------
 
-    def ltb(self, e: float, g: float, iy: float, j: float, cw: float, span: float, k: float,
-            kw: float) -> np.floating | None:
-        """Return M_cr by the method of src/ltb.rs."""
+    def ltb(self, *params: float) -> np.floating | None:
+        """Return M_cr by the method of src/ltb.rs; params = (E, G, Iy, J, Cw, span, k, kw)."""
         f = self.f
-        e, g, iy, j, cw, span, k, kw = (f(v) for v in (e, g, iy, j, cw, span, k, kw))
+        e, g, iy, j, cw, span, k, kw = (f(v) for v in params)
         q = self.pi / (k * span)
         qw = self.pi / (kw * span)
         return self.fin(q * np.sqrt(e * iy) * np.sqrt(g * j + qw * qw * e * cw))
 
-    def ltb_length(self, e: float, g: float, iy: float, j: float, cw: float,
-                   m: float) -> np.floating | None:
-        """Return the span with M_cr = m by the method of src/ltb.rs."""
+    def ltb_length(self, *params: float) -> np.floating | None:
+        """Return the span with M_cr = m by the method of src/ltb.rs; params = (E, G, Iy, J, Cw, m)."""
         f = self.f
-        e, g, iy, j, cw, m = (f(v) for v in (e, g, iy, j, cw, m))
+        e, g, iy, j, cw, m = (f(v) for v in params)
         gj = g * j
         d = np.hypot(gj, f(2) * m * np.sqrt(cw / iy))
         return self.fin(self.pi / m * np.sqrt(e * iy) * np.sqrt((gj + d) * f(0.5)))
