@@ -83,12 +83,13 @@ class Writer:
             raise ValueError(msg)
 
     def value(self, key: tuple, args: list[float], o: mp.mpf, mirror: object,
-              x: float | None = None, s: mp.mpf | None = None) -> None:
+              *routes: float | mp.mpf | None) -> None:
         """Add one value row (or a NotFinite row when o overflows the type).
 
         key = (function, method, case, index). The scale is |o| (1 for o = 0). Route X is kept
-        when |x - o| <= 1e-6 (scale + |o|).
+        when |x - o| <= 1e-6 (scale + |o|). routes = (x, s): the optional routes X and S.
         """
+        x, s = (*routes, None, None)[:2]
         function, method, case, index = key
         of = float(o) if abs(o) < mp.mpf(10) ** 300 else math.inf
         if not abs(of) <= self.big:
