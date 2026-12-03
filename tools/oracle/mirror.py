@@ -203,7 +203,10 @@ class Mirror:
         return self.fin(q * np.sqrt(e * iy) * np.sqrt(g * j + qw * qw * e * cw))
 
     def ltb_length(self, *params: float) -> np.floating | None:
-        """Return the span with M_cr = m by the method of src/ltb.rs; params = (E, G, Iy, J, Cw, m)."""
+        """Return the span with M_cr = m by the method of src/ltb.rs.
+
+        params = (E, G, Iy, J, Cw, m).
+        """
         f = self.f
         e, g, iy, j, cw, m = (f(v) for v in params)
         gj = g * j

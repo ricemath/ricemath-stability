@@ -234,8 +234,8 @@ def check_r5(root: pathlib.Path) -> list[str]:
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
         return []
-    run = subprocess.run([ruff,  # noqa: S603 -- argv list, no shell; ruff path from shutil.which "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                          "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
+    run = subprocess.run(["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format",
+                          "json", "--exit-zero", "."], cwd=root, capture_output=True, text=True,
                          check=False)
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
