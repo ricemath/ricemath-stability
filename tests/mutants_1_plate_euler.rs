@@ -28,7 +28,10 @@ fn foundation_picks_each_neighbour_and_keeps_the_lower_on_a_tie() {
     assert!(close(p, 8.0, 1e-12) && (m - 2.0).abs() < 0.5, "{p} {m}");
     // k_f = 70.7281: m0 = 2 gives 21.68, m1 = 3 gives 16.86, so the upper index wins.
     let [p, m] = euler_load_foundation(1.0_f64, 1.0, PI, 70.7281).unwrap();
-    assert!(close(p, 9.0 + 70.7281 / 9.0, 1e-12) && (m - 3.0).abs() < 0.5, "{p} {m}");
+    assert!(
+        close(p, 9.0 + 70.7281 / 9.0, 1e-12) && (m - 3.0).abs() < 0.5,
+        "{p} {m}"
+    );
     // k_f = 4: m = 1 and m = 2 both give exactly 5 in floats; the tie keeps m = 1.
     let [p, m] = euler_load_foundation(1.0_f64, 1.0, PI, 4.0).unwrap();
     assert_eq!(p.to_bits(), 5.0_f64.to_bits());
@@ -56,7 +59,10 @@ fn clamped_plate_long_limit_and_half_wave_number() {
 fn clamped_plate_overflow_boundary_of_the_leading_term() {
     // For alpha near 9e-155 the coefficient (about 1.2e308) is finite but q is above 1e154.
     let [k, m] = plate_k_compression_clamped(9.2e-155_f64).unwrap();
-    assert!(k.is_finite() && k > 1.0e308 && (m - 1.0).abs() < 0.5, "{k} {m}");
+    assert!(
+        k.is_finite() && k > 1.0e308 && (m - 1.0).abs() < 0.5,
+        "{k} {m}"
+    );
 }
 
 #[test]
