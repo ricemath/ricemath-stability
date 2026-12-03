@@ -184,7 +184,7 @@ pub fn ltb_moment_monosymmetric<T: Float>(
     let a = beta_x * T::HALF;
     let c = cw / iy + g * j / py;
     let root = (a * a + c).sqrt();
-    let factor = if a < T::ZERO {
+    let factor = if a >= T::ZERO {
         a + root
     } else {
         c / (root - a)
