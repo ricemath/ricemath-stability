@@ -218,8 +218,9 @@ def k_sway_s(ga: mp.mpf, gb: mp.mpf) -> mp.mpf:
 # ---- torsional and flexural-torsional ------------------------------------------------------
 
 
-def torsional(e: mp.mpf, g: mp.mpf, j: mp.mpf, cw: mp.mpf, lz: mp.mpf, r0: mp.mpf) -> mp.mpf:
-    """Route O: (G J + pi^2 E Cw / lz^2) / r0^2."""
+def torsional(*params: mp.mpf) -> mp.mpf:
+    """Route O: (G J + pi^2 E Cw / lz^2) / r0^2; params = (E, G, J, Cw, lz, r0)."""
+    e, g, j, cw, lz, r0 = params
     return (g * j + mp.pi**2 * e * cw / lz**2) / r0**2
 
 
