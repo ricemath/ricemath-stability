@@ -224,8 +224,12 @@ def torsional(*params: mp.mpf) -> mp.mpf:
     return (g * j + mp.pi**2 * e * cw / lz**2) / r0**2
 
 
-def torsional_s(e: mp.mpf, g: mp.mpf, j: mp.mpf, cw: mp.mpf, lz: mp.mpf, r0: mp.mpf) -> mp.mpf:
-    """Route S: P with sin(k lz) = 0, k^2 = (P r0^2 - G J) / (E Cw), by findroot in P."""
+def torsional_s(*params: mp.mpf) -> mp.mpf:
+    """Route S: P with sin(k lz) = 0, k^2 = (P r0^2 - G J) / (E Cw), by findroot in P.
+
+    params = (E, G, J, Cw, lz, r0).
+    """
+    e, g, j, cw, lz, r0 = params
     if cw == 0:
         return g * j / r0**2
 
@@ -254,19 +258,25 @@ def ft_cubic(p: mp.mpf, args: tuple) -> mp.mpf:
             - p**2 * y0**2 * (p - px))
 
 
-def ft_general(px: mp.mpf, py: mp.mpf, pz: mp.mpf, x0: mp.mpf, y0: mp.mpf,
-               r0: mp.mpf) -> mp.mpf:
-    """Route O: the smallest root of the cubic in [0, min(Px, Py, Pz)] by bisection."""
-    args = (px, py, pz, x0, y0, r0)
+def ft_general(*args: mp.mpf) -> mp.mpf:
+    """Route O: the smallest root of the cubic in [0, min(Px, Py, Pz)] by bisection.
+
+    args = (Px, Py, Pz, x0, y0, r0).
+    """
+    px, py, pz, _x0, _y0, _r0 = args
     hi = min(px, py, pz)
     if ft_cubic(hi, args) == 0:
         return hi
     return bisect(lambda p: ft_cubic(p, args), mp.mpf(0), hi)
 
 
-def ft_general_s(px: mp.mpf, py: mp.mpf, pz: mp.mpf, x0: mp.mpf, y0: mp.mpf,
-                 r0: mp.mpf) -> mp.mpf:
-    """Route S: the smallest positive eigenvalue P of the 3 by 3 coupled buckling matrix."""
+def ft_general_s(*params: mp.mpf) -> mp.mpf:
+    """Route S: the smallest positive eigenvalue P of the 3 by 3 coupled buckling matrix.
+
+    params = (Px, Py, Pz, x0, y0, r0).
+    """
+    px, py, pz, x0, y0, r0 = params
+
     def det(p: mp.mpf) -> mp.mpf:
         m = mp.matrix([[p - py, 0, -p * y0], [0, p - px, p * x0],
                        [-p * y0, p * x0, r0**2 * (p - pz)]])
@@ -281,20 +291,23 @@ def ft_general_s(px: mp.mpf, py: mp.mpf, pz: mp.mpf, x0: mp.mpf, y0: mp.mpf,
 # ---- lateral-torsional buckling ------------------------------------------------------------
 
 
-def ltb(e: mp.mpf, g: mp.mpf, iy: mp.mpf, j: mp.mpf, cw: mp.mpf, span: mp.mpf, k: mp.mpf,
-        kw: mp.mpf) -> mp.mpf:
-    """Route O: (pi / (k L)) sqrt(E Iy (G J + pi^2 E Cw / (kw L)^2))."""
+def ltb(*params: mp.mpf) -> mp.mpf:
+    """Route O: (pi / (k L)) sqrt(E Iy (G J + pi^2 E Cw / (kw L)^2)).
+
+    params = (E, G, Iy, J, Cw, span, k, kw).
+    """
+    e, g, iy, j, cw, span, k, kw = params
     return mp.pi / (k * span) * mp.sqrt(e * iy * (g * j + mp.pi**2 * e * cw / (kw * span) ** 2))
 
 
-def ltb_s(e: mp.mpf, g: mp.mpf, iy: mp.mpf, j: mp.mpf, cw: mp.mpf, span: mp.mpf, k: mp.mpf,
-          kw: mp.mpf) -> mp.mpf:
-    """Route S.
+def ltb_s(*params: mp.mpf) -> mp.mpf:
+    """Route S; params = (E, G, Iy, J, Cw, span, k, kw).
 
     For k = kw: the root M of sin(beta(M) k L) = 0, beta^2 the negative root in s^2 of the
     twist equation E Cw s^4 - G J s^2 - M^2 / (E Iy) = 0. Else: sqrt(Py (G J + Pw)) with the
     lateral load Py and the warping term Pw by Rayleigh quotients.
     """
+    e, g, iy, j, cw, span, k, kw = params
     if k == kw and cw > 0:
         ll = k * span
 
@@ -308,15 +321,20 @@ def ltb_s(e: mp.mpf, g: mp.mpf, iy: mp.mpf, j: mp.mpf, cw: mp.mpf, span: mp.mpf,
     return mp.sqrt(py * (g * j + pw))
 
 
-def ltb_length(e: mp.mpf, g: mp.mpf, iy: mp.mpf, j: mp.mpf, cw: mp.mpf, m: mp.mpf) -> mp.mpf:
-    """Route O: the root u of E Iy E Cw u^2 + E Iy G J u - m^2 = 0, L = pi / sqrt(u)."""
+def ltb_length(*params: mp.mpf) -> mp.mpf:
+    """Route O: the root u of E Iy E Cw u^2 + E Iy G J u - m^2 = 0, L = pi / sqrt(u).
+
+    params = (E, G, Iy, J, Cw, m).
+    """
+    e, g, iy, j, cw, m = params
     a, b, c = e * iy * e * cw, e * iy * g * j, -(m**2)
     u = -c / b if a == 0 else (-b + mp.sqrt(b * b - 4 * a * c)) / (2 * a)
     return mp.pi / mp.sqrt(u)
 
 
-def ltb_length_s(e: mp.mpf, g: mp.mpf, iy: mp.mpf, j: mp.mpf, cw: mp.mpf, m: mp.mpf) -> mp.mpf:
-    """Route S: findroot in log L of ltb(L) - m."""
+def ltb_length_s(*params: mp.mpf) -> mp.mpf:
+    """Route S: findroot in log L of ltb(L) - m; params = (E, G, Iy, J, Cw, m)."""
+    e, g, iy, j, cw, m = params
     one = mp.mpf(1)
     guess = mp.log(ltb_length(e, g, iy, j, cw, m))
     return mp.exp(mp.findroot(lambda t: ltb(e, g, iy, j, cw, mp.exp(t), one, one) / m - 1,
