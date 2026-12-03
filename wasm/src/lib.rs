@@ -225,8 +225,6 @@ pub use exports::*;
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // One valid call per function; the core is called directly with the same values.
     macro_rules! same {
         ($idx:expr, $core:path, $kind:ident, [$($a:expr),+]) => {{
             let (mut out, mut want) = (Vec::new(), Vec::new());
@@ -239,7 +237,6 @@ mod tests {
             assert_eq!(out, want, "f32 function {}", $idx);
         }};
     }
-
     #[test]
     #[rustfmt::skip]
     fn every_function_gives_the_core_bits() {
@@ -264,15 +261,14 @@ mod tests {
         same!(36, plate::plate_k_compression_free_edge, v, [1.5, 0.3]); same!(37, torsional::torsional_load, v, [200e9, 77e9, 1e-8, 1e-9, 3.0, 0.1]);
         same!(38, torsional::flexural_torsional_symmetric, v, [1e6, 2e6, 0.8]); same!(39, torsional::flexural_torsional_load, v, [1e6, 2e6, 3e6, 0.01, 0.02, 0.1]);
     }
-
     fn status_of(function: u32, args: &[f64]) -> (i32, usize, RmStabilityErrorDetail) {
         let _ = rm_stability_wasm_args(u32::try_from(args.len()).unwrap());
         STATE.with(|c| c.borrow_mut().args.copy_from_slice(args));
         let status = rm_stability_wasm_call(function);
         STATE.with(|c| (status, c.borrow().result.len(), c.borrow().detail))
     }
-
     #[test]
+    #[rustfmt::skip]
     fn one_core_error_per_module_gives_its_code_and_field() {
         let cases: [(u32, &[f64], &str); 8] = [
             (0, &[-1.0, 8e-6, 3.0], "e"),
@@ -290,48 +286,26 @@ mod tests {
             assert_ne!(status >> 8, 0, "function {function}");
             assert_eq!((len, detail.code), (0, status));
             let got = detail.field.iter().map(|c| c.to_ne_bytes()[0]);
-            assert_eq!(
-                got.take_while(|b| *b != 0).collect::<Vec<u8>>(),
-                name.as_bytes()
-            );
+            assert_eq!(got.take_while(|b| *b != 0).collect::<Vec<u8>>(), name.as_bytes());
         }
     }
-
     #[test]
+    #[rustfmt::skip]
     fn a_wrong_call_gives_100_and_an_empty_result() {
-        for (function, args) in [
-            (0_u32, &[1.0, 2.0][..]),
-            (0, &[1.0; 4]),
-            (40, &[1.0]),
-            (u32::MAX, &[]),
-        ] {
+        for (function, args) in [(0_u32, &[1.0, 2.0][..]), (0, &[1.0; 4]), (40, &[1.0]), (u32::MAX, &[])] {
             let (status, len, detail) = status_of(function, args);
-            assert_eq!(
-                (status, len, detail.code),
-                (RM_STABILITY_WASM_BAD_CALL, 0, 100)
-            );
+            assert_eq!((status, len, detail.code), (RM_STABILITY_WASM_BAD_CALL, 0, 100));
         }
         let mut out = vec![1.0];
         let big = vec![0.0; MAX_VALUES + 1];
-        assert!(matches!(
-            call::<f64>(0, &big, &mut out),
-            Err(Fault::BadCall(_))
-        ));
+        assert!(matches!(call::<f64>(0, &big, &mut out), Err(Fault::BadCall(_))));
         assert!(out.is_empty());
     }
-
     #[test]
+    #[rustfmt::skip]
     fn names_and_counts() {
-        assert_eq!(
-            (FUNCTION_NAMES.len(), rm_stability_wasm_function_count()),
-            (40, 40)
-        );
+        assert_eq!((FUNCTION_NAMES.len(), rm_stability_wasm_function_count()), (40, 40));
         assert_eq!(rm_stability_wasm_function_name(40), 0);
-        assert!(
-            FUNCTION_NAMES
-                .iter()
-                .zip(TABLE.iter())
-                .all(|(n, e)| *n == e.name)
-        );
+        assert!(FUNCTION_NAMES.iter().zip(TABLE.iter()).all(|(n, e)| *n == e.name));
     }
 }
