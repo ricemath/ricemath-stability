@@ -7,3 +7,4 @@ Read Rust formulas and tests and existing Go helpers; wrote both replay/property
 Confirmed tests fail on absent APIs; implemented all eight with ordered checks and typed arithmetic. Running the focused race tests; all Rust property ports fit within the line budget.
 Formatting tools report no changes. The focused race build is still compiling; the gate passed fixture/spec checks and has reached Rust compilation. No fixtures or shared helpers changed.
 Focused race tests passed: all 1112 selected fixture rows across both precisions, including named input errors and O/X checks. Every requested Rust property test is ported; waiting for full gate validation.
+The first gate passed Rust, C and Node checks but stopped at staticcheck's read-only cache. Golangci-lint found zero issues. Rerunning unchanged gate with XDG and golangci caches under /tmp.
