@@ -9,3 +9,4 @@ Confirmed test compilation fails on absent APIs. Implemented all eight functions
 Focused race tests are running; all requested property ports and the 40-function coverage map are written.
 Focused tests passed mechanics and API parity; corrected the free-edge replay error-count assertion from six to the nine existing error rows.
 Both precision replays and all properties pass. Lint flagged the API parity source path; cleaned the path with filepath.Clean without an exception.
+Focused race tests pass all 431 replay rows; golangci-lint now reports zero issues. Full gate has passed Rust/C workspace tests and is checking no_std.
