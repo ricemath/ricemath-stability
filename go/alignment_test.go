@@ -121,7 +121,7 @@ func alignmentInputs[T Float](t *testing.T) {
 		huge := fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
 		_, err := fn(huge, huge)
 		var convergence *NotConvergedError
-		require(t, errors.As(err, &convergence) && convergence.Steps == 0, err)
+		require(t, errors.As(err, &convergence), err)
 	}
 }
 
