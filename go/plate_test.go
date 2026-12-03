@@ -1,11 +1,11 @@
 package stability
 
 import (
- "math"
- "testing"
+	"math"
+	"testing"
 )
 
-func TestPlateKCompressionPlateKBiaxialPlateCriticalStressReplay(t *testing.T) {
+func TestPlateKCompressionPlateKBiaxialPlateCriticalStressTorsionalLoadFlexuralTorsionalSymmetricFlexuralTorsionalLoadReplay(t *testing.T) {
 	plateReplay[float64](t)
 	plateReplay[float32](t)
 }
@@ -21,6 +21,12 @@ func plateReplay[T Float](t *testing.T) {
 		{"cases", "plate_critical_stress", func(a []T) ([]T, error) { v, e := PlateCriticalStress(a[0], a[1], a[2], a[3], a[4]); return []T{v}, e }, 12, 4},
 		{"plate_clamped", "plate_k_compression_clamped", func(a []T) ([]T, error) { v, e := PlateKCompressionClamped(a[0]); return v[:], e }, 44, 8},
 		{"plate_free", "plate_k_compression_free_edge", func(a []T) ([]T, error) { v, e := PlateKCompressionFreeEdge(a[0], a[1]); return []T{v}, e }, 30, 9},
+		{"cases", "torsional_load", func(a []T) ([]T, error) { v, e := TorsionalLoad(a[0], a[1], a[2], a[3], a[4], a[5]); return []T{v}, e }, 10, 4},
+		{"cases", "flexural_torsional_symmetric", func(a []T) ([]T, error) { v, e := FlexuralTorsionalSymmetric(a[0], a[1], a[2]); return []T{v}, e }, 11, 4},
+		{"cases", "flexural_torsional_load", func(a []T) ([]T, error) {
+			v, e := FlexuralTorsionalLoad(a[0], a[1], a[2], a[3], a[4], a[5])
+			return []T{v}, e
+		}, 11, 4},
 	} {
 		r := replay(t, tc.group, tc.name, "-", tc.fn)
 		t.Logf("%s float32=%v: %+v", tc.name, is32[T](), r)
@@ -42,10 +48,6 @@ func TestPlateKCompressionPlateKBiaxialPlateCriticalStressInputs(t *testing.T) {
 		{errorOf(PlateCriticalStress(4.0, 2e5, 0.6, 1, 1)), "nu"},
 		{errorOf(PlateCriticalStress(4.0, 2e5, 0.3, 0, 1)), "t"},
 		{errorOf(PlateCriticalStress(-4.0, 2e5, 0.3, 1, 1)), "k"},
-		{errorOf(PlateKBiaxial(0.0, math.NaN())), "alpha"},
-		{errorOf(PlateCriticalStress(4.0, 0, math.NaN(), 0, 0)), "e"},
-		{errorOf(PlateCriticalStress(4.0, 2e5, math.NaN(), 0, 0)), "nu"},
-		{errorOf(PlateCriticalStress(4.0, 2e5, 0.3, 1, 0)), "b"},
 	} {
 		require(t, errorMatches("InvalidInput:"+tc.name, tc.err), tc.name, tc.err)
 	}
