@@ -145,30 +145,19 @@ table! {
     c"flexural_torsional_load" v torsional::flexural_torsional_load [px, py, pz, x0, y0, r0];
 }
 
-/// Call function number `function` with `args` in the type `T`; the result list goes to `out`.
-///
-/// A result of two values (a pair) gives both in order. A wrong count, an unknown number or a list
-/// above [`MAX_VALUES`] values is [`Fault::BadCall`], and `out` is empty.
+/// Call function `function` with `args` in the type `T`; the result list goes to `out`.
 ///
 /// # Errors
-/// [`Fault::BadCall`] for a wrong call, [`Fault::Core`] for an error of the core function.
+/// [`Fault::BadCall`] for a wrong count, an unknown number or a list above [`MAX_VALUES`] values
+/// (`out` is empty); [`Fault::Core`] for an error of the core function.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    let outcome = if args.len() > MAX_VALUES {
-        Err(Fault::BadCall("too many values"))
-    } else {
-        let index = usize::try_from(function).ok();
-        match index.and_then(|i| TABLE.get(i)) {
-            None => Err(Fault::BadCall("unknown function")),
-            Some(entry) => {
-                let run = if T::MANTISSA_DIGITS == f32::MANTISSA_DIGITS {
-                    entry.run32
-                } else {
-                    entry.run64
-                };
-                run(args, out)
-            }
-        }
+    let entry = usize::try_from(function).ok().and_then(|i| TABLE.get(i));
+    let outcome = match entry {
+        _ if args.len() > MAX_VALUES => Err(Fault::BadCall("too many values")),
+        None => Err(Fault::BadCall("unknown function")),
+        Some(e) if T::MANTISSA_DIGITS == f32::MANTISSA_DIGITS => (e.run32)(args, out),
+        Some(e) => (e.run64)(args, out),
     };
     if outcome.is_err() {
         out.clear();
@@ -201,26 +190,15 @@ fn run(function: u32, narrow: bool) -> i32 {
         } else {
             call::<f64>(function, &s.args, &mut s.result)
         };
-        match outcome {
-            Ok(()) => {
-                s.detail = empty_detail();
-                0
-            }
-            Err(fault) => {
-                s.detail = fault.detail();
-                s.detail.code
-            }
-        }
+        s.detail = outcome.err().map_or_else(empty_detail, |f| f.detail());
+        s.detail.code
     })
 }
 
-/// Size the argument list to `count` values (zero filled) and give its address; 0 when `count` is
-/// above 16777216.
+/// Size the argument list to `count` values (zero filled); its address, 0 above 16777216.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
-    let Ok(n) = usize::try_from(count) else {
-        return 0;
-    };
+    let n = usize::try_from(count).unwrap_or(usize::MAX);
     if n > MAX_VALUES {
         return 0;
     }
@@ -232,89 +210,64 @@ pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
     })
 }
 
-/// Call function `function` in f64; the status.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_call(function: u32) -> i32 {
-    run(function, false)
-}
+// One-line exports; each is a thin read of the state or the tables.
+#[rustfmt::skip]
+mod exports {
+    use super::*;
 
-/// Call function `function` with the arguments rounded to f32; the status.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_call_f32(function: u32) -> i32 {
-    run(function, true)
-}
-
-/// Address of the result list of the last call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_result_ptr() -> u32 {
-    STATE.with(|cell| address(cell.borrow().result.as_ptr()))
-}
-
-/// Number of values in the result list of the last call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_result_len() -> u32 {
-    STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0))
-}
-
-/// Address of the detail record (`RmStabilityErrorDetail` of the C library) of the last call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_error_ptr() -> u32 {
-    STATE.with(|cell| address(&raw const cell.borrow().detail))
-}
-
-/// Number of functions.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
-}
-
-/// Address of the static name of function `function`; 0 for an unknown number.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function)
-        .ok()
-        .and_then(|i| TABLE.get(i))
-        .map_or(0, |entry| address(entry.name.as_ptr()))
-}
-
-/// Address of the static name of a status.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_status_name(status: i32) -> u32 {
-    if status == RM_STABILITY_WASM_BAD_CALL {
-        address(c"bad_call".as_ptr())
-    } else {
-        address(rm_stability_error_kind_name(status))
+    /// Call function `function` in f64; the status.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_call(function: u32) -> i32 { run(function, false) }
+    /// Call function `function` with the arguments rounded to f32; the status.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_call_f32(function: u32) -> i32 { run(function, true) }
+    /// Address of the result list of the last call.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_result_ptr() -> u32 { STATE.with(|c| address(c.borrow().result.as_ptr())) }
+    /// Number of values in the result list of the last call.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_result_len() -> u32 { STATE.with(|c| u32::try_from(c.borrow().result.len()).unwrap_or(0)) }
+    /// Address of the detail record (`RmStabilityErrorDetail`) of the last call.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_error_ptr() -> u32 { STATE.with(|c| address(&raw const c.borrow().detail)) }
+    /// Number of functions.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
+    /// Address of the static name of function `function`; 0 for an unknown number.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_function_name(function: u32) -> u32 {
+        usize::try_from(function).ok().and_then(|i| TABLE.get(i)).map_or(0, |e| address(e.name.as_ptr()))
     }
+    /// Address of the static name of a status.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_status_name(status: i32) -> u32 {
+        if status == RM_STABILITY_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(rm_stability_error_kind_name(status)) }
+    }
+    /// Address of the static version string.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_version() -> u32 { address(c"0.1.0".as_ptr()) }
 }
-
-/// Address of the static version string.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_stability_wasm_version() -> u32 {
-    address(c"0.1.0".as_ptr())
-}
+pub use exports::*;
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn bits64(v: &[f64]) -> Vec<u64> {
+    fn bits(v: &[f64]) -> Vec<u64> {
         v.iter().map(|x| x.to_bits()).collect()
     }
 
     // One valid call per function; the core is called directly with the same values.
     macro_rules! same {
         ($idx:expr, $core:path, $kind:ident, [$($a:expr),+]) => {{
-            let mut out = Vec::new();
+            let (mut out, mut want) = (Vec::new(), Vec::new());
             call::<f64>($idx, &[$($a),+], &mut out).unwrap();
-            let mut want = Vec::new();
-            let r = $core($(<f64 as Float>::from_f64($a)),+).unwrap();
-            emit!($kind, r, want);
-            assert_eq!(bits64(&out), bits64(&want), "f64 function {}", $idx);
+            emit!($kind, $core($(<f64 as Float>::from_f64($a)),+).unwrap(), want);
+            assert_eq!(bits(&out), bits(&want), "f64 function {}", $idx);
             call::<f32>($idx, &[$($a),+], &mut out).unwrap();
-            let mut want = Vec::new();
-            let r = $core($(<f32 as Float>::from_f64($a)),+).unwrap();
-            emit!($kind, r, want);
-            assert_eq!(bits64(&out), bits64(&want), "f32 function {}", $idx);
+            want.clear();
+            emit!($kind, $core($(<f32 as Float>::from_f64($a)),+).unwrap(), want);
+            assert_eq!(bits(&out), bits(&want), "f32 function {}", $idx);
         }};
     }
 
@@ -371,16 +324,6 @@ mod tests {
         STATE.with(|c| (status, c.borrow().result.len(), c.borrow().detail))
     }
 
-    fn field(d: &RmStabilityErrorDetail) -> String {
-        let bytes: Vec<u8> = d
-            .field
-            .iter()
-            .map(|c| c.to_ne_bytes()[0])
-            .take_while(|b| *b != 0)
-            .collect();
-        String::from_utf8(bytes).unwrap()
-    }
-
     #[test]
     fn one_core_error_per_module_gives_its_code_and_field() {
         let cases: [(u32, &[f64], &str); 8] = [
@@ -399,7 +342,9 @@ mod tests {
             assert_ne!(status >> 8, 0, "function {function}");
             assert_eq!(len, 0);
             assert_eq!(detail.code, status);
-            assert_eq!(field(&detail), name, "function {function}");
+            let got = detail.field.iter().map(|c| c.to_ne_bytes()[0]);
+            let got: Vec<u8> = got.take_while(|b| *b != 0).collect();
+            assert_eq!(got, name.as_bytes(), "function {function}");
         }
     }
 
