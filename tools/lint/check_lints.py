@@ -271,8 +271,9 @@ def self_test(root: pathlib.Path) -> list[str]:
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn y() {}\n'),
-        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, allow(dead_code))]\nfn z() {}\n'),
-        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, expect(dead_code, reason = "x"))]\nfn z() {}\n'),
+        ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, allow(dead_code))]\nfn z() {}\n"),
+        ("src/lib.rs", lambda t: t
+         + '\n#[cfg_attr(test, expect(dead_code, reason = "x"))]\nfn z() {}\n'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "c"
