@@ -319,7 +319,7 @@ mod tests {
     }
 
     #[test]
-    fn every_function_gives_the_core_bits() {
+    fn group_0_gives_the_core_bits() {
         same!(0, euler::euler_load, v, [200e9, 8e-6, 3.0]);
         same!(
             1,
@@ -330,6 +330,10 @@ mod tests {
         same!(2, euler::euler_load_foundation, p, [200e9, 8e-6, 3.0, 1e5]);
         same!(3, euler::euler_stress, v, [200e9, 80.0]);
         same!(4, euler::euler_slenderness, v, [200e9, 250e6]);
+    }
+
+    #[test]
+    fn group_5_gives_the_core_bits() {
         same!(5, secant::secant_max_stress, v, [100e6, 200e9, 80.0, 0.1]);
         same!(6, secant::secant_yield_stress, v, [250e6, 200e9, 80.0, 0.1]);
         same!(
@@ -344,16 +348,28 @@ mod tests {
             v,
             [250e6, 200e9, 80.0, 0.05, 0.1]
         );
+    }
+
+    #[test]
+    fn group_9_gives_the_core_bits() {
         same!(9, alignment::k_braced, v, [1.0, 2.0]);
         same!(10, alignment::k_sway, v, [1.0, 2.0]);
         same!(11, alignment::g_for_k_braced, v, [0.8, 1.0]);
         same!(12, alignment::g_for_k_sway, v, [1.5, 1.0]);
         same!(13, alignment::stability_functions, p, [0.5]);
+    }
+
+    #[test]
+    fn group_14_gives_the_core_bits() {
         same!(14, beamcolumn::amplification_uniform_load, v, [0.5]);
         same!(15, beamcolumn::amplification_point_load, v, [0.5]);
         same!(16, beamcolumn::amplification_end_moments, v, [0.5, 0.5]);
         same!(17, beamcolumn::amplification_fixed_uniform_end, v, [0.5]);
         same!(18, beamcolumn::amplification_fixed_uniform_mid, v, [0.5]);
+    }
+
+    #[test]
+    fn group_19_gives_the_core_bits() {
         same!(19, beamcolumn::amplification_fixed_point_load, v, [0.5]);
         same!(
             20,
@@ -379,6 +395,10 @@ mod tests {
             v,
             [0.5]
         );
+    }
+
+    #[test]
+    fn group_24_gives_the_core_bits() {
         same!(24, johnson::johnson_transition, v, [250e6, 200e9]);
         same!(25, johnson::johnson_stress, v, [250e6, 200e9, 60.0]);
         same!(26, johnson::rankine_stress, v, [250e6, 200e9, 60.0]);
@@ -402,6 +422,10 @@ mod tests {
             v,
             [200e9, 77e9, 1e-6, 1e-8, 1e-9, 0.01, 4.0]
         );
+    }
+
+    #[test]
+    fn group_32_gives_the_core_bits() {
         same!(32, plate::plate_k_compression, p, [1.5]);
         same!(33, plate::plate_k_biaxial, p, [1.5, 0.5]);
         same!(
@@ -491,7 +515,7 @@ mod tests {
             call::<f64>(0, &big, &mut out),
             Err(Fault::BadCall(_))
         ));
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 
     #[test]
