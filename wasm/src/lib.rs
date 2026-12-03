@@ -238,21 +238,27 @@ pub use exports::*;
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn check(function: u32, args: &[f64], want64: &[f64], want32: &[f64]) {
+        let mut out = Vec::new();
+        call::<f64>(function, args, &mut out).unwrap();
+        assert_eq!(out, want64, "f64 function {function}");
+        call::<f32>(function, args, &mut out).unwrap();
+        assert_eq!(out, want32, "f32 function {function}");
+    }
     macro_rules! same {
         ($idx:expr, $core:path, $kind:ident, [$($a:expr),+]) => {{
-            let (mut out, mut want) = (Vec::new(), Vec::new());
-            call::<f64>($idx, &[$($a),+], &mut out).unwrap();
-            emit!($kind, $core($(<f64 as Float>::from_f64($a)),+).unwrap(), want);
-            assert_eq!(out, want, "f64 function {}", $idx);
-            call::<f32>($idx, &[$($a),+], &mut out).unwrap();
-            want.clear();
-            emit!($kind, $core($(<f32 as Float>::from_f64($a)),+).unwrap(), want);
-            assert_eq!(out, want, "f32 function {}", $idx);
+            fn want<T: Float>(a: &[f64]) -> Vec<f64> {
+                let (mut it, mut o) = (a.iter().map(|&v| T::from_f64(v)), Vec::new());
+                emit!($kind, $core($({ let _ = stringify!($a); it.next().unwrap() }),+).unwrap(), o);
+                o
+            }
+            let a = [$($a),+];
+            check($idx, &a, &want::<f64>(&a), &want::<f32>(&a));
         }};
     }
     #[test]
     #[rustfmt::skip]
-    fn core_bits_0() {
+    fn core_bits() {
         same!(0, euler::euler_load, v, [200e9, 8e-6, 3.0]); same!(1, euler::stepped_column_factor, v, [200e9, 8e-6, 1.5, 1.0, 4e-6, 1.5, 1.0]);
         same!(2, euler::euler_load_foundation, p, [200e9, 8e-6, 3.0, 1e5]); same!(3, euler::euler_stress, v, [200e9, 80.0]);
         same!(4, euler::euler_slenderness, v, [200e9, 250e6]);
