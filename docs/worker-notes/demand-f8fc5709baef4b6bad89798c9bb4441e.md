@@ -8,3 +8,5 @@ Corrected detail to a record pointer (not a record value); all Rust bit replays 
 Focused replay covers 48 exports and passes Rust bits after the record-pointer correction. Finalizing subclass inheritance, then running the complete gate.
 Perl suite passes 5,122 checks in about one second; perlcritic is clean. Full gate has reached Rust tests; reviewing the complete change against the dependency head.
 POD checker found list introductory text after =over; moved it before the list and verified clean POD. Gate continues through no_std tests.
+Rust, no_std and C gate checks passed; Go checks are running. Diff against the checkout base is limited to the five named Perl files and the required worker note (394 added lines before this note).
+Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG and golangci caches under /tmp.
