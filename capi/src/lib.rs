@@ -484,6 +484,31 @@ mod tests {
     use core::ptr::null_mut;
     use ricemath_stability as c;
 
+    #[test]
+    fn run_evaluates_once_and_preserves_nondefault_results() {
+        #[derive(Debug, PartialEq)]
+        struct NonDefault(u32);
+
+        // Given a closure with observable work and a result without Default, when run
+        // returns, then it has evaluated that closure exactly once and kept its value.
+        let calls = core::cell::Cell::new(0);
+        let result = run(|| {
+            calls.set(calls.get() + 1);
+            Ok(NonDefault(37))
+        });
+        assert_eq!(calls.get(), 1);
+        assert_eq!(result, Some(Ok(NonDefault(37))));
+
+        // Given an error, when run returns, then it preserves the full error payload.
+        let error = Error::NotConverged { steps: 17 };
+        let result = run::<NonDefault>(|| {
+            calls.set(calls.get() + 1);
+            Err(error)
+        });
+        assert_eq!(calls.get(), 2);
+        assert_eq!(result, Some(Err(error)));
+    }
+
     fn s(p: *const c_char) -> &'static str {
         // SAFETY: the pointers come from static C strings of this crate.
         unsafe { CStr::from_ptr(p) }.to_str().unwrap_or("")
