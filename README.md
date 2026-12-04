@@ -126,6 +126,11 @@ A pure Go port of every function is in `go/` (package `stability`, standard libr
 The WebAssembly module `wasm/` and its JavaScript wrapper expose every function in f64 and f32 to Node and browsers.
 The package is private and is not published; build and usage instructions, with a gate-checked Node example, are in [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The repository-local package `ricemath_stability` uses ctypes over the shared C library and is not published.
+Setup, the API and a checked example are in [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
