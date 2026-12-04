@@ -2,3 +2,4 @@ I will add prerequisite regression tests and make the project gate require its t
 I will preserve repository-file guards and add workflow action pin validation without adding a workflow.
 I will run the focused Node tests first, then tools/gate.sh, and record any environment limitations.
 Added 42 regression cases; all failed against the original gate. Added centralized prerequisites, workflow pin checks, and removed optional tool/target wrappers; checking focused tests now.
+All 42 focused cases pass in about two seconds. The full gate passed prerequisites, fixture/spec checks, Rust formatting and clippy, and is executing the required binding checks.
