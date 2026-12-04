@@ -90,8 +90,8 @@ macro_rules! scalar_boundary {
                 Err(Error::NotFinite)
             );
             detail = dirty_detail();
-            // SAFETY: output and detail are separate, aligned, writable locals.
             let code =
+                // SAFETY: output and detail are separate, aligned, writable locals.
                 unsafe { capi::$export(<$t>::MAX, <$t>::MAX, 1.0, &raw mut out, &raw mut detail) };
             assert_eq!(code, 2);
             assert_kind(code, 2, c"not_finite");
