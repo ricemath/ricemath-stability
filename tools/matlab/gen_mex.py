@@ -10,19 +10,27 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
+BOUND = set((
+    "euler_load euler_stress euler_slenderness secant_max_stress secant_yield_stress "
+    "johnson_transition johnson_stress rankine_stress k_braced k_sway torsional_load "
+    "flexural_torsional_symmetric flexural_torsional_load ltb_moment ltb_length "
+    "plate_k_compression plate_k_biaxial plate_critical_stress amplification_uniform_load "
+    "amplification_point_load amplification_end_moments"
+).split())
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
 def generate() -> dict[str, str]:
     """Parse the initial header section; later appended exports are outside this row."""
-    header = (ROOT / "capi/include/ricemath_stability.h").read_text().split(
-        "int32_t rm_stability_error_kind("
-    )[0]
+    header = (ROOT / "capi/include/ricemath_stability.h").read_text()
     functions = re.findall(r"int32_t rm_stability_(\w+)\(([^;]+)\);", header)
+    if BOUND - {name for name, _ in functions}:
+        msg = "A bound function was removed from the C header"
+        raise ValueError(msg)
     files = {"miss_hit.cfg": "enable: false\n"}
     table, entries = [], []
     for name, signature in functions:
-        if name.endswith("_f32"):
+        if name not in BOUND:
             continue
         args = re.findall(r"double (\w+)", signature)
         outs = re.findall(r"double \*(\w+)", signature)
