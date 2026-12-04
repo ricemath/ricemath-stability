@@ -6,3 +6,4 @@ All 42 focused cases pass in about two seconds. The full gate passed prerequisit
 Added hash-length, missing-tag, and action-subpath edge cases: 46 focused tests pass. Full gate has passed Rust, no_std, and C checks and reached Go checks; absent-file guards remain unchanged in purpose.
 Full gate stopped at staticcheck because the sandbox denies writes to its default home cache. I will rerun with XDG_CACHE_HOME in /tmp; no repository setting or skipped check is needed. Cleaned indentation left by removed wrappers.
 The rerun uses a writable temporary cache and passes all 46 regression tests. Shell syntax, Node syntax, and whitespace checks pass; waiting for the complete gate result.
+Rerun has reached staticcheck with the writable cache; preceding checks pass again. Waiting for staticcheck and the remaining language binding steps.
