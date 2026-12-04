@@ -3,3 +3,4 @@ Write failing Perl tests first, then verify Rust result bits and C detail propag
 Run focused Perl checks and the declared project gate; keep changes within named Perl files plus this required note.
 Confirmed C detail layout and pair outputs; CodeGraph has no indexed symbols. Checking local Perl dependencies and Rust reference output before writing the failing test.
 Failing base test confirmed; wrote 48 lazy table-driven bindings, C detail record and typed exceptions. Focused replay now runs; resolving initial FFI and lint failures next.
+Explicit FFI C signature succeeds; generated wrapper crashes on first reference input. Isolating wrapper capture and argument expansion; lint also requires scoped package exceptions.
