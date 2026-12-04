@@ -1,0 +1,10 @@
+Name: ricemath-stability
+Version: 0.1.0
+Date: 2026-12-04
+Title: Elastic stability of columns, beams and plates
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB/Octave functions over the ricemath-stability C library.
+ Computes elastic mechanics values with double and single precision.
+Depends: octave (>= 8.0.0)
+License: MIT OR Apache-2.0
