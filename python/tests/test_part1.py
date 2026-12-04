@@ -80,11 +80,12 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
 def test_exports() -> None:
     """Given the package, expose matching stub signatures and the Cargo version."""
     tree = ast.parse((ROOT / "python/ricemath_stability/__init__.pyi").read_text())
-    declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
-    imports = {a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
+    declarations = {
+        node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
+    }
     for name in rm.__all__:
-        verify(name in declarations or name in imports)
-        if name in declarations:
+        verify(name in declarations)
+        if isinstance(declarations[name], ast.FunctionDef):
             expected = [arg.arg for arg in declarations[name].args.args]
             verify(list(inspect.signature(getattr(rm, name)).parameters) == expected)
     verify(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
