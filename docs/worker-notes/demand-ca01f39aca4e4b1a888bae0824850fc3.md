@@ -2,3 +2,4 @@ Implement the authorized MATLAB gateway, generated wrappers, and gate integratio
 Read the plan and C API first, then write failing Octave tests before implementation.
 Keep generated artifacts reproducible and limit changes to the named task paths.
 Validate with focused checks and the full repository gate; record available-tool limits.
+Tests written first; base Octave run fails as expected because wrappers and native results are absent. Original header has 21 calculation names (42 precision exports), despite the packet saying 40; later C exports remain excluded.
