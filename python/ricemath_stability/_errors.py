@@ -1,7 +1,9 @@
 # Copyright 2026 Kevin J. Rice
-"""Typed C failures with immutable, per-call source details."""
+"""Typed C failures with copied, per-call source details."""
 
 from ._native import LIB, Detail
+
+NUMBERS = ("expected", "found", "index", "expected_value", "found_value")
 
 
 class StabilityError(Exception):
@@ -13,9 +15,7 @@ class StabilityError(Exception):
         self.kind_name = LIB.rm_stability_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
-        for bit, field in enumerate(
-            ("expected", "found", "index", "expected_value", "found_value"),
-        ):
+        for bit, field in enumerate(NUMBERS):
             if detail.set & (1 << bit):
                 setattr(self, field, getattr(detail, field))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")

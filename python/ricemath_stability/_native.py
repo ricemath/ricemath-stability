@@ -1,7 +1,7 @@
 # Copyright 2026 Kevin J. Rice
 """C ABI declarations and repository-local shared-library loading."""
 
-import ctypes as ct
+import ctypes as c
 import os
 import sys
 from pathlib import Path
@@ -11,19 +11,19 @@ class LibraryNotFoundError(OSError):
     """The explicit or repository-local shared library is absent."""
 
 
-class Detail(ct.Structure):
+class Detail(c.Structure):
     """Caller-owned C error detail, with the exact header layout."""
 
     _fields_ = [
-        ("code", ct.c_int32),
-        ("set", ct.c_uint32),
-        ("expected", ct.c_uint64),
-        ("found", ct.c_uint64),
-        ("index", ct.c_uint64),
-        ("expected_value", ct.c_double),
-        ("found_value", ct.c_double),
-        ("field", ct.c_char * 32),
-        ("reason", ct.c_char * 128),
+        ("code", c.c_int32),
+        ("set", c.c_uint32),
+        ("expected", c.c_uint64),
+        ("found", c.c_uint64),
+        ("index", c.c_uint64),
+        ("expected_value", c.c_double),
+        ("found_value", c.c_double),
+        ("field", c.c_char * 32),
+        ("reason", c.c_char * 128),
     ]
 
 
@@ -52,20 +52,19 @@ plate_k_compression_free_edge:alpha nu:1""".replace("\n", ";").split(";")
 ]
 PROTOTYPES = []
 for _name, _params, _count in TABLE:
-    for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        _args = [_scalar] * len(_params.split()) + [ct.POINTER(_scalar)] * int(_count)
-        PROTOTYPES.append(
-            ("rm_stability_" + _name + _suffix, [*_args, ct.POINTER(Detail)], ct.c_int32),
-        )
+    for _suffix, _scalar in (("", c.c_double), ("_f32", c.c_float)):
+        _args = [_scalar] * len(_params.split()) + [c.POINTER(_scalar)] * int(_count)
+        _symbol = "rm_stability_" + _name + _suffix
+        PROTOTYPES.append((_symbol, [*_args, c.POINTER(Detail)], c.c_int32))
 # These three fixed functions occur between the original and extended exports.
 PROTOTYPES[42:42] = [
-    ("rm_stability_error_kind", [ct.c_int32], ct.c_int32),
-    ("rm_stability_error_kind_name", [ct.c_int32], ct.c_char_p),
-    ("rm_stability_version", [], ct.c_char_p),
+    ("rm_stability_error_kind", [c.c_int32], c.c_int32),
+    ("rm_stability_error_kind_name", [c.c_int32], c.c_char_p),
+    ("rm_stability_version", [], c.c_char_p),
 ]
 
 
-def load() -> ct.CDLL:
+def load() -> c.CDLL:
     """Load the explicit library, or the platform's repository release library."""
     filename = {
         "darwin": "libricemath_stability_capi.dylib",
@@ -77,7 +76,7 @@ def load() -> ct.CDLL:
     if not chosen.is_file():
         message = f"Library not found: RICEMATH_STABILITY_LIB={explicit!r}; default={fallback}"
         raise LibraryNotFoundError(message)
-    library = ct.CDLL(str(chosen.resolve()))
+    library = c.CDLL(str(chosen.resolve()))
     for name, args, result in PROTOTYPES:
         function = getattr(library, name)
         function.argtypes, function.restype = args, result
