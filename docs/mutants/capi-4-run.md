@@ -55,3 +55,8 @@ integration test target; no existing helper test was needed.
 
 The initial full default-feature scan tested 48 mutants: 41 caught, two MISSED
 (the excluded no_std entries above), four unviable and one `copy_text` TIMEOUT.
+
+The final full scan, using output directory `target/mutants-capi-4-final` and
+`--jobserver-tasks 2`, reproduced the initial totals: 48 tested, 41 caught,
+two MISSED, four unviable and one TIMEOUT. Workspace tests, the complete C API
+no_std suite and clippy pass.
