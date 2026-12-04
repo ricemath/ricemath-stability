@@ -37,5 +37,5 @@ end
 %!test
 %! % Given an altered output line, the comparison reports the exact line that differs.
 %! document = fileread('docs/matlab.md');
-%! document = strrep(document, 'euler_load: 219324.542246', 'euler_load: changed');
+%! document = strrep(document, sprintf('\neuler_load: '), sprintf('\neuler_load: changed '));
 %! fail('test_docs(document)', 'Example output line 1:');
