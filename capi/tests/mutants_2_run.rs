@@ -72,16 +72,18 @@ macro_rules! paired_result {
                 assert!(matches!(error, Error::InvalidInput { .. }));
                 return;
             };
-            let mut out_k: $t = -7.5;
-            let mut out_m: $t = -8.5;
+            let marker_k: $t = -7.5;
+            let marker_m: $t = -8.5;
+            let mut out_k = marker_k;
+            let mut out_m = marker_m;
             let mut detail = dirty_detail();
             // SAFETY: outputs and detail are separate aligned writable local values.
             let code =
                 unsafe { capi::$export(0.0, &raw mut out_k, &raw mut out_m, &raw mut detail) };
             assert_status(code, 257, c"invalid_input");
             assert_detail(&detail, 257, name, reason);
-            assert_eq!(out_k.to_bits(), (-7.5 as $t).to_bits());
-            assert_eq!(out_m.to_bits(), (-8.5 as $t).to_bits());
+            assert_eq!(out_k.to_bits(), marker_k.to_bits());
+            assert_eq!(out_m.to_bits(), marker_m.to_bits());
 
             // Given a null second output and invalid alpha, pointer validation wins.
             // SAFETY: the first output and detail are writable; a null output is permitted.
@@ -90,7 +92,7 @@ macro_rules! paired_result {
             };
             assert_status(code, 772, c"null_pointer");
             assert_detail(&detail, 772, "out_m", "the pointer is null");
-            assert_eq!(out_k.to_bits(), (-7.5 as $t).to_bits());
+            assert_eq!(out_k.to_bits(), marker_k.to_bits());
         }
     };
 }
