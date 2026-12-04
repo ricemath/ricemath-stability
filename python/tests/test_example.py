@@ -28,12 +28,13 @@ def test_example_matches_python_and_c_documents() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     native = expected_output(
-        (ROOT / "docs/c-api.md").read_text(encoding="utf-8"), "capi/examples/example.c",
+        (ROOT / "docs/c-api.md").read_text(encoding="utf-8"),
+        "capi/examples/example.c",
     )
     verify(expected == native, "Python and C example documentation differs")
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     result = subprocess.run(
-        command,
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
