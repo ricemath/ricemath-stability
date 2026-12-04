@@ -4,3 +4,4 @@ Will run focused checks followed by the declared project gate and record the out
 Reproducing the XLL clang-tidy command; checking whether cross-compiler header selection causes the reported diagnostics.
 Reproduced exactly 146947 warnings and 40 errors: GCC intrinsic headers were passed to clang-tidy. Removed the GCC intrinsic include path from the XLL gate command; validating Clang with MinGW platform headers only.
 The isolated clang-tidy check passes with platform headers only; the full declared gate is running to check all bindings and the Wine registration harness.
+Both XLL translation units now pass clang-tidy with warnings-as-errors unchanged. Full gate has passed initial lint checks and is building/running Rust tests.
