@@ -35,7 +35,7 @@ function test_errors()
         end
         seen(precision, kind) = true;
     end
-    assert(seen, logical([1, 0; 1, 1]), 'Fixture error-kind coverage changed');
+    assert(isequal(seen, logical([1, 0; 1, 1])), 'Fixture error-kind coverage changed');
 end
 
 %!test
