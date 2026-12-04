@@ -26,7 +26,11 @@ function test_pkg(mex_file)
                      'version = "([^"]+)"', 'tokens', 'once');
     package_root = fullfile(unpacked, ['ricemath-stability-' version{1}]);
     description = fileread(fullfile(package_root, 'DESCRIPTION'));
-    assert(~isempty(strfind(description, ['Version: ' version{1}])));
+    for entry = {'Name: ricemath-stability', ['Version: ' version{1}], ...
+                 'License: MIT OR Apache-2.0', 'Depends: octave (>= 8.0.0)'}
+        assert(any(strcmp(strsplit(description, '\n'), entry{1})), ...
+               ['Missing package metadata: ' entry{1}]);
+    end
     copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
                        'Copyright[^\n]+', 'match', 'once');
     for field = {'Author: ', 'Maintainer: '}
@@ -39,7 +43,7 @@ function test_pkg(mex_file)
     [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     index_text = fileread(fullfile(package_root, 'INDEX'));
-    for name = strsplit(strtrim(listing), '\n')
+    for name = [strsplit(strtrim(listing), '\n'), {'version'}]
         assert(~isempty(strfind(index_text, ['ricemath.stability.' name{1}])));
     end
     pkg('prefix', fullfile(temporary, 'installed'), fullfile(temporary, 'arch'));
@@ -47,7 +51,9 @@ function test_pkg(mex_file)
     pkg('install', '-local', archive);
     pkg('load', 'ricemath-stability');
     installed = which('ricemath_stability_mex');
-    assert(strncmp(installed, temporary, length(temporary)));
+    assert(strncmp(installed, [temporary filesep()], length(temporary) + 1));
+    wrapper = which('ricemath.stability.euler_load');
+    assert(strncmp(wrapper, [temporary filesep()], length(temporary) + 1));
     assert(ricemath.stability.euler_load(200000, 1e6, 3000) > 0);
     assert(isa(ricemath.stability.euler_load(single(200000), 1e6, 3000), 'single'));
     pair = ricemath.stability.plate_k_compression(1);

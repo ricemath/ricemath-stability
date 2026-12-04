@@ -57,3 +57,15 @@ end
 %! document = fileread('docs/matlab.md');
 %! document = regexprep(document, '(?m)^(error: status=[^\n]+)\n```', '$1\nextra\n```');
 %! fail('test_docs(document)', 'Example output line 7:');
+
+%!test
+%! % Given changed example source, the comparison reports script drift.
+%! document = fileread('docs/matlab.md');
+%! document = strrep(document, '% EXAMPLE Elastic mechanics', '% EXAMPLE Changed mechanics');
+%! fail('test_docs(document)', 'Documented script differs from example.m');
+
+%!test
+%! % Given an omitted API entry, the inventory comparison identifies the function.
+%! document = fileread('docs/matlab.md');
+%! document = strrep(document, 'ricemath.stability.torsional_load(', 'missing.torsional_load(');
+%! fail('test_docs(document)', 'Undocumented function: torsional_load');
