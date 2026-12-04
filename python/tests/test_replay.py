@@ -234,7 +234,8 @@ def test_every_function_covered() -> None:
     expected = {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
     seen = {(case.precision, case.name) for case in rows}
     verify(
-        seen == expected, f"function coverage: missing {expected - seen}, extra {seen - expected}"
+        seen == expected,
+        f"function coverage: missing {expected - seen}, extra {seen - expected}",
     )
 
 
