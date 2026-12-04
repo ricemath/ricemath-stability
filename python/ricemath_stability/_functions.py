@@ -7,8 +7,8 @@ from dataclasses import make_dataclass as record
 from inspect import Parameter as Param
 from inspect import Signature
 
-from ._errors import check
-from ._native import LIB, TABLE, Detail
+from ._errors import ERRORS, StabilityError, check
+from ._native import LIB, TABLE, Detail, LibraryNotFoundError
 
 FoundationResult = record("FoundationResult", [("load", float), ("mode", float)], frozen=True)
 StabilityFunctions = record("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
@@ -49,3 +49,8 @@ FUNCTIONS = {
     if name.partition("_")[0] in MODULES
     for suffix in ("", "_f32")
 }
+EXPORTS = {
+    cls.__name__: cls
+    for cls in (*ERRORS, StabilityError, LibraryNotFoundError, FoundationResult, StabilityFunctions)
+} | FUNCTIONS
+PUBLIC_NAMES = list(EXPORTS)
