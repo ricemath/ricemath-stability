@@ -51,3 +51,8 @@ The final default-feature scan tested 48 mutations: 41 caught, 2 MISSED
 (the `copy_text` division replacement listed above). Compared with the initial
 scan, the error-kind survivor is now caught. Default and no-default-feature
 C API tests pass; every new test completes in less than one second.
+
+The project gate exited 0 with final line `GATE GREEN`. Its first run reached
+Go static analysis but could not write the default cache; rerunning with
+`XDG_CACHE_HOME`, `STATICCHECK_CACHE` and `GOLANGCI_LINT_CACHE` pointing to
+writable temporary directories completed every gate step.
