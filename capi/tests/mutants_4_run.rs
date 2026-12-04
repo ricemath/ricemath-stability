@@ -1,5 +1,6 @@
 //! Preserve paired core results and errors through both execution-boundary configurations.
 use core::ffi::{CStr, c_char};
+use core::ptr::null_mut;
 use ricemath_stability::{Error, alignment};
 use ricemath_stability_capi as capi;
 
@@ -77,8 +78,7 @@ macro_rules! pair_boundary {
                     (expected_a.to_bits(), expected_b.to_bits())
                 );
                 // SAFETY: outputs are writable, separate locals; null detail is permitted.
-                let code =
-                    unsafe { capi::$export(p, &raw mut a, &raw mut b, core::ptr::null_mut()) };
+                let code = unsafe { capi::$export(p, &raw mut a, &raw mut b, null_mut()) };
                 assert_eq!(code, 0);
                 assert_eq!(
                     (a.to_bits(), b.to_bits()),
@@ -104,8 +104,7 @@ macro_rules! pair_boundary {
             // Given a null second output and invalid input, when C validates pointers,
             // then the pointer error wins and the first output remains untouched.
             // SAFETY: null output is permitted; first output and detail are writable locals.
-            let code =
-                unsafe { capi::$export(4.0, &raw mut a, core::ptr::null_mut(), &raw mut detail) };
+            let code = unsafe { capi::$export(4.0, &raw mut a, null_mut(), &raw mut detail) };
             assert_eq!(code, 772);
             assert_detail(&detail, code, "out_m", "the pointer is null");
             assert_eq!(a.to_bits(), original.0);
