@@ -1,9 +1,9 @@
-function result = ltb_moment(e, g, iy, j, cw, l, k, kw)
+function [result, err] = ltb_moment(e, g, iy, j, cw, l, k, kw)
     % LTB_MOMENT Elastic stability calculation through the C library.
     % Usage: result = ricemath.stability.ltb_moment(e, g, iy, j, cw, l, k, kw)
     % Inputs: e, g, iy, j, cw, l, k, kw; consistent units, angles in radians.
     % Outputs: out; input shape with singleton expansion.
     % Errors: ricemath:stability:<kind>; single input selects f32.
     % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_stability_call('ltb_moment', e, g, iy, j, cw, l, k, kw);
+    [result, err] = ricemath_stability_call('ltb_moment', nargout, e, g, iy, j, cw, l, k, kw);
 end
