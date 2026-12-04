@@ -12,3 +12,4 @@ Gate formatting, Rust lint and C lint passed; waiting for the remaining workspac
 Workspace tests, no_std core tests, docs, microcontroller builds and C smoke checks passed. The gate is finishing its Go checks; the final diff is 199 added lines with no production edits.
 The gate remains in Go checks with no reported failure; no files changed while waiting.
 The gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG, staticcheck and golangci-lint caches redirected to writable temporary directories.
+The gate rerun uses writable temporary caches; continuing validation without source changes.
