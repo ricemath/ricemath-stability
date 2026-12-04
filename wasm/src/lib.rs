@@ -162,8 +162,6 @@ fn run(function: u32, narrow: bool) -> i32 {
     STATE.with(|cell| {
         let mut guard = cell.borrow_mut();
         let s = &mut *guard;
-        #[cfg(target_arch = "wasm32")]
-        if function == 0 { s.args.swap(0, 2); }
         let outcome = if narrow { call::<f32>(function, &s.args, &mut s.result) } else { call::<f64>(function, &s.args, &mut s.result) };
         s.detail = outcome.err().map_or_else(empty_detail, |f| f.detail());
         s.detail.code
