@@ -133,3 +133,27 @@ test('tool and target skip paths are absent', () => {
     assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/);
   }
 });
+
+test('XLL loader receives an absolute Windows library path', () => {
+  const start = gate.indexOf('step "XLL: UDF harness under wine"');
+  assert.notEqual(start, -1);
+  temporary((directory) => {
+    const bin = join(directory, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(directory, 'target/xll'), { recursive: true });
+    for (const [tool, body] of [
+      ['cargo', 'exit 0'],
+      ['wine', 'case "$2" in Z:\\\\*) exit 0;; *) echo "library path must be absolute Windows syntax" >&2; exit 2;; esac'],
+    ]) {
+      const path = join(bin, tool);
+      writeFileSync(path, `#!/bin/bash\n${body}\n`);
+      chmodSync(path, 0o755);
+    }
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start)}`], {
+      cwd: directory, env: { PATH: bin }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /GATE GREEN/);
+  });
+});
