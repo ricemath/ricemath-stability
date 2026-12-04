@@ -108,6 +108,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 21 functions in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | WASM-1 to -4 | WebAssembly module `wasm/`, private JavaScript wrapper, types check, fixture replay and documented Node example | C-LIBRARY-1 to -7 |
+| PYTHON-1 to -4 | Python ctypes package, f64 and f32 fixture replay, thread test and checked example in docs/python.md (not published; no wheel) | C-LIBRARY-1 to -7 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without conflicts.
