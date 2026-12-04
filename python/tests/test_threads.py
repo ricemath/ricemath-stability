@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Compare concurrent native calls with serial results and exception identities."""
 
@@ -10,6 +11,7 @@ import ricemath_stability as rm
 from test_replay import FUNCTIONS, Case, encode_values, load_rows
 
 verify = TestCase().assertTrue
+MAX_SECONDS = 20
 
 
 def outcome(case: Case) -> tuple[object, ...]:
@@ -43,4 +45,4 @@ def test_threads_equal_serial_bits() -> None:
         concurrent = list(pool.map(outcome, rows * 4))
     for case, expected, actual in zip(rows * 4, serial * 4, concurrent, strict=True):
         verify(actual == expected, f"{case.precision} {case.name} {case.label}: {actual!r}")
-    verify(perf_counter() - started < 20, "thread replay exceeded 20 seconds")
+    verify(perf_counter() - started < MAX_SECONDS, "thread replay exceeded 20 seconds")
