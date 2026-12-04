@@ -4,3 +4,4 @@ I will run focused checks and the declared gate, recording results and any host 
 The earlier attempt already added 21 registrations and replay; I am reproducing its clang-tidy failure before changing the harness integration.
 Reproduced bugprone-suspicious-include for replay.c; used the XLL-specific documented NOLINT form on that include because the fixed gate builds one harness translation unit.
 The gate rejects the include annotation because the shared lint baseline is zero. I am checking integration alternatives within the four authorized XLL files, without changing the baseline or gate.
+The include annotation passed clang-tidy but violated the protected zero-exception baseline, so I reverted it. Preparing the unchanged-gate cross-build and Wine checks before requesting a precise scope decision.
