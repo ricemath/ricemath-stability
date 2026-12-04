@@ -75,7 +75,7 @@ static void evaluate(const binding *entry, mxArray **result, const mxArray **arg
             mexErrMsgIdAndTxt(identifier, "%s: %s (steps %llu)", detail.field,
                               detail.reason, (unsigned long long)detail.found);
         }
-        for (int j = 0; j < entry->outputs; ++j) {
+        for (int j = 0; j < entry->outputs && j < 2; ++j) {
             store(outputs[j], i, values[j]);
         }
     }
@@ -83,7 +83,7 @@ static void evaluate(const binding *entry, mxArray **result, const mxArray **arg
     if (entry->outputs > 1) {
         const char *fields[2] = {entry->fields[0], entry->fields[1]};
         *result = mxCreateStructMatrix(1, 1, 2, fields);
-        for (int j = 0; j < entry->outputs; ++j) {
+        for (int j = 0; j < entry->outputs && j < 2; ++j) {
             mxSetFieldByNumber(*result, 0, j, outputs[j]);
         }
     }
