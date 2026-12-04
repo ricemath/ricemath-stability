@@ -61,3 +61,12 @@ The final default-feature scan reproduced the initial counts: 48 tested,
 41 caught, two MISSED, four unviable and one TIMEOUT. The new integration tests
 and the private helper test pass in both feature modes in 0.00 seconds each.
 The complete no-default-features C API suite also passes.
+
+The project gate exited 1 at the XLL clang-tidy step, so it did not reach
+`GATE GREEN`. `misc-include-cleaner` reports missing direct headers for `size_t`
+in `excel-xll/src/xll.c:70` and `excel-xll/tests/harness.c:41`. Neither file is
+changed by this row, and both are outside its permitted file set. All preceding
+gate steps passed, including workspace tests, no_std tests, clippy, C smoke
+tests, Go checks, WebAssembly replay, Python tests, Perl tests and Octave replay.
+The gate used writable caches under `target/` via `XDG_CACHE_HOME`,
+`STATICCHECK_CACHE`, `GOLANGCI_LINT_CACHE` and `GOCACHE`.
