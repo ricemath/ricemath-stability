@@ -52,8 +52,8 @@ sub failure {
         status    => $status,
         kind      => $kind,
         kind_name => $name,
-        field     => text($detail->field),
-        reason    => text($detail->reason),
+        field     => text( $detail->field ),
+        reason    => text( $detail->reason ),
         position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
     my $bit = 1;
@@ -68,11 +68,11 @@ sub failure {
 
 sub binding {
     my ( $name, $arguments, $pair, $type ) = @_;
-    my @types = map { $type } @{$arguments};
+    my @types = map {$type} @{$arguments};
     push @types, "$type*";
     push @types, "$type*" if $pair;
     push @types, 'detail';
-    my $function = ffi()->function($name, \@types => 'sint32');
+    my $function = ffi()->function( $name, \@types => 'sint32' );
     return sub {
         die "Expected arguments: @{$arguments}\n" if @_ != @{$arguments};
         my $detail = Math::RiceMath::Stability::FFI::Detail->new;

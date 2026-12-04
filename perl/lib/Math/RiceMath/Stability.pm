@@ -76,149 +76,56 @@ C<target/release/libricemath_stability_capi.so> under the repository root
 
 =over
 
-=item euler_load(e, i, l_eff)
+Scalar functions return a number. C<euler_load_foundation> and
+C<stability_functions> return a hash reference with C output fields C<k> and C<m>.
 
-=item euler_load_f32(e, i, l_eff)
+=item euler_load(e, i, l_eff), euler_load_f32(e, i, l_eff)
 
-Returns the scalar elastic result.
+=item stepped_column_factor(e, i1, l1, n1, i2, l2, n2), stepped_column_factor_f32(e, i1, l1, n1, i2, l2, n2)
 
-=item stepped_column_factor(e, i1, l1, n1, i2, l2, n2)
+=item euler_load_foundation(e, i, l, k_f), euler_load_foundation_f32(e, i, l, k_f)
 
-=item stepped_column_factor_f32(e, i1, l1, n1, i2, l2, n2)
+=item euler_stress(e, slenderness), euler_stress_f32(e, slenderness)
 
-Returns the scalar elastic result.
+=item euler_slenderness(e, stress), euler_slenderness_f32(e, stress)
 
-=item euler_load_foundation(e, i, l, k_f)
+=item secant_max_stress(sigma, e, slenderness, ecc), secant_max_stress_f32(sigma, e, slenderness, ecc)
 
-=item euler_load_foundation_f32(e, i, l, k_f)
+=item secant_yield_stress(yield_stress, e, slenderness, ecc), secant_yield_stress_f32(yield_stress, e, slenderness, ecc)
 
-Returns a hash reference with C output fields C<k> and C<m>.
+=item secant_max_stress_unequal(sigma, e, slenderness, ecc_a, ecc_b), secant_max_stress_unequal_f32(sigma, e, slenderness, ecc_a, ecc_b)
 
-=item euler_stress(e, slenderness)
+=item secant_yield_stress_unequal(yield_stress, e, slenderness, ecc_a, ecc_b), secant_yield_stress_unequal_f32(yield_stress, e, slenderness, ecc_a, ecc_b)
 
-=item euler_stress_f32(e, slenderness)
+=item k_braced(ga, gb), k_braced_f32(ga, gb)
 
-Returns the scalar elastic result.
+=item k_sway(ga, gb), k_sway_f32(ga, gb)
 
-=item euler_slenderness(e, stress)
+=item g_for_k_braced(k, gb), g_for_k_braced_f32(k, gb)
 
-=item euler_slenderness_f32(e, stress)
+=item g_for_k_sway(k, gb), g_for_k_sway_f32(k, gb)
 
-Returns the scalar elastic result.
+=item stability_functions(p), stability_functions_f32(p)
 
-=item secant_max_stress(sigma, e, slenderness, ecc)
+=item amplification_uniform_load(p), amplification_uniform_load_f32(p)
 
-=item secant_max_stress_f32(sigma, e, slenderness, ecc)
+=item amplification_point_load(p), amplification_point_load_f32(p)
 
-Returns the scalar elastic result.
+=item amplification_end_moments(p, beta), amplification_end_moments_f32(p, beta)
 
-=item secant_yield_stress(yield_stress, e, slenderness, ecc)
+=item amplification_fixed_uniform_end(p), amplification_fixed_uniform_end_f32(p)
 
-=item secant_yield_stress_f32(yield_stress, e, slenderness, ecc)
+=item amplification_fixed_uniform_mid(p), amplification_fixed_uniform_mid_f32(p)
 
-Returns the scalar elastic result.
+=item amplification_fixed_point_load(p), amplification_fixed_point_load_f32(p)
 
-=item secant_max_stress_unequal(sigma, e, slenderness, ecc_a, ecc_b)
+=item deflection_amplification_uniform_load(p), deflection_amplification_uniform_load_f32(p)
 
-=item secant_max_stress_unequal_f32(sigma, e, slenderness, ecc_a, ecc_b)
+=item deflection_amplification_point_load(p), deflection_amplification_point_load_f32(p)
 
-Returns the scalar elastic result.
+=item deflection_amplification_fixed_uniform_load(p), deflection_amplification_fixed_uniform_load_f32(p)
 
-=item secant_yield_stress_unequal(yield_stress, e, slenderness, ecc_a, ecc_b)
-
-=item secant_yield_stress_unequal_f32(yield_stress, e, slenderness, ecc_a, ecc_b)
-
-Returns the scalar elastic result.
-
-=item k_braced(ga, gb)
-
-=item k_braced_f32(ga, gb)
-
-Returns the scalar elastic result.
-
-=item k_sway(ga, gb)
-
-=item k_sway_f32(ga, gb)
-
-Returns the scalar elastic result.
-
-=item g_for_k_braced(k, gb)
-
-=item g_for_k_braced_f32(k, gb)
-
-Returns the scalar elastic result.
-
-=item g_for_k_sway(k, gb)
-
-=item g_for_k_sway_f32(k, gb)
-
-Returns the scalar elastic result.
-
-=item stability_functions(p)
-
-=item stability_functions_f32(p)
-
-Returns a hash reference with C output fields C<k> and C<m>.
-
-=item amplification_uniform_load(p)
-
-=item amplification_uniform_load_f32(p)
-
-Returns the scalar elastic result.
-
-=item amplification_point_load(p)
-
-=item amplification_point_load_f32(p)
-
-Returns the scalar elastic result.
-
-=item amplification_end_moments(p, beta)
-
-=item amplification_end_moments_f32(p, beta)
-
-Returns the scalar elastic result.
-
-=item amplification_fixed_uniform_end(p)
-
-=item amplification_fixed_uniform_end_f32(p)
-
-Returns the scalar elastic result.
-
-=item amplification_fixed_uniform_mid(p)
-
-=item amplification_fixed_uniform_mid_f32(p)
-
-Returns the scalar elastic result.
-
-=item amplification_fixed_point_load(p)
-
-=item amplification_fixed_point_load_f32(p)
-
-Returns the scalar elastic result.
-
-=item deflection_amplification_uniform_load(p)
-
-=item deflection_amplification_uniform_load_f32(p)
-
-Returns the scalar elastic result.
-
-=item deflection_amplification_point_load(p)
-
-=item deflection_amplification_point_load_f32(p)
-
-Returns the scalar elastic result.
-
-=item deflection_amplification_fixed_uniform_load(p)
-
-=item deflection_amplification_fixed_uniform_load_f32(p)
-
-Returns the scalar elastic result.
-
-=item deflection_amplification_fixed_point_load(p)
-
-=item deflection_amplification_fixed_point_load_f32(p)
-
-Returns the scalar elastic result.
+=item deflection_amplification_fixed_point_load(p), deflection_amplification_fixed_point_load_f32(p)
 
 =back
 
