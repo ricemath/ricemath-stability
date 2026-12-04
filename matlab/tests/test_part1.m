@@ -7,7 +7,9 @@ end
 %! % Expected bits come from one native Rust fixture_results run, supplied by the gate.
 %! rows = strsplit(fileread(getenv('RICEMATH_STABILITY_RESULTS')), '\n');
 %! names = {'euler_load', 'johnson_transition', 'plate_k_compression'};
-%! ids = [0, 7, 15];
+%! native = regexp(fileread('wasm/src/lib.rs'), 'c"([^"]+)" [vp] ', 'tokens');
+%! native = cellfun(@(item) item{1}, native, 'UniformOutput', false);
+%! ids = cellfun(@(name) find(strcmp(native, name)) - 1, names);
 %! for precision = {'f64', 'f32'}
 %!     for index = 1:numel(ids)
 %!         prefix = sprintf('R\t%s\t%d\t', precision{1}, ids(index));
