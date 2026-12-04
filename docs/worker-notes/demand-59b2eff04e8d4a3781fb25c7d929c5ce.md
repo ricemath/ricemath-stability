@@ -4,3 +4,4 @@ Run focused Node regression tests, then the declared tools/gate.sh gate.
 Prerequisite tests started; all required Rust targets are installed here, including Windows GNU.
 All 46 focused regressions pass; full gate running. Investigating XLL loader dependencies and path handling for retained LoadLibraryW error 126.
 The first gate run passed Rust workspace tests. A small Wine loader probe is checking relative versus absolute library paths before changing the harness invocation.
+Added a failing XLL path regression, then changed the gate to pass an absolute Windows path to LoadLibraryW. All 47 Node tests now pass.
