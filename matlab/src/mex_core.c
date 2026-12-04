@@ -29,7 +29,7 @@ static double element(const mxArray *array, size_t index) {
     return values[index];
 }
 
-static void store(mxArray *array, size_t index, double value) {
+static void store(const mxArray *array, size_t index, double value) {
     if (mxIsSingle(array)) {
         float *values = mxGetData(array);
         values[index] = (float)value;
