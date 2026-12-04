@@ -32,9 +32,13 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
         values = [out.value for out in outputs]
         return result_type(*values) if count > 1 else values[0]
 
-    invoke.__name__, invoke.__doc__ = name, f"Call {name}; raise StabilityError on failure."
-    invoke.__annotations__ = {**dict.fromkeys(parameters.split(), float), "return": result}
-    invoke.__signature__ = signature
+    for attribute, value in {
+        "__name__": name,
+        "__doc__": f"Call {name}; raise StabilityError on failure.",
+        "__annotations__": dict.fromkeys(parameters.split(), float) | {"return": result},
+        "__signature__": signature,
+    }.items():
+        setattr(invoke, attribute, value)
     return invoke
 
 

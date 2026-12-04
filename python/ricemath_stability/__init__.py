@@ -11,4 +11,4 @@ _EXPORTS = {
     for cls in (*ERRORS, StabilityError, LibraryNotFoundError, FoundationResult, StabilityFunctions)
 }
 globals().update(_EXPORTS | FUNCTIONS)
-__all__ = list(_EXPORTS) + list(FUNCTIONS)
+__all__ = [*_EXPORTS, *FUNCTIONS]
