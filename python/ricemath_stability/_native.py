@@ -28,8 +28,8 @@ class Detail(c.Structure):
 # Each row names inputs in C order and the number of output pointers before detail.
 TABLE = [
     row.split(":")
-    for row in """
-euler_load:e i l_eff:1;euler_stress:e slenderness:1;euler_slenderness:e stress:1
+    for row in """euler_load:e i l_eff:1
+euler_stress:e slenderness:1;euler_slenderness:e stress:1
 secant_max_stress:sigma e slenderness ecc:1;secant_yield_stress:yield_stress e slenderness ecc:1
 johnson_transition:yield_stress e:1;johnson_stress:yield_stress e slenderness:1
 rankine_stress:yield_stress e slenderness:1;k_braced:ga gb:1;k_sway:ga gb:1
@@ -46,10 +46,7 @@ deflection_amplification_uniform_load:p:1;deflection_amplification_point_load:p:
 deflection_amplification_fixed_uniform_load:p:1;deflection_amplification_fixed_point_load:p:1
 tangent_modulus:e sigma_02 n sigma:1;tangent_modulus_stress:e sigma_02 n slenderness:1
 ltb_moment_monosymmetric:e g iy j cw beta_x l:1;plate_k_compression_clamped:alpha:2
-plate_k_compression_free_edge:alpha nu:1
-""".strip()
-    .replace("\n", ";")
-    .split(";")
+plate_k_compression_free_edge:alpha nu:1""".replace("\n", ";").split(";")
 ]
 PROTOTYPES = []
 for _name, _params, _count in TABLE:
