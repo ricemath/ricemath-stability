@@ -10,3 +10,5 @@ Full gate stopped at staticcheck because its default cache is read-only in the s
 Gate retry continues with the writable tool cache; waiting for remaining binding and XLL checks.
 Gate retry continues with the writable tool cache; waiting for remaining binding and XLL checks.
 - 2026-12-04T12:40:31Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-a25ccec68fbb4df5a688c3af47549652.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py, tools/gate.sh.
+Full gate ended GATE GREEN with XDG_CACHE_HOME set to the writable temporary cache. The missing Windows Rust target skips XLL linking/Wine in the gate; direct clang-tidy passed, and direct strict MinGW compilation/cppcheck verify the available XLL checks.
+Finished: direct strict MinGW compilation and cppcheck both passed; focused clang-tidy passed; full gate is green. Only Windows linking and Wine execution remain unverified here because the Windows Rust target is unavailable.
