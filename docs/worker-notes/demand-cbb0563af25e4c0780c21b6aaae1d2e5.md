@@ -2,3 +2,4 @@ I will inspect the plan and existing XLL implementation to identify remaining wo
 I will complete only the named XLL wrappers and replay harness, preserving fixture provenance.
 I will run focused checks and the declared gate, recording results and any host limitations.
 The earlier attempt already added 21 registrations and replay; I am reproducing its clang-tidy failure before changing the harness integration.
+Reproduced bugprone-suspicious-include for replay.c; used the XLL-specific documented NOLINT form on that include because the fixed gate builds one harness translation unit.
