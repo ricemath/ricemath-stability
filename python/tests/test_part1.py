@@ -6,7 +6,6 @@ import ast
 import dataclasses
 import inspect
 import os
-import re
 import struct
 import subprocess
 import sys
@@ -16,16 +15,13 @@ from unittest import TestCase
 import pytest
 import ricemath_stability as rm
 
-NAMES = re.findall(
-    r"\w+",
-    """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
+NAMES = """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
 secant_max_stress secant_yield_stress secant_max_stress_unequal secant_yield_stress_unequal
 k_braced k_sway g_for_k_braced g_for_k_sway stability_functions amplification_uniform_load
 amplification_point_load amplification_end_moments amplification_fixed_uniform_end
 amplification_fixed_uniform_mid amplification_fixed_point_load
 deflection_amplification_uniform_load deflection_amplification_point_load
-deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point_load""",
-)
+deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point_load""".split()
 ROOT = Path(__file__).resolve().parents[2]
 verify = TestCase().assertTrue
 
@@ -46,11 +42,7 @@ def test_core_bits(name: str, precision: str) -> None:
             continue
         function = getattr(rm, name + ("_f32" if precision == "f32" else ""))
         result = function(*(number(value) for value in row[4].split(",")))
-        values = (
-            dataclasses.astuple(result)
-            if dataclasses.is_dataclass(result) and not isinstance(result, type)
-            else (result,)
-        )
+        values = (result,) if isinstance(result, float) else dataclasses.astuple(result)
         # Hex bits come from one native Rust run; pack f32 at its own width.
         fmt = "<f" if precision == "f32" else "<d"
         expected = [struct.pack(fmt, number(value)) for value in row[5].split(",")]
