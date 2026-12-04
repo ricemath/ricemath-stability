@@ -6,6 +6,7 @@ import ast
 import dataclasses
 import inspect
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -15,13 +16,14 @@ from unittest import TestCase
 import pytest
 import ricemath_stability as rm
 
-NAMES = """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
+_NAMES = """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
 secant_max_stress secant_yield_stress secant_max_stress_unequal secant_yield_stress_unequal
 k_braced k_sway g_for_k_braced g_for_k_sway stability_functions amplification_uniform_load
 amplification_point_load amplification_end_moments amplification_fixed_uniform_end
 amplification_fixed_uniform_mid amplification_fixed_point_load
 deflection_amplification_uniform_load deflection_amplification_point_load
-deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point_load""".split()
+deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point_load"""
+NAMES = re.findall(r"\w+", _NAMES)
 ROOT = Path(__file__).resolve().parents[2]
 verify = TestCase().assertTrue
 
