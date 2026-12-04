@@ -1,0 +1,38 @@
+Previously uncaught: 3; killed by this row: 3; equivalent: 0.
+
+| Location | Mutation | Checkable reason and regression test |
+|---|---|---|
+| `capi/src/lib.rs:177`, no_std `run` | Return `None` | `call` maps `None` to panic code 5, so `run_preserves_core_results_and_boundary_errors` in `capi/tests/mutants_1_run_error.rs` rejects it when run with `--no-default-features` because a valid Euler call must return 0 and the core result bits. |
+| `capi/src/lib.rs:177`, no_std `run` | Return `Some(Ok(Default::default()))` | Default output arrays contain zeros, so the same test rejects the changed output bits and the loss of the core boundary errors with `--no-default-features`. |
+| `capi/src/lib.rs:456`, `rm_stability_error_kind` | Return `1` | `every_kind_has_exact_code_and_exported_name` in `capi/tests/mutants_1_run_error.rs` checks exact low-byte kinds and exported names for kinds 0 through 7 and 255 with several argument-position bit patterns, so returning 1 fails immediately for success. |
+
+None of the three is equivalent. The default-feature scan still reports the two
+`run` mutations as MISSED because their function is removed by
+`#[cfg(not(feature = "std"))]`; the no-default-feature scan is needed to execute
+them. These are feature coverage gaps, not equivalent behavior.
+
+The integration tests also compare successful output bits with the core crate,
+check zero-valued invalid inputs at each Euler argument position, overflow,
+unchanged outputs on errors, null output precedence, optional null detail, and
+complete detail text, numeric fields and set bits.
+
+Timeout: `capi/src/lib.rs:120`, `copy_text`, replacing `end -= 1` with
+`end /= 1` has no iteration limit and leaves `end` unchanged when truncation
+splits a UTF-8 character, so the mutated loop can run forever. The real code
+strictly decreases `end` until a character boundary (at most three decrements
+for UTF-8). No production change is made. The unit test
+`copy_text_short_buffers_and_utf8_boundary` covers zero-length, one-byte,
+short, exact-fit and split-character buffers, including the final NUL;
+`faults_and_utf8` also exercises this timeout. A mutation timeout is not
+counted as one of the three killed survivors.
+
+Validation uses cargo-mutants 27.1.0, offline, with two workers and a two-task
+jobserver limit to respect the repository CPU limit. No mutation settings are
+stored in a configuration file. Commands:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 -o target/mutants-capi-1
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 --no-default-features -F ':177:' --cargo-test-arg=--test --cargo-test-arg=mutants_1_run_error --caught -o target/mutants-capi-1-nostd
+cargo test --offline --locked -j 2 -p ricemath-stability-capi --no-default-features
+nice -n 10 tools/gate.sh
+```
