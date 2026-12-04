@@ -9,3 +9,4 @@ All 130 Python tests pass, including 72 new cases. Strict ALL linting requires t
 Strict Python lint and formatting now pass. Reviewed the API and stubs; the new test file is 227 lines and no lint suppressions were added. The gate has passed its lint checks and default-feature Rust tests; no_std and binding checks are still running.
 The first gate run passed Rust/no_std/docs and C checks, then stopped because staticcheck tried to write its cache on a read-only home filesystem. Rerunning unchanged gate with XDG_CACHE_HOME directed into target/ to satisfy the sandbox.
 The cache relocation resolved staticcheck: Go lint reports zero issues. The unchanged gate is now running Go race tests and benchmarks before its remaining WebAssembly and Python steps.
+Go race tests and benchmarks passed. The gate is still compiling its cross-platform Go targets; no code changes or new failures since the cache correction.
