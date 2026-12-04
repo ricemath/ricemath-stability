@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright 2026 Kevin J. Rice
 """Scalar and paired core functions generated from the C argument table."""
 
 import ctypes as ct

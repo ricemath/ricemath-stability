@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) Kevin J. Rice
+# Copyright 2026 Kevin J. Rice
 """Given the C library, verify Python results, errors, loading and declarations."""
 
 import ast
@@ -75,7 +75,7 @@ def test_core_bits(name: str, precision: str) -> None:
         fmt = "<f" if precision == "f32" else "<d"
         verify(
             [struct.pack(fmt, value) for value in values]
-            == [struct.pack(fmt, number(value)) for value in row[5].split(",")]
+            == [struct.pack(fmt, number(value)) for value in row[5].split(",")],
         )
         seen.add(row[4])
     verify(len(seen) > 1)
@@ -103,7 +103,7 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
             1 + 256 * (position + 1),
             1,
             "invalid_input",
-        )
+        ),
     )
     verify(
         (error.name, error.reason, error.position)
@@ -113,7 +113,7 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
             if field not in {"ecc", "p"}
             else "must be finite and not negative",
             position,
-        )
+        ),
     )
 
 
@@ -128,7 +128,7 @@ def test_exports() -> None:
         if isinstance(declarations[name], ast.FunctionDef):
             verify(
                 list(inspect.signature(getattr(rm, name)).parameters)
-                == [arg.arg for arg in declarations[name].args.args]
+                == [arg.arg for arg in declarations[name].args.args],
             )
     verify(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
@@ -149,7 +149,7 @@ def test_missing_library(tmp_path: Path) -> None:
     verify("target/release" in result.stderr)
 
 
-def verify(condition: bool) -> None:
+def verify(condition: object) -> None:
     """Fail the test when an observable condition is false."""
     if not condition:
         pytest.fail("Binding contract failed")

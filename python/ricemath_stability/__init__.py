@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright 2026 Kevin J. Rice
 """Elastic stability mechanics through the stateless C library, in f64 and f32."""
 
 from ._errors import ERRORS, StabilityError
