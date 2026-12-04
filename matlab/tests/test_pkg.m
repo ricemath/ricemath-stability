@@ -15,7 +15,10 @@ function test_pkg(mex_file)
     mkdir(temporary);
     cleanup = onCleanup(@() rmdir(temporary, 's'));
     addpath(fullfile(root, 'matlab', 'pkg'));
+    fail('build_pkg(root, mex_file)', 'Package output must be outside the checkout');
     archive = build_pkg(temporary, mex_file);
+    contents = dir(temporary);
+    assert(numel(contents), 3); % Only the archive and the two directory entries remain.
     assert(exist(archive, 'file'), 2);
     unpacked = fullfile(temporary, 'unpacked');
     untar(archive, unpacked);
