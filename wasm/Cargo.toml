@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-stability-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly module over ricemath-stability: a plain C ABI with numbered calls for f64 and f32. Not published."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-stability = { path = ".." }
+ricemath-stability-capi = { path = "../capi" }
+
+[lints]
+workspace = true
