@@ -9,3 +9,4 @@ Temporary sandbox no-space errors cleared without changes to other files. Worksp
 no_std tests and doctests passed. Reviewed the base diff: README, CHANGELOG and PLAN contain only the requested additions; the example is 18 lines and total additions remain below 400. Waiting for the remaining gate build and language checks.
 First full gate stopped at Go staticcheck: its default cache path is read-only in the sandbox. Re-running unchanged gate with XDG_CACHE_HOME under target/gate-cache; all Rust, no_std and C checks passed on the first run.
 The gate rerun again passed Rust/no_std/C and has reached Go analysis with the writable cache. No further implementation changes are needed; waiting for Go and the final WebAssembly checks.
+Go analysis passed (0 issues); race-test compilation then exhausted the shared /tmp filesystem. Re-run with TMPDIR and GOCACHE as well as XDG_CACHE_HOME under target/ to use the checkout filesystem, without deleting files or changing the gate.
