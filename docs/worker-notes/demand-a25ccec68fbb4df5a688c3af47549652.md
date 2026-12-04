@@ -1,3 +1,5 @@
 Will inspect the repository plan and XLL gate configuration, then reproduce the reported compiler failure.
 Will keep changes within the XLL task scope and preserve the existing ABI and registration behavior.
 Will run focused checks followed by the declared project gate and record the outcome.
+Reproducing the XLL clang-tidy command; checking whether cross-compiler header selection causes the reported diagnostics.
+Reproduced exactly 146947 warnings and 40 errors: GCC intrinsic headers were passed to clang-tidy. Removed the GCC intrinsic include path from the XLL gate command; validating Clang with MinGW platform headers only.
