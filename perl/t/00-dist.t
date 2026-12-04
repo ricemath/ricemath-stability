@@ -1,3 +1,5 @@
+package Math::RiceMath::Stability::Test::Dist;
+
 use 5.020;
 use strict;
 use warnings;
@@ -8,17 +10,17 @@ use File::Spec;
 use FindBin qw($Bin);
 use autodie qw(open close);
 
-my $dist = File::Spec->catdir( $Bin, '..' );
+my $dist = File::Spec->catdir( $Bin,  '..' );
 my $root = File::Spec->catdir( $dist, '..' );
 
 # Given the dist, when inspected, then MANIFEST lists exactly its files.
 open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' );
-my @listed = map { chomp; $_ } <$manifest>;
+my @listed = <$manifest>;
+chomp @listed;
 close $manifest;
 my @actual;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -41,3 +43,5 @@ ok( defined $version, 'Cargo package version is present' );
 is( Math::RiceMath::Stability->VERSION(), $version, 'version matches Cargo.toml' );
 
 done_testing;
+
+1;
