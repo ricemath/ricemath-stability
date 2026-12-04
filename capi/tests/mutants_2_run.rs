@@ -55,8 +55,10 @@ macro_rules! paired_result {
                 let mut out_m: $t = -8.5;
                 let mut d = dirty_detail();
                 // SAFETY: outputs and detail are separate aligned writable local values.
-                let code =
-                    unsafe { capi::$export(alpha, &raw mut out_k, &raw mut out_m, &raw mut d) };
+                let code = unsafe {
+                    // SAFETY: outputs and detail are separate writable local values.
+                    capi::$export(alpha, &raw mut out_k, &raw mut out_m, &raw mut d)
+                };
                 assert_status(code, 0, c"ok");
                 assert_eq!(out_k.to_bits(), expected_k.to_bits());
                 assert_eq!(out_m.to_bits(), expected_m.to_bits());
@@ -84,8 +86,10 @@ macro_rules! paired_result {
 
             // Given a null second output and invalid alpha, pointer validation wins.
             // SAFETY: the first output and detail are writable; a null output is permitted.
-            let code =
-                unsafe { capi::$export(0.0, &raw mut out_k, core::ptr::null_mut(), &raw mut d) };
+            let code = unsafe {
+                // SAFETY: output and detail are writable; null second output is permitted.
+                capi::$export(0.0, &raw mut out_k, core::ptr::null_mut(), &raw mut d)
+            };
             assert_status(code, 772, c"null_pointer");
             assert_detail(&d, 772, "out_m", "the pointer is null");
             assert_eq!(out_k.to_bits(), marker_k.to_bits());

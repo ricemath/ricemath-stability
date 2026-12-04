@@ -32,7 +32,7 @@ Validation commands (offline):
 
 ```sh
 CARGO_NET_OFFLINE=true nice -n 10 cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-2
-CARGO_NET_OFFLINE=true nice -n 10 cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 --no-default-features -F 'in run$' --cargo-test-arg=--test --cargo-test-arg=mutants_2_run --caught -o target/mutants-capi-2-nostd
+CARGO_NET_OFFLINE=true nice -n 10 cargo mutants --no-config -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 --no-default-features -F 'replace run ->' --cargo-test-arg=--test --cargo-test-arg=mutants_2_run --caught --unviable -o target/mutants-capi-2-nostd-exact
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --no-default-features
 nice -n 10 tools/gate.sh
 ```
