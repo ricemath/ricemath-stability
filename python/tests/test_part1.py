@@ -88,7 +88,7 @@ def test_exports() -> None:
     declarations = {
         node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
-    for name in rm.__all__:
+    for name in vars(rm)["__all__"]:
         verify(name in declarations)
         declaration = declarations[name]
         if isinstance(declaration, ast.FunctionDef):
