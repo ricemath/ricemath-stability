@@ -11,11 +11,27 @@ record of the C library (`capi/`, see `docs/c-api.md`).
 | 1 | Module `wasm/`: ABI and the calls of 40 functions, this document | done |
 | 2 | JavaScript wrapper | done |
 | 3 | Gate step: types check and fixture replay | done |
-| 4 | Document and example | not written |
+| 4 | Document and example | done |
+
+## Build
+
+Run commands from the repository root. The owner installs the target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Build the module without network access:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-stability-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_stability_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_stability_wasm.wasm`.
 
 ## Module ABI
 
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stability-wasm`.
 All addresses are `u32` offsets in the module memory. All argument and result values are f64.
 
 Exports:
@@ -112,11 +128,17 @@ two numbers; the others give a number.
 
 The arguments of a member are the numbers of the function in the order of the list above.
 
+## Use from Node
+
+Use Node 22 and an ES module (`.mjs`, or a package with `"type": "module"`).
+`load` takes module bytes or a compiled module, so read the file before calling it.
+For a script in the repository root:
+
 ```js
 import { readFile } from 'node:fs/promises';
 import { load, StabilityError } from './wasm/js/stability.js';
 
-const m = await load(await readFile('ricemath_stability_wasm.wasm'));
+const m = await load(await readFile('target/wasm32-unknown-unknown/release/ricemath_stability_wasm.wasm'));
 console.log(m.f64.eulerLoad(200e9, 8e-6, 3.0));
 try {
   m.f64.eulerLoad(-1, 8e-6, 3.0);
@@ -125,6 +147,42 @@ try {
 }
 ```
 
+## Rules
+
+- Use one module instance per thread. Its argument list, result list and error record are mutable;
+  finish each call and copy its results before another call on that instance.
+- The WebAssembly import list is empty: instantiate with `{}`. It needs no WASI or host functions.
+  The JavaScript wrapper also has no imports; the Node example imports only the file reader and wrapper.
+- `f32` rounds every input to f32 before the core call and widens each f32 result to a JavaScript number.
+  `f64` uses JavaScript numbers directly. Both return the module's results without recomputing them.
+- An argument list is limited to 16,777,216 values. A larger list gives status 100 (`bad_call`);
+  a wrong argument count or an unknown function also gives `bad_call`.
+- A panic traps and appears in JavaScript as a `WebAssembly.RuntimeError`.
+  Core validation errors instead throw `StabilityError` with `status`, `code`, `input` and `reason`.
+- The package `@ricemath/stability` is private and is not published. Use the local wrapper and module.
+- Use one consistent unit system and radians. Results are elastic mechanics values, not design strengths.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) prints results from five modules,
+including a plate pair and an f32 amplification, followed by an invalid-input error.
+Every printed number comes from the module. Run it from the repository root after building:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_stability_wasm.wasm
+```
+
+The gate compares its output with the following block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+eulerLoad: 219324.54224643015
+secantYieldStress: 138.94493504036052
+kSway: 1.3172751026289122
+plateKCompression: k=4.134444444444444 m=2
+amplificationUniformLoad (f32): 1.68636953830719
+error: status=257 code=invalid_input input=e reason=must be finite and greater than 0
+```
 
 ## Tests and proof of equal bits
 

@@ -2,3 +2,5 @@ Implement the authorized WebAssembly documentation row within its six named path
 Read the repository plan and existing wrapper contract before writing the Node example.
 Capture output from the built module and compare it in the gate; verify a changed number fails.
 Run the project gate and record its result here; the launcher owns commits.
+Initial example invocation failed as expected (missing module); Node 22 and the wasm target are installed. Added the five-module example, documentation sections, release lines and gate comparison; next build and capture actual output.
+Focused gate step rejects the empty block, passes captured module output, rejects an Euler result increased by 1 (diff exit 1), and passes after restoration; each run was under one second. Commit-message evidence: deliberately changed documented number failed; restored before handoff. Required headings and example length pass; next run the full gate.

@@ -121,6 +121,11 @@ The C library is not published.
 
 A pure Go port of every function is in `go/` (package `stability`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` and its JavaScript wrapper expose every function in f64 and f32 to Node and browsers.
+The package is private and is not published; build and usage instructions, with a gate-checked Node example, are in [docs/wasm.md](docs/wasm.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
