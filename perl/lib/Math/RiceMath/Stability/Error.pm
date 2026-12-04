@@ -24,7 +24,7 @@ for my $field (
 for my $name (
     qw(InvalidInput NotFinite NotConverged NullPointer Panic UnknownError LibraryNotFound))
 {
-    *{ qualify_to_ref( "${name}::ISA", __PACKAGE__ ) } = [__PACKAGE__];
+    *{ qualify_to_ref( __PACKAGE__ . "::${name}::ISA" ) } = [__PACKAGE__];
 }
 1;
 __END__

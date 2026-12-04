@@ -5,3 +5,5 @@ Confirmed C detail layout and pair outputs; CodeGraph has no indexed symbols. Ch
 Failing base test confirmed; wrote 48 lazy table-driven bindings, C detail record and typed exceptions. Focused replay now runs; resolving initial FFI and lint failures next.
 Explicit FFI C signature succeeds; generated wrapper crashes on first reference input. Isolating wrapper capture and argument expansion; lint also requires scoped package exceptions.
 Corrected detail to a record pointer (not a record value); all Rust bit replays now pass. Added ABI-size, numeric-mask and missing-library checks; finishing lint and line budget before full gate.
+Focused replay covers 48 exports and passes Rust bits after the record-pointer correction. Finalizing subclass inheritance, then running the complete gate.
+Perl suite passes 5,122 checks in about one second; perlcritic is clean. Full gate has reached Rust tests; reviewing the complete change against the dependency head.
