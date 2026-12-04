@@ -28,7 +28,7 @@ def test_example_matches_python_and_c_documents() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = expected_output(document, "python/examples/example.py")
     native = expected_output(
-        (ROOT / "docs/c-api.md").read_text(encoding="utf-8"), "capi/examples/example.c"
+        (ROOT / "docs/c-api.md").read_text(encoding="utf-8"), "capi/examples/example.c",
     )
     verify(expected == native, "Python and C example documentation differs")
     command = [sys.executable, str(ROOT / "python/examples/example.py")]
@@ -56,6 +56,6 @@ def test_document_sections_and_public_api() -> None:
         re.findall(
             r"`([A-Za-z_]\w*)`",
             "\n".join(line for line in api.splitlines() if line.startswith("|")),
-        )
+        ),
     )
     verify(set(rm.__all__) <= names, f"undocumented exports: {set(rm.__all__) - names}")
