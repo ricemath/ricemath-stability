@@ -39,4 +39,12 @@ nice -n 10 tools/gate.sh
 
 The default scan reproduces the two MISSED replacements above and the
 `copy_text` TIMEOUT. The new tests pass in both feature modes in 0.00 seconds.
-The focused no_std scan and final gate results will be recorded below.
+The focused no_std scan catches the `None` replacement at line 177 and
+reports its default-return replacement as unviable. That scan also reports
+two MISSED replacements at `capi/src/lib.rs:172`: std `run` returning `None`
+and std `run` returning `Some(Ok(Default::default()))`; each is excluded by
+`#[cfg(feature = "std")]` in that scan, so neither is equivalent and both
+require default-feature testing. An additional `Fault::detail` mutation is
+caught. No defect in the original production code was found.
+
+Final default scan and gate results are pending.
