@@ -28,17 +28,12 @@ class StabilityFunctions:
 
 def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
     """Create an annotated wrapper with Python argument binding and C outputs."""
-    result_type = (
-        FoundationResult if name.startswith("euler_load_foundation") else StabilityFunctions
-    )
+    result_type = FoundationResult if "foundation" in name else StabilityFunctions
     result = result_type if count > 1 else float
-    signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
-            for p in parameters.split()
-        ],
-        return_annotation=result,
-    )
+    params = [
+        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()
+    ]
+    signature = Signature(params, return_annotation=result)
     scalar = ct.c_float if name.endswith("_f32") else ct.c_double
 
     def invoke(*args: float, **kwargs: float) -> object:
@@ -55,27 +50,26 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
 
     invoke.__name__, invoke.__doc__ = (
         name,
-        f"Call {name}; inputs use consistent units. Raise StabilityError on failure.",
+        f"Call {name}; use consistent units. Raise StabilityError on failure.",
     )
     invoke.__annotations__ = {**dict.fromkeys(parameters.split(), float), "return": result}
     invoke.__signature__ = signature
     return invoke
 
 
+PREFIXES = (
+    "euler_",
+    "stepped_",
+    "secant_",
+    "k_",
+    "g_for_",
+    "stability_",
+    "amplification_",
+    "deflection_",
+)
 FUNCTIONS = {
     name + suffix: factory(name + suffix, params, int(count))
     for name, params, count in TABLE
-    if name.startswith(
-        (
-            "euler_",
-            "stepped_",
-            "secant_",
-            "k_",
-            "g_for_",
-            "stability_",
-            "amplification_",
-            "deflection_",
-        ),
-    )
+    if name.startswith(PREFIXES)
     for suffix in ("", "_f32")
 }
