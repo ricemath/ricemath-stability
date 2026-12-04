@@ -11,6 +11,15 @@
 #define S8_VALUES S6_VALUES, args[6], args[7]
 #define P1_VALUES S1_VALUES
 #define P2_VALUES S2_VALUES
+#define S1_COUNT 1
+#define S2_COUNT 2
+#define S3_COUNT 3
+#define S4_COUNT 4
+#define S5_COUNT 5
+#define S6_COUNT 6
+#define S8_COUNT 8
+#define P1_COUNT S1_COUNT
+#define P2_COUNT S2_COUNT
 #define SCALAR_OUT &native[0], NULL
 #define S1_OUT SCALAR_OUT
 #define S2_OUT SCALAR_OUT
@@ -31,9 +40,9 @@ static XLOPER12 *replay_##name(HMODULE module, const double *args, double *nativ
     return function == NULL ? NULL : function(shape##_VALUES); }
 #include "udf_list.h"
 #undef UDF
-struct ReplayEntry { const char *name; XLOPER12 *(*call)(HMODULE, const double *, double *, int32_t *); };
+struct ReplayEntry { const char *name; size_t argument_count; XLOPER12 *(*call)(HMODULE, const double *, double *, int32_t *); };
 static const struct ReplayEntry replay_entries[] = {
-#define UDF(name, id, shape, inputs, help) {#name, replay_##name},
+#define UDF(name, id, shape, inputs, help) {#name, shape##_COUNT, replay_##name},
 #include "udf_list.h"
 #undef UDF
 };
@@ -126,7 +135,7 @@ static int replay_row(HMODULE module, char *line, struct ReplayCounts *counts)
     const struct ReplayEntry *entry = replay_entry(replay_names[id]);
     if (entry == NULL) { ++counts->skipped; ++counts->omitted[id]; return 1; }
     double args[8] = {0}; double expected[2] = {0}; double native[2] = {0}; int32_t native_status = 0;
-    if (decode_values(fields[4], args, 8) > 8) { return 0; }
+    if (decode_values(fields[4], args, 8) != entry->argument_count) { return 0; }
     size_t count = decode_values(fields[5], expected, 2);
     const XLOPER12 *actual = entry->call(module, args, native, &native_status);
     ++counts->replayed;
@@ -143,7 +152,9 @@ static void replay_file(HMODULE module, const char *path)
     if (file == NULL) { return; }
     struct ReplayCounts counts = {0}; char line[16384]; int ended = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
+        size_t length = strcspn(line, "\r\n");
+        if (length >= sizeof(line) - 1) { CHECK(0); break; }
+        line[length] = '\0';
         if (ended != 0) { CHECK(0); break; }
         if (strncmp(line, "END ", 4) == 0) {
             unsigned long total = 0;
