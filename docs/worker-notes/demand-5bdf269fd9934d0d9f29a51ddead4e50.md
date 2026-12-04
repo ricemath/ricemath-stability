@@ -10,3 +10,5 @@ The final scan is active and again confirms the copy_text timeout; all added sou
 Final scan: 48 mutations, 41 caught, 2 inactive no_std misses, 4 unviable, 1 documented timeout. Compared against initial merge: only the new test, report, required notes and 23 lines inside the C API test module changed; the project gate is now running.
 Gate formatting, Rust lint and C lint passed; waiting for the remaining workspace, documentation and language checks. No production defect was found and no production change is needed.
 Workspace tests, no_std core tests, docs, microcontroller builds and C smoke checks passed. The gate is finishing its Go checks; the final diff is 199 added lines with no production edits.
+The gate remains in Go checks with no reported failure; no files changed while waiting.
+The gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG, staticcheck and golangci-lint caches redirected to writable temporary directories.
