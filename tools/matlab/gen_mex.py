@@ -52,14 +52,14 @@ def generate() -> dict[str, str]:
                     f'{{{fields}}}, call_{name}, call_{name}_f32}},')]
         usage = ", ".join(args)
         files[f"+ricemath/+stability/{name}.m"] = (
-            f"function result = {name}({usage})\n"
+            f"function [result, err] = {name}({usage})\n"
             f"    % {name.upper()} Elastic stability calculation through the C library.\n"
             f"    % Usage: result = ricemath.stability.{name}({usage})\n"
             f"    % Inputs: {usage}; consistent units, angles in radians.\n"
             f"    % Outputs: {', '.join(outs)}; input shape with singleton expansion.\n"
             "    % Errors: ricemath:stability:<kind>; single input selects f32.\n"
             f"    {COPYRIGHT}"
-            f"    result = ricemath_stability_call('{name}', {usage});\nend\n"
+            f"    [result, err] = ricemath_stability_call('{name}', nargout, {usage});\nend\n"
         )
     table += ["static const binding bindings[] = {", *entries, "};", ""]
     files["ricemath_stability_mex_table.h"] = "\n".join(table)
