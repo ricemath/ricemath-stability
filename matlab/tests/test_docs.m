@@ -39,3 +39,15 @@ end
 %! document = fileread('docs/matlab.md');
 %! document = strrep(document, sprintf('\neuler_load: '), sprintf('\neuler_load: changed '));
 %! fail('test_docs(document)', 'Example output line 1:');
+
+%!test
+%! % Given a removed output line, the comparison names the first displaced line.
+%! document = fileread('docs/matlab.md');
+%! document = strrep(document, sprintf('k_sway: 1.31727510263\n'), '');
+%! fail('test_docs(document)', 'Example output line 4:');
+
+%!test
+%! % Given an extra output line, the comparison names the unexpected line.
+%! document = fileread('docs/matlab.md');
+%! document = strrep(document, sprintf('```text\n'), sprintf('```text\nextra\n'));
+%! fail('test_docs(document)', 'Example output line 1:');
