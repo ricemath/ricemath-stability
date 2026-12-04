@@ -9,3 +9,4 @@ Full gate stopped at staticcheck because its default cache is outside the writab
 Second full gate passes staticcheck and golangci-lint with writable cache overrides; Go race tests are running. Wine loader execution remains sandbox-blocked even with an explicit writable runtime directory.
 Strengthened the XLL regression for checkout paths containing spaces and Wine failure propagation; all 48 Node tests pass. Go cross builds are still running.
 WebAssembly fixture replay passes (3119 rows); Python passes (136 tests); Perl checks are progressing. Repository-file guards remain unchanged: no C/JavaScript files, excel/manifest.xml, and excel/tools/addin.mjs.
+MATLAB replay passes with zero differences across 1311 bound rows. Windows GNU static library builds successfully; XLL cross build and lint are running.
