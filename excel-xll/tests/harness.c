@@ -32,9 +32,9 @@ static int matches(const XLOPER12 *value, const char *text)
     }
     return 1;
 }
-__declspec(dllexport) int WINAPI MdCallBack12(int function, XLOPER12 *result,
-                                           int count, XLOPER12 **args);
-int WINAPI MdCallBack12(int function, XLOPER12 *result, int count, XLOPER12 **args)
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count,
+                                           XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result)
 {
     static XCHAR module[] = {4, 't', 'e', 's', 't'};
     if (function == xlGetName && count == 0 && result != NULL) {
@@ -79,7 +79,7 @@ static void test_##name(HMODULE module) { \
     memcpy((void *)&function, (const void *)&address, sizeof(function)); CHECK(function != NULL); \
     if (function == NULL) { return; } \
     double expected = 0.0; CHECK((core) == 0); \
-    XLOPER12 *value = function good; CHECK(value != NULL); if (value == NULL) { return; } \
+    const XLOPER12 *value = function good; CHECK(value != NULL); if (value == NULL) { return; } \
     CHECK(value->xltype == xltypeNum); CHECK(bits(value->val.num) == bits(expected)); \
     value = function bad; CHECK(value != NULL); if (value == NULL) { return; } \
     CHECK(value->xltype == xltypeErr && value->val.err == xlerrNum); \
