@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const gatePath = fileURLToPath(new URL('../../tools/gate.sh', import.meta.url));
+const gate = readFileSync(gatePath, 'utf8');
+const tools = [
+  'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
+  'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker',
+  'prove', 'python3', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
+  'x86_64-w64-mingw32-gcc',
+];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function temporary(run) {
+  const directory = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  try {
+    return run(directory);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+function runGate({ missingTool, missingTarget, rustupFails = false, failure } = {}) {
+  return temporary((home) => {
+    const bin = join(home, 'bin');
+    mkdirSync(bin);
+    symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+    for (const tool of tools) {
+      if (tool === missingTool) continue;
+      let body = 'exit 0';
+      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
+      if (tool === 'rustup') {
+        body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
+      }
+      if (failure?.tool === tool) body = failure.body;
+      const path = join(bin, tool);
+      writeFileSync(path, `#!/bin/bash\n${body}\n`);
+      chmodSync(path, 0o755);
+    }
+    return spawnSync('/bin/bash', [gatePath], {
+      env: { HOME: home, PATH: bin }, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+
+function assertFailure(result, message) {
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`missing tool ${tool} fails before cargo`, () => {
+    assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`missing target ${target} fails before cargo`, () => {
+    assertFailure(runGate({ missingTarget: target }),
+      `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('rustup failure is reported', () => {
+  assertFailure(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
+});
+for (const [tool, argument, message] of [
+  ['perl', '-MFFI::Platypus', 'required Perl module FFI::Platypus is missing'],
+  ['perl', '-MTest2::V0', 'required Perl module Test2::V0 is missing'],
+  ['python3', '-c', 'required Python module pytest is missing'],
+  ['cargo', 'fmt', 'required Rust component rustfmt is missing'],
+  ['cargo', 'clippy', 'required Rust component clippy is missing'],
+]) {
+  test(message, () => {
+    assertFailure(runGate({ failure: { tool, body: `[ "$1" != '${argument}' ]` } }), message);
+  });
+}
+
+const workflowStep = 'step "workflow actions are pinned by full commit hash"';
+function runWorkflowStep(workflow) {
+  const start = gate.indexOf(workflowStep);
+  assert.notEqual(start, -1, 'gate must validate workflow actions');
+  const end = gate.indexOf('\nstep ', start + workflowStep.length);
+  assert.notEqual(end, -1, 'workflow validation must be a separate gate step');
+  return temporary((directory) => {
+    if (workflow !== undefined) {
+      mkdirSync(join(directory, '.github/workflows'), { recursive: true });
+      writeFileSync(join(directory, '.github/workflows/ci.yml'), workflow);
+    }
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: directory, env: { PATH: process.env.PATH }, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+test('workflow with an unpinned action fails', () => {
+  const result = runWorkflowStep('steps:\n  - uses: actions/checkout@v4\n');
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /uses:.*full commit hash/);
+});
+test('workflow with a full hash and tag passes', () => {
+  const result = runWorkflowStep(`steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`);
+  assert.equal(result.status, 0, result.stderr);
+});
+test('workflow folder may be absent', () => {
+  const result = runWorkflowStep();
+  assert.equal(result.status, 0, result.stderr);
+});
+test('tool and target skip paths are absent', () => {
+  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
+  const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
+  for (const line of skipped) {
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/);
+  }
+});
