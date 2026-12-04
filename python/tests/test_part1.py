@@ -46,7 +46,11 @@ def test_core_bits(name: str, precision: str) -> None:
             continue
         function = getattr(rm, name + ("_f32" if precision == "f32" else ""))
         result = function(*(number(value) for value in row[4].split(",")))
-        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+        values = (
+            dataclasses.astuple(result)
+            if dataclasses.is_dataclass(result) and not isinstance(result, type)
+            else (result,)
+        )
         # Hex bits come from one native Rust run; pack f32 at its own width.
         fmt = "<f" if precision == "f32" else "<d"
         expected = [struct.pack(fmt, number(value)) for value in row[5].split(",")]
@@ -86,8 +90,9 @@ def test_exports() -> None:
     }
     for name in rm.__all__:
         verify(name in declarations)
-        if isinstance(declarations[name], ast.FunctionDef):
-            expected = [arg.arg for arg in declarations[name].args.args]
+        declaration = declarations[name]
+        if isinstance(declaration, ast.FunctionDef):
+            expected = [arg.arg for arg in declaration.args.args]
             verify(list(inspect.signature(getattr(rm, name)).parameters) == expected)
     verify(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
@@ -97,7 +102,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_stability"],
-        env={**os.environ, "RICEMATH_STABILITY_LIB": missing},
+        env=os.environ | {"RICEMATH_STABILITY_LIB": missing},
         capture_output=True,
         text=True,
         check=False,

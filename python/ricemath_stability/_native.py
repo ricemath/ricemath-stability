@@ -77,7 +77,8 @@ def load() -> c.CDLL:
     library = c.CDLL(str(chosen.resolve()))
     for name, args, result in PROTOTYPES:
         function = getattr(library, name)
-        function.argtypes, function.restype = args, result
+        for attribute, value in (("argtypes", args), ("restype", result)):
+            setattr(function, attribute, value)
     return library
 
 
