@@ -44,9 +44,9 @@ function test_replay()
     end
     fprintf('MATLAB replay: %d rows, %d replayed, %d unbound, %d differences\n', ...
             count, replayed, count - replayed, differences);
-    assert(count, expected, 'END count');
+    assert(count == expected, 'END count');
     check_coverage(names, bound, seen);
-    assert(differences, 0, 'Native fixture differences');
+    assert(differences == 0, 'Native fixture differences');
 end
 
 function values = decode(text)
