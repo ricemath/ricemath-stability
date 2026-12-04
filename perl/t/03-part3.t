@@ -40,7 +40,8 @@ for my $line (@reference) {
     eval { $value = $fn->(@args); 1 } or $error = $@;
 
     if ($status) {
-        my $class = ( $status % 256 == 1 ) ? 'InvalidInput' : 'NotFinite';
+        my %classes = ( 1 => 'InvalidInput', 2 => 'NotFinite', 3 => 'NotConverged' );
+        my $class   = $classes{ $status % 256 };
         isa_ok( $error, ["Math::RiceMath::Stability::Error::$class"] );
         is( $error->status, 0 + $status,                  "$label status" );
         is( $error->field,  $field eq '-' ? q{} : $field, "$label field" );
