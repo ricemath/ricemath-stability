@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) Kevin J. Rice
 """Given the C library, verify Python results, errors, loading and declarations."""
 
 import ast
@@ -71,15 +73,16 @@ def test_core_bits(name: str, precision: str) -> None:
         values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
         # Hex bits come from one native Rust core run; f32 is packed at its own width.
         fmt = "<f" if precision == "f32" else "<d"
-        assert [struct.pack(fmt, value) for value in values] == [
-            struct.pack(fmt, number(value)) for value in row[5].split(",")
-        ]
+        verify(
+            [struct.pack(fmt, value) for value in values]
+            == [struct.pack(fmt, number(value)) for value in row[5].split(",")]
+        )
         seen.add(row[4])
-    assert len(seen) >= 2
+    verify(len(seen) > 1)
 
 
 @pytest.mark.parametrize(
-    "name,args,field,position",
+    ("name", "args", "field", "position"),
     [
         ("euler_load", (1, -1, 1), "i", 1),
         ("secant_max_stress", (1, 1, 1, -1), "ecc", 3),
@@ -93,16 +96,24 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
     with pytest.raises(rm.InvalidInputError) as caught:
         getattr(rm, name + suffix)(*args)
     error = caught.value
-    assert isinstance(error, ValueError)
-    assert (error.status, error.kind, error.kind_name) == (
-        1 + 256 * (position + 1),
-        1,
-        "invalid_input",
+    verify(isinstance(error, ValueError))
+    verify(
+        (error.status, error.kind, error.kind_name)
+        == (
+            1 + 256 * (position + 1),
+            1,
+            "invalid_input",
+        )
     )
-    assert (error.name, error.reason, error.position) == (
-        field,
-        "must be positive" if field != "ecc" and field != "p" else "must be nonnegative",
-        position,
+    verify(
+        (error.name, error.reason, error.position)
+        == (
+            field,
+            "must be finite and greater than 0"
+            if field not in {"ecc", "p"}
+            else "must be finite and not negative",
+            position,
+        )
     )
 
 
@@ -113,12 +124,13 @@ def test_exports() -> None:
         node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
     for name in rm.__all__:
-        assert name in declarations
+        verify(name in declarations)
         if isinstance(declarations[name], ast.FunctionDef):
-            assert list(inspect.signature(getattr(rm, name)).parameters) == [
-                arg.arg for arg in declarations[name].args.args
-            ]
-    assert f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text()
+            verify(
+                list(inspect.signature(getattr(rm, name)).parameters)
+                == [arg.arg for arg in declarations[name].args.args]
+            )
+    verify(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -131,7 +143,13 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert missing in result.stderr
-    assert "target/release" in result.stderr
+    verify(result.returncode != 0)
+    verify("LibraryNotFoundError" in result.stderr)
+    verify(missing in result.stderr)
+    verify("target/release" in result.stderr)
+
+
+def verify(condition: bool) -> None:
+    """Fail the test when an observable condition is false."""
+    if not condition:
+        pytest.fail("Binding contract failed")
