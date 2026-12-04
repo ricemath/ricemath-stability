@@ -48,8 +48,8 @@ find(
 
 sub command {
     my (@args) = @_;
-    my $child = gensym;
-    my $pid = open3( undef, $child, $child, @args );
+    my $child  = gensym;
+    my $pid    = open3( undef, $child, $child, @args );
     my $output = do { local $/ = undef; <$child> };
     close $child;
     waitpid $pid, 0;
