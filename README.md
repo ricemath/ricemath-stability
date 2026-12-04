@@ -130,7 +130,9 @@ The package is private and is not published; build and usage instructions, with 
 
 The repository-local package `ricemath_stability` uses ctypes over the shared C library and is not published.
 Setup, the API and a checked example are in [docs/python.md](docs/python.md).
+The Perl binding `Math::RiceMath::Stability` uses FFI::Platypus over the shared C library; see [docs/perl.md](docs/perl.md).
 
+- MATLAB/Octave functions, package build and a checked example: [docs/matlab.md](docs/matlab.md).
 ## Citations and licence
 
 The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
