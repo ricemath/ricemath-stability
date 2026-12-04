@@ -1,6 +1,10 @@
 /* Native Excel adapter: the mechanics remain in the C library. */
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_stability.h"
 typedef int (WINAPI *ExcelCallback)(int, XLOPER12 *, int, XLOPER12 **);
@@ -54,7 +58,8 @@ static int register_one(XLOPER12 *module, const struct Registration *row)
     const char *texts[] = {row->procedure, row->type, row->name, row->inputs,
                           "ricemath stability", "", "", row->help};
     XCHAR buffers[8][256];
-    XLOPER12 strings[8] = {0}, macro_type = {.val.num = 1, .xltype = xltypeNum};
+    XLOPER12 strings[8] = {0};
+    XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum};
     XLOPER12 answer = {0};
     for (size_t index = 0; index < sizeof(texts) / sizeof(*texts); ++index) {
         if (!string_operand(&strings[index], buffers[index], 256, texts[index])) { return 0; }
@@ -68,7 +73,7 @@ int xlAutoOpen(void)
 {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof(excel) == sizeof(address), "callback pointer ABI");
-    memcpy(&excel, &address, sizeof(excel));
+    memcpy((void *)&excel, (const void *)&address, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
