@@ -56,3 +56,8 @@ MISSED replacements in the std-only `run` at `capi/src/lib.rs:172`:
 
 These additional MISSED entries are configuration exclusions, not equivalent
 implementations. Both feature configurations are needed to assess `run`.
+
+The final default-feature scan reproduced the initial counts: 48 tested,
+41 caught, two MISSED, four unviable and one TIMEOUT. The new integration tests
+and the private helper test pass in both feature modes in 0.00 seconds each.
+The complete no-default-features C API suite also passes.
