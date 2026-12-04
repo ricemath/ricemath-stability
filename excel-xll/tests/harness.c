@@ -167,6 +167,7 @@ TEST_PAIR(plate_k_biaxial, P2, (1.5, 0.5), (-1, 0.5),
           rm_stability_plate_k_biaxial(1.5, 0.5, &expected[0], &expected[1], NULL))
 /* The fixed gate compiles only this translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles harness.c only
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate compiles harness.c only
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
@@ -216,6 +217,7 @@ int main(int argc, char **argv)
     test_flexural_torsional_load(module); test_plate_k_compression(module);
     test_plate_k_biaxial(module);
     test_lifecycle(module);
+    test_docs(module);
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
     CHECK(FreeLibrary(module) != 0);
