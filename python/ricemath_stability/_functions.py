@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Scalar and paired core functions generated from the C argument table."""
 
 import ctypes as ct
@@ -30,7 +31,7 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
     result_type = (
         FoundationResult if name.startswith("euler_load_foundation") else StabilityFunctions
     )
-    result = result_type if count == 2 else float
+    result = result_type if count > 1 else float
     signature = Signature(
         [
             Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
@@ -44,15 +45,17 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         outputs, detail = [scalar() for _ in range(count)], Detail()
         code = getattr(LIB, "rm_stability_" + name)(
-            *bound.arguments.values(), *(ct.byref(out) for out in outputs), ct.byref(detail)
+            *bound.arguments.values(),
+            *(ct.byref(out) for out in outputs),
+            ct.byref(detail),
         )
         check(code, detail)
         values = [out.value for out in outputs]
-        return result_type(*values) if count == 2 else values[0]
+        return result_type(*values) if count > 1 else values[0]
 
     invoke.__name__, invoke.__doc__ = (
         name,
-        f"Call {name} with unit-consistent inputs; raise StabilityError on failure.",
+        f"Call {name}; inputs use consistent units. Raise StabilityError on failure.",
     )
     invoke.__annotations__ = {**dict.fromkeys(parameters.split(), float), "return": result}
     invoke.__signature__ = signature
@@ -72,7 +75,7 @@ FUNCTIONS = {
             "stability_",
             "amplification_",
             "deflection_",
-        )
+        ),
     )
     for suffix in ("", "_f32")
 }

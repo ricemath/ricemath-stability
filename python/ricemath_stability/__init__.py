@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Elastic stability mechanics through the stateless C library, in f64 and f32."""
 
 from ._errors import ERRORS, StabilityError
@@ -11,4 +12,4 @@ _EXPORTS = {
 }
 globals().update(_EXPORTS)
 globals().update(FUNCTIONS)
-__all__ = [*_EXPORTS, *FUNCTIONS]
+__all__ = list(_EXPORTS) + list(FUNCTIONS)

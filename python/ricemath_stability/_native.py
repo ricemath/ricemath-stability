@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """C ABI declarations and repository-local shared-library loading."""
 
 import ctypes as ct
@@ -80,7 +81,7 @@ for _name, _params, _count in TABLE:
                 + [ct.POINTER(_scalar)] * int(_count)
                 + [ct.POINTER(Detail)],
                 ct.c_int32,
-            )
+            ),
         )
 # These three fixed functions occur between the original and extended exports.
 PROTOTYPES[42:42] = [
