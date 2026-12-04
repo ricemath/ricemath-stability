@@ -13,3 +13,5 @@ Workspace tests, no_std core tests, docs, microcontroller builds and C smoke che
 The gate remains in Go checks with no reported failure; no files changed while waiting.
 The gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG, staticcheck and golangci-lint caches redirected to writable temporary directories.
 The gate rerun uses writable temporary caches; continuing validation without source changes.
+Writable caches resolved the environment failure; Go static analysis and race tests pass, and cross-platform builds are the last active gate step.
+Cross-platform Go builds are still running without a reported failure; all other required checks have passed.
