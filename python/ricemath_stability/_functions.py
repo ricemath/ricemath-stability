@@ -4,7 +4,8 @@
 import ctypes as ct
 from collections.abc import Callable
 from dataclasses import make_dataclass
-from inspect import Parameter, Signature
+from inspect import Parameter as Param
+from inspect import Signature
 
 from ._errors import check
 from ._native import LIB, TABLE, Detail
@@ -21,9 +22,7 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
     """Create an annotated wrapper with Python argument binding and C outputs."""
     result_type = FoundationResult if "foundation" in name else StabilityFunctions
     result = result_type if count > 1 else float
-    params = [
-        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()
-    ]
+    params = [Param(p, Param.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()]
     signature = Signature(params, return_annotation=result)
     scalar = ct.c_float if name.endswith("_f32") else ct.c_double
 
@@ -45,19 +44,10 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
     return invoke
 
 
-PREFIXES = (
-    "euler_",
-    "stepped_",
-    "secant_",
-    "k_",
-    "g_for_",
-    "stability_",
-    "amplification_",
-    "deflection_",
-)
+MODULES = {"euler", "stepped", "secant", "k", "g", "stability", "amplification", "deflection"}
 FUNCTIONS = {
     name + suffix: factory(name + suffix, params, int(count))
     for name, params, count in TABLE
-    if name.startswith(PREFIXES)
+    if name.partition("_")[0] in MODULES
     for suffix in ("", "_f32")
 }
