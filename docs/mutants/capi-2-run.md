@@ -51,4 +51,9 @@ The final default-feature scan tested 48 mutants: 41 caught, 2 MISSED
 (the no_std replacements at line 177), 4 unviable and 1 TIMEOUT
 (the division replacement at line 120). Full no_std C API tests and
 workspace tests pass; each new test completes in 0.00 seconds.
-The final gate result is pending.
+The project gate exited 0 with final line `GATE GREEN`. It also ran the
+existing C, Go, Python, Perl and MATLAB/Octave checks successfully. The
+microcontroller and WebAssembly runtime checks were skipped because their
+Rust targets are not installed. Writable temporary caches were selected with
+`XDG_CACHE_HOME`, `STATICCHECK_CACHE`, `GOLANGCI_LINT_CACHE` and `GOCACHE`.
+No production source, fixtures, dependencies or gate configuration changed.
