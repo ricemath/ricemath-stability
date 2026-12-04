@@ -9,7 +9,7 @@ record of the C library (`capi/`, see `docs/c-api.md`).
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module `wasm/`: ABI and the calls of 40 functions, this document | done |
-| 2 | JavaScript wrapper | not written |
+| 2 | JavaScript wrapper | done |
 | 3 | Gate step: types check and fixture replay | not written |
 | 4 | Document and example | not written |
 
