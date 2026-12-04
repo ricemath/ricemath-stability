@@ -55,4 +55,23 @@ in 0.00 seconds. The workspace suite, formatting, and workspace clippy pass.
 
 The final full scan reproduced the initial totals: 48 tested, 41 caught,
 two MISSED, four unviable, and one TIMEOUT. All MISSED entries have a table
-entry above. The gate result is pending.
+entry above.
+
+The gate exits 1 at `XLL: UDF harness under wine`: wineserver cannot create
+`/run/user/1001/wine/server-801-4c825d` because the runtime filesystem is
+read-only. It does not reach `GATE GREEN`. All preceding checks pass,
+including workspace tests, clippy, Rust cross-builds, C checks, Go checks,
+WebAssembly replay, Python and Perl suites, MATLAB replay, and XLL build
+and lint checks. The remaining validation is the XLL Wine harness and
+subsequent gate steps in an environment with a writable Wine runtime.
+
+The gate ran with writable cache directories under `target/`, using
+`XDG_CACHE_HOME`, `GOCACHE`, `STATICCHECK_CACHE`, and `GOLANGCI_LINT_CACHE`.
+`XDG_RUNTIME_DIR` also pointed to a writable directory under `target/`, but
+Wine still selected the read-only runtime path. No gate check was skipped
+or weakened. The first gate attempt found a misplaced safety comment after
+formatting; the comment was corrected, and the full retry passed that check.
+
+Only the new integration tests, this report, and the required worker notes
+were added. Production source, fixtures, dependencies, and existing tests
+were not changed.
