@@ -17,6 +17,28 @@ function test_pkg(mex_file)
     addpath(fullfile(root, 'matlab', 'pkg'));
     archive = build_pkg(temporary, mex_file);
     assert(exist(archive, 'file'), 2);
+    unpacked = fullfile(temporary, 'unpacked');
+    untar(archive, unpacked);
+    version = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
+                     'version = "([^"]+)"', 'tokens', 'once');
+    package_root = fullfile(unpacked, ['ricemath-stability-' version{1}]);
+    description = fileread(fullfile(package_root, 'DESCRIPTION'));
+    assert(~isempty(strfind(description, ['Version: ' version{1}])));
+    copyright = regexp(fileread(fullfile(root, 'LICENSE-MIT')), ...
+                       'Copyright[^\n]+', 'match', 'once');
+    for field = {'Author: ', 'Maintainer: '}
+        assert(~isempty(strfind(description, [field{1} copyright])));
+    end
+    for license = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package_root, license{1})), ...
+               fileread(fullfile(root, license{1})));
+    end
+    [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
+    assert(status, 0);
+    index_text = fileread(fullfile(package_root, 'INDEX'));
+    for name = strsplit(strtrim(listing), '\n')
+        assert(~isempty(strfind(index_text, ['ricemath.stability.' name{1}])));
+    end
     pkg('prefix', fullfile(temporary, 'installed'), fullfile(temporary, 'arch'));
     pkg('local_list', fullfile(temporary, 'packages'));
     pkg('install', '-local', archive);
