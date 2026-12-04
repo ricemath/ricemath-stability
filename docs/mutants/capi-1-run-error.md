@@ -26,11 +26,11 @@ for UTF-8). No production change is made. The unit test
 `copy_text_short_buffers_and_utf8_boundary` covers zero-length, one-byte,
 short, exact-fit and split-character buffers, including the final NUL;
 `faults_and_utf8` also exercises this timeout. A mutation timeout is not
-counted as one of the three killed survivors.
+counted as a test-killed survivor.
 
 Validation uses cargo-mutants 27.1.0, offline, with two workers (the final
-and focused scans also use a two-task jobserver limit) to respect the repository CPU limit. No mutation settings are
-stored in a configuration file. Commands:
+and focused scans also use a two-task jobserver limit) to respect the
+repository CPU limit. Commands:
 
 ```sh
 CARGO_NET_OFFLINE=true cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 -o target/mutants-capi-1
