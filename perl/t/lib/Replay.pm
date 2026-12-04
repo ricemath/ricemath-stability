@@ -88,8 +88,8 @@ sub load_rows {
     for my $line (@lines) {
         chomp $line;
         croak 'data after END' if defined $end;
-        if ( $line =~ /\AEND /xms ) {
-            if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
+        if ( $line =~ /\AEND[ ]/xms ) {
+            if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
                 $end = 0 + $1;
             }
             else {

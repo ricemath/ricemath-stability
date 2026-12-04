@@ -32,6 +32,42 @@ for my $precision (qw(f64 f32)) {
     }
 }
 
+# Given the public exports, when compared with dispatch, then no function is omitted.
+is( [ sort @Math::RiceMath::Stability::EXPORT_OK ],
+    [ sort map { ( $_, "${_}_f32" ) } Replay::function_names() ],
+    'dispatch covers exactly the public exports'
+);
+
+# Given changed reference fields, when compared, then each mismatch is reported.
+my ($success) = grep { !$_->{status} } @{$rows};
+ok( $success, 'native results contain a successful call' );
+if ($success) {
+    for my $change ( [ results => '-' ], [ status => 100 ], [ field => 'unexpected' ] ) {
+        my ( $key, $value ) = @{$change};
+        my %changed = ( %{$success}, $key => $value );
+        like(
+            Replay::compare_case( \%changed ),
+            qr/expected .+ got/xms,
+            "a changed $key produces a diagnostic"
+        );
+    }
+}
+
+# Given malformed transport, when decoded, then invalid records fail explicitly.
+for my $case (
+    [ 'R', 'eight R columns' ],
+    [ join( "\t", qw(X f64 0 label - - 0 -) ),       'R tag' ],
+    [ join( "\t", qw(R f16 0 label - - 0 -) ),       'precision' ],
+    [ join( "\t", qw(R f64 999 label - - 0 -) ),     'function ID' ],
+    [ join( "\t", qw(R f64 0 label - - 100 -) ),     'status' ],
+    [ join( "\t", qw(R f64 0 label invalid - 0 -) ), 'transport bits' ],
+    [ join( "\t", qw(R f64 0 label - invalid 0 -) ), 'transport bits' ],
+    )
+{
+    my ( $line, $message ) = @{$case};
+    like( dies { Replay::decode_line($line) }, qr/\Q$message\E/xms, "reject malformed $message" );
+}
+
 # Given no results variable, when loaded, then the failure names the variable.
 {
     local $ENV{RICEMATH_STABILITY_RESULTS} = undef;
