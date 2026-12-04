@@ -11,3 +11,4 @@ Strengthened the XLL regression for checkout paths containing spaces and Wine fa
 WebAssembly fixture replay passes (3119 rows); Python passes (136 tests); Perl checks are progressing. Repository-file guards remain unchanged: no C/JavaScript files, excel/manifest.xml, and excel/tools/addin.mjs.
 MATLAB replay passes with zero differences across 1311 bound rows. Windows GNU static library builds successfully; XLL cross build and lint are running.
 Full gate reaches Wine but cannot create its server directory in read-only /run/user/1001. PE imports revealed libgcc_s_seh-1.dll on the XLL; added static compiler runtime linking and regression coverage, with 49 Node tests passing.
+Final full-gate run started with both XLL fixes: absolute Windows DLL path and statically linked compiler runtime. All strict tool and target requirements remain intact.
