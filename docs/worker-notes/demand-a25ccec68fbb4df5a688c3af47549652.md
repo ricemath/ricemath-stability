@@ -6,3 +6,4 @@ Reproduced exactly 146947 warnings and 40 errors: GCC intrinsic headers were pas
 The isolated clang-tidy check passes with platform headers only; the full declared gate is running to check all bindings and the Wine registration harness.
 Both XLL translation units now pass clang-tidy with warnings-as-errors unchanged. Full gate has passed initial lint checks and is building/running Rust tests.
 Full gate passed workspace tests and no_std tests; documentation and cross-target/binding checks are next. No additional source change has been needed.
+Full gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the same gate with XDG_CACHE_HOME in the writable temporary directory; repository configuration is unchanged.
