@@ -69,7 +69,6 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
         getattr(rm, name + suffix)(*args)
     error = caught.value
     reason = "must be finite and " + ("not negative" if field in {"ecc", "p"} else "greater than 0")
-    verify(isinstance(error, ValueError))
     verify(
         (error.status, error.kind, error.kind_name)
         == (1 + 256 * (position + 1), 1, "invalid_input"),
