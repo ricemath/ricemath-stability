@@ -25,7 +25,6 @@ class Detail(c.Structure):
     ]
 
 
-# Each row names inputs in C order and the number of output pointers before detail.
 TABLE = [
     row.split(":")
     for row in """euler_load:e i l_eff:1
@@ -77,8 +76,7 @@ def load() -> c.CDLL:
     library = c.CDLL(str(chosen.resolve()))
     for name, args, result in PROTOTYPES:
         function = getattr(library, name)
-        for attribute, value in (("argtypes", args), ("restype", result)):
-            setattr(function, attribute, value)
+        function.argtypes, function.restype = args, result
     return library
 
 
