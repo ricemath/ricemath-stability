@@ -15,6 +15,8 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
+use IPC::Open3 qw(open3);
+use Symbol     qw(gensym);
 use autodie    qw(open close chdir);
 
 my $make = $Config{make} || 'make';
@@ -46,9 +48,11 @@ find(
 
 sub command {
     my (@args) = @_;
-    open my $child, '-|', @args;
+    my $child = gensym;
+    my $pid = open3( undef, $child, $child, @args );
     my $output = do { local $/ = undef; <$child> };
     close $child;
+    waitpid $pid, 0;
     is( $?, 0, "@args succeeds" ) or diag $output;
     return $output;
 }
