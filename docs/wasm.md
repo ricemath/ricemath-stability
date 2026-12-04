@@ -9,7 +9,7 @@ record of the C library (`capi/`, see `docs/c-api.md`).
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Module `wasm/`: ABI and the calls of 40 functions, this document | done |
-| 2 | JavaScript wrapper | not written |
+| 2 | JavaScript wrapper | done |
 | 3 | Gate step: types check and fixture replay | not written |
 | 4 | Document and example | not written |
 
@@ -62,4 +62,66 @@ Slice arguments are the rest of the list.
 | ltb | 29 `ltb_moment(e, g, iy, j, cw, l, k, kw)`; 30 `ltb_length(e, g, iy, j, cw, m)`; 31 `ltb_moment_monosymmetric(e, g, iy, j, cw, beta_x, l)` |
 | plate | 32 `plate_k_compression(alpha)` [2]; 33 `plate_k_biaxial(alpha, phi)` [2]; 34 `plate_critical_stress(k, e, nu, t, b)`; 35 `plate_k_compression_clamped(alpha)` [2]; 36 `plate_k_compression_free_edge(alpha, nu)` |
 | torsional | 37 `torsional_load(e, g, j, cw, l_z, r0)`; 38 `flexural_torsional_symmetric(py, pz, h)`; 39 `flexural_torsional_load(px, py, pz, x0, y0, r0)` |
+
+## JavaScript wrapper
+
+`wasm/js/stability.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no network).
+`wasm/js/stability.d.ts` holds the declarations; `wasm/js/package.json` names it `@ricemath/stability`
+(private). The wrapper computes nothing: every number comes from the module.
+
+Exports:
+- `STATUS`: frozen object, `OK` 0, `INVALID_INPUT` 1, `NOT_FINITE` 2, `NOT_CONVERGED` 3, `BAD_CALL` 100.
+- `StabilityError extends Error`: `status` (C code or 100), `code` (kind name), `input` (the `field` of the
+  detail record), `reason`, and `detail` (`set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`).
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns a promise of
+  exactly `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is the position of its name in
+  `functionNames`; the wrapper has no table of numbers.
+
+Each precision object (`f64`, `f32`) has `call(name, args)` and one camelCase member per function, made from one
+table (member, function name, argument names). The views of the memory are made again after each call of the
+module, because the memory can grow. An unknown name throws status 100 and makes no call. A wrong argument
+count gives status 100 from the module. A function of the pair kind (marked [2] above) gives a frozen array of
+two numbers; the others give a number.
+
+| Member | Function | Member | Function |
+| --- | --- | --- | --- |
+| `eulerLoad` | `euler_load` | `johnsonStress` | `johnson_stress` |
+| `steppedColumnFactor` | `stepped_column_factor` | `rankineStress` | `rankine_stress` |
+| `eulerLoadFoundation` | `euler_load_foundation` | `tangentModulus` | `tangent_modulus` |
+| `eulerStress` | `euler_stress` | `tangentModulusStress` | `tangent_modulus_stress` |
+| `eulerSlenderness` | `euler_slenderness` | `ltbMoment` | `ltb_moment` |
+| `secantMaxStress` | `secant_max_stress` | `ltbLength` | `ltb_length` |
+| `secantYieldStress` | `secant_yield_stress` | `ltbMomentMonosymmetric` | `ltb_moment_monosymmetric` |
+| `secantMaxStressUnequal` | `secant_max_stress_unequal` | `plateKCompression` | `plate_k_compression` |
+| `secantYieldStressUnequal` | `secant_yield_stress_unequal` | `plateKBiaxial` | `plate_k_biaxial` |
+| `kBraced` | `k_braced` | `plateCriticalStress` | `plate_critical_stress` |
+| `kSway` | `k_sway` | `plateKCompressionClamped` | `plate_k_compression_clamped` |
+| `gForKBraced` | `g_for_k_braced` | `plateKCompressionFreeEdge` | `plate_k_compression_free_edge` |
+| `gForKSway` | `g_for_k_sway` | `torsionalLoad` | `torsional_load` |
+| `stabilityFunctions` | `stability_functions` | `flexuralTorsionalSymmetric` | `flexural_torsional_symmetric` |
+| `amplificationUniformLoad` | `amplification_uniform_load` | `flexuralTorsionalLoad` | `flexural_torsional_load` |
+| `amplificationPointLoad` | `amplification_point_load` | `johnsonTransition` | `johnson_transition` |
+| `amplificationEndMoments` | `amplification_end_moments` | | |
+| `amplificationFixedUniformEnd` | `amplification_fixed_uniform_end` | | |
+| `amplificationFixedUniformMid` | `amplification_fixed_uniform_mid` | | |
+| `amplificationFixedPointLoad` | `amplification_fixed_point_load` | | |
+| `deflectionAmplificationUniformLoad` | `deflection_amplification_uniform_load` | | |
+| `deflectionAmplificationPointLoad` | `deflection_amplification_point_load` | | |
+| `deflectionAmplificationFixedUniformLoad` | `deflection_amplification_fixed_uniform_load` | | |
+| `deflectionAmplificationFixedPointLoad` | `deflection_amplification_fixed_point_load` | | |
+
+The arguments of a member are the numbers of the function in the order of the list above.
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, StabilityError } from './wasm/js/stability.js';
+
+const m = await load(await readFile('ricemath_stability_wasm.wasm'));
+console.log(m.f64.eulerLoad(200e9, 8e-6, 3.0));
+try {
+  m.f64.eulerLoad(-1, 8e-6, 3.0);
+} catch (e) {
+  if (e instanceof StabilityError) console.log(e.code, e.input, e.status);
+}
+```
 
