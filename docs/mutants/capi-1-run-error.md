@@ -45,3 +45,9 @@ replacement; the default-return replacement was unviable. Its regex also
 selected an unrelated `Fault::detail` mutation, which was caught. A temporary
 manual default-return replacement confirmed compiler error E0277; the original
 production source was restored immediately. No defect in the real code was found.
+
+The final default-feature scan tested 48 mutations: 41 caught, 2 MISSED
+(the two no_std `run` replacements listed above), 4 unviable and 1 TIMEOUT
+(the `copy_text` division replacement listed above). Compared with the initial
+scan, the error-kind survivor is now caught. Default and no-default-feature
+C API tests pass; every new test completes in less than one second.
