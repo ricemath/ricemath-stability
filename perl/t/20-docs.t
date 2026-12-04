@@ -44,8 +44,10 @@ for my $index ( 0 .. $#expected ) {
 }
 
 # Given the exports, when documented, then every exact name appears in the API table.
+my ($api) = $doc =~ /^ [#][#] \ API \n (.*?) ^ [#][#] \ Errors /xms;
+ok( defined $api, 'API section exists' );
 for my $name (@Math::RiceMath::Stability::EXPORT_OK) {
-    like( $doc, qr/`\Q$name\E`/xms, "$name is documented" );
+    like( $api // q{}, qr/`\Q$name\E`/xms, "$name is documented in the API section" );
 }
 
 done_testing;
