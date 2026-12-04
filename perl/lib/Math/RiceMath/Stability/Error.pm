@@ -3,8 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Symbol qw(qualify_to_ref);
-use Carp qw(croak);
-## no critic (Modules::ProhibitMultiplePackages) -- Exception subclasses share the requested error module.
+use Carp   qw(croak);
 use overload q{""} => 'message', fallback => 1;
 
 sub throw { my ( $class, $fields ) = @_; croak bless $fields, $class; }
@@ -22,26 +21,11 @@ for my $field (
     *{ qualify_to_ref( $field, __PACKAGE__ ) } = sub { return $_[0]->{$field}; };
 }
 
-package Math::RiceMath::Stability::Error::InvalidInput;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
-
-package Math::RiceMath::Stability::Error::NotFinite;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
-
-package Math::RiceMath::Stability::Error::NotConverged;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
-
-package Math::RiceMath::Stability::Error::NullPointer;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
-
-package Math::RiceMath::Stability::Error::Panic;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
-
-package Math::RiceMath::Stability::Error::UnknownError;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
-
-package Math::RiceMath::Stability::Error::LibraryNotFound;
-use parent -norequire, 'Math::RiceMath::Stability::Error';
+for my $name (
+    qw(InvalidInput NotFinite NotConverged NullPointer Panic UnknownError LibraryNotFound))
+{
+    *{ qualify_to_ref( "${name}::ISA", __PACKAGE__ ) } = [__PACKAGE__];
+}
 1;
 __END__
 =head1 NAME

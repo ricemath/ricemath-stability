@@ -78,7 +78,7 @@ for my $case (
     is( $error->kind_name, 'invalid_input', "$name kind name" );
     is( $error->position,  $position,       "$name position" );
     is( $error->field,     $field,          "$name field" );
-    like( $error->reason, qr/must be finite/xms, "$name reason" );
+    like( $error->reason, qr/must[ ]be[ ]finite/xms, "$name reason" );
     ok( !defined $error->expected, "$name unset numeric field" );
     like( "$error", qr/\Q$field\E/xms, "$name string message" );
 }
@@ -88,7 +88,33 @@ open my $module, '<', File::Spec->catfile( $Bin, qw(.. lib Math RiceMath Stabili
 my $pod = do { local $/ = undef; <$module> };
 close $module;
 for my $name (@exports) {
-    like( $pod, qr/^=item[ ]\Q$name\E(?:[ (]|$)/xms, "$name POD" );
+    like( $pod, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name POD" );
+}
+
+# Given the ABI record, when numeric flags are decoded, then only marked values exist.
+is( length ${ Math::RiceMath::Stability::FFI::Detail->new }, 208, 'C record size' );
+my $detail = Math::RiceMath::Stability::FFI::Detail->new(
+    set            => 31,
+    expected       => 7,
+    found          => 8,
+    index          => 9,
+    expected_value => 1.5,
+    found_value    => 2.5
+);
+my $numeric = dies { Math::RiceMath::Stability::FFI::failure( 3, $detail ) };
+isa_ok( $numeric, ['Math::RiceMath::Stability::Error::NotConverged'] );
+is( [ map { $numeric->$_() } qw(expected found index expected_value found_value) ],
+    [ 7, 8, 9, 1.5, 2.5 ],
+    'all numeric flags'
+);
+ok( !defined $numeric->position, 'no argument position' );
+
+# Given a missing override, when resolved, then the typed error names both paths.
+{
+    local $ENV{RICEMATH_STABILITY_LIB} = File::Spec->catfile( $Bin, 'absent-library' );
+    my $error = dies { Math::RiceMath::Stability::FFI::library() };
+    isa_ok( $error, ['Math::RiceMath::Stability::Error::LibraryNotFound'] );
+    like( "$error", qr/absent-library.*default/xms, 'both library locations' );
 }
 done_testing;
 1;
