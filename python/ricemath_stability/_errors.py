@@ -21,30 +21,13 @@ class StabilityError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(StabilityError, ValueError):
-    """An input violates a core precondition."""
-
-
-class NotFiniteError(StabilityError, ArithmeticError):
-    """A numeric result is not finite."""
-
-
-class NotConvergedError(StabilityError, ArithmeticError):
-    """A root search did not converge."""
-
-
-class NullPointerError(StabilityError):
-    """An output pointer is null."""
-
-
-class PanicError(StabilityError):
-    """The C boundary caught a panic."""
-
-
-class UnknownError(StabilityError):
-    """The core returned an unknown error variant."""
-
-
+# A distinct subclass for every C kind, with the standard Python error category.
+InvalidInputError = type("InvalidInputError", (StabilityError, ValueError), {})
+NotFiniteError = type("NotFiniteError", (StabilityError, ArithmeticError), {})
+NotConvergedError = type("NotConvergedError", (StabilityError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (StabilityError,), {})
+PanicError = type("PanicError", (StabilityError,), {})
+UnknownError = type("UnknownError", (StabilityError,), {})
 ERRORS = (
     InvalidInputError,
     NotFiniteError,

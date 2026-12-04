@@ -3,27 +3,18 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import LIB, TABLE, Detail
 
-
-@dataclass(frozen=True)
-class FoundationResult:
-    """Foundation critical load and half-wave count."""
-
-    load: float
-    mode: float
-
-
-@dataclass(frozen=True)
-class StabilityFunctions:
-    """Alignment stability coefficients s and c."""
-
-    s: float
-    c: float
+FoundationResult = make_dataclass(
+    "FoundationResult",
+    [("load", float), ("mode", float)],
+    frozen=True,
+)
+StabilityFunctions = make_dataclass("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
 
 
 def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
@@ -48,10 +39,7 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
         values = [out.value for out in outputs]
         return result_type(*values) if count > 1 else values[0]
 
-    invoke.__name__, invoke.__doc__ = (
-        name,
-        f"Call {name}; use consistent units. Raise StabilityError on failure.",
-    )
+    invoke.__name__, invoke.__doc__ = name, f"Call {name}; raise StabilityError on failure."
     invoke.__annotations__ = {**dict.fromkeys(parameters.split(), float), "return": result}
     invoke.__signature__ = signature
     return invoke
