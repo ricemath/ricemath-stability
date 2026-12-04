@@ -35,18 +35,14 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
         return Err(format!("{file}: invalid fixture header").into());
     }
     for line in lines {
-        let mut columns = line.split('\t');
-        let name = columns.next().ok_or("missing function")?;
-        let _method = columns.next().ok_or("missing method")?;
-        let label = columns.next().ok_or("missing case")?;
-        let args = columns
-            .next()
-            .ok_or("missing args")?
+        let columns: Vec<_> = line.split('\t').collect();
+        let [name, _, label, arguments, _, expected, _, _, _, _] = columns.as_slice() else {
+            return Err(format!("{file}: invalid row {line}").into());
+        };
+        let args = arguments
             .split(',')
             .map(str::parse::<f64>)
             .collect::<Result<Vec<_>, _>>()?;
-        let _index = columns.next().ok_or("missing index")?;
-        let expected = columns.next().ok_or("missing error")?;
         let id = FUNCTION_NAMES
             .iter()
             .position(|s| s.to_bytes() == name.as_bytes())
@@ -76,7 +72,7 @@ fn replay<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<usiz
                 (d.code, field, error)
             }
         };
-        if expected != error {
+        if *expected != error {
             return Err(format!("{file}: {name} {label}: expected {expected}, got {error}").into());
         }
         let precision = if T::MANTISSA_DIGITS == 53 {
