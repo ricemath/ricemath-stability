@@ -53,15 +53,14 @@ macro_rules! paired_result {
                 let [expected_k, expected_m] = plate::plate_k_compression::<$t>(alpha).unwrap();
                 let mut out_k: $t = -7.5;
                 let mut out_m: $t = -8.5;
-                let mut detail = dirty_detail();
+                let mut d = dirty_detail();
                 // SAFETY: outputs and detail are separate aligned writable local values.
-                let code = unsafe {
-                    capi::$export(alpha, &raw mut out_k, &raw mut out_m, &raw mut detail)
-                };
+                let code =
+                    unsafe { capi::$export(alpha, &raw mut out_k, &raw mut out_m, &raw mut d) };
                 assert_status(code, 0, c"ok");
                 assert_eq!(out_k.to_bits(), expected_k.to_bits());
                 assert_eq!(out_m.to_bits(), expected_m.to_bits());
-                assert_detail(&detail, 0, "", "");
+                assert_detail(&d, 0, "", "");
             }
 
             // Given alpha exactly at its excluded lower bound, when the core fails,
@@ -75,22 +74,20 @@ macro_rules! paired_result {
             let marker_m: $t = -8.5;
             let mut out_k = marker_k;
             let mut out_m = marker_m;
-            let mut detail = dirty_detail();
+            let mut d = dirty_detail();
             // SAFETY: outputs and detail are separate aligned writable local values.
-            let code =
-                unsafe { capi::$export(0.0, &raw mut out_k, &raw mut out_m, &raw mut detail) };
+            let code = unsafe { capi::$export(0.0, &raw mut out_k, &raw mut out_m, &raw mut d) };
             assert_status(code, 257, c"invalid_input");
-            assert_detail(&detail, 257, name, reason);
+            assert_detail(&d, 257, name, reason);
             assert_eq!(out_k.to_bits(), marker_k.to_bits());
             assert_eq!(out_m.to_bits(), marker_m.to_bits());
 
             // Given a null second output and invalid alpha, pointer validation wins.
             // SAFETY: the first output and detail are writable; a null output is permitted.
-            let code = unsafe {
-                capi::$export(0.0, &raw mut out_k, core::ptr::null_mut(), &raw mut detail)
-            };
+            let code =
+                unsafe { capi::$export(0.0, &raw mut out_k, core::ptr::null_mut(), &raw mut d) };
             assert_status(code, 772, c"null_pointer");
-            assert_detail(&detail, 772, "out_m", "the pointer is null");
+            assert_detail(&d, 772, "out_m", "the pointer is null");
             assert_eq!(out_k.to_bits(), marker_k.to_bits());
         }
     };
