@@ -8,3 +8,4 @@ All 136 Python tests passed in 1.80 s; fixed executable bits and subprocess argu
 Reviewed final API coverage and minimal README/CHANGELOG/PLAN additions; the gate has passed fixture, spec, formatting and lint checks and is running Rust tests.
 Rust default/no_std tests, Rust docs and C smoke/example checks passed; corrected paired C output parameter names in docs after checking the generated header. Gate continues with other language checks.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing project configuration.
+The cache relocation worked: Go staticcheck/golangci-lint passed with zero issues. The unchanged gate is now running Go race tests and benchmarks.
