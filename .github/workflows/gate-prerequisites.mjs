@@ -126,6 +126,41 @@ test('workflow folder may be absent', () => {
   const result = runWorkflowStep();
   assert.equal(result.status, 0, result.stderr);
 });
+
+const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
+const citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8');
+function runReleaseStep(cff, zenodo) {
+  const start = gate.indexOf(releaseStep);
+  assert.notEqual(start, -1, 'gate must validate release files');
+  const end = gate.indexOf('\nstep ', start + releaseStep.length);
+  assert.notEqual(end, -1, 'release validation must be a separate gate step');
+  return temporary((directory) => {
+    writeFileSync(join(directory, 'CITATION.cff'), cff);
+    writeFileSync(join(directory, '.zenodo.json'), zenodo);
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: directory, env: { PATH: process.env.PATH }, encoding: 'utf8', timeout: 1000,
+    });
+  });
+}
+
+test('real release files pass with blank owner fields', () => {
+  const zenodo = readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8');
+  const result = runReleaseStep(citation, zenodo);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+for (const file of ['CITATION.cff', '.zenodo.json']) {
+  test(`filled doi in ${file} fails release validation`, () => {
+    const zenodo = JSON.parse(readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'));
+    const cff = file === 'CITATION.cff' ? `${citation}\ndoi: "filled"\n` : citation;
+    if (file === '.zenodo.json') zenodo.doi = 'filled';
+    const result = runReleaseStep(cff, JSON.stringify(zenodo));
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /doi/);
+  });
+}
 test('tool and target skip paths are absent', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
