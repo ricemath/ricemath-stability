@@ -21,15 +21,13 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
     params = [Param(p, Param.POSITIONAL_OR_KEYWORD, annotation=float) for p in parameters.split()]
     signature = Signature(params, return_annotation=result)
     scalar = ct.c_float if name.endswith("_f32") else ct.c_double
+    native = getattr(LIB, "rm_stability_" + name)
 
     def invoke(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
         outputs, detail = [scalar() for _ in range(count)], Detail()
-        code = getattr(LIB, "rm_stability_" + name)(
-            *bound.arguments.values(),
-            *(ct.byref(out) for out in outputs),
-            ct.byref(detail),
-        )
+        pointers = [ct.byref(out) for out in outputs]
+        code = native(*bound.arguments.values(), *pointers, ct.byref(detail))
         check(code, detail)
         values = [out.value for out in outputs]
         return result_type(*values) if count > 1 else values[0]
