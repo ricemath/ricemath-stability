@@ -190,4 +190,8 @@ Only the four example lines are compared with this block.
 
 <!-- expected output of the XLL harness example -->
 ```text
+STABILITY.EULER_LOAD(200000,1000000,3000): 219324.542246
+STABILITY.K_SWAY(1,1): 1.31727510263
+STABILITY.AMPLIFICATION_UNIFORM_LOAD(0.5): 2.02994462912
+STABILITY.EULER_LOAD(-1,1000000,3000): #NUM!
 ```
