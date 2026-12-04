@@ -15,3 +15,4 @@ The gate stopped at staticcheck because its default cache is read-only. Rerunnin
 The gate rerun uses writable temporary caches; continuing validation without source changes.
 Writable caches resolved the environment failure; Go static analysis and race tests pass, and cross-platform builds are the last active gate step.
 Cross-platform Go builds are still running without a reported failure; all other required checks have passed.
+Finished: the complete gate exited 0 with GATE GREEN after cache redirection. Two survivors are killed by new tests, one is unviable when compiled, and the unbounded copy_text mutation is documented; all production code is unchanged.
