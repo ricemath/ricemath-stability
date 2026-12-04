@@ -47,6 +47,25 @@ static void check(int ok, const char *name)
     CHECK(FN(amplification_uniform_load, S)(0.5, &out, NULL) == 0 && isfinite(out)); \
     CHECK(FN(amplification_point_load, S)(0.5, &out, NULL) == 0 && isfinite(out)); \
     CHECK(FN(amplification_end_moments, S)(0, 1, &out, NULL) == 0 && out == 1); \
+    CHECK(FN(stepped_column_factor, S)((T)200.0, (T)1.0, (T)1.0, (T)1.0, (T)0.1, (T)0.25, (T)0.2, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(euler_load_foundation, S)((T)200000.0, (T)10000000.0, (T)10.0, (T)0.0, &out, &m, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(secant_max_stress_unequal, S)((T)0.0, (T)200000.0, (T)20.0, (T)-1e-06, (T)1e-06, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(secant_yield_stress_unequal, S)((T)250.0, (T)200000.0, (T)20.0, (T)-1e-06, (T)1e-06, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(g_for_k_braced, S)((T)0.55, (T)0.1, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(g_for_k_sway, S)((T)1.1, (T)0.1, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(stability_functions, S)((T)0.0, &out, &m, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(amplification_fixed_uniform_end, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(amplification_fixed_uniform_mid, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(amplification_fixed_point_load, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(deflection_amplification_uniform_load, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(deflection_amplification_point_load, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(deflection_amplification_fixed_uniform_load, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(deflection_amplification_fixed_point_load, S)((T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(tangent_modulus, S)((T)200000.0, (T)250.0, (T)1.01, (T)0.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(tangent_modulus_stress, S)((T)200000.0, (T)250.0, (T)1.01, (T)5.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(ltb_moment_monosymmetric, S)((T)200000.0, (T)80000.0, (T)1000000.0, (T)10000.0, (T)10000000000.0, (T)0.0, (T)1.0, &out, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(plate_k_compression_clamped, S)((T)0.2, &out, &m, NULL) == 0 && isfinite(out)); \
+    CHECK(FN(plate_k_compression_free_edge, S)((T)0.1, (T)0.0, &out, NULL) == 0 && isfinite(out)); \
     out = (T)7.5; \
     CHECK(FN(euler_load, S)(-1, 1e6, 3000, &out, NULL) == 257 && out == (T)7.5); \
     CHECK(FN(flexural_torsional_symmetric, S)(3, 2, 2, &out, NULL) == 769); \

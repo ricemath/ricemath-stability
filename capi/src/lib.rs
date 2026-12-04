@@ -966,3 +966,42 @@ mod tests {
         value amplification_end_moments: rm_stability_amplification_end_moments, rm_stability_amplification_end_moments_f32 (0.5, -0.5);
     }
 }
+
+#[rustfmt::skip]
+value!("Stepped column factor.", rm_stability_stepped_column_factor, rm_stability_stepped_column_factor_f32, euler::stepped_column_factor, e, i1, l1, n1, i2, l2, n2);
+#[rustfmt::skip]
+pair!("Euler load foundation.", rm_stability_euler_load_foundation, rm_stability_euler_load_foundation_f32, euler::euler_load_foundation, e, i, l, k_f);
+#[rustfmt::skip]
+value!("Secant max stress unequal.", rm_stability_secant_max_stress_unequal, rm_stability_secant_max_stress_unequal_f32, secant::secant_max_stress_unequal, sigma, e, slenderness, ecc_a, ecc_b);
+#[rustfmt::skip]
+value!("Secant yield stress unequal.", rm_stability_secant_yield_stress_unequal, rm_stability_secant_yield_stress_unequal_f32, secant::secant_yield_stress_unequal, yield_stress, e, slenderness, ecc_a, ecc_b);
+#[rustfmt::skip]
+value!("G for k braced.", rm_stability_g_for_k_braced, rm_stability_g_for_k_braced_f32, alignment::g_for_k_braced, k, gb);
+#[rustfmt::skip]
+value!("G for k sway.", rm_stability_g_for_k_sway, rm_stability_g_for_k_sway_f32, alignment::g_for_k_sway, k, gb);
+#[rustfmt::skip]
+pair!("Stability functions.", rm_stability_stability_functions, rm_stability_stability_functions_f32, alignment::stability_functions, p);
+#[rustfmt::skip]
+value!("Amplification fixed uniform end.", rm_stability_amplification_fixed_uniform_end, rm_stability_amplification_fixed_uniform_end_f32, beamcolumn::amplification_fixed_uniform_end, p);
+#[rustfmt::skip]
+value!("Amplification fixed uniform mid.", rm_stability_amplification_fixed_uniform_mid, rm_stability_amplification_fixed_uniform_mid_f32, beamcolumn::amplification_fixed_uniform_mid, p);
+#[rustfmt::skip]
+value!("Amplification fixed point load.", rm_stability_amplification_fixed_point_load, rm_stability_amplification_fixed_point_load_f32, beamcolumn::amplification_fixed_point_load, p);
+#[rustfmt::skip]
+value!("Deflection amplification uniform load.", rm_stability_deflection_amplification_uniform_load, rm_stability_deflection_amplification_uniform_load_f32, beamcolumn::deflection_amplification_uniform_load, p);
+#[rustfmt::skip]
+value!("Deflection amplification point load.", rm_stability_deflection_amplification_point_load, rm_stability_deflection_amplification_point_load_f32, beamcolumn::deflection_amplification_point_load, p);
+#[rustfmt::skip]
+value!("Deflection amplification fixed uniform load.", rm_stability_deflection_amplification_fixed_uniform_load, rm_stability_deflection_amplification_fixed_uniform_load_f32, beamcolumn::deflection_amplification_fixed_uniform_load, p);
+#[rustfmt::skip]
+value!("Deflection amplification fixed point load.", rm_stability_deflection_amplification_fixed_point_load, rm_stability_deflection_amplification_fixed_point_load_f32, beamcolumn::deflection_amplification_fixed_point_load, p);
+#[rustfmt::skip]
+value!("Tangent modulus.", rm_stability_tangent_modulus, rm_stability_tangent_modulus_f32, johnson::tangent_modulus, e, sigma_02, n, sigma);
+#[rustfmt::skip]
+value!("Tangent modulus stress.", rm_stability_tangent_modulus_stress, rm_stability_tangent_modulus_stress_f32, johnson::tangent_modulus_stress, e, sigma_02, n, slenderness);
+#[rustfmt::skip]
+value!("Ltb moment monosymmetric.", rm_stability_ltb_moment_monosymmetric, rm_stability_ltb_moment_monosymmetric_f32, ltb::ltb_moment_monosymmetric, e, g, iy, j, cw, beta_x, l);
+#[rustfmt::skip]
+pair!("Plate k compression clamped.", rm_stability_plate_k_compression_clamped, rm_stability_plate_k_compression_clamped_f32, plate::plate_k_compression_clamped, alpha);
+#[rustfmt::skip]
+value!("Plate k compression free edge.", rm_stability_plate_k_compression_free_edge, rm_stability_plate_k_compression_free_edge_f32, plate::plate_k_compression_free_edge, alpha, nu);
