@@ -4,3 +4,5 @@ Start with failing parameterized tests, verify Rust core bit patterns, and run t
 Keep the library API, fixtures, and shared tooling unchanged.
 The native table already declares all 16 functions; wrappers currently filter them out. Plate pairs need a dedicated immutable k/m result type. Building the C library and native Rust reference runner before writing the failing tests.
 - 2026-12-04T06:16:29Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-f4934cb9c82e4ce4b31d69d6fa53be4a.md.
+Generated static test constants from the native Rust runner, matching inputs after f32 rounding; the new tests fail against the original exports. Enabled the remaining table entries and added PlateResult plus all type signatures. Running focused verification next.
+All 130 Python tests pass, including 72 new cases. Strict ALL linting requires the existing test convention (unittest assertions and executable script); corrected that without lint exceptions. Starting the full project gate after lint and formatting checks.
