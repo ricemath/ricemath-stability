@@ -20,7 +20,7 @@ static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:stability:invalid_input", "%s", reason);
 }
 
-static double element(const mxArray *array, mwIndex index) {
+static double element(const mxArray *array, size_t index) {
     if (mxIsSingle(array)) {
         const float *values = mxGetData(array);
         return (double)values[index];
@@ -29,7 +29,7 @@ static double element(const mxArray *array, mwIndex index) {
     return values[index];
 }
 
-static void store(mxArray *array, mwIndex index, double value) {
+static void store(mxArray *array, size_t index, double value) {
     if (mxIsSingle(array)) {
         float *values = mxGetData(array);
         values[index] = (float)value;
@@ -39,28 +39,32 @@ static void store(mxArray *array, mwIndex index, double value) {
     }
 }
 
-static void evaluate(const binding *entry, mxArray **result, const mxArray **args) {
-    const bool narrow = mxIsSingle(args[0]);
-    mxArray *outputs[2] = {NULL, NULL};
+static void validate(const binding *entry, const mxArray **args) {
     for (int j = 0; j < entry->inputs; ++j) {
         if (mxIsSparse(args[j]) || mxIsComplex(args[j]) ||
             mxGetClassID(args[j]) != mxGetClassID(args[0]) ||
             !(mxIsSingle(args[j]) || mxIsDouble(args[j])) ||
             mxGetNumberOfDimensions(args[j]) != mxGetNumberOfDimensions(args[0]) ||
             memcmp(mxGetDimensions(args[j]), mxGetDimensions(args[0]),
-                   mxGetNumberOfDimensions(args[0]) * sizeof(mwSize)) != 0) {
+                   (size_t)mxGetNumberOfDimensions(args[0]) * sizeof(mwSize)) != 0) {
             invalid("Gateway inputs must have equal shape and floating precision");
         }
     }
-    for (int j = 0; j < entry->outputs; ++j) {
+}
+
+static void evaluate(const binding *entry, mxArray **result, const mxArray **args) {
+    validate(entry, args);
+    const bool narrow = mxIsSingle(args[0]);
+    mxArray *outputs[2] = {NULL, NULL};
+    for (int j = 0; j < entry->outputs && j < 2; ++j) {
         outputs[j] = mxCreateNumericArray(mxGetNumberOfDimensions(args[0]),
             mxGetDimensions(args[0]), narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     }
-    for (mwIndex i = 0; i < mxGetNumberOfElements(args[0]); ++i) {
+    for (size_t i = 0; i < mxGetNumberOfElements(args[0]); ++i) {
         double inputs[8] = {0};
         double values[2] = {0};
         rm_stability_error_detail detail = {0};
-        for (int j = 0; j < entry->inputs; ++j) {
+        for (int j = 0; j < entry->inputs && j < 8; ++j) {
             inputs[j] = element(args[j], i);
         }
         const int32_t code = (narrow ? entry->f32 : entry->f64)(inputs, values, &detail);
@@ -77,7 +81,8 @@ static void evaluate(const binding *entry, mxArray **result, const mxArray **arg
     }
     *result = outputs[0];
     if (entry->outputs > 1) {
-        *result = mxCreateStructMatrix(1, 1, entry->outputs, entry->fields);
+        const char *fields[2] = {entry->fields[0], entry->fields[1]};
+        *result = mxCreateStructMatrix(1, 1, 2, fields);
         for (int j = 0; j < entry->outputs; ++j) {
             mxSetFieldByNumber(*result, 0, j, outputs[j]);
         }
