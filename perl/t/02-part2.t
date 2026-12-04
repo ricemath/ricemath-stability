@@ -17,6 +17,7 @@ my @names = qw(euler_load stepped_column_factor euler_load_foundation euler_stre
     deflection_amplification_point_load deflection_amplification_fixed_uniform_load
     deflection_amplification_fixed_point_load);
 my @exports = map { ( $_, "${_}_f32" ) } @names;
+
 # Given later binding modules, when exports grow, then all part-2 names remain.
 my %part2 = map { $_ => 1 } @exports;
 is( [ sort grep { $part2{$_} } @Math::RiceMath::Stability::EXPORT_OK ],
