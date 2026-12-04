@@ -47,4 +47,8 @@ and std `run` returning `Some(Ok(Default::default()))`; each is excluded by
 require default-feature testing. An additional `Fault::detail` mutation is
 caught. No defect in the original production code was found.
 
-Final default scan and gate results are pending.
+The final default-feature scan tested 48 mutants: 41 caught, 2 MISSED
+(the no_std replacements at line 177), 4 unviable and 1 TIMEOUT
+(the division replacement at line 120). Full no_std C API tests and
+workspace tests pass; each new test completes in 0.00 seconds.
+The final gate result is pending.
