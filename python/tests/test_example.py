@@ -59,4 +59,5 @@ def test_document_sections_and_public_api() -> None:
             "\n".join(line for line in api.splitlines() if line.startswith("|")),
         ),
     )
-    verify(set(rm.__all__) <= names, f"undocumented exports: {set(rm.__all__) - names}")
+    exports = set(vars(rm)["__all__"])
+    verify(exports <= names, f"undocumented exports: {exports - names}")
