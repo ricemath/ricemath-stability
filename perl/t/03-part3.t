@@ -14,6 +14,7 @@ my @names = qw(johnson_transition johnson_stress rankine_stress tangent_modulus
     plate_k_compression_free_edge torsional_load flexural_torsional_symmetric
     flexural_torsional_load);
 my @exports = map { ( $_, "${_}_f32" ) } @names;
+is( scalar @Math::RiceMath::Stability::EXPORT_OK, 80, 'all 80 exports' );
 for my $name (@exports) {
     ok( scalar( grep { $_ eq $name } @Math::RiceMath::Stability::EXPORT_OK ),
         "$name is exportable" );
