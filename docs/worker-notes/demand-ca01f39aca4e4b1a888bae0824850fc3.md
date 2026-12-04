@@ -1,0 +1,4 @@
+Implement the authorized MATLAB gateway, generated wrappers, and gate integration.
+Read the plan and C API first, then write failing Octave tests before implementation.
+Keep generated artifacts reproducible and limit changes to the named task paths.
+Validate with focused checks and the full repository gate; record available-tool limits.
