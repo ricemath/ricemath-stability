@@ -85,7 +85,6 @@ fn run_preserves_core_results_and_boundary_errors() {
         ));
         let (field, reason) = match error {
             Error::InvalidInput { name, reason } => (name, reason),
-            Error::NotFinite => ("", ""),
             _ => ("", ""),
         };
         out = -7.5;
@@ -99,10 +98,9 @@ fn run_preserves_core_results_and_boundary_errors() {
         assert_eq!(out.to_bits(), (-7.5_f64).to_bits());
         assert_detail(&detail, code, field, reason);
         // SAFETY: the output is writable and null detail is permitted.
-        assert_eq!(
-            unsafe { capi::rm_stability_euler_load(e, inertia, length, &raw mut out, null_mut()) },
-            code
-        );
+        let without_detail =
+            unsafe { capi::rm_stability_euler_load(e, inertia, length, &raw mut out, null_mut()) };
+        assert_eq!(without_detail, code);
         assert_eq!(out.to_bits(), (-7.5_f64).to_bits());
     }
 
