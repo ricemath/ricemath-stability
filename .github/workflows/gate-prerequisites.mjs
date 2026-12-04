@@ -107,6 +107,21 @@ test('workflow with a full hash and tag passes', () => {
   const result = runWorkflowStep(`steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`);
   assert.equal(result.status, 0, result.stderr);
 });
+for (const action of [
+  `actions/checkout@${'a'.repeat(39)} # v4`,
+  `actions/checkout@${'a'.repeat(41)} # v4`,
+  `actions/checkout@${'a'.repeat(40)}`,
+]) {
+  test(`invalid action pin fails: ${action}`, () => {
+    const result = runWorkflowStep(`steps:\n  - uses: ${action}\n`);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /uses:.*full commit hash/);
+  });
+}
+test('action subpath with an uppercase full hash and tag passes', () => {
+  const result = runWorkflowStep(`steps:\n  - uses: owner/repo/path@${'A'.repeat(40)} # v1\n`);
+  assert.equal(result.status, 0, result.stderr);
+});
 test('workflow folder may be absent', () => {
   const result = runWorkflowStep();
   assert.equal(result.status, 0, result.stderr);
