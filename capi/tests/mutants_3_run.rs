@@ -89,7 +89,11 @@ macro_rules! load_limits {
     };
 }
 
-load_limits!(point_load_f64_limits, f64, rm_stability_amplification_point_load);
+load_limits!(
+    point_load_f64_limits,
+    f64,
+    rm_stability_amplification_point_load
+);
 load_limits!(
     point_load_f32_limits,
     f32,
