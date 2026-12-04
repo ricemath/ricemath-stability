@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_stability/` using ctypes, f64 and f32 fixture replay, thread checks and a checked example in `docs/python.md` (not published; no wheel).
 - WebAssembly module `wasm/` and private JavaScript wrapper, f64 and f32, fixture replay and a gate-checked Node example in `docs/wasm.md` (not published).
 
 - C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_stability.h`, every function in f64 and f32, not published).
