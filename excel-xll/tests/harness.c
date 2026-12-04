@@ -169,6 +169,7 @@ TEST_PAIR(plate_k_biaxial, P2, (1.5, 0.5), (-1, 0.5),
 #define XLL_TEST_FILE(name) <../tests/name.c> // NOLINT(bugprone-suspicious-include): the gate compiles harness.c only
 #include XLL_TEST_FILE(replay)
 #include XLL_TEST_FILE(docs)
+#undef XLL_TEST_FILE
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
