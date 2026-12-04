@@ -289,4 +289,44 @@ if have octave && have mkoctfile; then
   RICEMATH_STABILITY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+have_xll() {
+  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC is not installed; $*"; return 1; }
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || {
+    echo "SKIPPED: Rust target $XLL_TARGET is not installed; $*"; return 1;
+  }
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+if have_xll "capi static library"; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-stability-capi
+fi
+step "XLL: cross build with -Werror"
+if have_xll "cross build"; then
+  mkdir -p target/xll
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-stability-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+  NATIVE=$(printf '%s\n' "$NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_stability_capi.a"
+  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_stability.xll
+  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if have_xll "clang-tidy and cppcheck"; then
+  XLL_INCLUDE=$($XLL_CC -print-file-name=include)
+  XLL_SYSTEM="$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include"
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE" -isystem "$XLL_SYSTEM"
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+fi
+step "XLL: UDF harness under wine"
+if have_xll "UDF harness under wine" && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_stability.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+
 printf '\nGATE GREEN\n'
