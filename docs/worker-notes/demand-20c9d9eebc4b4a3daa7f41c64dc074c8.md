@@ -14,3 +14,4 @@ Third full run uses checkout-local caches and temporary storage; Rust and no_std
 - 2026-12-04T04:28:58Z launcher: no commit for 61 s; 497 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-20c9d9eebc4b4a3daa7f41c64dc074c8.md, tools/gate.sh, wasm/js/example.mjs.
 Third run passed Rust/doc/microcontroller/C checks and Go build/vet/formatting, now running Go analysis. Shared /tmp pressure still intermittently prevents new sandbox commands, but the redirected gate remains active.
 Go analysis again passed with zero issues. Race tests are building with checkout-local temporary files; waiting for this stage and cross builds before the final WebAssembly replay and example comparison.
+Go race tests passed for the main and cgo packages with redirected temporary storage. Gate continues to benchmarks and cross builds; the storage workaround requires no repository configuration change.
