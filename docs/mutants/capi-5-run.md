@@ -50,5 +50,9 @@ two caught, one unviable, and two MISSED in the excluded std implementation:
 | `capi/src/lib.rs:172`, std `run` | Return `Some(Ok(Default::default()))` | The no_std scan excludes this body, while enabling it rejects this replacement because generic `T` has no `Default` bound. |
 
 The additional caught mutant deletes `code` from `Fault::detail`; the new
-detail assertions reject it. All three new tests pass with no_std in 0.00
-seconds. The final full scan, workspace suite, and gate results are pending.
+detail assertions reject it. All three new tests pass in both feature modes
+in 0.00 seconds. The workspace suite, formatting, and workspace clippy pass.
+
+The final full scan reproduced the initial totals: 48 tested, 41 caught,
+two MISSED, four unviable, and one TIMEOUT. All MISSED entries have a table
+entry above. The gate result is pending.
