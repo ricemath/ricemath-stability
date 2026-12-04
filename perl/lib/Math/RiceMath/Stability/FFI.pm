@@ -33,11 +33,13 @@ sub ffi {
     state $ffi = do {
         my $instance = FFI::Platypus->new( api => 2 );
         $instance->lib( library() );
-        $instance->type( 'record(Math::RiceMath::Stability::FFI::Detail)' => 'detail' );
+        $instance->type( 'record(Math::RiceMath::Stability::FFI::Detail)*' => 'detail' );
         $instance;
     };
     return $ffi;
 }
+
+sub text { my ($text) = @_; $text =~ s/\x00.*\z//xms; return $text; }
 
 sub failure {
     my ( $status, $detail ) = @_;
@@ -50,8 +52,8 @@ sub failure {
         status    => $status,
         kind      => $kind,
         kind_name => $name,
-        field     => $detail->field,
-        reason    => $detail->reason,
+        field     => text($detail->field),
+        reason    => text($detail->reason),
         position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
     my $bit = 1;
