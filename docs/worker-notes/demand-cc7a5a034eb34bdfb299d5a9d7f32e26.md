@@ -12,3 +12,4 @@ Go cross builds passed; WebAssembly is building. Preserved C lint guards for no 
 WebAssembly bit replay, 136 Python tests, 10,426 Perl assertions, and MATLAB checks pass. XLL cross build passed; final XLL lint and Wine harness remain.
 The second full run passed through XLL lint, then Wine could not create its runtime server under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR and the cache under /tmp; repository behavior stays unchanged.
 Final rerun uses writable temporary cache and runtime directories. Checks through WebAssembly and Python pass again; waiting for the final binding checks and GATE GREEN.
+- 2026-12-04T17:31:41Z launcher: no commit for 60 s; 669 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-cc7a5a034eb34bdfb299d5a9d7f32e26.md, tools/gate.sh.
