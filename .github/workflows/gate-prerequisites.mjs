@@ -134,26 +134,37 @@ test('tool and target skip paths are absent', () => {
   }
 });
 
-test('XLL loader receives an absolute Windows library path', () => {
-  const start = gate.indexOf('step "XLL: UDF harness under wine"');
-  assert.notEqual(start, -1);
-  temporary((directory) => {
-    const bin = join(directory, 'bin');
-    mkdirSync(bin);
-    mkdirSync(join(directory, 'target/xll'), { recursive: true });
-    for (const [tool, body] of [
-      ['cargo', 'exit 0'],
-      ['wine', 'case "$2" in Z:\\\\*) exit 0;; *) echo "library path must be absolute Windows syntax" >&2; exit 2;; esac'],
-    ]) {
-      const path = join(bin, tool);
-      writeFileSync(path, `#!/bin/bash\n${body}\n`);
-      chmodSync(path, 0o755);
-    }
-    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start)}`], {
-      cwd: directory, env: { PATH: bin }, encoding: 'utf8', timeout: 1000,
+for (const wineStatus of [0, 2]) {
+  test(`XLL loader receives the absolute Windows library path and preserves status ${wineStatus}`, () => {
+    const start = gate.indexOf('step "XLL: UDF harness under wine"');
+    assert.notEqual(start, -1);
+    temporary((directory) => {
+      const checkout = join(directory, 'checkout with spaces');
+      mkdirSync(checkout);
+      const bin = join(directory, 'bin');
+      mkdirSync(bin);
+      mkdirSync(join(checkout, 'target/xll'), { recursive: true });
+      for (const [tool, body] of [
+        ['cargo', 'exit 0'],
+        ['wine', '[ "$#" = 4 ] && [ "$2" = "$EXPECTED_DLL" ] || exit 91\nexit "$WINE_STATUS"'],
+      ]) {
+        const path = join(bin, tool);
+        writeFileSync(path, `#!/bin/bash\n${body}\n`);
+        chmodSync(path, 0o755);
+      }
+      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start)}`], {
+        cwd: checkout,
+        env: {
+          PATH: bin,
+          EXPECTED_DLL: `Z:${join(checkout, 'target/xll/ricemath_stability.xll').replaceAll('/', '\\')}`,
+          WINE_STATUS: String(wineStatus),
+        },
+        encoding: 'utf8', timeout: 1000,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, wineStatus, result.stderr);
+      if (wineStatus === 0) assert.match(result.stdout, /GATE GREEN/);
+      else assert.doesNotMatch(result.stdout, /GATE GREEN/);
     });
-    assert.equal(result.error, undefined);
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /GATE GREEN/);
   });
-});
+}

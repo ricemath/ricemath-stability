@@ -7,3 +7,4 @@ The first gate run passed Rust workspace tests. A small Wine loader probe is che
 Added a failing XLL path regression, then changed the gate to pass an absolute Windows path to LoadLibraryW. All 47 Node tests now pass.
 Full gate stopped at staticcheck because its default cache is outside the writable checkout; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/. Wine is also blocked by read-only /run/user/1001.
 Second full gate passes staticcheck and golangci-lint with writable cache overrides; Go race tests are running. Wine loader execution remains sandbox-blocked even with an explicit writable runtime directory.
+Strengthened the XLL regression for checkout paths containing spaces and Wine failure propagation; all 48 Node tests pass. Go cross builds are still running.
