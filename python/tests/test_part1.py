@@ -11,6 +11,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import pytest
 import ricemath_stability as rm
@@ -26,6 +27,7 @@ deflection_amplification_uniform_load deflection_amplification_point_load
 deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point_load""",
 )
 ROOT = Path(__file__).resolve().parents[2]
+verify = TestCase().assertTrue
 
 
 def number(bits: str) -> float:
@@ -102,9 +104,3 @@ def test_missing_library(tmp_path: Path) -> None:
     )
     verify(result.returncode != 0 and "LibraryNotFoundError" in result.stderr)
     verify(missing in result.stderr and "target/release" in result.stderr)
-
-
-def verify(condition: object) -> None:
-    """Fail the test when an observable condition is false."""
-    if not condition:
-        pytest.fail("Binding contract failed")
