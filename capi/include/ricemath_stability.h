@@ -98,6 +98,51 @@ int32_t rm_stability_amplification_end_moments_f32(float p, float beta, float *o
 int32_t rm_stability_error_kind(int32_t code);
 const char * rm_stability_error_kind_name(int32_t code);
 const char * rm_stability_version(void);
+/* Euler critical load, stress and slenderness. */
+int32_t rm_stability_stepped_column_factor(double e, double i1, double l1, double n1, double i2, double l2, double n2, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_stepped_column_factor_f32(float e, float i1, float l1, float n1, float i2, float l2, float n2, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_euler_load_foundation(double e, double i, double l, double k_f, double *out_k, double *out_m, rm_stability_error_detail *detail);
+int32_t rm_stability_euler_load_foundation_f32(float e, float i, float l, float k_f, float *out_k, float *out_m, rm_stability_error_detail *detail);
+/* Secant maximum stress and yield stress. */
+int32_t rm_stability_secant_max_stress_unequal(double sigma, double e, double slenderness, double ecc_a, double ecc_b, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_secant_max_stress_unequal_f32(float sigma, float e, float slenderness, float ecc_a, float ecc_b, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_secant_yield_stress_unequal(double yield_stress, double e, double slenderness, double ecc_a, double ecc_b, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_secant_yield_stress_unequal_f32(float yield_stress, float e, float slenderness, float ecc_a, float ecc_b, float *out, rm_stability_error_detail *detail);
+/* Alignment chart effective length factors. */
+int32_t rm_stability_g_for_k_braced(double k, double gb, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_g_for_k_braced_f32(float k, float gb, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_g_for_k_sway(double k, double gb, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_g_for_k_sway_f32(float k, float gb, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_stability_functions(double p, double *out_k, double *out_m, rm_stability_error_detail *detail);
+int32_t rm_stability_stability_functions_f32(float p, float *out_k, float *out_m, rm_stability_error_detail *detail);
+/* Beam-column moment amplification. */
+int32_t rm_stability_amplification_fixed_uniform_end(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_amplification_fixed_uniform_end_f32(float p, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_amplification_fixed_uniform_mid(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_amplification_fixed_uniform_mid_f32(float p, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_amplification_fixed_point_load(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_amplification_fixed_point_load_f32(float p, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_uniform_load(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_uniform_load_f32(float p, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_point_load(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_point_load_f32(float p, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_fixed_uniform_load(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_fixed_uniform_load_f32(float p, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_fixed_point_load(double p, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_deflection_amplification_fixed_point_load_f32(float p, float *out, rm_stability_error_detail *detail);
+/* Johnson and Rankine critical stresses. */
+int32_t rm_stability_tangent_modulus(double e, double sigma_02, double n, double sigma, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_tangent_modulus_f32(float e, float sigma_02, float n, float sigma, float *out, rm_stability_error_detail *detail);
+int32_t rm_stability_tangent_modulus_stress(double e, double sigma_02, double n, double slenderness, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_tangent_modulus_stress_f32(float e, float sigma_02, float n, float slenderness, float *out, rm_stability_error_detail *detail);
+/* Lateral-torsional critical moment and length. */
+int32_t rm_stability_ltb_moment_monosymmetric(double e, double g, double iy, double j, double cw, double beta_x, double l, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_ltb_moment_monosymmetric_f32(float e, float g, float iy, float j, float cw, float beta_x, float l, float *out, rm_stability_error_detail *detail);
+/* Plate coefficients and critical stress. */
+int32_t rm_stability_plate_k_compression_clamped(double alpha, double *out_k, double *out_m, rm_stability_error_detail *detail);
+int32_t rm_stability_plate_k_compression_clamped_f32(float alpha, float *out_k, float *out_m, rm_stability_error_detail *detail);
+int32_t rm_stability_plate_k_compression_free_edge(double alpha, double nu, double *out, rm_stability_error_detail *detail);
+int32_t rm_stability_plate_k_compression_free_edge_f32(float alpha, float nu, float *out, rm_stability_error_detail *detail);
 
 #ifdef __cplusplus
 }

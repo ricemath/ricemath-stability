@@ -57,7 +57,7 @@ pointers of the selected precision; plate `m` is also a floating-point value.
 Use one consistent unit system for every argument; angles are in radians.
 The Rust [function index](../README.md#find-a-function) gives input units and domains.
 
-The table lists all 21 functions by Rust module. Apply the naming rule above;
+The tables list all 40 functions by Rust module. Apply the naming rule above;
 arguments shown here precede the output pointers and `detail`.
 
 | Module | Function | Arguments | Result |
@@ -183,3 +183,27 @@ ltb_moment: 25622103.3897142
 euler_load_f32: 219325
 error: code=257 kind=1 name=invalid_input position=0 field=e
 ```
+
+Additional elastic mechanics exports (the same naming rule and `detail` argument apply):
+
+| Function | Inputs in order | Result |
+|---|---|---|
+| `stepped_column_factor` | `e, i1, l1, n1, i2, l2, n2` | scalar |
+| `euler_load_foundation` | `e, i, l, k_f` | pair |
+| `secant_max_stress_unequal` | `sigma, e, slenderness, ecc_a, ecc_b` | scalar |
+| `secant_yield_stress_unequal` | `yield_stress, e, slenderness, ecc_a, ecc_b` | scalar |
+| `g_for_k_braced` | `k, gb` | scalar |
+| `g_for_k_sway` | `k, gb` | scalar |
+| `stability_functions` | `p` | pair |
+| `amplification_fixed_uniform_end` | `p` | scalar |
+| `amplification_fixed_uniform_mid` | `p` | scalar |
+| `amplification_fixed_point_load` | `p` | scalar |
+| `deflection_amplification_uniform_load` | `p` | scalar |
+| `deflection_amplification_point_load` | `p` | scalar |
+| `deflection_amplification_fixed_uniform_load` | `p` | scalar |
+| `deflection_amplification_fixed_point_load` | `p` | scalar |
+| `tangent_modulus` | `e, sigma_02, n, sigma` | scalar |
+| `tangent_modulus_stress` | `e, sigma_02, n, slenderness` | scalar |
+| `ltb_moment_monosymmetric` | `e, g, iy, j, cw, beta_x, l` | scalar |
+| `plate_k_compression_clamped` | `alpha` | pair |
+| `plate_k_compression_free_edge` | `alpha, nu` | scalar |
