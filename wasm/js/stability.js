@@ -1,0 +1,211 @@
+// JavaScript wrapper of the ricemath-stability WebAssembly module (see docs/wasm.md).
+// It computes nothing: every number comes from the module. No import, no network.
+
+/**
+ * Status codes: the kinds of the C library and the status of a wrong call.
+ * A core error has the status `kind + 256 * (k + 1)`; compare `status & 255` with these.
+ */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  NOT_FINITE: 2,
+  NOT_CONVERGED: 3,
+  BAD_CALL: 100,
+});
+
+/** An error of a call: a core error or a wrong call. */
+export class StabilityError extends Error {
+  /**
+   * @param {number} status Status of the call.
+   * @param {string} code Name of the status kind.
+   * @param {{input: string, reason: string, set?: number, expected?: number, found?: number,
+   *   index?: number, expectedValue?: number, foundValue?: number}} detail Detail of the call.
+   */
+  constructor(status, code, detail) {
+    super(detail.reason === '' ? code : `${code}: ${detail.reason}`);
+    this.name = 'StabilityError';
+    /** @type {number} */
+    this.status = status;
+    /** @type {string} */
+    this.code = code;
+    /** @type {string} The name of the input in error, or an empty string. */
+    this.input = detail.input;
+    /** @type {string} */
+    this.reason = detail.reason;
+    /** @type {{set?: number, expected?: number, found?: number, index?: number,
+     *   expectedValue?: number, foundValue?: number}} */
+    this.detail = Object.freeze({
+      set: detail.set,
+      expected: detail.expected,
+      found: detail.found,
+      index: detail.index,
+      expectedValue: detail.expectedValue,
+      foundValue: detail.foundValue,
+    });
+  }
+}
+
+/**
+ * The members of a precision object: member, function name of the module, argument names.
+ * A name ending in `*` gives a pair of two numbers; the other functions give one number.
+ * @type {ReadonlyArray<readonly [string, string, string]>}
+ */
+const MEMBERS = [
+  ['eulerLoad', 'euler_load', 'e i l_eff'],
+  ['steppedColumnFactor', 'stepped_column_factor', 'e i1 l1 n1 i2 l2 n2'],
+  ['eulerLoadFoundation', 'euler_load_foundation*', 'e i l k_f'],
+  ['eulerStress', 'euler_stress', 'e slenderness'],
+  ['eulerSlenderness', 'euler_slenderness', 'e stress'],
+  ['secantMaxStress', 'secant_max_stress', 'sigma e slenderness ecc'],
+  ['secantYieldStress', 'secant_yield_stress', 'yield_stress e slenderness ecc'],
+  ['secantMaxStressUnequal', 'secant_max_stress_unequal', 'sigma e slenderness ecc_a ecc_b'],
+  ['secantYieldStressUnequal', 'secant_yield_stress_unequal', 'yield_stress e slenderness ecc_a ecc_b'],
+  ['kBraced', 'k_braced', 'ga gb'],
+  ['kSway', 'k_sway', 'ga gb'],
+  ['gForKBraced', 'g_for_k_braced', 'k gb'],
+  ['gForKSway', 'g_for_k_sway', 'k gb'],
+  ['stabilityFunctions', 'stability_functions*', 'p'],
+  ['amplificationUniformLoad', 'amplification_uniform_load', 'p'],
+  ['amplificationPointLoad', 'amplification_point_load', 'p'],
+  ['amplificationEndMoments', 'amplification_end_moments', 'p beta'],
+  ['amplificationFixedUniformEnd', 'amplification_fixed_uniform_end', 'p'],
+  ['amplificationFixedUniformMid', 'amplification_fixed_uniform_mid', 'p'],
+  ['amplificationFixedPointLoad', 'amplification_fixed_point_load', 'p'],
+  ['deflectionAmplificationUniformLoad', 'deflection_amplification_uniform_load', 'p'],
+  ['deflectionAmplificationPointLoad', 'deflection_amplification_point_load', 'p'],
+  ['deflectionAmplificationFixedUniformLoad', 'deflection_amplification_fixed_uniform_load', 'p'],
+  ['deflectionAmplificationFixedPointLoad', 'deflection_amplification_fixed_point_load', 'p'],
+  ['johnsonTransition', 'johnson_transition', 'yield_stress e'],
+  ['johnsonStress', 'johnson_stress', 'yield_stress e slenderness'],
+  ['rankineStress', 'rankine_stress', 'yield_stress e slenderness'],
+  ['tangentModulus', 'tangent_modulus', 'e sigma_02 n sigma'],
+  ['tangentModulusStress', 'tangent_modulus_stress', 'e sigma_02 n slenderness'],
+  ['ltbMoment', 'ltb_moment', 'e g iy j cw l k kw'],
+  ['ltbLength', 'ltb_length', 'e g iy j cw m'],
+  ['ltbMomentMonosymmetric', 'ltb_moment_monosymmetric', 'e g iy j cw beta_x l'],
+  ['plateKCompression', 'plate_k_compression*', 'alpha'],
+  ['plateKBiaxial', 'plate_k_biaxial*', 'alpha phi'],
+  ['plateCriticalStress', 'plate_critical_stress', 'k e nu t b'],
+  ['plateKCompressionClamped', 'plate_k_compression_clamped*', 'alpha'],
+  ['plateKCompressionFreeEdge', 'plate_k_compression_free_edge', 'alpha nu'],
+  ['torsionalLoad', 'torsional_load', 'e g j cw l_z r0'],
+  ['flexuralTorsionalSymmetric', 'flexural_torsional_symmetric', 'py pz h'],
+  ['flexuralTorsionalLoad', 'flexural_torsional_load', 'px py pz x0 y0 r0'],
+];
+
+/**
+ * @param {DataView} view
+ * @param {number} address
+ * @param {number} max
+ * @returns {string} The zero-ended UTF-8 text at `address`.
+ */
+function readText(view, address, max) {
+  const bytes = new Uint8Array(view.buffer, view.byteOffset + address, max);
+  const end = bytes.indexOf(0);
+  return new TextDecoder().decode(bytes.subarray(0, end < 0 ? max : end));
+}
+
+/**
+ * @param {WebAssembly.Instance} instance
+ * @param {string} exportName Name of the call export.
+ * @param {readonly string[]} names Function names of the module.
+ * @param {number} bad Status of a wrong call.
+ * @returns {{call: (name: string, args: readonly number[]) => Readonly<number[]> | number} & Record<string, any>}
+ */
+function precision(instance, exportName, names, bad) {
+  /** @type {any} */
+  const x = instance.exports;
+  const memory = /** @type {WebAssembly.Memory} */ (x.memory);
+  const view = () => new DataView(memory.buffer);
+  const text = (/** @type {number} */ address, /** @type {number} */ max) =>
+    readText(view(), address, max);
+  const fail = (/** @type {number} */ status) => {
+    const d = view();
+    const e = x.rm_stability_wasm_error_ptr();
+    const kind = status === bad ? bad : status & 255;
+    const code = text(x.rm_stability_wasm_status_name(kind), 64);
+    return new StabilityError(status, code, {
+      input: text(e + 48, 32),
+      reason: text(e + 80, 128),
+      set: d.getUint32(e + 4, true),
+      expected: Number(d.getBigUint64(e + 8, true)),
+      found: Number(d.getBigUint64(e + 16, true)),
+      index: Number(d.getBigUint64(e + 24, true)),
+      expectedValue: d.getFloat64(e + 32, true),
+      foundValue: d.getFloat64(e + 40, true),
+    });
+  };
+  /** @type {Record<string, boolean>} */
+  const pairs = {};
+  /** @type {Record<string, number>} */
+  const numbers = {};
+  names.forEach((n, i) => {
+    numbers[n] = i;
+  });
+  for (const [, full] of MEMBERS) {
+    pairs[full.replace('*', '')] = full.endsWith('*');
+  }
+  const run = (/** @type {number} */ number, /** @type {readonly number[]} */ args) => {
+    const address = x.rm_stability_wasm_args(args.length);
+    if (address === 0 && args.length > 0) {
+      throw new StabilityError(bad, 'bad_call', { input: '', reason: 'too many values' });
+    }
+    new Float64Array(memory.buffer, address, args.length).set(args);
+    return x[exportName](number);
+  };
+  const out = {
+    /**
+     * @param {string} name Function name of the module.
+     * @param {readonly number[]} args
+     */
+    call(name, args) {
+      if (!Object.hasOwn(numbers, name)) {
+        throw new StabilityError(bad, 'bad_call', { input: '', reason: 'unknown function' });
+      }
+      const status = run(numbers[name], args);
+      if (status !== 0) {
+        throw fail(status);
+      }
+      const n = x.rm_stability_wasm_result_len();
+      const values = Array.from(new Float64Array(memory.buffer, x.rm_stability_wasm_result_ptr(), n));
+      return pairs[name] ? Object.freeze(values) : values[0];
+    },
+  };
+  for (const [member, full, argNames] of MEMBERS) {
+    const name = full.replace('*', '');
+    const count = argNames.split(' ').length;
+    Object.defineProperty(out, member, {
+      enumerable: true,
+      value: Object.defineProperty(
+        (/** @type {number[]} */ ...args) => out.call(name, args),
+        'length',
+        { value: count },
+      ),
+    });
+  }
+  return out;
+}
+
+/**
+ * Load the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[],
+ *   f64: any, f32: any}>}
+ */
+export async function load(source) {
+  const module =
+    source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {any} */ (source));
+  const instance = await WebAssembly.instantiate(module, {});
+  /** @type {any} */
+  const x = instance.exports;
+  const view = () => new DataView(x.memory.buffer);
+  const count = x.rm_stability_wasm_function_count();
+  const functionNames = Object.freeze(
+    Array.from({ length: count }, (_, i) => readText(view(), x.rm_stability_wasm_function_name(i), 128)),
+  );
+  const version = readText(view(), x.rm_stability_wasm_version(), 64);
+  const bad = STATUS.BAD_CALL;
+  const f64 = precision(instance, 'rm_stability_wasm_call', functionNames, bad);
+  const f32 = precision(instance, 'rm_stability_wasm_call_f32', functionNames, bad);
+  return { version, exports: instance.exports, functionNames, f64, f32 };
+}
