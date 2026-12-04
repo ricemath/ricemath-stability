@@ -1,15 +1,17 @@
-Previously uncaught: 3; killed by this row: 3; equivalent: 0.
+Previously uncaught: 3; killed by new tests: 2; equivalent: 0; unviable with no_std: 1.
 
 | Location | Mutation | Checkable reason and regression test |
 |---|---|---|
 | `capi/src/lib.rs:177`, no_std `run` | Return `None` | `call` maps `None` to panic code 5, so `run_preserves_core_results_and_boundary_errors` in `capi/tests/mutants_1_run_error.rs` rejects it when run with `--no-default-features` because a valid Euler call must return 0 and the core result bits. |
-| `capi/src/lib.rs:177`, no_std `run` | Return `Some(Ok(Default::default()))` | Default output arrays contain zeros, so the same test rejects the changed output bits and the loss of the core boundary errors with `--no-default-features`. |
+| `capi/src/lib.rs:177`, no_std `run` | Return `Some(Ok(Default::default()))` | With `--no-default-features` this mutation is unviable (E0277) because generic `run<T>` does not require `T: Default`, so no test can execute this replacement without also changing its signature. |
 | `capi/src/lib.rs:456`, `rm_stability_error_kind` | Return `1` | `every_kind_has_exact_code_and_exported_name` in `capi/tests/mutants_1_run_error.rs` checks exact low-byte kinds and exported names for kinds 0 through 7 and 255 with several argument-position bit patterns, so returning 1 fails immediately for success. |
 
 None of the three is equivalent. The default-feature scan still reports the two
 `run` mutations as MISSED because their function is removed by
 `#[cfg(not(feature = "std"))]`; the no-default-feature scan is needed to execute
-them. These are feature coverage gaps, not equivalent behavior.
+the `None` replacement and reject the default-return replacement at compilation.
+These are feature coverage gaps, not equivalent behavior; the unviable mutation
+is not counted as killed by a new test.
 
 The integration tests also compare successful output bits with the core crate,
 check zero-valued invalid inputs at each Euler argument position, overflow,
@@ -26,8 +28,8 @@ short, exact-fit and split-character buffers, including the final NUL;
 `faults_and_utf8` also exercises this timeout. A mutation timeout is not
 counted as one of the three killed survivors.
 
-Validation uses cargo-mutants 27.1.0, offline, with two workers and a two-task
-jobserver limit to respect the repository CPU limit. No mutation settings are
+Validation uses cargo-mutants 27.1.0, offline, with two workers (the final
+and focused scans also use a two-task jobserver limit) to respect the repository CPU limit. No mutation settings are
 stored in a configuration file. Commands:
 
 ```sh
@@ -36,3 +38,10 @@ CARGO_NET_OFFLINE=true cargo mutants -p ricemath-stability-capi -f capi/src/lib.
 cargo test --offline --locked -j 2 -p ricemath-stability-capi --no-default-features
 nice -n 10 tools/gate.sh
 ```
+
+The initial default-feature scan reproduced 3 MISSED and 1 TIMEOUT among 48
+mutations (40 caught, 4 unviable). The focused no_std scan caught the `None`
+replacement; the default-return replacement was unviable. Its regex also
+selected an unrelated `Fault::detail` mutation, which was caught. A temporary
+manual default-return replacement confirmed compiler error E0277; the original
+production source was restored immediately. No defect in the real code was found.

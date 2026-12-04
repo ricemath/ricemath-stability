@@ -5,3 +5,4 @@ The initial mutation run is active with two jobs to obey the repository CPU limi
 Default and no-default-feature C API tests pass; added short-buffer UTF-8 tests. The baseline mutation run confirms the no_std run mutations survive default-feature testing and the copy_text division mutation times out.
 Clippy found a redundant match arm and a safety comment moved away by formatting; corrected both. Next verify the new tests kill the no_std-only mutations with that feature configuration.
 Baseline mutation scan finished: 48 tested, 3 missed, 40 caught, 4 unviable, 1 timeout. Clippy now passes; running only the two no_std mutations against the new integration test.
+The focused no_std scan catches None; the default-return replacement is unviable because T lacks a Default bound. A temporary manual check confirmed E0277 and restored source immediately; the report records this honestly rather than claiming a test killed it.
