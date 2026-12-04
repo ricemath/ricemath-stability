@@ -59,6 +59,49 @@ if (existsSync(folder)) {
 }
 JS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import pathlib
+import re
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(f"release files: {message}")
+
+
+citation = {}
+for line in pathlib.Path("CITATION.cff").read_text(encoding="utf-8").splitlines():
+    match = re.fullmatch(
+        r"\s*(?:-\s+)?(cff-version|title|license|orcid|doi|date-released):\s*(.*?)\s*",
+        line,
+    )
+    if match:
+        key, value = match.groups()
+        if key in {"orcid", "doi", "date-released"}:
+            require(value == '""', f"CITATION.cff {key} must be absent or empty")
+        else:
+            require(key not in citation, f"CITATION.cff duplicate {key}")
+            citation[key] = value
+require(citation.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+require(citation.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license must be MIT OR Apache-2.0")
+title = citation.get("title", "")
+if title.startswith('"'):
+    title = json.loads(title)
+require(isinstance(title, str) and bool(title.strip()), "CITATION.cff title is required")
+zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, ".zenodo.json title must match CITATION.cff")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f".zenodo.json {key} must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json creators must be a nonempty list")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
