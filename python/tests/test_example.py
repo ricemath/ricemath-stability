@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the runnable Python example and the documented public API."""
 
@@ -30,8 +31,9 @@ def test_example_matches_python_and_c_documents() -> None:
         (ROOT / "docs/c-api.md").read_text(encoding="utf-8"), "capi/examples/example.c"
     )
     verify(expected == native, "Python and C example documentation differs")
+    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        command,
         check=True,
         capture_output=True,
         text=True,
@@ -50,7 +52,10 @@ def test_document_sections_and_public_api() -> None:
         verify(marker in remainder, f"missing or out-of-order section: {heading}")
         remainder = remainder.split(marker, 1)[1]
     api = document.split("## API\n", 1)[1].split("## Threads\n", 1)[0]
-    names = set(re.findall(r"`([A-Za-z_]\w*)`", "\n".join(
-        line for line in api.splitlines() if line.startswith("|")
-    )))
+    names = set(
+        re.findall(
+            r"`([A-Za-z_]\w*)`",
+            "\n".join(line for line in api.splitlines() if line.startswith("|")),
+        )
+    )
     verify(set(rm.__all__) <= names, f"undocumented exports: {set(rm.__all__) - names}")
