@@ -5,3 +5,4 @@ The earlier attempt already added 21 registrations and replay; I am reproducing 
 Reproduced bugprone-suspicious-include for replay.c; used the XLL-specific documented NOLINT form on that include because the fixed gate builds one harness translation unit.
 The gate rejects the include annotation because the shared lint baseline is zero. I am checking integration alternatives within the four authorized XLL files, without changing the baseline or gate.
 The include annotation passed clang-tidy but violated the protected zero-exception baseline, so I reverted it. Preparing the unchanged-gate cross-build and Wine checks before requesting a precise scope decision.
+The MinGW build passes all gate compiler flags and cppcheck is clean. Wine is blocked creating its runtime socket directory on the read-only host path; trying a checkout-local runtime directory.
