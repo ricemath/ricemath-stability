@@ -34,11 +34,16 @@ static XLOPER12 *finish(int32_t code, double value)
 #define S2_TYPE "QBB$"
 #define S3_TYPE "QBBB$"
 #define S4_TYPE "QBBBB$"
+#define SHAPE_HELPER(shape) \
+    static XLOPER12 *call_##shape(int32_t (*function)(shape##_ARGS, double *, rm_stability_error_detail *), shape##_ARGS) { \
+        double value = 0; int32_t code = function(shape##_CALL, &value, NULL); \
+        return finish(code, value); }
+SHAPE_HELPER(S2)
+SHAPE_HELPER(S3)
+SHAPE_HELPER(S4)
 #define UDF(name, id, shape, inputs, help) \
     __declspec(dllexport) XLOPER12 *xll_##name(shape##_ARGS); \
-    XLOPER12 *xll_##name(shape##_ARGS) { double value = 0; \
-        int32_t code = rm_stability_##name(shape##_CALL, &value, NULL); \
-        return finish(code, value); }
+    XLOPER12 *xll_##name(shape##_ARGS) { return call_##shape(rm_stability_##name, shape##_CALL); }
 #include "udf_list.h"
 #undef UDF
 struct Registration { const char *procedure; const char *type; const char *name;

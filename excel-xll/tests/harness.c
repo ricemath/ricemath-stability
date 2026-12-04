@@ -92,6 +92,27 @@ TEST_UDF(euler_slenderness, S2, (200000, 100), (-1, 100),
          rm_stability_euler_slenderness(200000, 100, &expected, NULL))
 TEST_UDF(secant_max_stress, S4, (10, 200000, 100, 0.1), (-1, 200000, 100, 0.1),
          rm_stability_secant_max_stress(10, 200000, 100, 0.1, &expected, NULL))
+static void test_lifecycle(HMODULE module)
+{
+    typedef int (*CloseFunction)(void);
+    typedef XLOPER12 *(*InfoFunction)(const XLOPER12 *);
+    CloseFunction close = NULL;
+    InfoFunction info = NULL;
+    FARPROC close_address = GetProcAddress(module, "xlAutoClose");
+    FARPROC info_address = GetProcAddress(module, "xlAddInManagerInfo12");
+    memcpy((void *)&close, (const void *)&close_address, sizeof(close));
+    memcpy((void *)&info, (const void *)&info_address, sizeof(info));
+    CHECK(close != NULL); CHECK(info != NULL);
+    if (close != NULL) { CHECK(close() == 1); }
+    if (info == NULL) { return; }
+    XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
+    CHECK(matches(info(&action), "ricemath stability"));
+    action.val.num = 2;
+    const XLOPER12 *value = info(&action);
+    CHECK(value->xltype == xltypeErr && value->val.err == xlerrValue);
+    value = info(NULL);
+    CHECK(value->xltype == xltypeErr && value->val.err == xlerrValue);
+}
 int main(int argc, char **argv)
 {
     if (argc < 2) { return 2; }
@@ -110,6 +131,7 @@ int main(int argc, char **argv)
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
     test_euler_load(module); test_euler_stress(module);
     test_euler_slenderness(module); test_secant_max_stress(module);
+    test_lifecycle(module);
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
     CHECK(FreeLibrary(module) != 0);
