@@ -52,3 +52,6 @@ MISSED in the std-only `run` body:
 The other caught mutant deletes `code` in `Fault::detail`; the exact detail-code
 assertions reject it. The no_std `None` replacement was caught using only the new
 integration test target; no existing helper test was needed.
+
+The initial full default-feature scan tested 48 mutants: 41 caught, two MISSED
+(the excluded no_std entries above), four unviable and one `copy_text` TIMEOUT.
