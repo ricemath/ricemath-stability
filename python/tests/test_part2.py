@@ -178,11 +178,12 @@ def test_core_bits(
     """Given two valid inputs per function, return Rust bits in both precisions."""
     function = getattr(rm, name + suffix)
     result = function(*args)
-    if dataclasses.is_dataclass(result):
-        verify(isinstance(result, rm.PlateResult))
+    if isinstance(result, rm.PlateResult):
+        verify(dataclasses.is_dataclass(result))
         verify((result.k, result.m) == dataclasses.astuple(result))
-        with pytest.raises(dataclasses.FrozenInstanceError):
-            result.k = 0
+        for field in ("k", "m"):
+            with pytest.raises(dataclasses.FrozenInstanceError):
+                setattr(result, field, 0)
         values = dataclasses.astuple(result)
     else:
         verify(isinstance(result, float))
@@ -191,7 +192,7 @@ def test_core_bits(
     verify(tuple(struct.pack(fmt, value).hex() for value in values) == expected)
     keywords = dict(zip(inspect.signature(function).parameters, args, strict=True))
     verify(function(**keywords) == result)
-    verify(name + suffix in rm.__all__)
+    verify(name + suffix in vars(rm)["__all__"])
 
 
 @pytest.mark.parametrize(
