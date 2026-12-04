@@ -3,9 +3,11 @@ use 5.020;
 use strict;
 use warnings;
 use Symbol qw(qualify_to_ref);
+use Carp qw(croak);
+## no critic (Modules::ProhibitMultiplePackages) -- Exception subclasses share the requested error module.
 use overload q{""} => 'message', fallback => 1;
 
-sub throw { my ( $class, $fields ) = @_; die bless $fields, $class; }
+sub throw { my ( $class, $fields ) = @_; croak bless $fields, $class; }
 
 sub message {
     my ($self) = @_;

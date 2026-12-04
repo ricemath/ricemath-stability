@@ -24,8 +24,10 @@ is( [ sort @Math::RiceMath::Stability::EXPORT_OK ], [ sort @exports ], 'all 48 e
 my $results = $ENV{RICEMATH_STABILITY_RESULTS}
     // File::Spec->catfile( $Bin, qw(.. .. target perl fixture_results.tsv) );
 open my $input, '<', $results;
+my @reference = <$input>;
+close $input;
 my %seen;
-while ( my $line = <$input> ) {
+for my $line (@reference) {
     chomp $line;
     my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
     next if $tag ne 'R' || $id >= @names;
@@ -55,7 +57,6 @@ while ( my $line = <$input> ) {
     );
     $seen{$name}{$args} = 1;
 }
-close $input;
 for my $name (@exports) {
     cmp_ok( scalar keys %{ $seen{$name} // {} }, '>=', 2, "$name two distinct inputs" );
 }

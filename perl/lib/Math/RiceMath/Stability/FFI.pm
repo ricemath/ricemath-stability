@@ -1,3 +1,5 @@
+package Math::RiceMath::Stability::FFI;
+## no critic (Modules::ProhibitMultiplePackages) -- The header detail record stays with its internal loader.
 package Math::RiceMath::Stability::FFI::Detail;
 use 5.020;
 use strict;
@@ -23,7 +25,7 @@ sub library {
         = File::Spec->catfile( $root, 'target', 'release', "libricemath_stability_capi.$suffix" );
     my $path = $ENV{RICEMATH_STABILITY_LIB} // $default;
     return $path if -f $path;
-    Math::RiceMath::Stability::Error::LibraryNotFound->throw(
+    return Math::RiceMath::Stability::Error::LibraryNotFound->throw(
         { message => "Library not found: RICEMATH_STABILITY_LIB ($path); default ($default)" } );
 }
 
@@ -64,16 +66,18 @@ sub failure {
 
 sub binding {
     my ( $name, $arguments, $pair, $type ) = @_;
-    my $function = ffi()->function( $name,
-        [ ( ($type) x @{$arguments} ), ("$type*"), ( $pair ? ("$type*") : () ), 'detail' ] =>
-            'sint32' );
+    my @types = map { $type } @{$arguments};
+    push @types, "$type*";
+    push @types, "$type*" if $pair;
+    push @types, 'detail';
+    my $function = ffi()->function($name, \@types => 'sint32');
     return sub {
         die "Expected arguments: @{$arguments}\n" if @_ != @{$arguments};
         my $detail = Math::RiceMath::Stability::FFI::Detail->new;
-        my ( $first, $second ) = ( 0, 0 );
-        my $status = $function->call( @_, \$first, ( $pair ? ( \$second ) : () ), $detail );
+        my ( $first, $other ) = ( 0, 0 );
+        my $status = $function->call( @_, \$first, ( $pair ? ( \$other ) : () ), $detail );
         failure( $status, $detail ) if $status;
-        return $pair ? { k => $first, m => $second } : $first;
+        return $pair ? { k => $first, m => $other } : $first;
     };
 }
 1;
