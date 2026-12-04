@@ -26,7 +26,13 @@ def outcome(case: Case) -> tuple[object, ...]:
         result = function(*args)
     except rm.StabilityError as error:
         return type(error), error.status, error.name
-    values = (result,) if isinstance(result, float) else dataclasses.astuple(result)
+    if isinstance(result, float):
+        values = (result,)
+    elif isinstance(result, (rm.FoundationResult, rm.PlateResult, rm.StabilityFunctions)):
+        values = dataclasses.astuple(result)
+    else:
+        message = f"unexpected result type: {type(result).__name__}"
+        raise TypeError(message)
     return (encode_values(values),)
 
 
