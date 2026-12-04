@@ -43,7 +43,7 @@ end
 %!test
 %! % Given a removed output line, the comparison names the first displaced line.
 %! document = fileread('docs/matlab.md');
-%! document = strrep(document, sprintf('k_sway: 1.31727510263\n'), '');
+%! document = regexprep(document, '(?m)^k_sway: [^\n]+\n', '');
 %! fail('test_docs(document)', 'Example output line 4:');
 
 %!test
@@ -51,3 +51,9 @@ end
 %! document = fileread('docs/matlab.md');
 %! document = strrep(document, sprintf('```text\n'), sprintf('```text\nextra\n'));
 %! fail('test_docs(document)', 'Example output line 1:');
+
+%!test
+%! % Given an appended output line, the comparison names the line beyond actual output.
+%! document = fileread('docs/matlab.md');
+%! document = regexprep(document, '(?m)^(error: status=[^\n]+)\n```', '$1\nextra\n```');
+%! fail('test_docs(document)', 'Example output line 7:');
