@@ -1,7 +1,46 @@
 function test_errors()
     % TEST_ERRORS Check throwing and returned errors against core Display messages.
     % Copyright (c) 2026 Kevin J. Rice
+    rows = strsplit(strtrim(fileread(getenv('RICEMATH_STABILITY_RESULTS'))), '\n');
+    native = regexp(fileread('wasm/src/lib.rs'), 'c"([^"]+)" [vp] ', 'tokens');
+    native = cellfun(@(item) item{1}, native, 'UniformOutput', false);
+    bound = ricemath_stability_mex('functions');
+    seen = false(2, 2);
+    for index = 1:numel(rows) - 1
+        columns = strsplit(rows{index}, '\t');
+        kind = mod(str2double(columns{7}), 256);
+        name = native{str2double(columns{3}) + 1};
+        if kind == 0 || ~any(strcmp(bound, name))
+            continue
+        end
+        assert(any(kind == [1, 2]), 'New bound fixture error kind needs an error-form test');
+        precision = 1 + strcmp(columns{2}, 'f32');
+        if seen(precision, kind)
+            continue
+        end
+        values = hex2num(char(strsplit(columns{5}, ',')));
+        if precision == 2
+            values = single(values);
+        end
+        args = num2cell(values(:)');
+        [result, err] = feval(['ricemath.stability.' name], args{:});
+        assert(isempty(result));
+        assert(err.status, str2double(columns{7}));
+        try
+            feval(['ricemath.stability.' name], args{:});
+            error('test:missing', 'Expected a fixture error');
+        catch fault
+            assert(fault.identifier, ['ricemath:stability:' err.kind_name]);
+            assert(fault.message, err.message);
+        end
+        seen(precision, kind) = true;
+    end
+    assert(all(seen(:)), 'Missing f64 or f32 fixture error kind');
 end
+
+%!test
+%! % Given fixture errors, both output forms agree for every bound kind and precision.
+%! test_errors();
 
 %!test
 %! % Given invalid inputs, both public output forms preserve C detail and Display text.
