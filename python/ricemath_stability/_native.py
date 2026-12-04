@@ -55,7 +55,7 @@ for _name, _params, _count in TABLE:
     for _suffix, _scalar in (("", ct.c_double), ("_f32", ct.c_float)):
         _args = [_scalar] * len(_params.split()) + [ct.POINTER(_scalar)] * int(_count)
         PROTOTYPES.append(
-            ("rm_stability_" + _name + _suffix, [*_args, ct.POINTER(Detail)], ct.c_int32)
+            ("rm_stability_" + _name + _suffix, [*_args, ct.POINTER(Detail)], ct.c_int32),
         )
 # These three fixed functions occur between the original and extended exports.
 PROTOTYPES[42:42] = [

@@ -28,18 +28,6 @@ deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def cases(name: str, precision: str) -> list[list[str]]:
-    """Read only this row's native Rust results, ignoring later function additions."""
-    rows = Path(os.environ["RICEMATH_STABILITY_RESULTS"]).read_text().splitlines()
-    return [
-        parts
-        for row in rows
-        if (parts := row.split("\t"))[0] == "R"
-        and parts[1] == precision
-        and int(parts[2]) == NAMES.index(name)
-    ]
-
-
 def number(bits: str) -> float:
     """Decode the hexadecimal f64 transport used by the native Rust runner."""
     return struct.unpack(">d", bytes.fromhex(bits))[0]
@@ -50,18 +38,17 @@ def number(bits: str) -> float:
 def test_core_bits(name: str, precision: str) -> None:
     """Given valid inputs, return the exact Rust core bits for both precisions."""
     seen = set()
-    for row in cases(name, precision):
-        if int(row[6]):
+    rows = Path(os.environ["RICEMATH_STABILITY_RESULTS"]).read_text().splitlines()
+    for row in (line.split("\t") for line in rows if line.startswith("R\t")):
+        if row[1] != precision or int(row[2]) != NAMES.index(name) or int(row[6]):
             continue
-        args = [number(value) for value in row[4].split(",")]
-        result = getattr(rm, name + ("_f32" if precision == "f32" else ""))(*args)
+        function = getattr(rm, name + ("_f32" if precision == "f32" else ""))
+        result = function(*(number(value) for value in row[4].split(",")))
         values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
-        # Hex bits come from one native Rust core run; f32 is packed at its own width.
+        # Hex bits come from one native Rust run; pack f32 at its own width.
         fmt = "<f" if precision == "f32" else "<d"
-        verify(
-            [struct.pack(fmt, value) for value in values]
-            == [struct.pack(fmt, number(value)) for value in row[5].split(",")],
-        )
+        expected = [struct.pack(fmt, number(value)) for value in row[5].split(",")]
+        verify([struct.pack(fmt, value) for value in values] == expected)
         seen.add(row[4])
     verify(len(seen) > 1)
 
@@ -81,46 +68,25 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
     with pytest.raises(rm.InvalidInputError) as caught:
         getattr(rm, name + suffix)(*args)
     error = caught.value
+    reason = "must be finite and " + ("not negative" if field in {"ecc", "p"} else "greater than 0")
     verify(isinstance(error, ValueError))
     verify(
         (error.status, error.kind, error.kind_name)
-        == (
-            1 + 256 * (position + 1),
-            1,
-            "invalid_input",
-        ),
+        == (1 + 256 * (position + 1), 1, "invalid_input"),
     )
-    verify(
-        (error.name, error.reason, error.position)
-        == (
-            field,
-            "must be finite and greater than 0"
-            if field not in {"ecc", "p"}
-            else "must be finite and not negative",
-            position,
-        ),
-    )
+    verify((error.name, error.reason, error.position) == (field, reason, position))
 
 
 def test_exports() -> None:
     """Given the package, expose matching stub signatures and the Cargo version."""
     tree = ast.parse((ROOT / "python/ricemath_stability/__init__.pyi").read_text())
-    declarations = {
-        node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
-    }
-    imports = {
-        alias.asname
-        for node in tree.body
-        if isinstance(node, ast.ImportFrom)
-        for alias in node.names
-    }
+    declarations = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    imports = {a.asname for n in tree.body if isinstance(n, ast.ImportFrom) for a in n.names}
     for name in rm.__all__:
         verify(name in declarations or name in imports)
         if name in declarations:
-            verify(
-                list(inspect.signature(getattr(rm, name)).parameters)
-                == [arg.arg for arg in declarations[name].args.args]
-            )
+            expected = [arg.arg for arg in declarations[name].args.args]
+            verify(list(inspect.signature(getattr(rm, name)).parameters) == expected)
     verify(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 
@@ -134,8 +100,7 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    verify(result.returncode != 0)
-    verify("LibraryNotFoundError" in result.stderr)
+    verify(result.returncode != 0 and "LibraryNotFoundError" in result.stderr)
     verify(missing in result.stderr)
     verify("target/release" in result.stderr)
 
