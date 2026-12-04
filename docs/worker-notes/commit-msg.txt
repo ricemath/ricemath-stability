@@ -1,0 +1,10 @@
+feat(wasm): JavaScript wrapper, declarations and package file (part 2)
+
+Add wasm/js/stability.js, stability.d.ts and package.json; docs/wasm.md part 2 done
+with a "JavaScript wrapper" section.
+
+Checks: the module builds (cargo build --target wasm32-unknown-unknown, finished) and
+tools/gate.sh ends with GATE GREEN. The Node run of the wrapper could not be done in this
+session (node needs approval), so the criteria checks with Node are not run here.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
