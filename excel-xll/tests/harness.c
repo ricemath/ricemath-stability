@@ -167,7 +167,7 @@ TEST_PAIR(plate_k_biaxial, P2, (1.5, 0.5), (-1, 0.5),
           rm_stability_plate_k_biaxial(1.5, 0.5, &expected[0], &expected[1], NULL))
 /* The fixed gate compiles only this translation unit. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles harness.c only
-#include "docs.c" // NOLINT(bugprone-suspicious-include): the gate compiles harness.c only
+#include "docs.c"
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
