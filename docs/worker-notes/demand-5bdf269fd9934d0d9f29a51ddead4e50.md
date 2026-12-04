@@ -6,3 +6,4 @@ Default and no-default-feature C API tests pass; added short-buffer UTF-8 tests.
 Clippy found a redundant match arm and a safety comment moved away by formatting; corrected both. Next verify the new tests kill the no_std-only mutations with that feature configuration.
 Baseline mutation scan finished: 48 tested, 3 missed, 40 caught, 4 unviable, 1 timeout. Clippy now passes; running only the two no_std mutations against the new integration test.
 The focused no_std scan catches None; the default-return replacement is unviable because T lacks a Default bound. A temporary manual check confirmed E0277 and restored source immediately; the report records this honestly rather than claiming a test killed it.
+The final scan is active and again confirms the copy_text timeout; all added source lines are inside the existing test module. Documentation distinguishes two test-killed survivors from one no_std compilation rejection.
