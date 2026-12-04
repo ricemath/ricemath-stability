@@ -133,6 +133,7 @@ Setup, the API and a checked example are in [docs/python.md](docs/python.md).
 The Perl binding `Math::RiceMath::Stability` uses FFI::Platypus over the shared C library; see [docs/perl.md](docs/perl.md).
 
 - MATLAB/Octave functions, package build and a checked example: [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 ## Citations and licence
 
 The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
