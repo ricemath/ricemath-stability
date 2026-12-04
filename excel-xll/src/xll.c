@@ -7,8 +7,13 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_stability.h"
-typedef int (WINAPI *ExcelCallback)(int, XLOPER12 *, int, XLOPER12 **);
+typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback excel;
+/* Excel12v exposes result first; the host callback takes result last. */
+static int Excel12v(int function, XLOPER12 *answer, int count, XLOPER12 **args)
+{
+    return excel(function, count, args, answer);
+}
 static _Thread_local XLOPER12 result;
 static _Thread_local XCHAR manager[64];
 static XLOPER12 *finish(int32_t code, double value)
@@ -66,7 +71,7 @@ static int register_one(XLOPER12 *module, const struct Registration *row)
     }
     XLOPER12 *args[] = {module, &strings[0], &strings[1], &strings[2], &strings[3],
                        &macro_type, &strings[4], &strings[5], &strings[6], &strings[7]};
-    return excel(xlfRegister, &answer, 10, args) == xlretSuccess && answer.xltype == xltypeNum;
+    return Excel12v(xlfRegister, &answer, 10, args) == xlretSuccess && answer.xltype == xltypeNum;
 }
 __declspec(dllexport) int xlAutoOpen(void);
 int xlAutoOpen(void)
@@ -76,13 +81,13 @@ int xlAutoOpen(void)
     memcpy((void *)&excel, (const void *)&address, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int success = 1;
     for (size_t index = 0; index < sizeof(registrations) / sizeof(*registrations); ++index) {
         if (!register_one(&module, &registrations[index])) { success = 0; break; }
     }
     XLOPER12 *args[] = {&module};
-    if (excel(xlFree, NULL, 1, args) != xlretSuccess) { success = 0; }
+    if (Excel12v(xlFree, NULL, 1, args) != xlretSuccess) { success = 0; }
     return success;
 }
 __declspec(dllexport) int xlAutoClose(void);
