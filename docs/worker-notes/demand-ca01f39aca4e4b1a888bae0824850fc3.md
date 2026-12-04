@@ -3,3 +3,4 @@ Read the plan and C API first, then write failing Octave tests before implementa
 Keep generated artifacts reproducible and limit changes to the named task paths.
 Validate with focused checks and the full repository gate; record available-tool limits.
 Tests written first; base Octave run fails as expected because wrappers and native results are absent. Original header has 21 calculation names (42 precision exports), despite the packet saying 40; later C exports remain excluded.
+Generator, gateway, wrappers and gate additions are written. Python lint passes; miss_hit corrected one indentation. Installed mh_style/mh_lint do not accept --ci, so only mh_metric uses its supported --ci switch. Next: compile and native-bit tests.

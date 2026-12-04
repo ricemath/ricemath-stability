@@ -15,7 +15,7 @@ function result = ricemath_stability_call(name, varargin)
     end
     for index = 1:numel(varargin)
         varargin{index} = bsxfun(@plus, cast(varargin{index}, precision), ...
-                                zeros(size(shape), precision));
+                                 zeros(size(shape), precision));
     end
     result = ricemath_stability_mex(name, varargin{:});
 end

@@ -39,8 +39,8 @@ def generate() -> dict[str, str]:
             table += [f"    out[{i}] = (double)v{i};" for i in range(len(outs))]
             table += ["    return code;", "}"]
         fields = ", ".join(f'"{out}"' for out in outs)
-        entries += [f'    {{"{name}", {len(args)}, {len(outs)}, '
-                    f'{{{fields}}}, call_{name}, call_{name}_f32}},']
+        entries += [(f'    {{"{name}", {len(args)}, {len(outs)}, '
+                    f'{{{fields}}}, call_{name}, call_{name}_f32}},')]
         usage = ", ".join(args)
         files[f"+ricemath/+stability/{name}.m"] = (
             f"function result = {name}({usage})\n"
@@ -84,7 +84,8 @@ def main() -> int:
                 bad = True
                 print(f"generated file differs: {name}")
                 sys.stdout.writelines(difflib.unified_diff(
-                    actual.splitlines(True), expected.splitlines(True), name, name + " (generated)"))
+                    actual.splitlines(keepends=True), expected.splitlines(keepends=True),
+                    name, name + " (generated)"))
         elif name in files:
             path = DEST / name
             path.parent.mkdir(parents=True, exist_ok=True)
