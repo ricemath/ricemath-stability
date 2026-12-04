@@ -15,3 +15,4 @@ Third full run uses checkout-local caches and temporary storage; Rust and no_std
 Third run passed Rust/doc/microcontroller/C checks and Go build/vet/formatting, now running Go analysis. Shared /tmp pressure still intermittently prevents new sandbox commands, but the redirected gate remains active.
 Go analysis again passed with zero issues. Race tests are building with checkout-local temporary files; waiting for this stage and cross builds before the final WebAssembly replay and example comparison.
 Go race tests passed for the main and cgo packages with redirected temporary storage. Gate continues to benchmarks and cross builds; the storage workaround requires no repository configuration change.
+Go benchmarks passed and the gate is now building all declared cross targets. No failures since moving caches and temporary builds into target/.
