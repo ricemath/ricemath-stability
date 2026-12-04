@@ -50,9 +50,12 @@ floating-point fields, including the mode and half-wave count.
 
 | Python type | C outputs | Fields |
 |---|---|---|
-| `FoundationResult` | `out_load`, `out_mode` | `load`, `mode` |
+| `FoundationResult` | `out_k`, `out_m` | `load`, `mode` |
 | `PlateResult` | `out_k`, `out_m` | `k`, `m` |
-| `StabilityFunctions` | `out_s`, `out_c` | `s`, `c` |
+| `StabilityFunctions` | `out_k`, `out_m` | `s`, `c` |
+
+The generated C header uses `out_k` and `out_m` for all paired outputs; Python
+gives them the result-specific field names above.
 
 All calculation functions below raise a `StabilityError` subclass on a nonzero
 C status. Incorrect Python argument binding raises `TypeError` before the call.
