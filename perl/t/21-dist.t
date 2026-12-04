@@ -15,7 +15,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
-use autocroak  qw(open close chdir);
+use autodie  qw(open close chdir);
 
 my $make = $Config{make} || 'make';
 my ($executable) = grep { -f $_ && -x _ }
