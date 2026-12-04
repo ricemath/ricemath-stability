@@ -59,46 +59,46 @@ functions, `k` is `s` and `m` is `c`. Plate `m` is a floating-point half-wave co
 
 | Functions (f64 / f32) | Arguments in order | Result |
 |---|---|---|
-| `euler_load`, `euler_load_f32` | `e, i, l_eff` | Scalar number |
-| `stepped_column_factor`, `stepped_column_factor_f32` | `e, i1, l1, n1, i2, l2, n2` | Scalar number |
+| `euler_load`, `euler_load_f32` | `e, i, l_eff` | Critical load (number) |
+| `stepped_column_factor`, `stepped_column_factor_f32` | `e, i1, l1, n1, i2, l2, n2` | Stepped-column load factor (number) |
 | `euler_load_foundation`, `euler_load_foundation_f32` | `e, i, l, k_f` | `{ k => critical load, m => mode }` |
-| `euler_stress`, `euler_stress_f32` | `e, slenderness` | Scalar number |
-| `euler_slenderness`, `euler_slenderness_f32` | `e, stress` | Scalar number |
-| `secant_max_stress`, `secant_max_stress_f32` | `sigma, e, slenderness, ecc` | Scalar number |
-| `secant_yield_stress`, `secant_yield_stress_f32` | `yield_stress, e, slenderness, ecc` | Scalar number |
-| `secant_max_stress_unequal`, `secant_max_stress_unequal_f32` | `sigma, e, slenderness, ecc_a, ecc_b` | Scalar number |
-| `secant_yield_stress_unequal`, `secant_yield_stress_unequal_f32` | `yield_stress, e, slenderness, ecc_a, ecc_b` | Scalar number |
-| `k_braced`, `k_braced_f32` | `ga, gb` | Scalar number |
-| `k_sway`, `k_sway_f32` | `ga, gb` | Scalar number |
-| `g_for_k_braced`, `g_for_k_braced_f32` | `k, gb` | Scalar number |
-| `g_for_k_sway`, `g_for_k_sway_f32` | `k, gb` | Scalar number |
+| `euler_stress`, `euler_stress_f32` | `e, slenderness` | Critical stress (number) |
+| `euler_slenderness`, `euler_slenderness_f32` | `e, stress` | Slenderness (number) |
+| `secant_max_stress`, `secant_max_stress_f32` | `sigma, e, slenderness, ecc` | Maximum stress (number) |
+| `secant_yield_stress`, `secant_yield_stress_f32` | `yield_stress, e, slenderness, ecc` | Mean stress at first yield (number) |
+| `secant_max_stress_unequal`, `secant_max_stress_unequal_f32` | `sigma, e, slenderness, ecc_a, ecc_b` | Maximum compressive stress (number) |
+| `secant_yield_stress_unequal`, `secant_yield_stress_unequal_f32` | `yield_stress, e, slenderness, ecc_a, ecc_b` | Mean stress at first yield (number) |
+| `k_braced`, `k_braced_f32` | `ga, gb` | Effective length factor (number) |
+| `k_sway`, `k_sway_f32` | `ga, gb` | Effective length factor (number) |
+| `g_for_k_braced`, `g_for_k_braced_f32` | `k, gb` | End stiffness ratio (number) |
+| `g_for_k_sway`, `g_for_k_sway_f32` | `k, gb` | End stiffness ratio (number) |
 | `stability_functions`, `stability_functions_f32` | `p` | `{ k => s, m => c }` |
-| `amplification_uniform_load`, `amplification_uniform_load_f32` | `p` | Scalar number |
-| `amplification_point_load`, `amplification_point_load_f32` | `p` | Scalar number |
-| `amplification_end_moments`, `amplification_end_moments_f32` | `p, beta` | Scalar number |
-| `amplification_fixed_uniform_end`, `amplification_fixed_uniform_end_f32` | `p` | Scalar number |
-| `amplification_fixed_uniform_mid`, `amplification_fixed_uniform_mid_f32` | `p` | Scalar number |
-| `amplification_fixed_point_load`, `amplification_fixed_point_load_f32` | `p` | Scalar number |
-| `deflection_amplification_uniform_load`, `deflection_amplification_uniform_load_f32` | `p` | Scalar number |
-| `deflection_amplification_point_load`, `deflection_amplification_point_load_f32` | `p` | Scalar number |
-| `deflection_amplification_fixed_uniform_load`, `deflection_amplification_fixed_uniform_load_f32` | `p` | Scalar number |
-| `deflection_amplification_fixed_point_load`, `deflection_amplification_fixed_point_load_f32` | `p` | Scalar number |
-| `johnson_transition`, `johnson_transition_f32` | `yield_stress, e` | Scalar number |
-| `johnson_stress`, `johnson_stress_f32` | `yield_stress, e, slenderness` | Scalar number |
-| `rankine_stress`, `rankine_stress_f32` | `yield_stress, e, slenderness` | Scalar number |
-| `tangent_modulus`, `tangent_modulus_f32` | `e, sigma_02, n, sigma` | Scalar number |
-| `tangent_modulus_stress`, `tangent_modulus_stress_f32` | `e, sigma_02, n, slenderness` | Scalar number |
-| `ltb_moment`, `ltb_moment_f32` | `e, g, iy, j, cw, l, k, kw` | Scalar number |
-| `ltb_length`, `ltb_length_f32` | `e, g, iy, j, cw, m` | Scalar number |
-| `ltb_moment_monosymmetric`, `ltb_moment_monosymmetric_f32` | `e, g, iy, j, cw, beta_x, l` | Scalar number |
+| `amplification_uniform_load`, `amplification_uniform_load_f32` | `p` | Moment amplification (number) |
+| `amplification_point_load`, `amplification_point_load_f32` | `p` | Moment amplification (number) |
+| `amplification_end_moments`, `amplification_end_moments_f32` | `p, beta` | Moment amplification (number) |
+| `amplification_fixed_uniform_end`, `amplification_fixed_uniform_end_f32` | `p` | Moment amplification (number) |
+| `amplification_fixed_uniform_mid`, `amplification_fixed_uniform_mid_f32` | `p` | Moment amplification (number) |
+| `amplification_fixed_point_load`, `amplification_fixed_point_load_f32` | `p` | Moment amplification (number) |
+| `deflection_amplification_uniform_load`, `deflection_amplification_uniform_load_f32` | `p` | Deflection amplification (number) |
+| `deflection_amplification_point_load`, `deflection_amplification_point_load_f32` | `p` | Deflection amplification (number) |
+| `deflection_amplification_fixed_uniform_load`, `deflection_amplification_fixed_uniform_load_f32` | `p` | Deflection amplification (number) |
+| `deflection_amplification_fixed_point_load`, `deflection_amplification_fixed_point_load_f32` | `p` | Deflection amplification (number) |
+| `johnson_transition`, `johnson_transition_f32` | `yield_stress, e` | Transition slenderness (number) |
+| `johnson_stress`, `johnson_stress_f32` | `yield_stress, e, slenderness` | Critical stress (number) |
+| `rankine_stress`, `rankine_stress_f32` | `yield_stress, e, slenderness` | Critical stress (number) |
+| `tangent_modulus`, `tangent_modulus_f32` | `e, sigma_02, n, sigma` | Tangent modulus (number) |
+| `tangent_modulus_stress`, `tangent_modulus_stress_f32` | `e, sigma_02, n, slenderness` | Critical stress (number) |
+| `ltb_moment`, `ltb_moment_f32` | `e, g, iy, j, cw, l, k, kw` | Critical moment (number) |
+| `ltb_length`, `ltb_length_f32` | `e, g, iy, j, cw, m` | Critical span (number) |
+| `ltb_moment_monosymmetric`, `ltb_moment_monosymmetric_f32` | `e, g, iy, j, cw, beta_x, l` | Critical moment (number) |
 | `plate_k_compression`, `plate_k_compression_f32` | `alpha` | `{ k => coefficient, m => half-wave count }` |
 | `plate_k_biaxial`, `plate_k_biaxial_f32` | `alpha, phi` | `{ k => coefficient, m => half-wave count }` |
-| `plate_critical_stress`, `plate_critical_stress_f32` | `k, e, nu, t, b` | Scalar number |
+| `plate_critical_stress`, `plate_critical_stress_f32` | `k, e, nu, t, b` | Critical stress (number) |
 | `plate_k_compression_clamped`, `plate_k_compression_clamped_f32` | `alpha` | `{ k => coefficient, m => half-wave count }` |
-| `plate_k_compression_free_edge`, `plate_k_compression_free_edge_f32` | `alpha, nu` | Scalar number |
-| `torsional_load`, `torsional_load_f32` | `e, g, j, cw, l_z, r0` | Scalar number |
-| `flexural_torsional_symmetric`, `flexural_torsional_symmetric_f32` | `py, pz, h` | Scalar number |
-| `flexural_torsional_load`, `flexural_torsional_load_f32` | `px, py, pz, x0, y0, r0` | Scalar number |
+| `plate_k_compression_free_edge`, `plate_k_compression_free_edge_f32` | `alpha, nu` | Buckling coefficient (number) |
+| `torsional_load`, `torsional_load_f32` | `e, g, j, cw, l_z, r0` | Critical load (number) |
+| `flexural_torsional_symmetric`, `flexural_torsional_symmetric_f32` | `py, pz, h` | Smaller coupled load (number) |
+| `flexural_torsional_load`, `flexural_torsional_load_f32` | `px, py, pz, x0, y0, r0` | Smallest coupled load (number) |
 
 `$Math::RiceMath::Stability::VERSION` is the Perl distribution version.
 The table lists every member of `@Math::RiceMath::Stability::EXPORT_OK`.
