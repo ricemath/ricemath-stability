@@ -15,7 +15,7 @@ my @names = qw(johnson_transition johnson_stress rankine_stress tangent_modulus
     flexural_torsional_load);
 my @exports = map { ( $_, "${_}_f32" ) } @names;
 for my $name (@exports) {
-    ok( scalar grep { $_ eq $name } @Math::RiceMath::Stability::EXPORT_OK,
+    ok( scalar( grep { $_ eq $name } @Math::RiceMath::Stability::EXPORT_OK ),
         "$name is exportable" );
 }
 
@@ -31,7 +31,7 @@ for my $line (@reference) {
     chomp $line;
     my ( $tag, $precision, $id, $label, $args, $bits, $status, $field ) = split /\t/xms, $line;
     next if $tag ne 'R' || $id < 24 || $id >= 24 + @names;
-    my $name = $names[$id - 24] . ( $precision eq 'f32' ? '_f32' : q{} );
+    my $name = $names[ $id - 24 ] . ( $precision eq 'f32' ? '_f32' : q{} );
     my $fn   = Math::RiceMath::Stability->can($name);
     ok( $fn, "$name exists" );
     next if !$fn;
@@ -64,10 +64,10 @@ for my $name (@exports) {
 # Given invalid inputs in each new module, when called in either precision,
 # then the exception owns all C detail fields even after a successful call.
 for my $case (
-    [ johnson_transition => [ 250, -1 ],                    'e',     1 ],
-    [ ltb_length         => [ 200000, 77000, 1, 1, 0, -1 ], 'm',     5 ],
-    [ plate_k_biaxial    => [ -1, 0 ],                      'alpha', 0 ],
-    [ flexural_torsional_symmetric => [ 1, -1, 1 ],         'pz',    1 ]
+    [ johnson_transition           => [ 250, -1 ],                    'e',     1 ],
+    [ ltb_length                   => [ 200000, 77000, 1, 1, 0, -1 ], 'm',     5 ],
+    [ plate_k_biaxial              => [ -1, 0 ],                      'alpha', 0 ],
+    [ flexural_torsional_symmetric => [ 1, -1, 1 ],                   'pz',    1 ]
     )
 {
     my ( $name, $args, $field, $position ) = @{$case};
@@ -77,14 +77,16 @@ for my $case (
         my $error = dies { $fn->( @{$args} ) };
         isa_ok( $error, ['Math::RiceMath::Stability::Error::InvalidInput'] );
         Math::RiceMath::Stability::euler_load( 1, 1, 1 );
-        is( $error->status,    1 + 256 * ( $position + 1 ), "$name status" );
-        is( $error->kind,      1,               "$name kind" );
-        is( $error->kind_name, 'invalid_input', "$name kind name" );
-        is( $error->position,  $position,       "$name position" );
-        is( $error->field,     $field,          "$name field" );
-        is( $error->reason, 'must be finite and > 0', "$name reason" );
+        is( $error->status,    1 + 256 * ( $position + 1 ),         "$name status" );
+        is( $error->kind,      1,                                   "$name kind" );
+        is( $error->kind_name, 'invalid_input',                     "$name kind name" );
+        is( $error->position,  $position,                           "$name position" );
+        is( $error->field,     $field,                              "$name field" );
+        is( $error->reason,    'must be finite and greater than 0', "$name reason" );
         is( [ map { $error->$_() } qw(expected found index expected_value found_value) ],
-            [ (undef) x 5 ], "$name unset numeric fields" );
+            [ (undef) x 5 ],
+            "$name unset numeric fields"
+        );
     }
 }
 
