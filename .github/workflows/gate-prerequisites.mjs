@@ -134,6 +134,32 @@ test('tool and target skip paths are absent', () => {
   }
 });
 
+test('XLL and harness link the compiler runtime statically', () => {
+  const start = gate.indexOf('XLL_CC=');
+  const end = gate.indexOf('step "XLL: clang-tidy and cppcheck"', start);
+  assert.ok(start >= 0 && end > start);
+  temporary((directory) => {
+    const bin = join(directory, 'bin');
+    mkdirSync(bin);
+    for (const [tool, body] of [
+      ['cargo', 'exit 0'],
+      ['x86_64-w64-mingw32-gcc', 'case " $* " in *" -static-libgcc "*) ;; *) exit 91;; esac\nwhile [ "$1" != -o ]; do shift; done\n: > "$2"'],
+    ]) {
+      const path = join(bin, tool);
+      writeFileSync(path, `#!/bin/bash\n${body}\n`);
+      chmodSync(path, 0o755);
+    }
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start, end)}`], {
+      cwd: directory, env: { PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 0, result.stderr);
+    for (const file of ['ricemath_stability.xll', 'harness.exe']) {
+      assert.equal(readFileSync(join(directory, 'target/xll', file)).length, 0);
+    }
+  });
+});
+
 for (const wineStatus of [0, 2]) {
   test(`XLL loader receives the absolute Windows library path and preserves status ${wineStatus}`, () => {
     const start = gate.indexOf('step "XLL: UDF harness under wine"');
