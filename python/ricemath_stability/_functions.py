@@ -10,11 +10,7 @@ from inspect import Signature
 from ._errors import check
 from ._native import LIB, TABLE, Detail
 
-FoundationResult = record(
-    "FoundationResult",
-    [("load", float), ("mode", float)],
-    frozen=True,
-)
+FoundationResult = record("FoundationResult", [("load", float), ("mode", float)], frozen=True)
 StabilityFunctions = record("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
 
 
