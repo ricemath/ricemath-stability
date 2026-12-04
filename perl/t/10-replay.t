@@ -7,7 +7,7 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay ();
 
-my ( $rows, $end ) = Replay::load_rows();
+my ( $rows,  $end )         = Replay::load_rows();
 my ( $count, $differences ) = ( 0, 0 );
 my %seen;
 
@@ -34,10 +34,13 @@ for my $precision (qw(f64 f32)) {
 
 # Given no results variable, when loaded, then the failure names the variable.
 {
-    local $ENV{RICEMATH_STABILITY_RESULTS};
+    local $ENV{RICEMATH_STABILITY_RESULTS} = undef;
     delete $ENV{RICEMATH_STABILITY_RESULTS};
-    like( dies { Replay::load_rows() }, qr/RICEMATH_STABILITY_RESULTS/xms,
-        'missing results variable is a named failure' );
+    like(
+        dies { Replay::load_rows() },
+        qr/RICEMATH_STABILITY_RESULTS/xms,
+        'missing results variable is a named failure'
+    );
 }
 
 done_testing;
