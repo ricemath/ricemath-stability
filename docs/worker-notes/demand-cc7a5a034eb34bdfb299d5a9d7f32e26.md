@@ -9,3 +9,4 @@ The rerun uses a writable temporary cache and passes all 46 regression tests. Sh
 Rerun has reached staticcheck with the writable cache; preceding checks pass again. Waiting for staticcheck and the remaining language binding steps.
 Staticcheck and golangci-lint pass with the temporary cache. Go race tests and benchmarks pass; cross builds are running before WebAssembly, Python, Perl, MATLAB, and XLL checks.
 Go cross builds passed; WebAssembly is building. Preserved C lint guards for no C files and capi/tests/smoke.c, and JavaScript guards for no JavaScript files and wasm/js files. No workflow was added.
+WebAssembly bit replay, 136 Python tests, 10,426 Perl assertions, and MATLAB checks pass. XLL cross build passed; final XLL lint and Wine harness remain.
