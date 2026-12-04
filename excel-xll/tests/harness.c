@@ -71,9 +71,9 @@ int main(int argc, char **argv)
     if (module == NULL) { fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 2; }
     typedef int (*AutoFunction)(void);
     AutoFunction open = NULL;
-    FARPROC address = GetProcAddress(module, "xlAutoOpen");
-    _Static_assert(sizeof(open) == sizeof(address), "function pointer ABI");
-    memcpy(&open, &address, sizeof(open)); CHECK(open != NULL);
+    FARPROC open_address = GetProcAddress(module, "xlAutoOpen");
+    _Static_assert(sizeof(open) == sizeof(open_address), "function pointer ABI");
+    memcpy(&open, &open_address, sizeof(open)); CHECK(open != NULL);
     if (open != NULL) { CHECK(open() == 1); }
     CHECK(registrations == 4);
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
