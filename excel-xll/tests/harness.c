@@ -112,8 +112,61 @@ TEST_UDF(euler_slenderness, S2, (200000, 100), (-1, 100),
          rm_stability_euler_slenderness(200000, 100, &expected, NULL))
 TEST_UDF(secant_max_stress, S4, (10, 200000, 100, 0.1), (-1, 200000, 100, 0.1),
          rm_stability_secant_max_stress(10, 200000, 100, 0.1, &expected, NULL))
-/* The fixed gate currently compiles only this translation unit. */
-#include "replay.c"
+TEST_UDF(secant_yield_stress, S4, (250e6, 200e9, 80.0, 0.1), (-1, 200e9, 80.0, 0.1),
+         rm_stability_secant_yield_stress(250e6, 200e9, 80.0, 0.1, &expected, NULL))
+TEST_UDF(k_braced, S2, (1.0, 2.0), (-1, 2.0), rm_stability_k_braced(1.0, 2.0, &expected, NULL))
+TEST_UDF(k_sway, S2, (1.0, 2.0), (-1, 2.0), rm_stability_k_sway(1.0, 2.0, &expected, NULL))
+TEST_UDF(amplification_uniform_load, S1, (0.5), (-1),
+         rm_stability_amplification_uniform_load(0.5, &expected, NULL))
+TEST_UDF(amplification_point_load, S1, (0.5), (-1),
+         rm_stability_amplification_point_load(0.5, &expected, NULL))
+TEST_UDF(amplification_end_moments, S2, (0.5, 0.5), (-1, 0.5),
+         rm_stability_amplification_end_moments(0.5, 0.5, &expected, NULL))
+TEST_UDF(johnson_transition, S2, (250e6, 200e9), (-1, 200e9),
+         rm_stability_johnson_transition(250e6, 200e9, &expected, NULL))
+TEST_UDF(johnson_stress, S3, (250e6, 200e9, 60.0), (-1, 200e9, 60.0),
+         rm_stability_johnson_stress(250e6, 200e9, 60.0, &expected, NULL))
+TEST_UDF(rankine_stress, S3, (250e6, 200e9, 60.0), (-1, 200e9, 60.0),
+         rm_stability_rankine_stress(250e6, 200e9, 60.0, &expected, NULL))
+TEST_UDF(ltb_moment, S8, (200e9, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0),
+         (-1, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0),
+         rm_stability_ltb_moment(200e9, 77e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0, &expected, NULL))
+TEST_UDF(ltb_length, S6, (200e9, 77e9, 1e-6, 1e-8, 1e-9, 1e4), (-1, 77e9, 1e-6, 1e-8, 1e-9, 1e4),
+         rm_stability_ltb_length(200e9, 77e9, 1e-6, 1e-8, 1e-9, 1e4, &expected, NULL))
+TEST_UDF(plate_critical_stress, S5, (4.0, 200e9, 0.3, 0.01, 0.5), (-1, 200e9, 0.3, 0.01, 0.5),
+         rm_stability_plate_critical_stress(4.0, 200e9, 0.3, 0.01, 0.5, &expected, NULL))
+TEST_UDF(torsional_load, S6, (200e9, 77e9, 1e-8, 1e-9, 3.0, 0.1), (-1, 77e9, 1e-8, 1e-9, 3.0, 0.1),
+         rm_stability_torsional_load(200e9, 77e9, 1e-8, 1e-9, 3.0, 0.1, &expected, NULL))
+TEST_UDF(flexural_torsional_symmetric, S3, (1e6, 2e6, 0.8), (-1, 2e6, 0.8),
+         rm_stability_flexural_torsional_symmetric(1e6, 2e6, 0.8, &expected, NULL))
+TEST_UDF(flexural_torsional_load, S6, (1e6, 2e6, 3e6, 0.01, 0.02, 0.1), (-1, 2e6, 3e6, 0.01, 0.02, 0.1),
+         rm_stability_flexural_torsional_load(1e6, 2e6, 3e6, 0.01, 0.02, 0.1, &expected, NULL))
+#define TEST_PAIR(name, shape, good, bad, core) \
+static void test_##name(HMODULE module) { \
+    typedef XLOPER12 *(*Function)(shape##_ARGS); Function function = NULL; \
+    FARPROC address = GetProcAddress(module, "xll_" #name); \
+    _Static_assert(sizeof(function) == sizeof(address), "function pointer ABI"); \
+    memcpy((void *)&function, (const void *)&address, sizeof(function)); CHECK(function != NULL); \
+    if (function == NULL) { return; } \
+    double expected[2] = {0.0, 0.0}; CHECK((core) == 0); \
+    const XLOPER12 *value = function good; CHECK(value != NULL); if (value == NULL) { return; } \
+    CHECK(value->xltype == xltypeMulti && value->val.array.rows == 1 && \
+          value->val.array.columns == 2 && value->val.array.lparray != NULL); \
+    if (value->xltype == xltypeMulti && value->val.array.lparray != NULL) { \
+        CHECK(value->val.array.lparray[0].xltype == xltypeNum); \
+        CHECK(value->val.array.lparray[1].xltype == xltypeNum); \
+        CHECK(bits(value->val.array.lparray[0].val.num) == bits(expected[0])); \
+        CHECK(bits(value->val.array.lparray[1].val.num) == bits(expected[1])); \
+    } \
+    value = function bad; CHECK(value != NULL); if (value == NULL) { return; } \
+    CHECK(value->xltype == xltypeErr && value->val.err == xlerrNum); \
+}
+TEST_PAIR(plate_k_compression, P1, (1.5), (-1),
+          rm_stability_plate_k_compression(1.5, &expected[0], &expected[1], NULL))
+TEST_PAIR(plate_k_biaxial, P2, (1.5, 0.5), (-1, 0.5),
+          rm_stability_plate_k_biaxial(1.5, 0.5, &expected[0], &expected[1], NULL))
+/* The fixed gate compiles only this translation unit. */
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles harness.c only
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
@@ -154,6 +207,14 @@ int main(int argc, char **argv)
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
     test_euler_load(module); test_euler_stress(module);
     test_euler_slenderness(module); test_secant_max_stress(module);
+    test_secant_yield_stress(module); test_k_braced(module); test_k_sway(module);
+    test_amplification_uniform_load(module); test_amplification_point_load(module);
+    test_amplification_end_moments(module); test_johnson_transition(module);
+    test_johnson_stress(module); test_rankine_stress(module);
+    test_ltb_moment(module); test_ltb_length(module); test_plate_critical_stress(module);
+    test_torsional_load(module); test_flexural_torsional_symmetric(module);
+    test_flexural_torsional_load(module); test_plate_k_compression(module);
+    test_plate_k_biaxial(module);
     test_lifecycle(module);
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
