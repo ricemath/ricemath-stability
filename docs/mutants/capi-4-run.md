@@ -60,3 +60,21 @@ The final full scan, using output directory `target/mutants-capi-4-final` and
 `--jobserver-tasks 2`, reproduced the initial totals: 48 tested, 41 caught,
 two MISSED, four unviable and one TIMEOUT. Workspace tests, the complete C API
 no_std suite and clippy pass.
+
+The gate cannot reach `GATE GREEN` in this environment: it exits 1 at
+`XLL: UDF harness under wine`, where wineserver cannot create
+`/run/user/1000/wine/server-fc02-138b34f1` on the read-only filesystem.
+All preceding steps passed, including workspace/no_std tests, clippy, C checks,
+Go checks and cross-builds, WebAssembly replay, Python and Perl tests, MATLAB
+replay, and XLL cross-build and lint checks. The first attempt also hit a transient
+one-second prerequisite subprocess timeout; the next two attempts passed all
+66 prerequisite tests and reached Wine.
+
+The gate was run with writable caches under `target/` using `XDG_CACHE_HOME`,
+`STATICCHECK_CACHE`, `GOLANGCI_LINT_CACHE` and `GOCACHE`. A final full retry also
+set `XDG_RUNTIME_DIR` to a writable `target/runtime` directory, but Wine still
+selected the read-only runtime path above. No gate check was skipped or weakened.
+The remaining validation is the Wine harness and subsequent gate steps on an
+environment with a writable Wine runtime directory. No production source was
+changed; the only additions are the new integration tests, this report and the
+required worker notes.
