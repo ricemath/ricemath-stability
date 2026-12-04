@@ -28,14 +28,8 @@ NotConvergedError = type("NotConvergedError", (StabilityError, ArithmeticError),
 NullPointerError = type("NullPointerError", (StabilityError,), {})
 PanicError = type("PanicError", (StabilityError,), {})
 UnknownError = type("UnknownError", (StabilityError,), {})
-ERRORS = (
-    InvalidInputError,
-    NotFiniteError,
-    NotConvergedError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
+ERRORS = (InvalidInputError, NotFiniteError, NotConvergedError)
+ERRORS += (NullPointerError, PanicError, UnknownError)
 
 
 def check(code: int, detail: Detail) -> None:

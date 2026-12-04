@@ -3,19 +3,19 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import make_dataclass as record
 from inspect import Parameter as Param
 from inspect import Signature
 
 from ._errors import check
 from ._native import LIB, TABLE, Detail
 
-FoundationResult = make_dataclass(
+FoundationResult = record(
     "FoundationResult",
     [("load", float), ("mode", float)],
     frozen=True,
 )
-StabilityFunctions = make_dataclass("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
+StabilityFunctions = record("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
 
 
 def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
