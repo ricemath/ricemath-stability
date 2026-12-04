@@ -3,3 +3,4 @@ I will preserve repository-file guards and add workflow action pin validation wi
 I will run the focused Node tests first, then tools/gate.sh, and record any environment limitations.
 Added 42 regression cases; all failed against the original gate. Added centralized prerequisites, workflow pin checks, and removed optional tool/target wrappers; checking focused tests now.
 All 42 focused cases pass in about two seconds. The full gate passed prerequisites, fixture/spec checks, Rust formatting and clippy, and is executing the required binding checks.
+Added hash-length, missing-tag, and action-subpath edge cases: 46 focused tests pass. Full gate has passed Rust, no_std, and C checks and reached Go checks; absent-file guards remain unchanged in purpose.
