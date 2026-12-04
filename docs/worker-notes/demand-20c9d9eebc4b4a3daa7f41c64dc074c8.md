@@ -11,3 +11,4 @@ First full gate stopped at Go staticcheck: its default cache path is read-only i
 The gate rerun again passed Rust/no_std/C and has reached Go analysis with the writable cache. No further implementation changes are needed; waiting for Go and the final WebAssembly checks.
 Go analysis passed (0 issues); race-test compilation then exhausted the shared /tmp filesystem. Re-run with TMPDIR and GOCACHE as well as XDG_CACHE_HOME under target/ to use the checkout filesystem, without deleting files or changing the gate.
 Third full run uses checkout-local caches and temporary storage; Rust and no_std tests passed again. Continuing the complete gate rather than skipping unrelated checks.
+- 2026-12-04T04:28:58Z launcher: no commit for 61 s; 497 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/wasm.md, docs/worker-notes/demand-20c9d9eebc4b4a3daa7f41c64dc074c8.md, tools/gate.sh, wasm/js/example.mjs.
