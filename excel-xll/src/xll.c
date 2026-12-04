@@ -25,22 +25,59 @@ static XLOPER12 *finish(int32_t code, double value)
              kind == RM_STABILITY_NOT_FINITE ? xlerrNum : xlerrValue; }
     return &result;
 }
-#define S2_ARGS double a, double b
+#define S1_ARGS double a
+#define S2_ARGS S1_ARGS, double b
 #define S3_ARGS S2_ARGS, double c
 #define S4_ARGS S3_ARGS, double d
-#define S2_CALL a, b
+#define S5_ARGS S4_ARGS, double e
+#define S6_ARGS S5_ARGS, double f
+#define S8_ARGS S6_ARGS, double g, double h
+#define P1_ARGS S1_ARGS
+#define P2_ARGS S2_ARGS
+#define S1_CALL a
+#define S2_CALL S1_CALL, b
 #define S3_CALL S2_CALL, c
 #define S4_CALL S3_CALL, d
+#define S5_CALL S4_CALL, e
+#define S6_CALL S5_CALL, f
+#define S8_CALL S6_CALL, g, h
+#define P1_CALL S1_CALL
+#define P2_CALL S2_CALL
+#define S1_TYPE "QB$"
 #define S2_TYPE "QBB$"
 #define S3_TYPE "QBBB$"
 #define S4_TYPE "QBBBB$"
+#define S5_TYPE "QBBBBB$"
+#define S6_TYPE "QBBBBBB$"
+#define S8_TYPE "QBBBBBBBB$"
+#define P1_TYPE S1_TYPE
+#define P2_TYPE S2_TYPE
 #define SHAPE_HELPER(shape) \
     static XLOPER12 *call_##shape(int32_t (*function)(shape##_ARGS, double *, rm_stability_error_detail *), shape##_ARGS) { \
         double value = 0; int32_t code = function(shape##_CALL, &value, NULL); \
         return finish(code, value); }
+SHAPE_HELPER(S1)
 SHAPE_HELPER(S2)
 SHAPE_HELPER(S3)
 SHAPE_HELPER(S4)
+SHAPE_HELPER(S5)
+SHAPE_HELPER(S6)
+SHAPE_HELPER(S8)
+static _Thread_local XLOPER12 pair[2];
+static XLOPER12 *finish_pair(int32_t code, const double *values)
+{
+    if (code != 0) { return finish(code, 0); }
+    for (size_t i = 0; i < 2; ++i) { pair[i].xltype = xltypeNum; pair[i].val.num = values[i]; }
+    result.xltype = xltypeMulti;
+    result.val.array.lparray = pair; result.val.array.rows = 1; result.val.array.columns = 2;
+    return &result;
+}
+#define PAIR_HELPER(shape) \
+    static XLOPER12 *call_##shape(int32_t (*function)(shape##_ARGS, double *, double *, rm_stability_error_detail *), shape##_ARGS) { \
+        double values[2] = {0}; int32_t code = function(shape##_CALL, &values[0], &values[1], NULL); \
+        return finish_pair(code, values); }
+PAIR_HELPER(P1)
+PAIR_HELPER(P2)
 #define UDF(name, id, shape, inputs, help) \
     __declspec(dllexport) XLOPER12 *xll_##name(shape##_ARGS); \
     XLOPER12 *xll_##name(shape##_ARGS) { return call_##shape(rm_stability_##name, shape##_CALL); }
