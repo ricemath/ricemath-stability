@@ -10,3 +10,4 @@ Perl suite passes 5,122 checks in about one second; perlcritic is clean. Full ga
 POD checker found list introductory text after =over; moved it before the list and verified clean POD. Gate continues through no_std tests.
 Rust, no_std and C gate checks passed; Go checks are running. Diff against the checkout base is limited to the five named Perl files and the required worker note (394 added lines before this note).
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG and golangci caches under /tmp.
+Temporary cache override resolved Go lint (zero issues); gate is running race tests and remaining bindings.
