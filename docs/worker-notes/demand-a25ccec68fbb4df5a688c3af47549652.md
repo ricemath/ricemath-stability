@@ -8,3 +8,4 @@ Both XLL translation units now pass clang-tidy with warnings-as-errors unchanged
 Full gate passed workspace tests and no_std tests; documentation and cross-target/binding checks are next. No additional source change has been needed.
 Full gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the same gate with XDG_CACHE_HOME in the writable temporary directory; repository configuration is unchanged.
 Gate retry continues with the writable tool cache; waiting for remaining binding and XLL checks.
+Gate retry continues with the writable tool cache; waiting for remaining binding and XLL checks.
