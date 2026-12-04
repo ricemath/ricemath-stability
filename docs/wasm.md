@@ -128,20 +128,18 @@ try {
 
 ## Tests and proof of equal bits
 
-Given Node and `wasm32-unknown-unknown`, `tools/gate.sh` builds the release module in
-`target/wasm/`. `wasm/tests/check-types.mjs` checks all value exports, 40 named methods
-against `Functions`, `call` against `Precision`, and the private package without dependencies.
+Given Node and `wasm32-unknown-unknown`, `tools/gate.sh` builds the release module in `target/wasm/`.
+`wasm/tests/check-types.mjs` checks all value exports, the 40 named methods against `Functions`,
+`call` against `Precision`, and the private package without dependencies.
 
-`wasm/examples/fixture_results.rs` includes all 22 fixture files and calls each row
-in f64 or f32. It rejects wrong error kinds, wrong input fields and every `BadCall`.
-Each tab-separated `R` line has precision, function number, case, argument bits,
-result bits, status and input field (`-` when absent). Numbers use 16 hexadecimal digits
-of the f64 representation, including widened f32 results. The last line is `END <count>`.
-The Python and Perl binding replays can also consume this format.
+`wasm/examples/fixture_results.rs` includes all 22 fixture files and calls each row in f64 or f32.
+It rejects wrong error kinds, wrong input fields and every `BadCall`. Each tab-separated `R` line
+has precision, function number, case, argument bits, result bits, status and input field (`-` when absent).
+Numbers use 16 hexadecimal digits of the f64 representation, including widened f32 results.
+The last line is `END <count>`. Python and Perl binding replays can also consume this format.
 
-`wasm/tests/replay.mjs` requires no imports, rows for every function in both precisions,
-and the matching final count. It compares all 3,119 rows by exact bits (including NaN),
-status and field, printing at most 20 differences. It also compares `eulerLoad`,
-`plateKCompression` and `gForKSway` against `call`. Removing a declaration or swapping
-WebAssembly call arguments makes these checks fail. Success prints `types check:` and
-`wasm replay:`. A missing Node or target prints `SKIPPED:` and permits the gate to continue.
+`wasm/tests/replay.mjs` requires no imports, rows for every function in both precisions, and a matching final count.
+It compares all 3,119 rows by exact bits (including NaN), status and field, printing at most 20 differences.
+It also compares `eulerLoad`, `plateKCompression` and `gForKSway` against `call` in both precisions.
+Removing a declaration or swapping WebAssembly call arguments makes the checks fail. Success prints
+`types check:` and `wasm replay:`. A missing Node or target prints `SKIPPED:` and permits the gate to continue.
