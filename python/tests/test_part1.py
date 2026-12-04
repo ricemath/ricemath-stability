@@ -102,8 +102,7 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
     )
     verify(result.returncode != 0 and "LibraryNotFoundError" in result.stderr)
-    verify(missing in result.stderr)
-    verify("target/release" in result.stderr)
+    verify(missing in result.stderr and "target/release" in result.stderr)
 
 
 def verify(condition: object) -> None:

@@ -17,9 +17,7 @@ class Detail(c.Structure):
     _fields_ = [
         ("code", c.c_int32),
         ("set", c.c_uint32),
-        ("expected", c.c_uint64),
-        ("found", c.c_uint64),
-        ("index", c.c_uint64),
+        *((name, c.c_uint64) for name in ("expected", "found", "index")),
         ("expected_value", c.c_double),
         ("found_value", c.c_double),
         ("field", c.c_char * 32),
@@ -66,10 +64,12 @@ PROTOTYPES[42:42] = [
 
 def load() -> c.CDLL:
     """Load the explicit library, or the platform's repository release library."""
-    filename = {
-        "darwin": "libricemath_stability_capi.dylib",
-        "win32": "ricemath_stability_capi.dll",
-    }.get(sys.platform, "libricemath_stability_capi.so")
+    suffix = ".dylib" if sys.platform == "darwin" else ".so"
+    filename = (
+        "ricemath_stability_capi.dll"
+        if sys.platform == "win32"
+        else "libricemath_stability_capi" + suffix
+    )
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_STABILITY_LIB")
     chosen = Path(explicit) if explicit is not None else fallback
