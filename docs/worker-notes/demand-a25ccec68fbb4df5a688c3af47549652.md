@@ -9,3 +9,4 @@ Full gate passed workspace tests and no_std tests; documentation and cross-targe
 Full gate stopped at staticcheck because its default cache is read-only in the sandbox. Rerunning the same gate with XDG_CACHE_HOME in the writable temporary directory; repository configuration is unchanged.
 Gate retry continues with the writable tool cache; waiting for remaining binding and XLL checks.
 Gate retry continues with the writable tool cache; waiting for remaining binding and XLL checks.
+- 2026-12-04T12:40:31Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-a25ccec68fbb4df5a688c3af47549652.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py, tools/gate.sh.
