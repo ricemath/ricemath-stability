@@ -150,6 +150,7 @@ names against this document. `perl/t/21-dist.t` copies the distribution into a
 system temporary directory, runs `perl Makefile.PL`, `make distcheck`, and
 `make dist`, and checks that the tarball includes the example and these tests.
 It skips with a reason when `make` is absent and cleans its temporary directory.
+The distcheck assertion checks both stdout and stderr for missing-file reports.
 No packaging files are written into the checkout.
 
 ## Example
