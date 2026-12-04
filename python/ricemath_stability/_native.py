@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright 2026 Kevin J. Rice
 """C ABI declarations and repository-local shared-library loading."""
 
 import ctypes as ct

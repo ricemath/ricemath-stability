@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright 2026 Kevin J. Rice
 """Typed C failures with immutable, per-call source details."""
 
 from ._native import LIB, Detail
