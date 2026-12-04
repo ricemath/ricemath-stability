@@ -2,7 +2,7 @@
 from builtins import float as f
 from dataclasses import dataclass
 
-from ._functions import PUBLIC_NAMES as __all__
+from ._functions import __all__ as __all__
 from ._native import Detail
 
 __version__: str
