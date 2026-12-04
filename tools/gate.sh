@@ -198,7 +198,19 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"
-for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+for f in $PERL_FILES; do
+  if out=$(perl -Iperl/lib -c "$f" 2>&1); then
+    printf '%s\n' "$out"
+  else
+    case "$out" in
+      *"Can't locate Test2/V0.pm in @INC"*)
+        echo "SKIPPED: Test2::V0 is not installed; syntax check of $f" ;;
+      *"Can't locate FFI/Platypus"*" in @INC"*)
+        echo "SKIPPED: FFI::Platypus is not installed; syntax check of $f" ;;
+      *) printf '%s\n' "$out"; exit 1 ;;
+    esac
+  fi
+done
 for f in $(find perl -type f -name '*.pm' | sort); do
   if out=$(podchecker -warnings -warnings "$f" 2>&1); then
     if printf '%s\n' "$out" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then
