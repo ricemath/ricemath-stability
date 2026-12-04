@@ -75,6 +75,12 @@ static mxArray *error_detail(const rm_stability_error_detail *detail) {
     return result;
 }
 
+static void discard_outputs(const binding *entry, mxArray **outputs) {
+    for (int j = 0; j < entry->outputs && j < 2; ++j) {
+        mxDestroyArray(outputs[j]);
+    }
+}
+
 static void evaluate(const binding *entry, mxArray **result, mxArray **fault, const mxArray **args) {
     validate(entry, args);
     const bool narrow = mxIsSingle(args[0]);
@@ -92,9 +98,7 @@ static void evaluate(const binding *entry, mxArray **result, mxArray **fault, co
         }
         const int32_t code = (narrow ? entry->f32 : entry->f64)(inputs, values, &detail);
         if (code != 0) {
-            for (int j = 0; j < entry->outputs && j < 2; ++j) {
-                mxDestroyArray(outputs[j]);
-            }
+            discard_outputs(entry, outputs);
             *result = mxCreateDoubleMatrix(0, 0, mxREAL);
             *fault = error_detail(&detail);
             return;

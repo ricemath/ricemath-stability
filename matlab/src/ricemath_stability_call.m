@@ -22,6 +22,14 @@ function [result, err] = ricemath_stability_call(name, outputs, varargin)
     if detail.status == 0
         return
     end
+    err = make_error(detail);
+    if outputs < 2
+        error(['ricemath:stability:' err.kind_name], '%s', err.message);
+    end
+end
+
+function err = make_error(detail)
+    % MAKE_ERROR Keep only the detail members marked by the C library.
     err = rmfield(detail, 'set');
     numeric = {'expected', 'found', 'index', 'expected_value', 'found_value'};
     for index = 1:numel(numeric)
@@ -43,8 +51,5 @@ function [result, err] = ricemath_stability_call(name, outputs, varargin)
             err.message = sprintf('no convergence after %u steps', err.found);
         otherwise
             err.message = err.kind_name;
-    end
-    if outputs < 2
-        error(['ricemath:stability:' err.kind_name], '%s', err.message);
     end
 end
