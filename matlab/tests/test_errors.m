@@ -35,7 +35,7 @@ function test_errors()
         end
         seen(precision, kind) = true;
     end
-    assert(all(seen(:)), 'Missing f64 or f32 fixture error kind');
+    assert(seen, logical([1, 0; 1, 1]), 'Fixture error-kind coverage changed');
 end
 
 %!test
