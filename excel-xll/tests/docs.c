@@ -48,6 +48,14 @@ static int docs_examples(HMODULE module, char output[4][256])
     (void)snprintf(output[3], 256, "STABILITY.EULER_LOAD(-1,1000000,3000): #NUM!");
     return 1;
 }
+static int docs_block(FILE *file, char output[4][256])
+{
+    if (docs_expect(file, "```text", 0) == 0) { return 0; }
+    for (unsigned i = 0; i < 4; ++i) {
+        if (docs_expect(file, output[i], i + 1) == 0) { return 0; }
+    }
+    return docs_expect(file, "```", 5);
+}
 static void test_docs(HMODULE module)
 {
     char output[4][256];
@@ -68,11 +76,7 @@ static void test_docs(HMODULE module)
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++marker;
-            int equal = docs_expect(file, "```text", 0);
-            for (unsigned i = 0; i < 4 && equal != 0; ++i) {
-                equal = docs_expect(file, output[i], i + 1);
-            }
-            if (equal != 0) { equal = docs_expect(file, "```", 5); }
+            int equal = docs_block(file, output);
             CHECK(equal);
             if (equal == 0) { break; }
         }
