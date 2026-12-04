@@ -81,8 +81,8 @@ function same = replay_row(name, columns, values)
             field = err.field;
         end
     end
-    same = strcmp(bits, columns{6}) && status == str2double(columns{7}) ...
-           && strcmp(field, columns{8});
+    same = strcmp(bits, columns{6}) && status == str2double(columns{7}) && ...
+           strcmp(field, columns{8});
 end
 
 function check_coverage(names, bound, seen)
