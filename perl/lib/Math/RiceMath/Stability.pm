@@ -37,11 +37,32 @@ my @table = (
     ],
     [   qw(deflection_amplification_fixed_point_load rm_stability_deflection_amplification_fixed_point_load p)
     ],
+    [qw(johnson_transition rm_stability_johnson_transition yield_stress e)],
+    [qw(johnson_stress rm_stability_johnson_stress yield_stress e slenderness)],
+    [qw(rankine_stress rm_stability_rankine_stress yield_stress e slenderness)],
+    [qw(tangent_modulus rm_stability_tangent_modulus e sigma_02 n sigma)],
+    [qw(tangent_modulus_stress rm_stability_tangent_modulus_stress e sigma_02 n slenderness)],
+    [qw(ltb_moment rm_stability_ltb_moment e g iy j cw l k kw)],
+    [qw(ltb_length rm_stability_ltb_length e g iy j cw m)],
+    [qw(ltb_moment_monosymmetric rm_stability_ltb_moment_monosymmetric e g iy j cw beta_x l)],
+    [qw(plate_k_compression rm_stability_plate_k_compression alpha)],
+    [qw(plate_k_biaxial rm_stability_plate_k_biaxial alpha phi)],
+    [qw(plate_critical_stress rm_stability_plate_critical_stress k e nu t b)],
+    [qw(plate_k_compression_clamped rm_stability_plate_k_compression_clamped alpha)],
+    [qw(plate_k_compression_free_edge rm_stability_plate_k_compression_free_edge alpha nu)],
+    [qw(torsional_load rm_stability_torsional_load e g j cw l_z r0)],
+    [qw(flexural_torsional_symmetric rm_stability_flexural_torsional_symmetric py pz h)],
+    [qw(flexural_torsional_load rm_stability_flexural_torsional_load px py pz x0 y0 r0)],
 );
 
 for my $row (@table) {
     my ( $name, $c_name, @args ) = @{$row};
-    my $pair = $name eq 'euler_load_foundation' || $name eq 'stability_functions';
+    my $pair
+        = $name eq 'euler_load_foundation'
+        || $name eq 'stability_functions'
+        || $name eq 'plate_k_compression'
+        || $name eq 'plate_k_biaxial'
+        || $name eq 'plate_k_compression_clamped';
     for my $suffix ( q{}, '_f32' ) {
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
@@ -74,8 +95,10 @@ C<target/release/libricemath_stability_capi.so> under the repository root
 
 =head1 FUNCTIONS
 
-Scalar functions return a number. C<euler_load_foundation> and
-C<stability_functions> return a hash reference with C output fields C<k> and C<m>.
+Scalar functions return a number. C<euler_load_foundation>,
+C<stability_functions>, C<plate_k_compression>, C<plate_k_biaxial> and
+C<plate_k_compression_clamped> return a hash reference with C output fields
+C<k> and C<m>. Plate C<m> is the half-wave count in the selected precision.
 
 =over
 
@@ -126,6 +149,38 @@ C<stability_functions> return a hash reference with C output fields C<k> and C<m
 =item deflection_amplification_fixed_uniform_load(p), deflection_amplification_fixed_uniform_load_f32(p)
 
 =item deflection_amplification_fixed_point_load(p), deflection_amplification_fixed_point_load_f32(p)
+
+=item johnson_transition(yield_stress, e), johnson_transition_f32(yield_stress, e)
+
+=item johnson_stress(yield_stress, e, slenderness), johnson_stress_f32(yield_stress, e, slenderness)
+
+=item rankine_stress(yield_stress, e, slenderness), rankine_stress_f32(yield_stress, e, slenderness)
+
+=item tangent_modulus(e, sigma_02, n, sigma), tangent_modulus_f32(e, sigma_02, n, sigma)
+
+=item tangent_modulus_stress(e, sigma_02, n, slenderness), tangent_modulus_stress_f32(e, sigma_02, n, slenderness)
+
+=item ltb_moment(e, g, iy, j, cw, l, k, kw), ltb_moment_f32(e, g, iy, j, cw, l, k, kw)
+
+=item ltb_length(e, g, iy, j, cw, m), ltb_length_f32(e, g, iy, j, cw, m)
+
+=item ltb_moment_monosymmetric(e, g, iy, j, cw, beta_x, l), ltb_moment_monosymmetric_f32(e, g, iy, j, cw, beta_x, l)
+
+=item plate_k_compression(alpha), plate_k_compression_f32(alpha)
+
+=item plate_k_biaxial(alpha, phi), plate_k_biaxial_f32(alpha, phi)
+
+=item plate_critical_stress(k, e, nu, t, b), plate_critical_stress_f32(k, e, nu, t, b)
+
+=item plate_k_compression_clamped(alpha), plate_k_compression_clamped_f32(alpha)
+
+=item plate_k_compression_free_edge(alpha, nu), plate_k_compression_free_edge_f32(alpha, nu)
+
+=item torsional_load(e, g, j, cw, l_z, r0), torsional_load_f32(e, g, j, cw, l_z, r0)
+
+=item flexural_torsional_symmetric(py, pz, h), flexural_torsional_symmetric_f32(py, pz, h)
+
+=item flexural_torsional_load(px, py, pz, x0, y0, r0), flexural_torsional_load_f32(px, py, pz, x0, y0, r0)
 
 =back
 
