@@ -1,6 +1,5 @@
 /* Stateless MEX bridge. Copyright (c) 2026 Kevin J. Rice. */
 #include <stdbool.h>
-#include <stdio.h>
 #include <string.h>
 #include "mex.h"
 #include "ricemath_stability.h"
@@ -52,7 +51,31 @@ static void validate(const binding *entry, const mxArray **args) {
     }
 }
 
-static void evaluate(const binding *entry, mxArray **result, const mxArray **args) {
+static mxArray *integer(uint64_t value) {
+    mxArray *result = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+    uint64_t *data = mxGetData(result);
+    *data = value;
+    return result;
+}
+
+static mxArray *error_detail(const rm_stability_error_detail *detail) {
+    const char *fields[] = {"status", "kind_name", "set", "field", "reason", "expected",
+                            "found", "index", "expected_value", "found_value"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 10, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)detail->code));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_stability_error_kind_name(detail->code)));
+    mxSetField(result, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    mxSetField(result, 0, "expected", integer(detail->expected));
+    mxSetField(result, 0, "found", integer(detail->found));
+    mxSetField(result, 0, "index", integer(detail->index));
+    mxSetField(result, 0, "expected_value", mxCreateDoubleScalar(detail->expected_value));
+    mxSetField(result, 0, "found_value", mxCreateDoubleScalar(detail->found_value));
+    return result;
+}
+
+static void evaluate(const binding *entry, mxArray **result, mxArray **fault, const mxArray **args) {
     validate(entry, args);
     const bool narrow = mxIsSingle(args[0]);
     mxArray *outputs[2] = {NULL, NULL};
@@ -69,16 +92,19 @@ static void evaluate(const binding *entry, mxArray **result, const mxArray **arg
         }
         const int32_t code = (narrow ? entry->f32 : entry->f64)(inputs, values, &detail);
         if (code != 0) {
-            char identifier[96];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:stability:%s",
-                           rm_stability_error_kind_name(code));
-            mexErrMsgIdAndTxt(identifier, "%s: %s (steps %llu)", detail.field,
-                              detail.reason, (unsigned long long)detail.found);
+            for (int j = 0; j < entry->outputs && j < 2; ++j) {
+                mxDestroyArray(outputs[j]);
+            }
+            *result = mxCreateDoubleMatrix(0, 0, mxREAL);
+            *fault = error_detail(&detail);
+            return;
         }
         for (int j = 0; j < entry->outputs && j < 2; ++j) {
             store(outputs[j], i, values[j]);
         }
     }
+    const rm_stability_error_detail success = {0};
+    *fault = error_detail(&success);
     *result = outputs[0];
     if (entry->outputs > 1) {
         const char *fields[2] = {entry->fields[0], entry->fields[1]};
@@ -91,9 +117,9 @@ static void evaluate(const binding *entry, mxArray **result, const mxArray **arg
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        invalid("Expected a function name and at most one output");
+        invalid("Expected a function name and at most two outputs");
     }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_stability_version());
@@ -112,7 +138,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             if (nrhs - 1 != bindings[i].inputs) {
                 invalid("Wrong argument count");
             }
-            evaluate(&bindings[i], &plhs[0], &prhs[1]);
+            mxArray *fault = NULL;
+            evaluate(&bindings[i], &plhs[0], &fault, &prhs[1]);
+            if (nlhs > 1) {
+                plhs[1] = fault;
+            } else {
+                mxDestroyArray(fault);
+            }
             return;
         }
     }
