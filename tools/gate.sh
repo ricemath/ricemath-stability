@@ -278,6 +278,9 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_stability.xll target/xll/fixture_results.tsv tests/fixtures
+# LoadLibraryW needs a Windows path, independent of the executable's search directory.
+XLL_DLL="Z:$PWD/target/xll/ricemath_stability.xll"
+XLL_DLL=${XLL_DLL//\//\\}
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
