@@ -10,3 +10,5 @@ Rust default/no_std tests, Rust docs and C smoke/example checks passed; correcte
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing project configuration.
 The cache relocation worked: Go staticcheck/golangci-lint passed with zero issues. The unchanged gate is now running Go race tests and benchmarks.
 Go race tests and one-shot benchmarks passed; gate is cross-building the Go targets before WebAssembly, Python and remaining checks.
+Go cross builds, Python ruff and all 136 pytest tests (1.87 s), and Perl checks passed. Missing WebAssembly/microcontroller Rust targets were skipped by the gate; MATLAB checks are finishing.
+Completed the named files and validation: full gate exited 0 with final line GATE GREEN using writable target/ caches; git diff --check passed. No git writes, push or publishing were performed.
