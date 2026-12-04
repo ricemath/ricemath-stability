@@ -6,6 +6,7 @@ import ast
 import dataclasses
 import inspect
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -14,32 +15,16 @@ from pathlib import Path
 import pytest
 import ricemath_stability as rm
 
-NAMES = [
-    "euler_load",
-    "stepped_column_factor",
-    "euler_load_foundation",
-    "euler_stress",
-    "euler_slenderness",
-    "secant_max_stress",
-    "secant_yield_stress",
-    "secant_max_stress_unequal",
-    "secant_yield_stress_unequal",
-    "k_braced",
-    "k_sway",
-    "g_for_k_braced",
-    "g_for_k_sway",
-    "stability_functions",
-    "amplification_uniform_load",
-    "amplification_point_load",
-    "amplification_end_moments",
-    "amplification_fixed_uniform_end",
-    "amplification_fixed_uniform_mid",
-    "amplification_fixed_point_load",
-    "deflection_amplification_uniform_load",
-    "deflection_amplification_point_load",
-    "deflection_amplification_fixed_uniform_load",
-    "deflection_amplification_fixed_point_load",
-]
+NAMES = re.findall(
+    r"\w+",
+    """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
+secant_max_stress secant_yield_stress secant_max_stress_unequal secant_yield_stress_unequal
+k_braced k_sway g_for_k_braced g_for_k_sway stability_functions amplification_uniform_load
+amplification_point_load amplification_end_moments amplification_fixed_uniform_end
+amplification_fixed_uniform_mid amplification_fixed_point_load
+deflection_amplification_uniform_load deflection_amplification_point_load
+deflection_amplification_fixed_uniform_load deflection_amplification_fixed_point_load""",
+)
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -123,12 +108,18 @@ def test_exports() -> None:
     declarations = {
         node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
+    imports = {
+        alias.asname
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    }
     for name in rm.__all__:
-        verify(name in declarations)
-        if isinstance(declarations[name], ast.FunctionDef):
+        verify(name in declarations or name in imports)
+        if name in declarations:
             verify(
                 list(inspect.signature(getattr(rm, name)).parameters)
-                == [arg.arg for arg in declarations[name].args.args],
+                == [arg.arg for arg in declarations[name].args.args]
             )
     verify(f'version = "{rm.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
