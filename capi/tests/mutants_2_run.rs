@@ -37,11 +37,10 @@ fn assert_detail(d: &capi::RmStabilityErrorDetail, code: i32, field: &str, reaso
 fn assert_status(code: i32, expected: i32, name: &CStr) {
     assert_eq!(code, expected);
     assert_eq!(capi::rm_stability_error_kind(code), expected & 255);
+    let pointer = capi::rm_stability_error_kind_name(code);
     // SAFETY: the exported function returns a static NUL-terminated string.
-    assert_eq!(
-        unsafe { CStr::from_ptr(capi::rm_stability_error_kind_name(code)) },
-        name
-    );
+    let actual = unsafe { CStr::from_ptr(pointer) };
+    assert_eq!(actual, name);
 }
 
 macro_rules! paired_result {
