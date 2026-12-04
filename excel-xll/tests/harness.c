@@ -112,8 +112,8 @@ TEST_UDF(euler_slenderness, S2, (200000, 100), (-1, 100),
          rm_stability_euler_slenderness(200000, 100, &expected, NULL))
 TEST_UDF(secant_max_stress, S4, (10, 200000, 100, 0.1), (-1, 200000, 100, 0.1),
          rm_stability_secant_max_stress(10, 200000, 100, 0.1, &expected, NULL))
-/* The gate builds one translation unit; include replay through its project include path. */
-#include <../tests/replay.c>
+/* The fixed gate currently compiles only this translation unit. */
+#include "replay.c"
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
