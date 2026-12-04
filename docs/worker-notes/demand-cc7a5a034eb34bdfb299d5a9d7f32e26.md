@@ -11,3 +11,4 @@ Staticcheck and golangci-lint pass with the temporary cache. Go race tests and b
 Go cross builds passed; WebAssembly is building. Preserved C lint guards for no C files and capi/tests/smoke.c, and JavaScript guards for no JavaScript files and wasm/js files. No workflow was added.
 WebAssembly bit replay, 136 Python tests, 10,426 Perl assertions, and MATLAB checks pass. XLL cross build passed; final XLL lint and Wine harness remain.
 The second full run passed through XLL lint, then Wine could not create its runtime server under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR and the cache under /tmp; repository behavior stays unchanged.
+Final rerun uses writable temporary cache and runtime directories. Checks through WebAssembly and Python pass again; waiting for the final binding checks and GATE GREEN.
