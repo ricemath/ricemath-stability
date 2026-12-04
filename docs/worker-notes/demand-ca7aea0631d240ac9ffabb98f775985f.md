@@ -9,3 +9,4 @@ Reviewed final API coverage and minimal README/CHANGELOG/PLAN additions; the gat
 Rust default/no_std tests, Rust docs and C smoke/example checks passed; corrected paired C output parameter names in docs after checking the generated header. Gate continues with other language checks.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing project configuration.
 The cache relocation worked: Go staticcheck/golangci-lint passed with zero issues. The unchanged gate is now running Go race tests and benchmarks.
+Go race tests and one-shot benchmarks passed; gate is cross-building the Go targets before WebAssembly, Python and remaining checks.
