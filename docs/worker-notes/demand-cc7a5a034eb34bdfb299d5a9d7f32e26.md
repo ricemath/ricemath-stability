@@ -7,3 +7,4 @@ Added hash-length, missing-tag, and action-subpath edge cases: 46 focused tests 
 Full gate stopped at staticcheck because the sandbox denies writes to its default home cache. I will rerun with XDG_CACHE_HOME in /tmp; no repository setting or skipped check is needed. Cleaned indentation left by removed wrappers.
 The rerun uses a writable temporary cache and passes all 46 regression tests. Shell syntax, Node syntax, and whitespace checks pass; waiting for the complete gate result.
 Rerun has reached staticcheck with the writable cache; preceding checks pass again. Waiting for staticcheck and the remaining language binding steps.
+Staticcheck and golangci-lint pass with the temporary cache. Go race tests and benchmarks pass; cross builds are running before WebAssembly, Python, Perl, MATLAB, and XLL checks.
