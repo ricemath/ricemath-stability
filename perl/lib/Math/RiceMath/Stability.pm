@@ -74,10 +74,10 @@ C<target/release/libricemath_stability_capi.so> under the repository root
 
 =head1 FUNCTIONS
 
-=over
-
 Scalar functions return a number. C<euler_load_foundation> and
 C<stability_functions> return a hash reference with C output fields C<k> and C<m>.
+
+=over
 
 =item euler_load(e, i, l_eff), euler_load_f32(e, i, l_eff)
 
