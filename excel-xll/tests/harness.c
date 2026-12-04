@@ -18,10 +18,24 @@ static unsigned failures;
 static unsigned seen[21];
 static int reject_registration;
 static const char *const names[] = {
-    "STABILITY.EULER_LOAD", "STABILITY.EULER_STRESS",
-    "STABILITY.EULER_SLENDERNESS", "STABILITY.SECANT_MAX_STRESS"
+#define UDF(name, id, shape, inputs, help) "STABILITY." #id,
+#include "udf_list.h"
+#undef UDF
 };
-static const char *const types[] = {"QBBB$", "QBB$", "QBB$", "QBBBB$"};
+static const char *const types[] = {
+#define S1_TYPE "QB$"
+#define S2_TYPE "QBB$"
+#define S3_TYPE "QBBB$"
+#define S4_TYPE "QBBBB$"
+#define S5_TYPE "QBBBBB$"
+#define S6_TYPE "QBBBBBB$"
+#define S8_TYPE "QBBBBBBBB$"
+#define P1_TYPE S1_TYPE
+#define P2_TYPE S2_TYPE
+#define UDF(name, id, shape, inputs, help) shape##_TYPE,
+#include "udf_list.h"
+#undef UDF
+};
 static int matches(const XLOPER12 *value, const char *text)
 {
     size_t length = strlen(text);
