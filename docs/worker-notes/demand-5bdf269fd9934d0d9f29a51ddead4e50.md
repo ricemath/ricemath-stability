@@ -3,3 +3,5 @@ I will verify each changed behavior with temporary mutations and restore product
 I will document equivalent mutations and the copy_text timeout, then run the declared project gate.
 The initial mutation run is active with two jobs to obey the repository CPU limit; added exported-call tests covering success, boundary errors, null detail/output and every error kind/name.
 Default and no-default-feature C API tests pass; added short-buffer UTF-8 tests. The baseline mutation run confirms the no_std run mutations survive default-feature testing and the copy_text division mutation times out.
+Clippy found a redundant match arm and a safety comment moved away by formatting; corrected both. Next verify the new tests kill the no_std-only mutations with that feature configuration.
+Baseline mutation scan finished: 48 tested, 3 missed, 40 caught, 4 unviable, 1 timeout. Clippy now passes; running only the two no_std mutations against the new integration test.
