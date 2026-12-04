@@ -536,6 +536,29 @@ mod tests {
     }
 
     #[test]
+    fn copy_text_short_buffers_and_utf8_boundary() {
+        let mut empty = [];
+        copy_text(&mut empty, "é");
+        assert_eq!(empty, []);
+        let mut one = [1; 1];
+        copy_text(&mut one, "é");
+        assert_eq!(one, [0]);
+        let mut short = [1; 2];
+        copy_text(&mut short, "ab");
+        assert_eq!(short, [97, 0]);
+        copy_text(&mut short, "é");
+        assert_eq!(short, [0, 0]);
+        let mut exact = [1; 3];
+        copy_text(&mut exact, "é");
+        assert_eq!(
+            exact.map(|b| u8::from_ne_bytes(b.to_ne_bytes())),
+            [195, 169, 0]
+        );
+        copy_text(&mut exact, "aé");
+        assert_eq!(exact, [97, 0, 0]);
+    }
+
+    #[test]
     fn detail_layout() {
         use core::mem::{offset_of, size_of};
         assert_eq!(size_of::<RmStabilityErrorDetail>(), 208);
