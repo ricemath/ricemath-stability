@@ -15,7 +15,7 @@
 
 static unsigned registrations;
 static unsigned failures;
-static unsigned seen[4];
+static unsigned seen[21];
 static int reject_registration;
 static const char *const names[] = {
     "STABILITY.EULER_LOAD", "STABILITY.EULER_STRESS",
@@ -68,9 +68,15 @@ static uint64_t bits(double value)
     uint64_t representation = 0;
     memcpy(&representation, &value, sizeof(representation)); return representation;
 }
-#define S2_ARGS double, double
+#define S1_ARGS double
+#define S2_ARGS S1_ARGS, double
 #define S3_ARGS S2_ARGS, double
 #define S4_ARGS S3_ARGS, double
+#define S5_ARGS S4_ARGS, double
+#define S6_ARGS S5_ARGS, double
+#define S8_ARGS S6_ARGS, double, double
+#define P1_ARGS S1_ARGS
+#define P2_ARGS S2_ARGS
 #define TEST_UDF(name, shape, good, bad, core) \
 static void test_##name(HMODULE module) { \
     typedef XLOPER12 *(*Function)(shape##_ARGS); Function function = NULL; \
@@ -92,6 +98,7 @@ TEST_UDF(euler_slenderness, S2, (200000, 100), (-1, 100),
          rm_stability_euler_slenderness(200000, 100, &expected, NULL))
 TEST_UDF(secant_max_stress, S4, (10, 200000, 100, 0.1), (-1, 200000, 100, 0.1),
          rm_stability_secant_max_stress(10, 200000, 100, 0.1, &expected, NULL))
+#include "replay.c"
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
@@ -127,7 +134,8 @@ int main(int argc, char **argv)
     _Static_assert(sizeof(open) == sizeof(open_address), "function pointer ABI");
     memcpy((void *)&open, (const void *)&open_address, sizeof(open)); CHECK(open != NULL);
     if (open != NULL) { CHECK(open() == 1); }
-    CHECK(registrations == 4);
+    CHECK(registrations == 21);
+    replay_file(module, argc > 2 ? argv[2] : NULL);
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
     test_euler_load(module); test_euler_stress(module);
     test_euler_slenderness(module); test_secant_max_stress(module);
@@ -135,6 +143,6 @@ int main(int argc, char **argv)
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
     CHECK(FreeLibrary(module) != 0);
-    printf("XLL: %u registrations, four scalar UDFs, %u failures\n", registrations, failures);
+    printf("XLL: %u registrations, 21 UDFs, %u failures\n", registrations, failures);
     return failures == 0 ? 0 : 1;
 }
