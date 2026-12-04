@@ -17,3 +17,4 @@ Go analysis again passed with zero issues. Race tests are building with checkout
 Go race tests passed for the main and cgo packages with redirected temporary storage. Gate continues to benchmarks and cross builds; the storage workaround requires no repository configuration change.
 Go benchmarks passed and the gate is now building all declared cross targets. No failures since moving caches and temporary builds into target/.
 Cross-target builds continue with no reported errors. Implementation remains complete; awaiting final gate result before handoff.
+COMPLETE: full gate exited 0 with final line GATE GREEN, using checkout-local TMPDIR, GOCACHE and XDG_CACHE_HOME. WebAssembly types check, all 3,119 exact-bit fixture rows and documented example comparison passed. The changed-number rejection trial is recorded above for the launcher's commit message; the correct output was restored. No git writes or publishing performed.
