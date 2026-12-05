@@ -66,3 +66,21 @@ The final full scan reproduces the initial totals: 48 tested, 41 caught,
 two MISSED, four unviable, and one TIMEOUT. Every MISSED entry is documented
 above. `cargo test --offline --locked -j 2 --workspace` passes. Formatting,
 default-feature workspace clippy, and lint standard v1 pass.
+
+The gate retry exits 1 at `XLL: UDF harness under wine`: wineserver cannot
+create its server directory under `/run/user/1001/wine` because that runtime
+filesystem is read-only. It does not reach `GATE GREEN`. All preceding
+checks pass, including workspace tests and clippy, C lint and smoke checks,
+Rust and Go cross-builds, WebAssembly replay, Python and Perl suites,
+MATLAB replay, and XLL build and lint. The remaining validation requires a
+writable Wine runtime for the XLL harness and subsequent gate steps.
+
+The gate used writable caches under `target/` via `XDG_CACHE_HOME`,
+`GOCACHE`, `STATICCHECK_CACHE`, and `GOLANGCI_LINT_CACHE`. No gate check was
+skipped or weakened. Its first attempt hit the existing prerequisite
+`invalid JSON fails release validation` scenario's one-second subprocess
+timeout under concurrent mutation load; the retry passed all 66 scenarios.
+
+Only the new integration tests, this report, and the required worker notes
+were added. Production source, existing tests, fixtures, dependencies,
+and gate configuration were not changed.
