@@ -16,3 +16,4 @@ The final mutation scan has finished. I am retrying the unchanged gate without c
 Final scan totals match the initial scan: 41 caught, two documented feature-excluded survivors, four unviable and one timeout. The report records both complete runs and the isolated no_std proof; the gate retry is now running alone.
 The gate retry passes all 66 prerequisite scenarios, workspace clippy, lint standard v1, C lint, JavaScript lint and Python lint. No configuration changes were needed; the remaining gate stages continue.
 The gate retry also passes workspace tests and reaches no_std validation. The final full mutation counts remain unchanged, as expected for bodies excluded by the default feature configuration.
+The gate passes no_std host tests, documentation, embedded builds, the 122-check C smoke test, and Go lint/race tests. Remaining language bindings and cross-platform harnesses are still validating.
