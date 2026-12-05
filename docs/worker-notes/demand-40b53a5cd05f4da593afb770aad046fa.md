@@ -9,3 +9,4 @@ The targeted no_std scan finishes with two caught, one unviable, and two exclude
 The initial full scan finishes with 41 caught, two excluded no_std survivors, four unviable and one timeout. Clippy passes after the comment adjustment. I started the required final scan and prepared writable target-local caches/runtime for the gate.
 The final scan baseline passes and mutation checks continue. Formatting and production-source scope checks are running alongside the required workspace tests; the gate will run after mutation load finishes to avoid timing-sensitive prerequisite interference.
 Formatting, whitespace, and production-source scope checks pass. The final mutation scan again times out on copy_text division by one; workspace tests continue before the gate.
+- 2026-12-05T03:59:27Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: capi/tests/mutants_7_run.rs, docs/mutants/capi-7-run.md, docs/worker-notes/demand-40b53a5cd05f4da593afb770aad046fa.md.
