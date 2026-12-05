@@ -49,7 +49,16 @@ The final default-feature scan reports 48 tested: 41 caught, two MISSED,
 four unviable and one TIMEOUT. Both MISSED entries are the excluded no_std
 bodies documented above. The first full scan overlapped test authoring;
 the final scan was rerun after the tests passed in both feature modes.
-Gate results will be recorded when it finishes.
+The gate exits 1 at `XLL: UDF harness under wine`: wineserver cannot
+create `/run/user/1000/wine/server-…` on the read-only runtime filesystem.
+It does not reach `GATE GREEN`. Writable target-local `TMPDIR`,
+`XDG_RUNTIME_DIR`, `XDG_CACHE_HOME`, `GOCACHE`, `STATICCHECK_CACHE` and
+`GOLANGCI_LINT_CACHE` were supplied without modifying the gate.
+All earlier gate stages completed, including workspace tests, host no_std
+tests, lint checks, documentation, embedded and Go cross-builds, C smoke
+checks, WebAssembly replay, Python, Perl and MATLAB validation, and the
+XLL build and lint. The Wine harness and subsequent stages still need an
+environment with a writable Wine server runtime. No check was bypassed.
 
 Reproduction commands (cargo-mutants 27.1.0):
 
