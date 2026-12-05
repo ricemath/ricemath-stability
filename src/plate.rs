@@ -392,6 +392,45 @@ mod tests {
     use super::smaller;
 
     #[test]
+    fn clamped_search_agrees_with_exhaustive_candidate_evaluation() {
+        // Given representable modes, when the narrowed search selects a mode,
+        // then exhaustive evaluation of the same eigenvalues selects its bits.
+        for alpha in [0.2_f64, 1.0, 1000.0, 1075.2, 2000.0] {
+            let mut best = [f64::INFINITY, 0.0];
+            for mode in 1..=4000_u32 {
+                let m = f64::from(mode);
+                let k = super::clamped_k(alpha, m).unwrap();
+                let [old_k, old_m] = best;
+                best = smaller(old_k, old_m, k, m).unwrap();
+            }
+            let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
+            let [expected_k, expected_m] = best;
+            assert_eq!(k.to_bits(), expected_k.to_bits());
+            assert_eq!(m.to_bits(), expected_m.to_bits());
+        }
+    }
+
+    #[test]
+    fn clamped_large_modes_keep_the_smallest_computed_coefficient() {
+        // Given neighbouring large modes, when selection finishes, then no
+        // nearby mode has a smaller coefficient or an earlier equal coefficient.
+        for alpha in [1.0e7_f64, 1.0e8, 1.0e9, 1075.2 * 1_048_576.0] {
+            let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
+            for offset in -256_i32..=256 {
+                let candidate = m + f64::from(offset);
+                let other = super::clamped_k(alpha, candidate).unwrap();
+                assert!(other >= k, "alpha {alpha}: mode {candidate} beats {m}");
+                if other.to_bits() == k.to_bits() {
+                    assert!(
+                        candidate >= m,
+                        "alpha {alpha}: earlier tie {candidate} before {m}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn smaller_keeps_the_first_pair_on_equal_coefficients() {
         // Equal coefficients keep the smaller half-wave number, the first pair.
         assert_eq!(smaller(2.0_f64, 3.0, 2.0, 4.0), Ok([2.0, 3.0]));
