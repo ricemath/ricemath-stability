@@ -46,3 +46,9 @@ bisection has the separate `MAX_STEPS = 2200` limit, which cannot stop an outer 
 Tests: `tests/mutants_3_plate_solve.rs`, `plate::tests` and `solve::tests`.
 The exhaustive clamped test compares candidate eigenvalues without duplicating their formula;
 the tangent-modulus test uses an exact mathematical strain calculation.
+
+Production issue found during boundary investigation (not changed): `plate.rs:356`
+accepts an underflowed f32 residual as an exact root for `alpha = 1e15`, `nu = 0.3`.
+The first sampled coefficient is below `1e-28`, whereas the existing long-plate fixture
+and documented limit are of order one; residual rounding has erased the eigen-equation.
+No regression test asserts that incorrect coefficient as desirable behavior.

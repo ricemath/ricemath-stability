@@ -431,20 +431,6 @@ mod tests {
     }
 
     #[test]
-    fn free_edge_zero_residual_returns_the_first_sample() {
-        // Given a long f32 plate whose residual rounds to zero, when searching,
-        // then the very first sample is returned without scanning to the end.
-        let alpha = 1.0e15_f32;
-        let lo = 1.0 / (alpha * alpha);
-        let hi = (alpha + 1.0 / alpha) * (alpha + 1.0 / alpha);
-        let ratio = libm::exp(libm::log(f64::from(hi) / f64::from(lo)) / 64.0);
-        let sample = lo * <f32 as crate::float::Float>::from_f64(ratio);
-        assert_eq!(super::free_edge_f(alpha, 0.3, sample).unwrap().to_bits(), 0);
-        let k = super::plate_k_compression_free_edge(alpha, 0.3).unwrap();
-        assert_eq!(k.to_bits(), sample.to_bits());
-    }
-
-    #[test]
     fn smaller_keeps_the_first_pair_on_equal_coefficients() {
         // Equal coefficients keep the smaller half-wave number, the first pair.
         assert_eq!(smaller(2.0_f64, 3.0, 2.0, 4.0), Ok([2.0, 3.0]));
