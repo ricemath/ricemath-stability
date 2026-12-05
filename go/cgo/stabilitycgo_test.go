@@ -57,7 +57,14 @@ func adapt(f any) func([]float64) ([]float64, error) {
 			in[j] = reflect.ValueOf(x).Convert(arg)
 		}
 		res := v.Call(in)
-		err, _ := res[1].Interface().(error)
+		var err error
+		if raw := res[1].Interface(); raw != nil {
+			var ok bool
+			err, ok = raw.(error)
+			if !ok {
+				return nil, fmt.Errorf("unexpected error result type %T", raw)
+			}
+		}
 		if res[0].Kind() != reflect.Array {
 			return []float64{res[0].Convert(reflect.TypeOf(0.0)).Float()}, err
 		}
@@ -127,7 +134,10 @@ func agreement(t *testing.T, file string, eps float64, pick func(entry) (any, an
 		if gerr != nil || c[5] != "-" {
 			continue
 		}
-		index, _ := strconv.Atoi(c[4])
+		index, err := strconv.Atoi(c[4])
+		if err != nil || index < 0 || index >= len(gv) || index >= len(cv) {
+			t.Fatalf("%s: invalid result index %q: %v", at, c[4], err)
+		}
 		o, scale, k := parse(t, c[6]), parse(t, c[7]), parse(t, c[8])
 		bound := k * eps * scale
 		values++
@@ -231,27 +241,35 @@ func firstGood(b *testing.B, name string) []float64 {
 func BenchmarkEulerLoadGo(b *testing.B) {
 	a := firstGood(b, "euler_load")
 	for b.Loop() {
-		_, _ = stability.EulerLoad(a[0], a[1], a[2])
+		if _, err := stability.EulerLoad(a[0], a[1], a[2]); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
 func BenchmarkEulerLoadCgo(b *testing.B) {
 	a := firstGood(b, "euler_load")
 	for b.Loop() {
-		_, _ = EulerLoad(a[0], a[1], a[2])
+		if _, err := EulerLoad(a[0], a[1], a[2]); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
 func BenchmarkPlateKCompressionGo(b *testing.B) {
 	a := firstGood(b, "plate_k_compression")
 	for b.Loop() {
-		_, _ = stability.PlateKCompression(a[0])
+		if _, err := stability.PlateKCompression(a[0]); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
 func BenchmarkPlateKCompressionCgo(b *testing.B) {
 	a := firstGood(b, "plate_k_compression")
 	for b.Loop() {
-		_, _ = PlateKCompression(a[0])
+		if _, err := PlateKCompression(a[0]); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
