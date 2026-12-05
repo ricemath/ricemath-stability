@@ -50,6 +50,7 @@ macro_rules! scalar_boundary {
             // Given valid scalar inputs, when C runs the core, then its output
             // has the core bits and all previously dirty detail members are zero.
             let mut out: $t = -7.5;
+            let original = out.to_bits();
             let mut detail = dirty_detail();
             let expected = euler::euler_load::<$t>(200_000.0, 8.0, 3.0).unwrap();
             // SAFETY: output and detail are separate aligned writable locals.
@@ -83,13 +84,13 @@ macro_rules! scalar_boundary {
                 let code = unsafe { capi::$export(e, i, l_eff, &raw mut out, &raw mut detail) };
                 assert_eq!(code, expected_code);
                 assert_kind(code, kind, kind_name);
-                assert_eq!(out.to_bits(), (-7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), original);
                 assert_detail(&detail, code, field, reason);
 
                 // SAFETY: output is writable and null detail is permitted.
                 let code = unsafe { capi::$export(e, i, l_eff, &raw mut out, null_mut()) };
                 assert_eq!(code, expected_code);
-                assert_eq!(out.to_bits(), (-7.5 as $t).to_bits());
+                assert_eq!(out.to_bits(), original);
             }
 
             // Given invalid inputs and a null output, when C checks pointers,
