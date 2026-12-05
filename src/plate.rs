@@ -392,6 +392,33 @@ mod tests {
     use super::smaller;
 
     #[test]
+    fn investigate_width_boundary_rounding() {
+        for i in 0..100_u32 {
+            let alpha = 1075.2 * 1_048_576.0 + f64::from(i) / 10.0;
+            let mut lo = libm::floor(alpha / 0.7);
+            let mut hi = libm::floor(alpha / 0.6) + 1.0;
+            while hi - lo >= 256.0 {
+                let mid = lo + libm::floor((hi - lo) * 0.5);
+                if super::clamped_k(alpha, mid).unwrap() <= super::clamped_k(alpha, mid + 1.0).unwrap() {
+                    hi = mid;
+                } else {
+                    lo = mid + 1.0;
+                }
+            }
+            let mut best = [super::clamped_k(alpha, lo).unwrap(), lo];
+            let mut m = lo + 1.0;
+            while m <= hi {
+                let [k, n] = best;
+                best = smaller(k, n, super::clamped_k(alpha, m).unwrap(), m).unwrap();
+                m += 1.0;
+            }
+            let [actual_k, actual_m] = super::plate_k_compression_clamped(alpha).unwrap();
+            let [other_k, other_m] = best;
+            assert!(actual_k.to_bits() == other_k.to_bits() && actual_m.to_bits() == other_m.to_bits(), "different search at alpha {alpha}");
+        }
+    }
+
+    #[test]
     fn clamped_search_agrees_with_exhaustive_candidate_evaluation() {
         // Given representable modes, when the narrowed search selects a mode,
         // then exhaustive evaluation of the same eigenvalues selects its bits.
