@@ -20,3 +20,5 @@ The gate passes no_std host tests, documentation, embedded builds, the 122-check
 - 2026-12-05T04:03:31Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: capi/tests/mutants_7_run.rs, docs/mutants/capi-7-run.md, docs/worker-notes/demand-40b53a5cd05f4da593afb770aad046fa.md.
 Go race tests and benchmarks pass; the gate is building its supported Go cross targets. No additional code changes are needed, and I am waiting for the remaining gate stages.
 Go cross-builds, WebAssembly replay, Python (136 tests), Perl (10426 tests), and MATLAB checks pass. The gate has reached XLL cross-build/lint and the Wine harness.
+The gate stops at the XLL Wine harness because wineserver needs a server directory under read-only /run/user/1000/wine despite the target-local XDG runtime. All preceding checks pass; the report records this environment-only validation blocker.
+Finished: new regression tests, both full mutation scans, isolated no_std mutation proof, workspace tests, formatting and clippy are complete. Production source is unchanged; XLL harness and subsequent gate validation need a writable Wine runtime, and GATE GREEN was not reached.
