@@ -54,3 +54,12 @@ these tests, and the two excluded std replacements listed below.
 |---|---|---|
 | `capi/src/lib.rs:171`, std `run` (mutation line 172) | Return `None` | no_std excludes this body, while enabling std makes the paired tests require success and core output bits instead of panic code 5. |
 | `capi/src/lib.rs:171`, std `run` (mutation line 172) | Return `Some(Ok(Default::default()))` | no_std excludes this body, while enabling std makes the replacement fail because `T` has no `Default` bound. |
+
+The final default-feature scan tested 48 mutants: 41 caught, four
+unviable, two MISSED and one TIMEOUT. Both MISSED mutations are the
+excluded no_std replacements in the first table; the TIMEOUT is the
+unbounded mutated UTF-8 loop documented above. An earlier scan overlapped
+test authoring, so only this final stable scan supplies these counts.
+
+All three new tests pass in 0.00 seconds in both feature modes.
+Workspace tests, focused clippy, formatting and whitespace checks pass.
