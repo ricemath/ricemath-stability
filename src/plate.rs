@@ -411,6 +411,26 @@ mod tests {
     }
 
     #[test]
+    fn clamped_large_modes_keep_the_smallest_computed_coefficient() {
+        // Given neighbouring large modes, when selection finishes, then no
+        // nearby mode has a smaller coefficient or an earlier equal coefficient.
+        for alpha in [1.0e7_f64, 1.0e8, 1.0e9] {
+            let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
+            for offset in -256_i32..=256 {
+                let candidate = m + f64::from(offset);
+                let other = super::clamped_k(alpha, candidate).unwrap();
+                assert!(other >= k, "alpha {alpha}: mode {candidate} beats {m}");
+                if other.to_bits() == k.to_bits() {
+                    assert!(
+                        candidate >= m,
+                        "alpha {alpha}: earlier tie {candidate} before {m}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn free_edge_zero_residual_returns_the_first_sample() {
         // Given a long f32 plate whose residual rounds to zero, when searching,
         // then the very first sample is returned without scanning to the end.
