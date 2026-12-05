@@ -43,3 +43,14 @@ nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test 
 nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_9_run --no-default-features
 nice -n 10 tools/gate.sh
 ```
+
+The targeted no_std scan tested five mutants: two caught, two MISSED,
+and one unviable. The new paired tests alone catch the enabled no_std
+`None` replacement; the default-value replacement is unviable. The
+filter also selects removal of `code` from `Fault::detail`, caught by
+these tests, and the two excluded std replacements listed below.
+
+| Additional MISSED location in the targeted no_std scan | Mutation | Checkable reason |
+|---|---|---|
+| `capi/src/lib.rs:171`, std `run` (mutation line 172) | Return `None` | no_std excludes this body, while enabling std makes the paired tests require success and core output bits instead of panic code 5. |
+| `capi/src/lib.rs:171`, std `run` (mutation line 172) | Return `Some(Ok(Default::default()))` | no_std excludes this body, while enabling std makes the replacement fail because `T` has no `Default` bound. |
