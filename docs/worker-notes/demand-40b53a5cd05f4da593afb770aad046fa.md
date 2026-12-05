@@ -11,3 +11,5 @@ The final scan baseline passes and mutation checks continue. Formatting and prod
 Formatting, whitespace, and production-source scope checks pass. The final mutation scan again times out on copy_text division by one; workspace tests continue before the gate.
 - 2026-12-05T03:59:27Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: capi/tests/mutants_7_run.rs, docs/mutants/capi-7-run.md, docs/worker-notes/demand-40b53a5cd05f4da593afb770aad046fa.md.
 Workspace tests pass, including all new tests in 0.00 seconds. The final scan again reports both excluded no_std survivors; I am starting the gate with target-local caches and XDG runtime to satisfy the sandbox without changing gate configuration.
+The first gate attempt hit the existing prerequisite invalid-JSON scenario's one-second subprocess timeout while mutation work remained active. No project code failed; I will retry the unchanged gate once the final mutation scan finishes.
+The final mutation scan has finished. I am retrying the unchanged gate without concurrent mutation processes, retaining the target-local caches and runtime directory.
