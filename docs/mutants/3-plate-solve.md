@@ -1,0 +1,48 @@
+Previously uncaught: 19; killed by this row: 4; equivalent: 15 (classification pending final mutation verification).
+
+Locations below use the production line numbers in the supplied mutation list.
+Only test modules and tests change; reference fixtures remain unchanged.
+
+| Location | Mutation | Observable result or equivalence reason |
+|---|---|---|
+| johnson.rs:261 | `target * e` to `target + e` | Killed: the exact stress 25 example puts the mutated upper bracket below the root. |
+| plate.rs:264 | `/` to `*` | The lower candidate bound expands downward while retaining the minimizing mode. |
+| plate.rs:269 | `>` to `>=` | One extra narrowing of a width-256 interval retains the same minimum. |
+| plate.rs:274 | `+` to `*` | Starting at `lo` repeats the already successful first candidate before scanning its successors. |
+| plate.rs:274 | `+` to `-` | Killed: a short plate attempts mode zero and errors instead of returning mode one. |
+| plate.rs:278 | `+` to `*` | Retaining `mid` adds a candidate already proved strictly worse than `mid + 1`. |
+| plate.rs:354 | `==` to `!=` | Killed: a zero residual at the first f32 sample must return that sample. |
+| plate.rs:359, first comparison | `<` to `<=` | The earlier `fp == 0` return excludes equality here. |
+| plate.rs:359, first comparison | `<` to `==` | The supported lowest free-edge root crosses from positive to negative, so the negative-to-positive alternative is unused. |
+| plate.rs:359, second comparison | `>` to `==` | The supported lowest root uses the positive-to-negative alternative. |
+| plate.rs:359, second comparison | `>` to `>=` | A zero current residual returns the same sample through bisection or the next iteration's zero check. |
+| plate.rs:359, third comparison | `>` to `>=` | The earlier `fp == 0` return excludes equality here. |
+| plate.rs:359, fourth comparison | `<` to `<=` | A zero current residual returns the same sample through bisection or the next iteration's zero check. |
+| plate.rs:360 | `<` to `<=` | The earlier zero return excludes equality before the sign is chosen. |
+| plate.rs:360 | `<` to `==` | The supported lowest root has positive `fp`, so both expressions select minus one. |
+| plate.rs:362 | `*` to `/` | The divisor is exactly plus or minus one, so division has the same result as multiplication. |
+| secant.rs:254 | `>` to `>=` | Killed: the boundary between the endpoint and interior maximum exposes rounding in the interior expression. |
+| solve.rs:51, first comparison | `<` to `<=` | Both signed zeros have already returned at the first endpoint check. |
+| solve.rs:51, second comparison | `>` to `>=` | Both signed zeros have already returned at the second endpoint check. |
+
+The search-equivalence claims concern the supported lowest-root search; survival alone
+is not a proof for all floating-point inputs, particularly exact zero at the last sample
+and multiple rounded zero residuals.
+
+Timeout audit: neither clamped loop has an iteration counter; each inner eigenvalue
+bisection has the separate `MAX_STEPS = 2200` limit, which cannot stop an outer loop.
+
+| Location | Mutation | Does a limit stop the outer loop? |
+|---|---|---|
+| plate.rs:269 | `hi - lo` to `hi + lo` | No: the test can remain true after the interval stops shrinking. |
+| plate.rs:269 | `hi - lo` to `hi / lo` | No fixed iteration cap: the ratio skips narrowing and the finite scan can take enormous numbers of steps. |
+| plate.rs:269 | `>` to `<` | No: a collapsed interval can continue to satisfy the inverted condition. |
+| plate.rs:269 | `>` to `==` | No fixed iteration cap: a wide interval skips narrowing and leaves an enormous finite scan. |
+| plate.rs:270 | `hi - lo` to `hi + lo` | No: the midpoint can leave the interval and cease making progress. |
+| plate.rs:270 | `hi - lo` to `hi / lo` | No fixed iteration cap: narrowing can advance by only one representable mode per iteration. |
+| plate.rs:270 | `*` to `+` | No: the rounded midpoint can equal `hi`, leaving the interval unchanged. |
+| plate.rs:282 | `+` to `*` | No: multiplying the mode by one repeats it forever while it lies inside the interval. |
+
+Tests: `tests/mutants_3_plate_solve.rs`, `plate::tests` and `solve::tests`.
+The exhaustive clamped test compares candidate eigenvalues without duplicating their formula;
+the tangent-modulus test uses an exact mathematical strain calculation.
