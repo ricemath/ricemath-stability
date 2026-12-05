@@ -67,3 +67,7 @@ read-only filesystem, including with `XDG_RUNTIME_DIR` and `TMPDIR` redirected.
 The gate therefore exits 1 before `GATE GREEN`; no gate or system files were changed.
 The focused Rust unit and integration tests pass (the unit suite takes 0.15 seconds,
 and the integration suite less than 0.01 seconds).
+The separate `--cap-lints true` solver endpoint run confirms both historical
+comparison mutants survive; the earlier endpoint checks make their equality cases
+unreachable. Focused tests also pass without default features (0.40 seconds for
+the unit suite, less than 0.01 seconds for the integration suite).
