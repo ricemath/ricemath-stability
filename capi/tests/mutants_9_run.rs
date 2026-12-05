@@ -54,37 +54,39 @@ macro_rules! pair_boundary {
                 let [mut out, mut cross]: [$t; 2] = [-7.5, -8.5];
                 let mut detail = dirty_detail();
                 // SAFETY: both outputs and detail are separate aligned writable locals.
-                let code = unsafe {
-                    capi::$export(p, &raw mut out, &raw mut cross, &raw mut detail)
-                };
+                let code =
+                    unsafe { capi::$export(p, &raw mut out, &raw mut cross, &raw mut detail) };
                 assert_eq!(code, 0);
                 assert_kind(code, 0, c"ok");
-                assert_eq!([out.to_bits(), cross.to_bits()], expected.map(<$t>::to_bits));
+                assert_eq!(
+                    [out.to_bits(), cross.to_bits()],
+                    expected.map(<$t>::to_bits)
+                );
                 assert_detail(&detail, 0, "", "");
 
                 // SAFETY: both outputs are writable; null detail is permitted.
-                let code = unsafe {
-                    capi::$export(p, &raw mut out, &raw mut cross, null_mut())
-                };
+                let code = unsafe { capi::$export(p, &raw mut out, &raw mut cross, null_mut()) };
                 assert_eq!(code, 0);
-                assert_eq!([out.to_bits(), cross.to_bits()], expected.map(<$t>::to_bits));
+                assert_eq!(
+                    [out.to_bits(), cross.to_bits()],
+                    expected.map(<$t>::to_bits)
+                );
             }
 
             // Given excluded load boundaries, when the core rejects the input,
             // then C preserves both outputs and returns the exact error detail.
             for p in [-<$t>::MIN_POSITIVE, 4.0, <$t>::NAN] {
                 let error = alignment::stability_functions::<$t>(p).unwrap_err();
+                assert!(matches!(error, Error::InvalidInput { .. }));
                 let Error::InvalidInput { name, reason } = error else {
-                    assert_eq!(error, Error::InvalidInput { name: "p", reason: "" });
                     return;
                 };
                 let [mut out, mut cross]: [$t; 2] = [-7.5, -8.5];
                 let original = [out.to_bits(), cross.to_bits()];
                 let mut detail = dirty_detail();
                 // SAFETY: both outputs and detail are separate aligned writable locals.
-                let code = unsafe {
-                    capi::$export(p, &raw mut out, &raw mut cross, &raw mut detail)
-                };
+                let code =
+                    unsafe { capi::$export(p, &raw mut out, &raw mut cross, &raw mut detail) };
                 assert_eq!(code, 257);
                 assert_kind(code, 1, c"invalid_input");
                 assert_eq!([out.to_bits(), cross.to_bits()], original);
@@ -98,9 +100,9 @@ macro_rules! pair_boundary {
                 let original = [out.to_bits(), cross.to_bits()];
                 let mut detail = dirty_detail();
                 let (a, b, expected_code, field) = if missing == 0 {
-                    (null_mut(), &raw mut cross, 516, "out_a")
+                    (null_mut(), &raw mut cross, 516, "out_k")
                 } else {
-                    (&raw mut out, null_mut(), 772, "out_b")
+                    (&raw mut out, null_mut(), 772, "out_m")
                 };
                 // SAFETY: outputs are null or writable; detail is a separate writable local.
                 let code = unsafe { capi::$export(4.0, a, b, &raw mut detail) };
@@ -113,8 +115,16 @@ macro_rules! pair_boundary {
     };
 }
 
-pair_boundary!(paired_f64_run_boundary, f64, rm_stability_stability_functions);
-pair_boundary!(paired_f32_run_boundary, f32, rm_stability_stability_functions_f32);
+pair_boundary!(
+    paired_f64_run_boundary,
+    f64,
+    rm_stability_stability_functions
+);
+pair_boundary!(
+    paired_f32_run_boundary,
+    f32,
+    rm_stability_stability_functions_f32
+);
 
 #[test]
 fn all_error_kind_names_preserve_only_the_low_byte() {
