@@ -1,0 +1,44 @@
+Previously uncaught: 2; killed by this row with no_std: 1; equivalent: 0; unviable with no_std: 1.
+
+| Location | Mutation | Checkable reason |
+|---|---|---|
+| `capi/src/lib.rs:177`, no_std `run` | Return `None` | With no_std enabled, `pair_f64_run_boundary` and `pair_f32_run_boundary` require code 0 and both core result bit patterns, whereas `call` maps `None` to code 5. |
+| `capi/src/lib.rs:177`, no_std `run` | Return `Some(Ok(Default::default()))` | Enabling this body makes the replacement fail compilation because generic `T` has no `Default` bound. |
+
+Neither replacement is equivalent across supported configurations. The
+requested default-feature scan excludes this body through
+`#[cfg(not(feature = "std"))]`, so its two MISSED results are coverage gaps
+between feature configurations. A test cannot execute an excluded body.
+The default-value replacement is unviable when enabled, rather than a
+runtime test kill. Production code and feature settings remain unchanged.
+
+`capi/tests/mutants_7_run.rs` compares exported f64 and f32 paired stability
+functions with the core at zero and an interior load. Tests assert exact
+output bits, return codes, kind names, every detail member and set bits,
+and optional null detail. At the excluded upper bound they check the core
+error field and reason and unchanged outputs. A null second output checks
+pointer-error precedence and the precise argument position. The third test
+checks all kind names and an unknown kind with and without position bits.
+The same three tests run in both feature modes.
+
+| Timeout location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:120`, `copy_text` | Replace `end -= 1` with `end /= 1` | Division by one preserves a non-boundary UTF-8 index forever, and the loop has no iteration limit. |
+
+The original decrement reaches a UTF-8 boundary in at most three steps.
+The existing private `copy_text_short_buffers_and_utf8_boundary` test covers
+empty and one-byte buffers, exact-fit text, truncation, final NUL and a
+partial UTF-8 character that exposes this timeout. No additional private
+helper test is needed. No production defect was found or changed.
+
+Validation commands (cargo-mutants 27.1.0):
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-7
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants --no-config -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 --no-default-features -F 'replace run ->' --cargo-test-arg=--test --cargo-test-arg=mutants_7_run -o target/mutants-capi-7-nostd
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_7_run
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_7_run --no-default-features
+nice -n 10 tools/gate.sh
+```
+
+All three new tests pass in 0.00 seconds in each feature mode.
