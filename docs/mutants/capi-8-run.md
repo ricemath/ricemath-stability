@@ -29,4 +29,20 @@ zero and one-byte buffers, exact fit, final NUL, truncation and a partial
 UTF-8 character that exposes the timeout. Production code is unchanged;
 no defect in the original behavior was found.
 
-Validation results will be recorded after the mutation scans and gate finish.
+| Additional MISSED location in the targeted no_std scan | Mutation | Checkable reason |
+|---|---|---|
+| `capi/src/lib.rs:172`, std `run` | Return `None` | no_std excludes this body, while enabling std makes the new scalar tests require code 0 rather than code 5. |
+| `capi/src/lib.rs:172`, std `run` | Return `Some(Ok(Default::default()))` | no_std excludes this body, while enabling std rejects the replacement because generic `T` has no `Default` bound. |
+
+The targeted no_std scan uses only `mutants_8_run`: five mutants tested,
+two caught, two MISSED in the excluded std body, and one unviable.
+The listed no_std `None` replacement is caught by the new tests alone;
+the default-value replacement fails compilation. The other caught mutation
+removes the `code` member from `Fault::detail`.
+
+All three new tests pass in 0.00 seconds in each feature mode. Formatting,
+whitespace checks and default-feature focused clippy pass. A separate
+no_std clippy run rejects the existing production `run` wrapper with
+`clippy::unnecessary_wraps`; that code is outside the permitted test-only edits.
+
+Full-scan and gate results will be recorded when they finish.
