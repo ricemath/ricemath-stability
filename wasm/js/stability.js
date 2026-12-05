@@ -32,8 +32,8 @@ export class StabilityError extends Error {
     this.input = detail.input;
     /** @type {string} */
     this.reason = detail.reason;
-    /** @type {{set?: number, expected?: number, found?: number, index?: number,
-     *   expectedValue?: number, foundValue?: number}} */
+    /** @type {{set: number | undefined, expected: number | undefined, found: number | undefined,
+     *   index: number | undefined, expectedValue: number | undefined, foundValue: number | undefined}} */
     this.detail = Object.freeze({
       set: detail.set,
       expected: detail.expected,
