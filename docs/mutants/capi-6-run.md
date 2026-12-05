@@ -61,3 +61,8 @@ body. The second caught mutant deletes `code` from `Fault::detail`.
 An extra no_std clippy check finds the existing `unnecessary_wraps` warning
 in `capi/src/lib.rs:176`; it is outside this tests-only scope. The project
 gate runs workspace clippy with default features.
+
+The final full scan reproduces the initial totals: 48 tested, 41 caught,
+two MISSED, four unviable, and one TIMEOUT. Every MISSED entry is documented
+above. `cargo test --offline --locked -j 2 --workspace` passes. Formatting,
+default-feature workspace clippy, and lint standard v1 pass.
