@@ -53,8 +53,8 @@ macro_rules! pair_boundary {
                 let expected = alignment::stability_functions::<$t>(p).unwrap();
                 let [mut first, mut second]: [$t; 2] = [-7.5, -9.5];
                 let mut detail = dirty_detail();
-                // SAFETY: both outputs and detail are separate aligned writable locals.
                 let code =
+                    // SAFETY: both outputs and detail are separate aligned writable locals.
                     unsafe { capi::$export(p, &raw mut first, &raw mut second, &raw mut detail) };
                 assert_eq!(code, 0);
                 assert_kind(code, 0, c"ok");
@@ -84,8 +84,8 @@ macro_rules! pair_boundary {
             let [mut first, mut second]: [$t; 2] = [-7.5, -9.5];
             let original = [first.to_bits(), second.to_bits()];
             let mut detail = dirty_detail();
-            // SAFETY: both outputs and detail are separate aligned writable locals.
             let code =
+                // SAFETY: both outputs and detail are separate aligned writable locals.
                 unsafe { capi::$export(4.0, &raw mut first, &raw mut second, &raw mut detail) };
             assert_eq!(code, 257);
             assert_kind(code, 1, c"invalid_input");

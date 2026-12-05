@@ -42,3 +42,8 @@ nice -n 10 tools/gate.sh
 ```
 
 All three new tests pass in 0.00 seconds in each feature mode.
+
+| Additional MISSED location in the no_std scan | Mutation | Checkable reason |
+|---|---|---|
+| `capi/src/lib.rs:172`, std `run` | Return `None` | The no_std scan excludes this body, while enabling std makes the new paired-output tests require code 0 instead of code 5. |
+| `capi/src/lib.rs:172`, std `run` | Return `Some(Ok(Default::default()))` | The no_std scan excludes this body, while enabling std rejects the replacement because generic `T` has no `Default` bound. |
