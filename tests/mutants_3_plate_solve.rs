@@ -55,3 +55,19 @@ fn unequal_secant_at_the_endpoint_to_interior_maximum_boundary() {
         );
     }
 }
+
+#[test]
+fn free_edge_short_plate_matches_the_rounded_oracle() {
+    // Given generated f32 roots, when evaluated, then their rounded oracle bits agree.
+    for line in include_str!("data/plate_free_f32.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.first() != Some(&"plate_k_compression_free_edge") || fields.get(5) != Some(&"-") {
+            continue;
+        }
+        let args: Vec<f32> = fields[3].split(',').map(|x| x.parse().unwrap()).collect();
+        let expected: f32 = fields[6].parse().unwrap();
+        let actual =
+            ricemath_stability::plate::plate_k_compression_free_edge(args[0], args[1]).unwrap();
+        assert_eq!(actual.to_bits(), expected.to_bits(), "{line}");
+    }
+}
