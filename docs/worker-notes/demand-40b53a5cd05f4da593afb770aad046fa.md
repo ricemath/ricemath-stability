@@ -2,3 +2,4 @@ I will inspect the repository rules and C API run wrapper before writing regress
 The row targets two surviving run mutations and one copy_text timeout, with production code unchanged.
 I will check mutation-tool availability, prove the regressions, and run the project gate.
 The two listed survivors are in the conditionally excluded no_std run body; the full scan is running, and I will add paired-output tests in both feature modes. The copy_text division mutation has no progress or iteration limit.
+Added paired-output stability-function tests at zero, an interior point, the excluded upper bound, and a null second output; they compare core bits and exact C detail/status contracts. The initial full mutation scan reproduced the UTF-8 loop timeout.

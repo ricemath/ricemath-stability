@@ -54,22 +54,25 @@ macro_rules! pair_boundary {
                 let [mut first, mut second]: [$t; 2] = [-7.5, -9.5];
                 let mut detail = dirty_detail();
                 // SAFETY: both outputs and detail are separate aligned writable locals.
-                let code = unsafe {
-                    capi::$export(p, &raw mut first, &raw mut second, &raw mut detail)
-                };
+                let code =
+                    unsafe { capi::$export(p, &raw mut first, &raw mut second, &raw mut detail) };
                 assert_eq!(code, 0);
                 assert_kind(code, 0, c"ok");
-                assert_eq!([first.to_bits(), second.to_bits()], expected.map(<$t>::to_bits));
+                assert_eq!(
+                    [first.to_bits(), second.to_bits()],
+                    expected.map(<$t>::to_bits)
+                );
                 assert_detail(&detail, 0, "", "");
 
                 first = -7.5;
                 second = -9.5;
                 // SAFETY: both outputs are writable locals; null detail is permitted.
-                let code = unsafe {
-                    capi::$export(p, &raw mut first, &raw mut second, null_mut())
-                };
+                let code = unsafe { capi::$export(p, &raw mut first, &raw mut second, null_mut()) };
                 assert_eq!(code, 0);
-                assert_eq!([first.to_bits(), second.to_bits()], expected.map(<$t>::to_bits));
+                assert_eq!(
+                    [first.to_bits(), second.to_bits()],
+                    expected.map(<$t>::to_bits)
+                );
             }
 
             // Given the excluded upper bound, when the core rejects it, then
@@ -82,9 +85,8 @@ macro_rules! pair_boundary {
             let original = [first.to_bits(), second.to_bits()];
             let mut detail = dirty_detail();
             // SAFETY: both outputs and detail are separate aligned writable locals.
-            let code = unsafe {
-                capi::$export(4.0, &raw mut first, &raw mut second, &raw mut detail)
-            };
+            let code =
+                unsafe { capi::$export(4.0, &raw mut first, &raw mut second, &raw mut detail) };
             assert_eq!(code, 257);
             assert_kind(code, 1, c"invalid_input");
             assert_detail(&detail, code, name, reason);
@@ -94,9 +96,7 @@ macro_rules! pair_boundary {
             // pointers, then it reports that pointer before invoking the core.
             detail = dirty_detail();
             // SAFETY: first and detail are writable; the null output is permitted.
-            let code = unsafe {
-                capi::$export(4.0, &raw mut first, null_mut(), &raw mut detail)
-            };
+            let code = unsafe { capi::$export(4.0, &raw mut first, null_mut(), &raw mut detail) };
             assert_eq!(code, 772);
             assert_kind(code, 4, c"null_pointer");
             assert_detail(&detail, code, "out_m", "the pointer is null");
@@ -106,7 +106,11 @@ macro_rules! pair_boundary {
 }
 
 pair_boundary!(pair_f64_run_boundary, f64, rm_stability_stability_functions);
-pair_boundary!(pair_f32_run_boundary, f32, rm_stability_stability_functions_f32);
+pair_boundary!(
+    pair_f32_run_boundary,
+    f32,
+    rm_stability_stability_functions_f32
+);
 
 #[test]
 fn exact_kind_names_with_and_without_position() {
