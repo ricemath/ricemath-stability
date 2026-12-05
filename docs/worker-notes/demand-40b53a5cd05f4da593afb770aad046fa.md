@@ -19,3 +19,4 @@ The gate retry also passes workspace tests and reaches no_std validation. The fi
 The gate passes no_std host tests, documentation, embedded builds, the 122-check C smoke test, and Go lint/race tests. Remaining language bindings and cross-platform harnesses are still validating.
 - 2026-12-05T04:03:31Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: capi/tests/mutants_7_run.rs, docs/mutants/capi-7-run.md, docs/worker-notes/demand-40b53a5cd05f4da593afb770aad046fa.md.
 Go race tests and benchmarks pass; the gate is building its supported Go cross targets. No additional code changes are needed, and I am waiting for the remaining gate stages.
+Go cross-builds, WebAssembly replay, Python (136 tests), Perl (10426 tests), and MATLAB checks pass. The gate has reached XLL cross-build/lint and the Wine harness.
