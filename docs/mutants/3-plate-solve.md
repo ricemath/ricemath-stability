@@ -1,4 +1,4 @@
-Previously uncaught: 19; killed by this row: 4; equivalent: 15 (classification pending final mutation verification).
+Previously uncaught: 19; killed by this row: 2; equivalent: 17 (classification pending final mutation verification).
 
 Locations below use the production line numbers in the supplied mutation list.
 Only test modules and tests change; reference fixtures remain unchanged.
@@ -8,10 +8,10 @@ Only test modules and tests change; reference fixtures remain unchanged.
 | johnson.rs:261 | `target * e` to `target + e` | Killed: the exact stress 25 example puts the mutated upper bracket below the root. |
 | plate.rs:264 | `/` to `*` | The lower candidate bound expands downward while retaining the minimizing mode. |
 | plate.rs:269 | `>` to `>=` | One extra narrowing of a width-256 interval retains the same minimum. |
-| plate.rs:274 | `+` to `*` | Starting at `lo` repeats the already successful first candidate before scanning its successors. |
-| plate.rs:274 | `+` to `-` | Killed: a short plate attempts mode zero and errors instead of returning mode one. |
-| plate.rs:278 | `+` to `*` | Retaining `mid` adds a candidate already proved strictly worse than `mid + 1`. |
-| plate.rs:354 | `==` to `!=` | Killed: a zero residual at the first f32 sample must return that sample. |
+| plate.rs:274 | `+` to `*` | Retaining `mid` adds a candidate already proved strictly worse than `mid + 1`. |
+| plate.rs:274 | `+` to `-` | Retaining `mid - 1` and `mid` extends the decreasing side of the unimodal candidate interval without discarding its minimum. |
+| plate.rs:278 | `+` to `*` | Starting at `lo` repeats the already successful first candidate before scanning its successors. |
+| plate.rs:354 | `==` to `!=` | Selecting `hi` on the second sample brackets the same lowest root directly instead of using the geometric samples. |
 | plate.rs:359, first comparison | `<` to `<=` | The earlier `fp == 0` return excludes equality here. |
 | plate.rs:359, first comparison | `<` to `==` | The supported lowest free-edge root crosses from positive to negative, so the negative-to-positive alternative is unused. |
 | plate.rs:359, second comparison | `>` to `==` | The supported lowest root uses the positive-to-negative alternative. |
