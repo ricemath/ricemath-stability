@@ -46,3 +46,13 @@ no_std clippy run rejects the existing production `run` wrapper with
 `clippy::unnecessary_wraps`; that code is outside the permitted test-only edits.
 
 Full-scan and gate results will be recorded when they finish.
+
+Reproduction commands (cargo-mutants 27.1.0):
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-8
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants --no-config -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 --no-default-features -F 'replace run ->' --cargo-test-arg=--test --cargo-test-arg=mutants_8_run -o target/mutants-capi-8-no-std
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_8_run
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_8_run --no-default-features
+nice -n 10 tools/gate.sh
+```
