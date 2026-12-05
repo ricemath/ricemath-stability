@@ -10,3 +10,4 @@ The initial full scan finishes with 41 caught, two excluded no_std survivors, fo
 The final scan baseline passes and mutation checks continue. Formatting and production-source scope checks are running alongside the required workspace tests; the gate will run after mutation load finishes to avoid timing-sensitive prerequisite interference.
 Formatting, whitespace, and production-source scope checks pass. The final mutation scan again times out on copy_text division by one; workspace tests continue before the gate.
 - 2026-12-05T03:59:27Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: capi/tests/mutants_7_run.rs, docs/mutants/capi-7-run.md, docs/worker-notes/demand-40b53a5cd05f4da593afb770aad046fa.md.
+Workspace tests pass, including all new tests in 0.00 seconds. The final scan again reports both excluded no_std survivors; I am starting the gate with target-local caches and XDG runtime to satisfy the sandbox without changing gate configuration.
