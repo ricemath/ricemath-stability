@@ -80,6 +80,31 @@ mod tests {
     use crate::float::Float;
 
     #[test]
+    fn signed_zero_endpoints_return_before_the_bracket_check() {
+        // Given either signed zero at an endpoint, when bisect runs, then only
+        // the two endpoint evaluations occur and the exact endpoint bits survive.
+        for zero in [0.0_f64, -0.0] {
+            for root in [1.0_f64, 2.0] {
+                let mut calls = 0_u32;
+                let actual = bisect(
+                    |x: f64| {
+                        calls += 1;
+                        if x.to_bits() == root.to_bits() {
+                            zero
+                        } else {
+                            x - root
+                        }
+                    },
+                    1.0,
+                    2.0,
+                );
+                assert_eq!(actual.unwrap().to_bits(), root.to_bits());
+                assert_eq!(calls, 2);
+            }
+        }
+    }
+
+    #[test]
     fn exact_root_at_midpoint_stops_after_three_evaluations() {
         // f(lo), f(hi) and f(mid): a zero at the midpoint ends the search at once.
         let mut calls = 0_u32;
