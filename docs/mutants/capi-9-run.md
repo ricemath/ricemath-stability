@@ -1,0 +1,45 @@
+Previously uncaught: 2; killed by this row with no_std: 1; equivalent: 0; unviable with no_std: 1.
+
+| Location | Mutation | Checkable reason |
+|---|---|---|
+| `capi/src/lib.rs:176`, no_std `run` (reported line 177) | Return `None` | In a no_std build, `paired_f64_run_boundary` and `paired_f32_run_boundary` require code 0 and both core result bits, but `call` maps `None` to panic code 5 without writing outputs. |
+| `capi/src/lib.rs:176`, no_std `run` (reported line 177) | Return `Some(Ok(Default::default()))` | Enabling this body makes the replacement fail compilation because generic `T` has no `Default` bound. |
+
+Neither replacement is equivalent across supported feature configurations.
+Default-feature scans report both as MISSED because
+`#[cfg(not(feature = "std"))]` excludes the mutated body entirely.
+A runtime test cannot execute excluded code. The enabled default-value
+replacement is unviable, rather than a runtime test kill.
+
+The new integration tests in `capi/tests/mutants_9_run.rs` call exported
+functions in both precisions. Given zero and positive loads, the paired
+boundary scenarios require exact core result bits and zeroed error detail.
+Given negative, upper-bound or NaN loads, they require exact status 257,
+kind 1, name `invalid_input`, core field/reason and unchanged output bits.
+Given either null output, they require the exact positional null code,
+field and reason before core validation. Every numeric detail member and
+set bit is checked, as are text NUL termination and trailing zero padding.
+The helper scenario checks all six error kinds, success, an unknown kind
+and nonzero upper code bits through exported kind/name functions.
+
+| Timeout location | Mutation | Loop limit |
+|---|---|---|
+| `capi/src/lib.rs:120`, `copy_text` | Replace `end -= 1` with `end /= 1` | Division by one leaves a non-boundary UTF-8 index unchanged, so the loop can run forever and has no iteration limit. |
+
+The original decrement reaches a UTF-8 boundary in at most three steps.
+The existing private `copy_text_short_buffers_and_utf8_boundary` test
+already exercises the timeout with a partial UTF-8 character and checks
+zero-length, one-byte, short and exact-fit buffers and their final NUL.
+No production code was changed and no defect in the original behavior
+was found.
+
+Reproduction commands (cargo-mutants 27.1.0):
+
+```sh
+mkdir -p target/mutants-capi-9
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-9
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 nice -n 10 cargo mutants --no-config -p ricemath-stability-capi -f capi/src/lib.rs --no-shuffle -j 2 --jobserver-tasks 2 --no-default-features -F 'replace run ->' --cargo-test-arg=--test --cargo-test-arg=mutants_9_run -o target/mutants-capi-9-nostd
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_9_run
+nice -n 10 cargo test --offline --locked -j 2 -p ricemath-stability-capi --test mutants_9_run --no-default-features
+nice -n 10 tools/gate.sh
+```
