@@ -1,7 +1,7 @@
 Previously uncaught: 19; killed by this row: 6; equivalent: 13.
 
 Locations below use the production line numbers in the supplied mutation list.
-Only test modules and tests change; reference fixtures remain unchanged.
+Production code and reference fixtures remain unchanged.
 
 | Location | Mutation | Observable result or equivalence reason |
 |---|---|---|
