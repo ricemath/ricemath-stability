@@ -63,3 +63,20 @@ test authoring, so only this final stable scan supplies these counts.
 
 All three new tests pass in 0.00 seconds in both feature modes.
 Workspace tests, focused clippy, formatting and whitespace checks pass.
+
+The gate exits 1 at `XLL: UDF harness under wine`: wineserver cannot
+create its server directory under read-only `/run/user/1000/wine`.
+It does not reach `GATE GREEN`; the XLL UDF harness still needs an
+environment with a writable Wine runtime. No gate check was bypassed.
+The gate reached that final check after Rust, C, Go, WebAssembly, Python,
+Perl, MATLAB replay, and XLL build/lint validation. Checkout-local cache
+and runtime environment variables were supplied without changing the gate.
+
+The checkout-local `TMPDIR` caused a MATLAB packaging diagnostic because
+that test requires its package output outside the checkout. Repeating the
+complete Octave test step with `TMPDIR=/tmp` exits 0, including packaging
+and replay with no differences:
+
+```sh
+TMPDIR=/tmp RICEMATH_STABILITY_RESULTS="$PWD/target/matlab/fixture_results.tsv" nice -n 10 octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+```
