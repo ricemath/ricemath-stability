@@ -45,7 +45,11 @@ whitespace checks and default-feature focused clippy pass. A separate
 no_std clippy run rejects the existing production `run` wrapper with
 `clippy::unnecessary_wraps`; that code is outside the permitted test-only edits.
 
-Full-scan and gate results will be recorded when they finish.
+The final default-feature scan reports 48 tested: 41 caught, two MISSED,
+four unviable and one TIMEOUT. Both MISSED entries are the excluded no_std
+bodies documented above. The first full scan overlapped test authoring;
+the final scan was rerun after the tests passed in both feature modes.
+Gate results will be recorded when it finishes.
 
 Reproduction commands (cargo-mutants 27.1.0):
 
