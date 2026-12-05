@@ -36,3 +36,22 @@ fn clamped_search_starts_at_a_positive_mode() {
     });
     assert!(report.rows > 0);
 }
+
+#[test]
+fn unequal_secant_at_the_endpoint_to_interior_maximum_boundary() {
+    // Given end eccentricities at the boundary where the maximum leaves the end,
+    // when the yield stress is twice the axial stress, then stress one is an exact root.
+    for i in 1..=16_u32 {
+        let slenderness = f64::from(i) / 8.0;
+        let u = slenderness / 2.0;
+        let c = libm::cos(u);
+        let sn = libm::sin(u);
+        let beta = c * c - sn * sn;
+        let actual = secant_yield_stress_unequal(2.0, 1.0, slenderness, beta, 1.0).unwrap();
+        assert_eq!(
+            actual.to_bits(),
+            1.0_f64.to_bits(),
+            "slenderness {slenderness}"
+        );
+    }
+}
