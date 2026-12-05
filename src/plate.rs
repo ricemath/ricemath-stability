@@ -401,7 +401,7 @@ mod tests {
                 let m = f64::from(mode);
                 let k = super::clamped_k(alpha, m).unwrap();
                 let [old_k, old_m] = best;
-                best = super::smaller(old_k, old_m, k, m).unwrap();
+                best = smaller(old_k, old_m, k, m).unwrap();
             }
             let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
             let [expected_k, expected_m] = best;
