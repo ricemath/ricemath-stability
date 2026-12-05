@@ -392,6 +392,39 @@ mod tests {
     use super::smaller;
 
     #[test]
+    fn clamped_search_agrees_with_exhaustive_candidate_evaluation() {
+        // Given representable modes, when the narrowed search selects a mode,
+        // then exhaustive evaluation of the same eigenvalues selects its bits.
+        for alpha in [0.2_f64, 1.0, 1000.0, 1075.2, 2000.0] {
+            let mut best = [f64::INFINITY, 0.0];
+            for mode in 1..=4000_u32 {
+                let m = f64::from(mode);
+                let k = super::clamped_k(alpha, m).unwrap();
+                let [old_k, old_m] = best;
+                best = super::smaller(old_k, old_m, k, m).unwrap();
+            }
+            let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
+            let [expected_k, expected_m] = best;
+            assert_eq!(k.to_bits(), expected_k.to_bits());
+            assert_eq!(m.to_bits(), expected_m.to_bits());
+        }
+    }
+
+    #[test]
+    fn free_edge_zero_residual_returns_the_first_sample() {
+        // Given a long f32 plate whose residual rounds to zero, when searching,
+        // then the very first sample is returned without scanning to the end.
+        let alpha = 1.0e15_f32;
+        let lo = 1.0 / (alpha * alpha);
+        let hi = (alpha + 1.0 / alpha) * (alpha + 1.0 / alpha);
+        let ratio = libm::exp(libm::log(f64::from(hi) / f64::from(lo)) / 64.0);
+        let sample = lo * <f32 as crate::float::Float>::from_f64(ratio);
+        assert_eq!(super::free_edge_f(alpha, 0.3, sample).unwrap().to_bits(), 0);
+        let k = super::plate_k_compression_free_edge(alpha, 0.3).unwrap();
+        assert_eq!(k.to_bits(), sample.to_bits());
+    }
+
+    #[test]
     fn smaller_keeps_the_first_pair_on_equal_coefficients() {
         // Equal coefficients keep the smaller half-wave number, the first pair.
         assert_eq!(smaller(2.0_f64, 3.0, 2.0, 4.0), Ok([2.0, 3.0]));
