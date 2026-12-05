@@ -67,3 +67,13 @@ The gate uses writable directories under `target/` for `XDG_RUNTIME_DIR`,
 No gate check is skipped or weakened. Only the new integration test, this
 report and the required worker notes are added; production source, existing
 tests, fixtures and dependencies are unchanged.
+
+The gate retry exits 1 at `XLL: UDF harness under wine`: wineserver cannot
+create `/run/user/1000/wine/server-802-1440206` on the read-only runtime
+filesystem, even with a writable target-local `XDG_RUNTIME_DIR`. It does
+not reach `GATE GREEN`. All preceding checks pass, including workspace
+and no_std tests, documentation, lint checks, embedded and Go cross-builds,
+C smoke checks, WebAssembly replay, Python and Perl suites, MATLAB checks,
+and XLL build/lint. The XLL harness and subsequent gate stages require an
+environment with a writable Wine server runtime; no protected path was
+changed to bypass this limitation.
