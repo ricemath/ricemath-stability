@@ -59,3 +59,11 @@ unviable and tested all 25 remaining mutations: six caught, 11 missed and eight
 timeouts. Every remaining MISSED entry is in the table above. The two historical
 solver comparisons were unviable in the full run; their equivalence follows from
 the endpoint returns, also checked for both signed zeros by the new solver test.
+
+Gate validation: all stages through XLL compilation and lints pass with writable
+`XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` under `target/`. The final Wine harness
+cannot start: `wineserver` attempts to create `/run/user/1000/wine/server-...` on a
+read-only filesystem, including with `XDG_RUNTIME_DIR` and `TMPDIR` redirected.
+The gate therefore exits 1 before `GATE GREEN`; no gate or system files were changed.
+The focused Rust unit and integration tests pass (the unit suite takes 0.15 seconds,
+and the integration suite less than 0.01 seconds).
