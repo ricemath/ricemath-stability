@@ -19,14 +19,9 @@ fn tangent_stress_with_a_small_elastic_modulus_keeps_its_bracket() {
 fn zero_equal_eccentricities_preserve_the_elastic_cap() {
     // Given equal zero ends, when yield exceeds Euler stress, then Euler caps the result.
     for yield_stress in [0.5_f64, 1.0, 2.0] {
-        let actual = secant_yield_stress_unequal(
-            yield_stress,
-            1.0,
-            core::f64::consts::PI,
-            0.0,
-            0.0,
-        )
-        .unwrap();
+        let actual =
+            secant_yield_stress_unequal(yield_stress, 1.0, core::f64::consts::PI, 0.0, 0.0)
+                .unwrap();
         assert_eq!(actual.to_bits(), yield_stress.min(1.0).to_bits());
     }
 }
