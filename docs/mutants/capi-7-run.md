@@ -47,3 +47,10 @@ All three new tests pass in 0.00 seconds in each feature mode.
 |---|---|---|
 | `capi/src/lib.rs:172`, std `run` | Return `None` | The no_std scan excludes this body, while enabling std makes the new paired-output tests require code 0 instead of code 5. |
 | `capi/src/lib.rs:172`, std `run` | Return `Some(Ok(Default::default()))` | The no_std scan excludes this body, while enabling std rejects the replacement because generic `T` has no `Default` bound. |
+
+The targeted no_std scan, restricted to the new integration target, reports
+five tested: two caught, one unviable and two MISSED in the excluded std
+body. One caught mutation is the listed no_std `run` returning `None`;
+the other deletes `code` from `Fault::detail`. This proves the new tests
+alone detect the executable listed mutant. The generic Default replacement
+is unviable as described above.
