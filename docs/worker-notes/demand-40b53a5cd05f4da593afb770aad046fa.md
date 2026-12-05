@@ -13,3 +13,5 @@ Formatting, whitespace, and production-source scope checks pass. The final mutat
 Workspace tests pass, including all new tests in 0.00 seconds. The final scan again reports both excluded no_std survivors; I am starting the gate with target-local caches and XDG runtime to satisfy the sandbox without changing gate configuration.
 The first gate attempt hit the existing prerequisite invalid-JSON scenario's one-second subprocess timeout while mutation work remained active. No project code failed; I will retry the unchanged gate once the final mutation scan finishes.
 The final mutation scan has finished. I am retrying the unchanged gate without concurrent mutation processes, retaining the target-local caches and runtime directory.
+Final scan totals match the initial scan: 41 caught, two documented feature-excluded survivors, four unviable and one timeout. The report records both complete runs and the isolated no_std proof; the gate retry is now running alone.
+The gate retry passes all 66 prerequisite scenarios, workspace clippy, lint standard v1, C lint, JavaScript lint and Python lint. No configuration changes were needed; the remaining gate stages continue.
