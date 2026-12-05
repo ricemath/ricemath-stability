@@ -71,3 +71,19 @@ fn free_edge_short_plate_matches_the_rounded_oracle() {
         assert_eq!(actual.to_bits(), expected.to_bits(), "{line}");
     }
 }
+
+#[test]
+fn free_edge_square_plate_matches_the_rounded_f64_oracle() {
+    // Given the generated square-plate reference, when evaluated, then its result bits agree.
+    for line in include_str!("data/plate_free.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.get(2) != Some(&"a1n0.3") {
+            continue;
+        }
+        let args: Vec<f64> = fields[3].split(',').map(|x| x.parse().unwrap()).collect();
+        let expected: f64 = fields[6].parse().unwrap();
+        let actual =
+            ricemath_stability::plate::plate_k_compression_free_edge(args[0], args[1]).unwrap();
+        assert_eq!(actual.to_bits(), expected.to_bits());
+    }
+}

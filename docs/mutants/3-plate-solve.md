@@ -1,4 +1,4 @@
-Previously uncaught: 19; killed by this row: 2; equivalent: 17 (classification pending final mutation verification).
+Previously uncaught: 19; killed by this row: 6; equivalent: 13.
 
 Locations below use the production line numbers in the supplied mutation list.
 Only test modules and tests change; reference fixtures remain unchanged.
@@ -6,10 +6,10 @@ Only test modules and tests change; reference fixtures remain unchanged.
 | Location | Mutation | Observable result or equivalence reason |
 |---|---|---|
 | johnson.rs:261 | `target * e` to `target + e` | Killed: the exact stress 25 example puts the mutated upper bracket below the root. |
-| plate.rs:264 | `/` to `*` | The lower candidate bound expands downward while retaining the minimizing mode. |
+| plate.rs:264 | `/` to `*` | Killed: the large-mode neighbourhood test detects a different selected coefficient or earlier rounded tie. |
 | plate.rs:269 | `>` to `>=` | One extra narrowing of a width-256 interval retains the same minimum. |
-| plate.rs:274 | `+` to `*` | Retaining `mid` adds a candidate already proved strictly worse than `mid + 1`. |
-| plate.rs:274 | `+` to `-` | Retaining `mid - 1` and `mid` extends the decreasing side of the unimodal candidate interval without discarding its minimum. |
+| plate.rs:274 | `+` to `*` | Killed: the large-mode neighbourhood test detects a changed rounded minimum or tie selection. |
+| plate.rs:274 | `+` to `-` | Killed: the large-mode neighbourhood test detects a changed rounded minimum or tie selection. |
 | plate.rs:278 | `+` to `*` | Starting at `lo` repeats the already successful first candidate before scanning its successors. |
 | plate.rs:354 | `==` to `!=` | Selecting `hi` on the second sample brackets the same lowest root directly instead of using the geometric samples. |
 | plate.rs:359, first comparison | `<` to `<=` | The earlier `fp == 0` return excludes equality here. |
@@ -20,7 +20,7 @@ Only test modules and tests change; reference fixtures remain unchanged.
 | plate.rs:359, fourth comparison | `<` to `<=` | A zero current residual returns the same sample through bisection or the next iteration's zero check. |
 | plate.rs:360 | `<` to `<=` | The earlier zero return excludes equality before the sign is chosen. |
 | plate.rs:360 | `<` to `==` | The supported lowest root has positive `fp`, so both expressions select minus one. |
-| plate.rs:362 | `*` to `/` | The divisor is exactly plus or minus one, so division has the same result as multiplication. |
+| plate.rs:362 | `*` to `/` | Killed: `sign / residual` reverses residual magnitudes and chooses the wrong adjacent float, caught by the rounded f32 oracle. |
 | secant.rs:254 | `>` to `>=` | Killed: the boundary between the endpoint and interior maximum exposes rounding in the interior expression. |
 | solve.rs:51, first comparison | `<` to `<=` | Both signed zeros have already returned at the first endpoint check. |
 | solve.rs:51, second comparison | `>` to `>=` | Both signed zeros have already returned at the second endpoint check. |
@@ -52,3 +52,10 @@ accepts an underflowed f32 residual as an exact root for `alpha = 1e15`, `nu = 0
 The first sampled coefficient is below `1e-28`, whereas the existing long-plate fixture
 and documented limit are of order one; residual rounding has erased the eigen-equation.
 No regression test asserts that incorrect coefficient as desirable behavior.
+
+Verification: the first full pass tested 504 mutants (325 caught, 154 unviable,
+17 missed, eight timeouts). The final `--iterate` pass skipped those caught or
+unviable and tested all 25 remaining mutations: six caught, 11 missed and eight
+timeouts. Every remaining MISSED entry is in the table above. The two historical
+solver comparisons were unviable in the full run; their equivalence follows from
+the endpoint returns, also checked for both signed zeros by the new solver test.
