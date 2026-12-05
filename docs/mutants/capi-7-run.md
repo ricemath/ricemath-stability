@@ -54,3 +54,16 @@ body. One caught mutation is the listed no_std `run` returning `None`;
 the other deletes `code` from `Fault::detail`. This proves the new tests
 alone detect the executable listed mutant. The generic Default replacement
 is unviable as described above.
+
+Both full scans report 48 tested: 41 caught, two MISSED, four unviable,
+and one TIMEOUT. Every MISSED entry is documented above. Workspace tests,
+formatting, whitespace checks and focused default-feature clippy pass.
+The first gate attempt hit the existing prerequisite invalid-JSON test's
+one-second subprocess timeout under concurrent mutation load; the unchanged
+gate was retried after mutation testing finished.
+
+The gate uses writable directories under `target/` for `XDG_RUNTIME_DIR`,
+`XDG_CACHE_HOME`, `GOCACHE`, `STATICCHECK_CACHE`, and `GOLANGCI_LINT_CACHE`.
+No gate check is skipped or weakened. Only the new integration test, this
+report and the required worker notes are added; production source, existing
+tests, fixtures and dependencies are unchanged.
