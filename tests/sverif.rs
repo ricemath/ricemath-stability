@@ -1,7 +1,6 @@
 //! Independent verification of fresh rounded oracle inputs and contract regressions.
 mod common;
 use ricemath_stability::{self as r, Error, Float};
-
 macro_rules! dispatch {
     ($(($name:literal, $path:path, $shape:ident, [$($arg:ident),+]));+;) => {
         fn call<T: Float>(name: &str, args: &[T]) -> Result<Vec<T>, Error> {
@@ -60,7 +59,6 @@ dispatch! {
     ("tangent_modulus", r::johnson::tangent_modulus, one, [e, sigma_02, n, sigma]);
     ("tangent_modulus_stress", r::johnson::tangent_modulus_stress, one, [e, sigma_02, n, slenderness]);
 }
-
 #[test]
 fn original_fixture_replay() {
     for (name, method) in common::PLAN {
@@ -78,7 +76,6 @@ fn original_fixture_replay() {
         });
     }
 }
-
 fn fresh<T: Float>(precision: &str) {
     let mut count = 0;
     for line in include_str!("sverif/generated/fresh_points.tsv")
@@ -134,7 +131,6 @@ fn fresh<T: Float>(precision: &str) {
     }
     assert!(count >= 160);
 }
-
 #[test]
 fn fresh_f64() {
     fresh::<f64>("f64");
@@ -143,7 +139,6 @@ fn fresh_f64() {
 fn fresh_f32() {
     fresh::<f32>("f32");
 }
-
 #[test]
 #[ignore = "SVERIF F1: inverse alignment checks gb before invalid k"]
 fn f1_inverse_alignment_argument_order() {
@@ -152,7 +147,6 @@ fn f1_inverse_alignment_argument_order() {
         Err(Error::InvalidInput { name: "k", .. })
     ));
 }
-
 #[test]
 #[ignore = "SVERIF F2: Johnson transition loses a representable result to overflow"]
 fn f2_johnson_transition_intermediate_overflow() {
