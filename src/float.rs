@@ -287,10 +287,17 @@ mod tests {
             check_rounding(bits);
         }
         for exponent in [
-            0_u64, 1, 2, 800, 896, 897, 898, 920, 950, 969, 970, 971, 1000, 1023, 1150, 1151,
-            1152, 1500, 2046, 2047,
+            0_u64, 1, 2, 800, 896, 897, 898, 920, 950, 969, 970, 971, 1000, 1023, 1150, 1151, 1152,
+            1500, 2046, 2047,
         ] {
-            for fraction in [0_u64, 1, 0x1f_ffff_ffff, 0x2000_0000, 0x1fff_ffff, 0x2000_0001] {
+            for fraction in [
+                0_u64,
+                1,
+                0x1f_ffff_ffff,
+                0x2000_0000,
+                0x1fff_ffff,
+                0x2000_0001,
+            ] {
                 for sign in [0_u64, 1] {
                     check_rounding((sign << 63) | (exponent << 52) | fraction);
                 }
