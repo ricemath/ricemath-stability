@@ -1,0 +1,3 @@
+STAB-SVERIF-3-EXPAND: expansion plan and six proposed draft specs
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
