@@ -96,16 +96,8 @@ fn f64_to_f64(v: f64) -> f64 {
     v
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
-)]
-fn f64_to_f32(v: f64) -> f32 {
-    v as f32
-}
-
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $from:path, $to:path, $sqrt:path, $sin:path, $cos:path, $tan:path, $floor:path, $hypot:path, $pi:expr, $half_pi:expr) => {
+    ($t:ty, $bits:ty, $from:path, $from_f64:block, $to:path, $sqrt:path, $sin:path, $cos:path, $tan:path, $floor:path, $hypot:path, $pi:expr, $half_pi:expr) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -121,9 +113,7 @@ macro_rules! impl_float {
             const MANTISSA_DIGITS: u32 = <$t>::MANTISSA_DIGITS;
 
             #[inline]
-            fn from_f64(v: f64) -> Self {
-                $from(v)
-            }
+            fn from_f64(v: f64) -> Self $from_f64
             #[inline]
             fn from_u32(v: u32) -> Self {
                 $from(f64::from(v))
@@ -183,7 +173,15 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
-    f64_to_f32,
+    f64::from,
+    {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
+        )]
+        let converted = v as f32;
+        converted
+    },
     f64::from,
     libm::sqrtf,
     libm::sinf,
@@ -198,6 +196,7 @@ impl_float!(
     f64,
     u64,
     f64_to_f64,
+    { f64_to_f64(v) },
     f64_to_f64,
     libm::sqrt,
     libm::sin,
@@ -313,6 +312,10 @@ mod tests {
 
     fn check_rounding(b: u64) {
         let value = f64::from_bits(b);
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
+        )]
         let expected = value as f32;
         let actual = <f32 as Float>::from_f64(value);
         if expected.is_nan() {
