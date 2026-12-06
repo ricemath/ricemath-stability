@@ -142,7 +142,7 @@ def oracle(name: str, a: tuple) -> list:
     return [one[name](*m)]
 
 
-def route_x(name: str, a: tuple) -> object:
+def route_x(name: str, a: tuple) -> float | None:
     """Return the numpy float64 value of route X, or None."""
     pi = np.pi
     v = tuple(np.float64(t) for t in a)
@@ -198,7 +198,7 @@ def main() -> None:
                 while (name, a) in seen:
                     a = tuple(rnd(v * 1.0009765625) for v in a)
                 rows.extend(point_rows(name, a, prec, ks[name]))
-    today = dt.datetime.now(tz=dt.timezone.utc).date().isoformat()
+    today = dt.datetime.now(tz=dt.UTC).date().isoformat()
     head = (f"# generator: tools/sverif/fresh_points.py {today} "
             f"mpmath {mp.__version__} upstream {upstream}\n"
             "# columns: function prec index args o x k; check |y - o| <= k * eps * |o|; "
