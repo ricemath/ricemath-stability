@@ -92,55 +92,6 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-/// The `f32` nearest to `v` (ties to even), made with integer operations on the bit patterns:
-/// the same bits as the `as` cast, without a lossy numeric cast.
-fn f32_from_f64_bits(v: f64) -> f32 {
-    let bits = v.to_bits();
-    let sign = u32::try_from(bits >> 63).unwrap_or(0) << 31;
-    let exp = u32::try_from((bits >> 52) & 0x7ff).unwrap_or(0);
-    let frac = bits & ((1_u64 << 52) - 1);
-    if exp == 0x7ff {
-        // Infinity, or NaN with the quiet bit set and the top 22 payload bits kept.
-        let payload = if frac == 0 {
-            0
-        } else {
-            0x0040_0000 | u32::try_from(frac >> 29).unwrap_or(0)
-        };
-        return f32::from_bits(sign | 0x7f80_0000 | payload);
-    }
-    if exp == 0 {
-        // Zero or an f64 subnormal: below half of the smallest f32 subnormal, so a signed zero.
-        return f32::from_bits(sign);
-    }
-    // v = m * 2^(e - 52) with m of 53 bits and e the unbiased exponent.
-    let m = (1_u64 << 52) | frac;
-    let e = i64::from(exp) - 1023;
-    if e >= 128 {
-        return f32::from_bits(sign | 0x7f80_0000);
-    }
-    // f32 keeps 24 bits of m (shift 29); a subnormal result drops one more bit per step below 2^-126.
-    let (base, shift) = if e >= -126 {
-        (u64::try_from(e + 126).unwrap_or(0) << 23, 29_u32)
-    } else {
-        (0, u32::try_from(29 + (-126 - e)).unwrap_or(64))
-    };
-    if shift >= 64 {
-        return f32::from_bits(sign);
-    }
-    let mut q = m >> shift;
-    let rem = m & ((1_u64 << shift) - 1);
-    let half = 1_u64 << (shift - 1);
-    if rem > half || (rem == half && q & 1 == 1) {
-        q += 1;
-    }
-    // A carry out of the significand moves into the exponent field, up to infinity.
-    f32::from_bits(sign | u32::try_from(base + q).unwrap_or(0x7f80_0000))
-}
-
-fn f64_to_f32(v: f64) -> f32 {
-    f32_from_f64_bits(v)
-}
-
 fn f64_to_f64(v: f64) -> f64 {
     v
 }
@@ -224,7 +175,7 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
-    f64_to_f32,
+    f32::from,
     f64::from,
     libm::sqrtf,
     libm::sinf,
