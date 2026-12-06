@@ -13,6 +13,7 @@ k is the largest bound factor that the fixture file of the type holds for the fu
 from __future__ import annotations
 
 import datetime
+import importlib
 import math
 import struct
 import sys
@@ -20,10 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
-
-import formulas as F  # noqa: E402
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+F = importlib.import_module("formulas")
 
 
 def r32(v: float) -> float:
@@ -35,7 +35,7 @@ def fixture_tuples(name: str, rnd) -> tuple[set, dict]:
     """Return the set of (function, rounded args) and the largest k per function."""
     seen, ks = set(), {}
     for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
-        if line.startswith("#") or line.startswith("function\t"):
+        if line.startswith(("#", "function\t")):
             continue
         f = line.split("\t")
         if f[5] != "-":
@@ -141,7 +141,7 @@ def main() -> None:
         upstream = path.name
     seen64, k64 = fixture_tuples("cases.tsv", float)
     seen32, k32 = fixture_tuples("cases_f32.tsv", r32)
-    mp.mp.dps = 60
+    mp.mp.prec = 200
     rows = []
     for name, plist in points().items():
         for prec, rnd, seen, ks in (("f64", float, seen64, k64), ("f32", r32, seen32, k32)):
