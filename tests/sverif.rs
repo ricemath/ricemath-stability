@@ -139,3 +139,18 @@ fn fresh_f64() {
 fn fresh_f32() {
     fresh::<f32>("f32");
 }
+
+#[test]
+#[ignore = "SVERIF F1: inverse alignment checks gb before invalid k"]
+fn f1_inverse_alignment_argument_order() {
+    assert!(matches!(r::alignment::g_for_k_braced(0.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "k", .. })));
+}
+
+#[test]
+#[ignore = "SVERIF F2: Johnson transition loses a representable result to overflow"]
+fn f2_johnson_transition_intermediate_overflow() {
+    let value = r::johnson_transition(f32::MAX, f32::MAX).unwrap();
+    let expected = core::f64::consts::PI * 2.0_f64.sqrt();
+    assert!((f64::from(value) - expected).abs() <= 16.0 * f64::from(f32::EPSILON) * expected);
+}
