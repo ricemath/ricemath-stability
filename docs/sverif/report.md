@@ -24,22 +24,12 @@ Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TM
 | D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21 | SKIPPED | F4: later-spec fixtures and fresh ordinary points pass, but every endpoint/series join, infeasible inverse and mode boundary was not independently re-probed. |
 | D3.22 | no | F1 first-invalid ordering; F2 representable Johnson result lost to intermediate overflow. |
 | D3.23 | yes | InvalidInput and NotFinite witnesses: core tests; public NotConverged witness: `tests/plate_clamped.rs` huge consecutive-mode precision case; payload assertions there. |
-| D4.1 | yes | `tests/euler.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
-| D4.2 | yes | `tests/secant.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
-| D4.3 | yes | `tests/secant_unequal.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
+| D4.1, D4.2, D4.3, D4.5, D4.6, D4.8, D4.9, D4.10, D4.11, D4.15, D4.17 | yes | Property evidence in `tests/{euler,secant,secant_unequal,alignment,alignment_inverse,stepped_column,torsional,ltb,ltb_mono,beamcolumn,tangent_modulus}.rs`, respectively; gate runs each. Checks concern the stated numerical properties, not exhaustive proofs. |
 | D4.4 | SKIPPED | `tests/johnson.rs` property/replay evidence; F4: strict full derivative/scaling/determinant/join obligation not fully established. |
-| D4.5 | yes | `tests/alignment.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
-| D4.6 | yes | `tests/alignment_inverse.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
 | D4.7 | SKIPPED | `tests/foundation.rs` property/replay evidence; F4: strict full derivative/scaling/determinant/join obligation not fully established. |
-| D4.8 | yes | `tests/stepped_column.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
-| D4.9 | yes | `tests/torsional.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
-| D4.10 | yes | `tests/ltb.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
-| D4.11 | yes | `tests/ltb_mono.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
 | D4.12, D4.13 | SKIPPED | `tests/plate.rs` property/replay evidence; F4: strict full derivative/scaling/determinant/join obligation not fully established. |
 | D4.14 | SKIPPED | `tests/plate_clamped / plate_free.rs` property/replay evidence; F4: strict full derivative/scaling/determinant/join obligation not fully established. |
-| D4.15 | yes | `tests/beamcolumn.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
 | D4.16 | SKIPPED | `tests/beamcolumn_fixed / beamcolumn_deflection.rs` property/replay evidence; F4: strict full derivative/scaling/determinant/join obligation not fully established. |
-| D4.17 | yes | `tests/tangent_modulus.rs` property/replay evidence; existing property assertions pass in gate; no exhaustive mathematical proof claimed. |
 | D4.18 | SKIPPED | F4: no complete dimensional rescaling matrix across all load, stress, moment and mode APIs. |
 | D5.1 | yes | Binding replay sources checked before detailed core review. Absent pyo3/SIMD excluded; Go cgo limited to its declared original 21; no task-service reads. |
 | D5.2, D5.3, D5.4 | yes | Generated C header/check, C smoke, `capi/tests/replay.rs`, mutants_1_run_error through mutants_9_run and threads cover present ABI contracts; gate runs them. Later functions also traverse Python/C replay. |
