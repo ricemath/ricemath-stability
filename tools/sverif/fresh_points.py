@@ -143,27 +143,27 @@ def route_x(name: str, a: tuple) -> float | None:
     """Return the numpy float64 value of route X, or None."""
     pi = np.pi
     v = tuple(np.float64(t) for t in a)
-    if name == "euler_load":
-        return pi**2 * v[0] * v[1] / v[2] ** 2
-    if name == "euler_stress":
-        return pi**2 * v[0] / v[1] ** 2
-    if name == "euler_slenderness":
-        return pi * np.sqrt(v[0] / v[1])
-    if name == "johnson_transition":
-        return pi * np.sqrt(2 * v[1] / v[0])
-    if name == "rankine_stress":
-        return v[0] / (1 + v[0] * v[2] ** 2 / (pi**2 * v[1]))
-    if name == "torsional_load":
-        return (v[1] * v[2] + pi**2 * v[0] * v[3] / v[4] ** 2) / v[5] ** 2
-    if name == "ltb_moment":
-        inner = v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2
-        return pi / (v[6] * v[5]) * np.sqrt(v[0] * v[2] * inner)
-    if name == "plate_critical_stress":
-        return v[0] * pi**2 * v[1] / (12 * (1 - v[2] ** 2)) * (v[3] / v[4]) ** 2
-    if name == "secant_max_stress":
-        u = v[2] / 2 * np.sqrt(v[0] / v[1])
-        return v[0] * (1 + v[3] / np.cos(u))
-    return None
+    inner = (
+        v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
+    )
+    table = {
+        "euler_load": lambda: pi**2 * v[0] * v[1] / v[2] ** 2,
+        "euler_stress": lambda: pi**2 * v[0] / v[1] ** 2,
+        "euler_slenderness": lambda: pi * np.sqrt(v[0] / v[1]),
+        "johnson_transition": lambda: pi * np.sqrt(2 * v[1] / v[0]),
+        "rankine_stress": lambda: v[0] / (1 + v[0] * v[2] ** 2 / (pi**2 * v[1])),
+        "torsional_load": lambda: (v[1] * v[2] + pi**2 * v[0] * v[3] / v[4] ** 2)
+        / v[5] ** 2,
+        "ltb_moment": lambda: pi / (v[6] * v[5]) * np.sqrt(v[0] * v[2] * inner),
+        "plate_critical_stress": lambda: v[0]
+        * pi**2
+        * v[1]
+        / (12 * (1 - v[2] ** 2))
+        * (v[3] / v[4]) ** 2,
+        "secant_max_stress": lambda: v[0]
+        * (1 + v[3] / np.cos(v[2] / 2 * np.sqrt(v[0] / v[1]))),
+    }
+    return table[name]() if name in table else None
 
 
 def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
