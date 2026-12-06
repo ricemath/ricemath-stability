@@ -1,0 +1,27 @@
+name: plate_slenderness
+module: plate
+status: proposed
+row: STAB-PLATE-WIDTH-THICKNESS-FORM
+items: [plate_width_thickness, plate_critical_stress_ratio]
+signatures: |
+  pub fn plate_width_thickness<T: Float>(e: T, nu: T, k: T, stress: T) -> Result<T, Error>
+  pub fn plate_critical_stress_ratio<T: Float>(e: T, nu: T, k: T, b_over_t: T) -> Result<T, Error>
+summary: "Width-to-thickness ratio at which a plate with buckling coefficient k buckles at a given stress, and the stress at a given ratio"
+fixture: none yet; the work row adds a generator in tools/oracle and new files under tests/data/
+formula: "b/t = pi sqrt(k E / (12 (1 - nu^2) stress)); stress = k pi^2 E / (12 (1 - nu^2) (b/t)^2); k comes from the caller or from plate_k_compression"
+range_note: "e, k, stress, b_over_t finite > 0; nu in (-1, 0.5]; no limit of a design code is in the crate"
+citations:
+  - source: "Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells (critical stress of a plate)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form"
+    test: tests/plate_slenderness.rs
+  - route: X
+    what: "numpy float64 closed form"
+    test: tests/plate_slenderness.rs
+  - route: P
+    what: "the two functions are inverses; agrees with plate_critical_stress"
+    test: tests/plate_slenderness.rs
+types: [f32, f64]

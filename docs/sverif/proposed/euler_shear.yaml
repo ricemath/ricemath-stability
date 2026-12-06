@@ -1,0 +1,26 @@
+name: euler_shear
+module: euler
+status: proposed
+row: STAB-EULER-SHEAR-DEFORMATION
+items: [euler_load_shear]
+signatures: |
+  pub fn euler_load_shear<T: Float>(e: T, i: T, l: T, k_shear: T) -> Result<T, Error>
+summary: "Pinned column load with the shear deformation of the web or lacing included (Engesser correction)"
+fixture: none yet; the work row adds a generator in tools/oracle and new files under tests/data/
+formula: "Pe = pi^2 E I / l^2; P = Pe / (1 + Pe / S) with S = shear stiffness (G A_shear) given by the caller"
+range_note: "e, i, l finite > 0; k_shear (the shear stiffness S) finite > 0; S -> infinity gives Euler; the caller supplies S, the crate gives no shear factor"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (effect of shear on critical load)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form; S an independent mpmath solution of the shear-deformable column equation"
+    test: tests/euler_shear.rs
+  - route: X
+    what: "numpy float64 closed form"
+    test: tests/euler_shear.rs
+  - route: P
+    what: "P < Pe; P -> Pe as S grows; P -> S as Pe grows"
+    test: tests/euler_shear.rs
+types: [f32, f64]

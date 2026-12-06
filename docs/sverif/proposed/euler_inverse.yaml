@@ -1,0 +1,27 @@
+name: euler_inverse
+module: euler
+status: proposed
+row: STAB-EULER-INVERSE-FORMS
+items: [euler_inertia_required, euler_length_max]
+signatures: |
+  pub fn euler_inertia_required<T: Float>(p: T, e: T, l: T) -> Result<T, Error>
+  pub fn euler_length_max<T: Float>(p: T, e: T, i: T) -> Result<T, Error>
+summary: "Smallest second moment of area, and longest length, of a pinned column that carries a given load before Euler buckling"
+fixture: none yet; the work row adds a generator in tools/oracle and new files under tests/data/
+formula: "I = P l^2 / (pi^2 E); l = pi sqrt(E I / P); the second written as (pi * sqrt(E I)) / sqrt(P)"
+range_note: "p, e, l, i finite > 0; NotFinite when the result overflows the type"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (Euler formula)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form"
+    test: tests/euler_inverse.rs
+  - route: X
+    what: "numpy float64 closed form"
+    test: tests/euler_inverse.rs
+  - route: P
+    what: "round trip with euler_load within the stated bound; monotony in p"
+    test: tests/euler_inverse.rs
+types: [f32, f64]
