@@ -99,6 +99,25 @@ fn fresh<T: Float>(precision: &str) {
         let y = values[index].to_f64();
         let o: f64 = f[4].parse().unwrap();
         let k: f64 = f[6].parse().unwrap();
+        if index > 0 && f[0] != "stability_functions" {
+            assert_eq!(y, o, "integer mode: {line}");
+        }
+        let fixture = if precision == "f64" {
+            include_str!("fixtures/cases.tsv")
+        } else {
+            include_str!("fixtures/cases_f32.tsv")
+        };
+        for row in fixture.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let columns: Vec<_> = row.split('\t').collect();
+            let rounded: Vec<_> = columns[3]
+                .split(',')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
+            assert!(
+                columns[0] != f[0] || rounded != args,
+                "existing fixture tuple: {line}"
+            );
+        }
         let bound = k * T::EPSILON.to_f64() * o.abs();
         assert!(
             y.is_finite() && (y - o).abs() <= bound,
@@ -113,7 +132,7 @@ fn fresh<T: Float>(precision: &str) {
         }
         count += 1;
     }
-    assert!(count >= 90);
+    assert!(count >= 160);
 }
 
 #[test]
