@@ -142,7 +142,7 @@ def oracle(name: str, a: tuple) -> list:
 def route_x(name: str, a: tuple) -> float | None:
     """Return the numpy float64 value of route X, or None."""
     pi = np.pi
-    v = tuple(np.float64(t) for t in a)
+    v: list[Any] = [np.float64(t) for t in a]
     inner = (
         v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
     )
