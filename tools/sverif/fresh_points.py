@@ -115,7 +115,7 @@ def points() -> dict[str, list[tuple]]:
             f = line.split("\t")
             if f[5] == "-" and f[0] not in p:
                 raw = tuple(float(v) for v in f[3].split(","))
-                p[f[0]] = [tuple(v * factor for v in raw) for factor in (1.001, 1.003, 1.007)]
+                p[f[0]] = [tuple((v if v else 0.00031) * factor for v in raw) for factor in (1.001, 1.003, 1.007)]
     return p
 
 

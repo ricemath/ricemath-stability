@@ -39,9 +39,6 @@ dispatch! {
     ("amplification_uniform_load", r::beamcolumn::amplification_uniform_load, one, [p]);
     ("amplification_point_load", r::beamcolumn::amplification_point_load, one, [p]);
     ("amplification_end_moments", r::beamcolumn::amplification_end_moments, one, [p, beta]);
-    ("amplification_uniform_load", r::beamcolumn::amplification_uniform_load, one, [p]);
-    ("amplification_point_load", r::beamcolumn::amplification_point_load, one, [p]);
-    ("amplification_end_moments", r::beamcolumn::amplification_end_moments, one, [p, beta]);
     ("amplification_fixed_uniform_end", r::beamcolumn::amplification_fixed_uniform_end, one, [p]);
     ("amplification_fixed_uniform_mid", r::beamcolumn::amplification_fixed_uniform_mid, one, [p]);
     ("amplification_fixed_point_load", r::beamcolumn::amplification_fixed_point_load, one, [p]);
@@ -54,8 +51,6 @@ dispatch! {
     ("g_for_k_braced", r::alignment::g_for_k_braced, one, [k, gb]);
     ("g_for_k_sway", r::alignment::g_for_k_sway, one, [k, gb]);
     ("stability_functions", r::alignment::stability_functions, pair, [p]);
-    ("ltb_moment", r::ltb::ltb_moment, one, [e, g, iy, j, cw, l, k, kw]);
-    ("ltb_length", r::ltb::ltb_length, one, [e, g, iy, j, cw, m]);
     ("ltb_moment", r::ltb::ltb_moment, one, [e, g, iy, j, cw, l, k, kw]);
     ("ltb_length", r::ltb::ltb_length, one, [e, g, iy, j, cw, m]);
     ("ltb_moment_monosymmetric", r::ltb::ltb_moment_monosymmetric, one, [e, g, iy, j, cw, beta_x, l]);
