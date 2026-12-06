@@ -96,6 +96,14 @@ fn f64_to_f64(v: f64) -> f64 {
     v
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
+)]
+fn f64_to_f32(v: f64) -> f32 {
+    v as f32
+}
+
 macro_rules! impl_float {
     ($t:ty, $bits:ty, $from:path, $from_f64:block, $to:path, $sqrt:path, $sin:path, $cos:path, $tan:path, $floor:path, $hypot:path, $pi:expr, $half_pi:expr) => {
         impl Float for $t {
@@ -173,7 +181,7 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
-    f64::from,
+    f64_to_f32,
     {
         #[expect(
             clippy::cast_possible_truncation,
