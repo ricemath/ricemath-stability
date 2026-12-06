@@ -30,6 +30,7 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given all public functions, when tests/sverif.rs checks their rustdoc policy statements, then each explicitly describes caller-type arithmetic or f64 evaluation and final rounding.
 2. Given base-present implementations and bindings, when the scope documentation is reviewed, then obsolete Later entries are corrected without adding design-code content.
+3. Given both float types, when rustdoc examples compile, then tests/sverif.rs verifies each public API has an applicable f32 example as well as f64 usage.
 
 KEY_TAIL: SVERIF-FIX-4-VERIFY-COVERAGE
 TITLE: Complete independent edge and binding verification
