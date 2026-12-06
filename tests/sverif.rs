@@ -143,8 +143,10 @@ fn fresh_f32() {
 #[test]
 #[ignore = "SVERIF F1: inverse alignment checks gb before invalid k"]
 fn f1_inverse_alignment_argument_order() {
-    assert!(matches!(r::alignment::g_for_k_braced(0.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })));
+    assert!(matches!(
+        r::alignment::g_for_k_braced(0.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
 }
 
 #[test]
