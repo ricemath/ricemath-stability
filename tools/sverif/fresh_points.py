@@ -131,14 +131,11 @@ def oracle(name: str, a: tuple) -> list:
         "amplification_point_load": F.amp_point,
         "amplification_end_moments": F.amp_end,
     }
-    if name == "euler_stress":
-        return [mp.pi**2 * m[0] / m[1] ** 2]
-    if name == "plate_k_compression":
-        k, mode = F.plate_k(*m)
+    pair = {"plate_k_compression": F.plate_k, "plate_k_biaxial": F.plate_biaxial}
+    if name in pair:
+        k, mode = pair[name](*m)
         return [k, mp.mpf(mode)]
-    if name == "plate_k_biaxial":
-        k, mode = F.plate_biaxial(*m)
-        return [k, mp.mpf(mode)]
+    one["euler_stress"] = lambda e, lam: mp.pi**2 * e / lam**2
     return [one[name](*m)]
 
 
