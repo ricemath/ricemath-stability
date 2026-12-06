@@ -1,0 +1,27 @@
+name: euler_load_k
+module: euler
+status: proposed
+row: STAB-EULER-EFFECTIVE-LENGTH-FORM
+items: [euler_load_k, euler_stress_k]
+signatures: |
+  pub fn euler_load_k<T: Float>(e: T, i: T, l: T, k: T) -> Result<T, Error>
+  pub fn euler_stress_k<T: Float>(e: T, slenderness: T, k: T) -> Result<T, Error>
+summary: "Euler load and stress of a column from its length and an effective length factor k, as the output of k_braced or k_sway"
+fixture: none yet; the work row adds a generator in tools/oracle and new files under tests/data/
+formula: "P = pi^2 E I / (k l)^2; stress = pi^2 E / (k lambda)^2; written as (pi / (k l))^2 E I so that no intermediate overflows"
+range_note: "e, i, l, k finite > 0; slenderness finite > 0; NotFinite when the result overflows the type"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (effective length of a column)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form with the inputs rounded to the type"
+    test: tests/euler_k.rs
+  - route: X
+    what: "numpy float64 closed form"
+    test: tests/euler_k.rs
+  - route: P
+    what: "k = 1 equals euler_load; k = 2 gives one quarter; round trip with k_braced and G = 1e-6"
+    test: tests/euler_k.rs
+types: [f32, f64]

@@ -1,0 +1,27 @@
+name: reduced_modulus
+module: tangent_modulus
+status: proposed
+row: STAB-REDUCED-MODULUS-RECTANGLE
+items: [reduced_modulus_rectangle, reduced_modulus_load_rectangle]
+signatures: |
+  pub fn reduced_modulus_rectangle<T: Float>(e: T, et: T) -> Result<T, Error>
+  pub fn reduced_modulus_load_rectangle<T: Float>(e: T, et: T, i: T, l: T) -> Result<T, Error>
+summary: "Reduced (double) modulus of a rectangular section from the elastic and tangent moduli, and the Euler load with it"
+fixture: none yet; the work row adds a generator in tools/oracle and new files under tests/data/
+formula: "Er = 4 E Et / (sqrt(E) + sqrt(Et))^2; P = pi^2 Er I / l^2; the caller gives Et (no stress-strain curve in the crate)"
+range_note: "e, et, i, l finite > 0; et <= e; et = e gives Er = e"
+citations:
+  - source: "Timoshenko and Gere, Theory of Elastic Stability (inelastic buckling, reduced modulus)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form"
+    test: tests/reduced_modulus.rs
+  - route: S
+    what: "mpmath quadrature of the moment of the bent section with the two moduli on the two sides of the neutral axis"
+    test: tests/reduced_modulus.rs
+  - route: P
+    what: "Et <= Er <= E; Er = E at Et = E; load between tangent modulus load and Euler load"
+    test: tests/reduced_modulus.rs
+types: [f32, f64]
