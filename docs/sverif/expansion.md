@@ -62,8 +62,8 @@ Draft specs are in docs/sverif/proposed/. One line each: what must be decided be
 3. `plate_slenderness` (plate_slenderness.yaml): decide that no b/t limit of a code is returned, only the mechanics value for a given stress.
 4. `euler_shear` (euler_shear.yaml): decide that the caller gives the shear stiffness `S` and the crate gives no shear factor per section.
 5. `reduced_modulus` (reduced_modulus.yaml): decide the module (`tangent_modulus` or a new one) and whether only the rectangle is in scope.
-6. `ring_pressure` (ring_pressure.yaml): decide the owner crate (this one or a shell crate) and the thin-wall limit (stated, not checked).
+6. Candidate 13 (`ring_pressure_critical`, no draft; the draft was cut for the file budget): decide the owner crate (this one or a shell crate) and the thin-wall limit (stated, not checked).
 7. Candidate 14 (`shell_axial_critical`, no draft): decide that knockdown factors are out.
 8. Candidate 6 (batch forms, no draft): decide the C, wasm and Go shape before any Rust code.
 9. Candidate 7 (no draft): decide that only a ratio, no curve, is returned.
-10. Candidates 8, 9, 10, 11, 12, 15, 16 (no draft): each needs a research row first (oracle method and a proved bound); decide the order after the first six are done.
+10. Candidates 8, 9, 10, 11, 12, 15, 16 (no draft): each needs a research row first (oracle method and a proved bound); decide the order after the first five are done.
