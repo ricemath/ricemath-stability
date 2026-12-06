@@ -105,7 +105,7 @@ fn f64_to_f32(v: f64) -> f32 {
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $from:path, $from_f64:block, $to:path, $sqrt:path, $sin:path, $cos:path, $tan:path, $floor:path, $hypot:path, $pi:expr, $half_pi:expr) => {
+    ($t:ty, $bits:ty, $from:path, $arg:ident, $from_f64:block, $to:path, $sqrt:path, $sin:path, $cos:path, $tan:path, $floor:path, $hypot:path, $pi:expr, $half_pi:expr) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -121,7 +121,7 @@ macro_rules! impl_float {
             const MANTISSA_DIGITS: u32 = <$t>::MANTISSA_DIGITS;
 
             #[inline]
-            fn from_f64(v: f64) -> Self $from_f64
+            fn from_f64($arg: f64) -> Self $from_f64
             #[inline]
             fn from_u32(v: u32) -> Self {
                 $from(f64::from(v))
@@ -182,6 +182,7 @@ impl_float!(
     f32,
     u32,
     f64_to_f32,
+    v,
     {
         #[expect(
             clippy::cast_possible_truncation,
@@ -204,7 +205,8 @@ impl_float!(
     f64,
     u64,
     f64_to_f64,
-    { f64_to_f64(v) },
+    v,
+    { v },
     f64_to_f64,
     libm::sqrt,
     libm::sin,
