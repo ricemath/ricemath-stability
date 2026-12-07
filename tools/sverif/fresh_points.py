@@ -53,15 +53,17 @@ def r32(v: float) -> float:
 def fixture_tuples(name: str, rnd: Callable[[float], float]) -> tuple[set, dict]:
     """Return the set of (function, rounded args) and the largest k per function."""
     seen, ks = set(), {}
-    for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
-        if line.startswith(("#", "function\t")):
-            continue
-        f = line.split("\t")
-        if f[5] != "-":
-            continue
-        args = tuple(rnd(float(a)) for a in f[3].split(","))
-        seen.add((f[0], args))
-        ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
+    paths = [ROOT / "tests/fixtures" / name]
+    paths.extend(path for path in (ROOT / "tests/data").glob("*.tsv")
+                 if ("_f32" in path.stem) == (rnd is r32))
+    for path in paths:
+        for line in path.read_text().splitlines():
+            if line.startswith(("#", "function\t")):
+                continue
+            f = line.split("\t")
+            if f[5] == "-":
+                seen.add((f[0], tuple(rnd(float(a)) for a in f[3].split(","))))
+                ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
     return seen, ks
 
 
@@ -245,58 +247,37 @@ def oracle(name: str, a: tuple) -> list:
 
 
 def extended_oracle(name: str, a: tuple) -> list:
-    """Evaluate the later public contracts independently."""
-    m = [mp.mpf(x) for x in a]
-    g = importlib.import_module("gen_alignment_inverse")
-    extra = {
-        "g_for_k_braced": g.braced_o,
-        "g_for_k_sway": g.sway_o,
-        "stability_functions": g.stab_o,
-    }
-    if name in extra:
-        v = extra[name](*m)
-        return list(v) if isinstance(v, list) else [v]
+    """Reuse independent oracle routes for the later public contracts."""
     if name == "euler_load_foundation":
-        e, inertia, length, foundation = m
-        return list(
-            min(
-                (
-                    mp.pi**2 * e * inertia * j * j / length**2
-                    + foundation * length**2 / (j * j * mp.pi**2),
-                    j,
-                )
-                for j in range(1, 201)
-            )
-        )
-    return special_oracle(name, a)
-
-
-def special_oracle(name: str, a: tuple) -> list:
-    """Use existing reference routes for the extended mechanics."""
-    modules = {
-        "stepped_column_factor": "stepped_column",
-        "ltb_moment_monosymmetric": "ltb_mono",
-        "plate_k_compression_clamped": "plate_clamped",
-        "plate_k_compression_free_edge": "plate_free",
-    }
-    if name in modules:
-        mod = importlib.import_module("gen_" + modules[name])
-        adapters = {
-            "stepped_column_factor": lambda: [mod.references(list(a))[0]],
-            "ltb_moment_monosymmetric": lambda: [mod.reference(list(a))[0]],
-            "plate_k_compression_clamped": lambda: clamped(a[0]),
-            "plate_k_compression_free_edge": lambda: [mod.reference(*a)[0]],
-        }
-        return adapters[name]()
+        e, inertia, length, foundation = map(mp.mpf, a)
+        return list(min(
+            (mp.pi**2 * e * inertia * j*j / length**2
+             + foundation * length**2 / (j*j * mp.pi**2), j) for j in range(1, 201)
+        ))
     if name.startswith("tangent_modulus"):
         return [importlib.import_module("gen_tangent_modulus").reference(name, list(a))[0]]
     if name.endswith("unequal"):
-        return [
-            importlib.import_module("gen_secant_unequal").reference(
-                list(a), inverse="yield" in name
-            )[0]
-        ]
-    return beam_oracle(name, a)
+        return [importlib.import_module("gen_secant_unequal").reference(
+            list(a), inverse="yield" in name)[0]]
+    routes = {
+        "g_for_k_braced": ("alignment_inverse", "braced_o", False),
+        "g_for_k_sway": ("alignment_inverse", "sway_o", False),
+        "stability_functions": ("alignment_inverse", "stab_o", False),
+        "stepped_column_factor": ("stepped_column", "references", True),
+        "ltb_moment_monosymmetric": ("ltb_mono", "reference", True),
+        "plate_k_compression_clamped": ("plate_clamped", "reference", False),
+        "plate_k_compression_free_edge": ("plate_free", "reference", False),
+    }
+    if name not in routes:
+        return beam_oracle(name, a)
+    module, function, packed = routes[name]
+    reference = getattr(importlib.import_module("gen_" + module), function)
+    value = reference(list(a)) if packed else reference(*map(mp.mpf, a))
+    if name == "plate_k_compression_clamped":
+        return value[0]
+    if module != "alignment_inverse":
+        return [value[0]]
+    return value if isinstance(value, list) else [value]
 
 
 def beam_oracle(name: str, a: tuple) -> list:
@@ -318,26 +299,6 @@ def beam_oracle(name: str, a: tuple) -> list:
             "amplification_fixed_point_load": mp.tan(u / 2) / (u / 2),
         }[name]
     ]
-
-
-def clamped(alpha: float) -> list:
-    """O symmetric clamped determinant; avoid the unavailable S solver path."""
-    a = mp.mpf(alpha)
-    candidates = []
-    for j in range(max(1, int(a / mp.mpf("0.7"))), int(a / mp.mpf("0.6")) + 2):
-        q = j * mp.pi / (2 * a)
-        z = F.bisect(
-            lambda z, q=q: (
-                -(
-                    z * mp.sin(z)
-                    + mp.sqrt(z * z + 2 * q * q) * mp.tanh(mp.sqrt(z * z + 2 * q * q)) * mp.cos(z)
-                )
-            ),
-            mp.pi / 2,
-            mp.pi,
-        )
-        candidates.append(((2 * (z * z + q * q) / (mp.pi * q)) ** 2, j))
-    return list(min(candidates))
 
 
 def route_x(name: str, a: tuple) -> float | None:
@@ -392,14 +353,6 @@ def main() -> None:
     seen64, k64 = fixture_tuples("cases.tsv", float)
     seen32, k32 = fixture_tuples("cases_f32.tsv", r32)
     mp.mp.prec = 200
-    for path in (ROOT / "tests" / "data").glob("*.tsv"):
-        ks = k32 if "_f32" in path.stem else k64
-        for line in path.read_text().splitlines():
-            if line.startswith(("#", "function")):
-                continue
-            f = line.split("\t")
-            if f[5] == "-":
-                ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     rows = generate_rows(seen64, k64, seen32, k32, out)
     write_rows(rows, out, upstream)
@@ -603,6 +556,24 @@ async def run_program(
     assert child.returncode == 0, (args[0], child.returncode)
 
 
+def go_errors(typ: str, suffix: str, maximum: str) -> str:
+    """Generate the same complete error witnesses for both Go precisions."""
+    steps = 1 if typ == "float64" else 0
+    return f"""
+for _,f:=range []func({typ},{typ},{typ})({typ},error){{s.EulerLoad[{typ}],c.EulerLoad{suffix}}}{{
+_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError)
+if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{{panic(e)}}
+_,e=f({maximum},{maximum},1); if _,ok:=e.(*s.NotFiniteError);!ok{{panic(e)}}
+}}
+_,e{suffix}:=s.PlateKCompressionClamped({typ}(1e20));v{suffix},ok{suffix}:=e{suffix}.(*s.NotConvergedError)
+if !ok{suffix}||v{suffix}.Steps!=0{{panic(e{suffix})}}
+for _,f:=range []func({typ},{typ})({typ},error){{s.KBraced[{typ}],c.KBraced{suffix}}}{{
+_,e:=f({maximum},{maximum});v,ok:=e.(*s.NotConvergedError)
+if !ok||v.Steps!={steps}{{panic(e)}}
+}}
+"""
+
+
 def go_bindings(rows: list[list[str]]) -> None:
     """Compile a temporary Go replay adapter for the base-present exports."""
     exports = (ROOT / "go/cgo/stabilitycgo.go").read_text()
@@ -647,28 +618,11 @@ func main(){
 """
         + "\n".join(cases)
         + """
-for _,f:=range []func(float64,float64,float64)(float64,error){s.EulerLoad[float64],c.EulerLoad}{
-_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError)
-if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
-_,e=f(math.MaxFloat64,math.MaxFloat64,1); if _,ok:=e.(*s.NotFiniteError);!ok{panic(e)}
-}
-for _,f:=range []func(float32,float32,float32)(float32,error){s.EulerLoad[float32],c.EulerLoadF32}{
-_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError)
-if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
-_,e=f(math.MaxFloat32,math.MaxFloat32,1); if _,ok:=e.(*s.NotFiniteError);!ok{panic(e)}
-}
-_,e:=s.PlateKCompressionClamped(1e20);v,ok:=e.(*s.NotConvergedError)
-if !ok||v.Steps!=0{panic(e)}
-_,e=s.PlateKCompressionClamped(float32(1e20));v,ok=e.(*s.NotConvergedError)
-if !ok||v.Steps!=0{panic(e)}
-for _,f:=range []func(float64,float64)(float64,error){s.KBraced[float64],c.KBraced}{
-_,e:=f(math.MaxFloat64,math.MaxFloat64);v,ok:=e.(*s.NotConvergedError)
-if !ok||v.Steps!=1{panic(e)}
-}
-for _,f:=range []func(float32,float32)(float32,error){s.KBraced[float32],c.KBracedF32}{
-_,e:=f(math.MaxFloat32,math.MaxFloat32);v,ok:=e.(*s.NotConvergedError)
-if !ok||v.Steps!=0{panic(e)}
-}
+"""
+        + "\n".join(go_errors(typ, suffix, maximum) for typ, suffix, maximum in (
+            ("float64", "", "math.MaxFloat64"), ("float32", "F32", "math.MaxFloat32")
+        ))
+        + """
 fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
 }
 """
