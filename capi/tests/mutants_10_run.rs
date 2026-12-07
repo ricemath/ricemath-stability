@@ -31,7 +31,11 @@ fn assert_clear(d: &capi::RmStabilityErrorDetail) {
 fn run_passes_core_success_f64() {
     // Given valid inputs, when the exported function runs, then the code is 0 (not the
     // panic code 5 of a `None` run), the detail is clear and the output has the core bits.
-    for (e, i, l) in [(2.0e11, 8.0e-6, 3.0), (1.0, 1.0, 1.0), (7.0e10, 1.0e-9, 0.25)] {
+    for (e, i, l) in [
+        (2.0e11, 8.0e-6, 3.0),
+        (1.0, 1.0, 1.0),
+        (7.0e10, 1.0e-9, 0.25),
+    ] {
         let want = euler::euler_load(e, i, l).expect("core accepts the input");
         let mut out = f64::NAN;
         let mut d = dirty_detail();
@@ -71,6 +75,9 @@ fn run_passes_core_error_not_panic() {
     let code = unsafe { capi::rm_stability_euler_load(-1.0, 1.0, 1.0, &raw mut out, &raw mut d) };
     assert_eq!(code, want);
     assert_eq!(d.code, want);
-    assert_ne!(capi::rm_stability_error_kind(code), capi::RM_STABILITY_PANIC);
+    assert_ne!(
+        capi::rm_stability_error_kind(code),
+        capi::RM_STABILITY_PANIC
+    );
     assert_eq!(out.to_bits(), 9.5_f64.to_bits());
 }
