@@ -307,7 +307,7 @@ pub fn plate_k_compression_clamped<T: Float>(alpha: T) -> Result<[T; 2], Error> 
         }
     }
     let mut best = [clamped_k(alpha, lo)?, lo];
-    let mut m = lo * T::ONE;
+    let mut m = lo + T::ONE;
     while m <= hi {
         let [k, n] = best;
         best = smaller(k, n, clamped_k(alpha, m)?, m)?;
