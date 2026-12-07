@@ -3,6 +3,9 @@ mod common;
 use ricemath_stability::{self as r, Error, Float};
 macro_rules! dispatch {
     ($(($name:literal, $path:path, $shape:ident, [$($arg:ident),+]));+;) => {
+        fn arguments(name: &str) -> Vec<&'static str> {
+            match name { $($name => vec![$(stringify!($arg)),+],)+ _ => unreachable!() }
+        }
         fn call<T: Float>(name: &str, args: &[T]) -> Result<Vec<T>, Error> {
             match name {
                 $($name => {
@@ -174,4 +177,54 @@ fn f2_johnson_transition_intermediate_overflow() {
     let value = r::johnson_transition(f32::MAX, f32::MAX).unwrap();
     let expected = core::f64::consts::PI * 2.0_f64.sqrt();
     assert!((f64::from(value) - expected).abs() <= 16.0 * f64::from(f32::EPSILON) * expected);
+}
+
+// Given every API and type, nonfinite values fail at the substituted argument.
+// Finite extremes must either produce finite values or an explicit core error.
+fn special_values<T: Float>(precision: &str, tiny: f64, normal: f64, max: f64) {
+    let mut seen = std::collections::BTreeSet::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines().filter(|l| !l.starts_with('#')).skip(1)
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != precision || !seen.insert(f[0]) { continue; }
+        let base: Vec<T> = f[3].split(',')
+            .map(|v| T::from_f64(v.parse().unwrap())).collect();
+        for (index, name) in arguments(f[0]).iter().enumerate() {
+            for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY,
+                      0.0, -0.0, tiny, -tiny, normal, max] {
+                let mut args = base.clone();
+                args[index] = T::from_f64(v);
+                let result = call(f[0], &args);
+                if !v.is_finite() {
+                    assert_eq!(result, Err(Error::InvalidInput {
+                        name, reason: "must be finite",
+                    }), "{} argument {index}: {v}", f[0]);
+                } else if let Ok(values) = result {
+                    assert!(values.iter().all(|x| x.is_finite()), "{}: {v}", f[0]);
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 40);
+}
+#[test]
+fn special_value_matrix_f64() {
+    special_values::<f64>("f64", f64::from_bits(1), f64::MIN_POSITIVE, f64::MAX);
+}
+#[test]
+fn special_value_matrix_f32() {
+    special_values::<f32>("f32", f64::from(f32::from_bits(1)),
+        f64::from(f32::MIN_POSITIVE), f64::from(f32::MAX));
+}
+#[test]
+fn reachable_error_payloads() {
+    assert_eq!(r::euler_load(-1.0_f64, 1.0, 1.0), Err(Error::InvalidInput {
+        name: "e", reason: "must be finite and greater than 0",
+    }));
+    assert_eq!(r::euler_load(f64::MAX, f64::MAX, 1.0), Err(Error::NotFinite));
+    assert_eq!(r::plate::plate_k_compression_clamped(1e20_f64),
+        Err(Error::NotConverged { steps: 0 }));
+    assert_eq!(r::plate::plate_k_compression_clamped(1e20_f32),
+        Err(Error::NotConverged { steps: 0 }));
 }

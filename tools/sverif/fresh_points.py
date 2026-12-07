@@ -118,6 +118,31 @@ def points() -> dict[str, list[tuple]]:
                 p[f[0]] = [
                     tuple((v or 0.00031) * factor for v in raw) for factor in (1.001, 1.003, 1.007)
                 ]
+    # Explicit endpoints, series joins, mode changes and asymmetric branches.
+    for name in ("amplification_fixed_uniform_end", "amplification_fixed_uniform_mid",
+                 "amplification_fixed_point_load", "deflection_amplification_uniform_load",
+                 "deflection_amplification_point_load", "deflection_amplification_fixed_uniform_load",
+                 "deflection_amplification_fixed_point_load"):
+        fixed = "fixed" in name
+        end = 4.0 if fixed else 1.0
+        join = (16.0 if fixed and "deflection" in name else 4.0) / math.pi**2
+        p[name] = [(v,) for v in (0.00000003, join * 0.9999, join * 1.0001, end * 0.9997)]
+    p["stability_functions"] = [(v,) for v in (-0.41, 0.00000003, 0.9997)]
+    p["g_for_k_braced"] = [(0.7001, 0.001), (0.9997, 2.31)]
+    p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 2.31)]
+    p["plate_k_compression_clamped"] = [(0.713,), (1.317,), (2.631,), (5.713,)]
+    p["plate_k_compression_free_edge"] = [(a, nu) for a in (0.173, 3.713)
+                                                   for nu in (-0.999, 0.4999)]
+    p["euler_load_foundation"] = [(1.7, 2.3, 3.1, f * 4 * math.pi**4 * 1.7 * 2.3 / 3.1**4)
+                                  for f in (0.9999, 1.0001)]
+    p["stepped_column_factor"] = [(1.7, 2.3, 0.71, 1.0, 2.3, 1.31, 1.0),
+                                   (1.7, 0.23, 0.71, 0.01, 23.0, 1.31, 1.0)]
+    p["ltb_moment_monosymmetric"] = [(2e5, 7.7e4, 1.3e7, 2.9e5, cw, beta, 4301.0)
+                                      for cw in (0.0, 3.3e11) for beta in (-31.7, 31.7)]
+    p["tangent_modulus"] = [(2e5, 347.1, 4.7, v) for v in (0.000031, 347.0, 347.2, 713.1)]
+    p["tangent_modulus_stress"] = [(2e5, 347.1, 4.7, v) for v in (0.031, 31.7, 713.1)]
+    p["secant_max_stress_unequal"] = [(31.7, 2e5, 71.3, 0.0, v) for v in (-0.713, 0.713)]
+    p["secant_yield_stress_unequal"] = [(347.1, 2e5, 71.3, 0.0, v) for v in (-0.713, 0.713)]
     return p
 
 
@@ -220,7 +245,7 @@ def beam_oracle(name: str, a: tuple) -> list:
                 u / (2 if "fixed" in name else 1),
                 mp.cos,
                 mp.tan,
-                uniform=name == "deflection_amplification_uniform_load",
+                uniform="uniform" in name,
             )
         ]
     importlib.import_module("gen_beamcolumn_fixed")
