@@ -57,11 +57,8 @@ use crate::float::Float;
 /// - [`crate::k_sway`]: effective length factor for a sway frame.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::euler_load;
 /// assert!(euler_load(200e9_f32, 8e-6, 4.0).is_ok());
@@ -111,11 +108,8 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 /// - [`euler_load`]: uniform column with a specified effective length.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::euler::stepped_column_factor;
 /// assert!(stepped_column_factor(200.0_f32, 3.0, 1.0, 1.0, 3.0, 2.0, 1.0).is_ok());
@@ -184,11 +178,8 @@ pub fn stepped_column_factor<T: Float>(
 /// - [`euler_load`]: the column without a foundation.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::euler::euler_load_foundation;
 /// assert!(euler_load_foundation(200e9_f32, 8e-6, 4.0, 1e6).is_ok());
@@ -247,11 +238,8 @@ pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2
 /// - [`euler_slenderness`]: inverse relation.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::euler_stress;
 /// assert!(euler_stress(200e9_f32, 100.0).is_ok());
@@ -294,11 +282,8 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
 /// - [`crate::johnson_transition`]: Johnson-to-Euler transition slenderness.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::euler_slenderness;
 /// assert!(euler_slenderness(200e9_f32, 100e6).is_ok());

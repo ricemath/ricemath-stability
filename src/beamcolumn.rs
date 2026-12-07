@@ -74,11 +74,8 @@ use crate::float::Float;
 /// - [`amplification_end_moments`]: end-moment loading.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_uniform_load;
 /// assert!(amplification_uniform_load(0.25_f32).is_ok());
@@ -123,11 +120,8 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
 /// - [`amplification_end_moments`]: end-moment loading.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_point_load;
 /// assert!(amplification_point_load(0.25_f32).is_ok());
@@ -174,11 +168,8 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 /// - [`amplification_point_load`]: mid-span point loading.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_end_moments;
 /// assert!(amplification_end_moments(0.25_f32, 0.5).is_ok());
@@ -226,11 +217,8 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 /// [`amplification_fixed_uniform_mid`], [`amplification_fixed_point_load`].
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_uniform_end;
 /// assert!(amplification_fixed_uniform_end(0.25_f32).is_ok());
@@ -254,7 +242,6 @@ pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_point_load`].
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, true)
@@ -274,11 +261,8 @@ pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_uniform_mid`].
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_point_load;
 /// assert!(amplification_fixed_point_load(0.25_f32).is_ok());
@@ -341,11 +325,8 @@ fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_uniform_load;
 /// assert!(deflection_amplification_uniform_load(0.25_f32).is_ok());
@@ -371,11 +352,8 @@ pub fn deflection_amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_point_load;
 /// assert!(deflection_amplification_point_load(0.25_f32).is_ok());
@@ -401,11 +379,8 @@ pub fn deflection_amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_fixed_uniform_load;
 /// assert!(deflection_amplification_fixed_uniform_load(0.25_f32).is_ok());
@@ -431,11 +406,8 @@ pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, 
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_fixed_point_load;
 /// assert!(deflection_amplification_fixed_point_load(0.25_f32).is_ok());
