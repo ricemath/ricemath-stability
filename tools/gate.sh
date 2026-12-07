@@ -291,6 +291,34 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+# A missing build module fails the gate, as a missing tool does (no skip path).
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are not installed"
+{
+  # Fresh output folders, so exactly one wheel of this build is found.
+  python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
+    target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  set -- target/wheels/pyrmstability-0.1.0-py3-none-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmstability-0.1.0-py3-none-*.whl in target/wheels"
+  WHEEL="$1"
+  case "$WHEEL" in *-any.whl) fail "wheel $WHEEL is tagged -any; it must be a platform wheel" ;; esac
+  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmstability/_lib/.*ricemath_stability_capi' \
+    || fail "wheel $WHEEL holds no C library in pyrmstability/_lib/"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_STABILITY_LIB PYTHONPATH
+    VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
+    "$VENV_PY" -c 'import pathlib, sys, pyrmstability._native as n; p = pathlib.Path(n.__file__).resolve(); sys.exit(0 if (p.parent / "_lib").is_dir() and "wheel-venv" in p.parts else f"pyrmstability loaded from {p}")'
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  )
+  echo "wheel: $(basename "$WHEEL") installed and replayed"
+}
+
 step "Independent fresh oracle replay through C, Python, wasm, Go and cgo"
 python3 -I tools/sverif/fresh_points.py --bindings
 
