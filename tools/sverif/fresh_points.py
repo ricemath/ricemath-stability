@@ -7,6 +7,9 @@ forms where one exists, else '-'. No value of the crate is used. Inputs are draw
 (main range, near a range end, each side of a regime change), rounded to the type of the
 row, and dropped or nudged when they equal a fixture row after rounding.
 Output: tests/sverif/generated/fresh_points.tsv. Columns: function prec index args o x k.
+--extend retains the previous independent rows for routes whose optional imports are absent.
+--bindings replays committed O tuples through the local bindings using the standard library;
+run it after the gate has built the C and wasm artifacts. It does not generate reference values.
 k is the largest bound factor that the fixture file of the type holds for the function.
 """
 
@@ -525,6 +528,10 @@ def check_python_error(error: object, code: int, mask: int, field: str, reason: 
     """Compare all exposed Python error fields with the independent contract."""
     expected_kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
     assert (
+        type(error).__name__
+        == {257: "InvalidInputError", 2: "NotFiniteError", 3: "NotConvergedError"}[code]
+    )
+    assert (
         error.status,
         error.kind,
         error.kind_name,
@@ -559,6 +566,7 @@ for (const prec of ['f64','f32']) {
     ['euler_load',[max,max,1],2,'','',0],
     ['plate_k_compression_clamped',[1e20],3,'','',2]]) {
     assert.throws(() => api[prec].call(fn,args), e => {
+      assert.equal(e.name, 'StabilityError');
       assert.equal(e.status,status); assert.equal(e.input,input); assert.equal(e.reason,reason);
       const code = status === 257 ? 'invalid_input' :
         status === 2 ? 'not_finite' : 'not_converged';
