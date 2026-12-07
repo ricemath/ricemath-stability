@@ -1611,3 +1611,12 @@ Bound functions without rows: none
     Finished `release` profile [optimized] target(s) in 5.12s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/excel-xll/src/xll.c.
+77956 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/excel-xll/tests/harness.c.
+158914 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/target/xll/wine'
