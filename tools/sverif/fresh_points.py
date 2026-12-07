@@ -402,22 +402,19 @@ def native_bindings(rows: list[list[str]]) -> None:
             try:
                 getattr(api, name + suffix)(*args)
             except api.StabilityError as error:
-                check_python_error(error, code, field, reason, steps)
+                kind, error_class = {
+                    257: ("invalid_input", "InvalidInputError"),
+                    2: ("not_finite", "NotFiniteError"),
+                    3: ("not_converged", "NotConvergedError"),
+                }[code]
+                assert type(error).__name__ == error_class
+                assert vars(error) == {
+                    "status": code, "kind": code & 255, "kind_name": kind,
+                    "position": 0 if code == 257 else None, "name": field, "reason": reason,
+                } | ({"found": steps} if code == 3 else {})
             else:
                 raise AssertionError((name, suffix, "missing Python exception"))
     print(f"C/Python fresh oracle replay: {len(rows)} components each; payloads PASS")
-
-
-def check_python_error(error: object, code: int, field: str, reason: str, steps: int) -> None:
-    """Compare all exposed Python error fields with the independent contract."""
-    kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
-    classes = {257: "InvalidInputError", 2: "NotFiniteError", 3: "NotConvergedError"}
-    assert type(error).__name__ == classes[code]
-    expected = dict(zip(
-        ("status", "kind", "kind_name", "position", "name", "reason"),
-        (code, code & 255, kind, 0 if code == 257 else None, field, reason), strict=True
-    ))
-    assert vars(error) == expected | ({"found": steps} if code == 3 else {})
 
 
 NODE_REPLAY = r"""
