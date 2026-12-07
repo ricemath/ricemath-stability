@@ -598,6 +598,7 @@ def go_bindings(rows: list[list[str]]) -> None:
     """Compile a temporary Go replay adapter for the base-present exports."""
     exports = (ROOT / "go/cgo/stabilitycgo.go").read_text()
     cases = []
+    seen = {"s": set(), "c": set()}
     for row in rows:
         name = "".join(part.capitalize() for part in row[0].split("_"))
         if row[0] == "stability_functions":
@@ -607,6 +608,7 @@ def go_bindings(rows: list[list[str]]) -> None:
             suffix = "F32" if row[1] == "f32" else ""
             if pkg == "c" and not re.search(r"func " + name + suffix + r"\(", exports):
                 continue
+            seen[pkg].add((row[0], row[1]))
             typ = "float32" if row[1] == "f32" else "float64"
             fn = name + suffix if pkg == "c" else name + "[" + typ + "]"
             argtext = ",".join(typ + "(" + a + ")" for a in args)
@@ -635,6 +637,8 @@ def go_bindings(rows: list[list[str]]) -> None:
                 + repr(bound)
                 + ")}"
             )
+    assert len(seen["s"]) == 80
+    assert len(seen["c"]) == 42
     source = (
         """package main
 import("math"; "fmt"
