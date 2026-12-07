@@ -1588,3 +1588,26 @@ MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 22 file(s) e
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.01s
+warning: doc_cache_create: unusable help text found in file 'ricemath_stability_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 51 column 5
+
+MATLAB replay: 3119 rows, 1311 replayed, 1808 unbound, 0 differences
+Functions without bindings: amplification_fixed_point_load, amplification_fixed_uniform_end, amplification_fixed_uniform_mid, deflection_amplification_fixed_point_load, deflection_amplification_fixed_uniform_load, deflection_amplification_point_load, deflection_amplification_uniform_load, euler_load_foundation, g_for_k_braced, g_for_k_sway, ltb_moment_monosymmetric, plate_k_compression_clamped, plate_k_compression_free_edge, secant_max_stress_unequal, secant_yield_stress_unequal, stability_functions, stepped_column_factor, tangent_modulus, tangent_modulus_stress
+Bound functions without rows: none
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work)
+   Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.12s
+
+== XLL: cross build with -Werror
