@@ -89,7 +89,9 @@ Exports:
 - `STATUS`: frozen object, `OK` 0, `INVALID_INPUT` 1, `NOT_FINITE` 2, `NOT_CONVERGED` 3, `BAD_CALL` 100.
 - `StabilityError extends Error`: `status` (C code or 100), `code` (kind name), `input` (the `field` of the
   detail record), `reason`, and `detail` (`set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`).
-- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It returns a promise of
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. With no argument,
+  `load()` reads the file `stability.wasm` next to `stability.js` (as in the npm package; in Node from the disk,
+  in a browser with `fetch`). It returns a promise of
   exactly `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is the position of its name in
   `functionNames`; the wrapper has no table of numbers.
 
@@ -131,6 +133,10 @@ The arguments of a member are the numbers of the function in the order of the li
 ## Use from Node
 
 Use Node 22 and an ES module (`.mjs`, or a package with `"type": "module"`).
+The npm package `@ricemath/stability` holds the module: `npm install @ricemath/stability`, then call `load()`
+with no argument (see `wasm/js/README.md`). `wasm/build-npm.sh` makes the package folder `wasm/js/` (the module
+as `stability.wasm` and the licence files, all git-ignored); `.github/workflows/npm.yml` publishes it on a tag
+`npm-v*` with npm trusted publishing (OIDC, no token secret). From the repository, without the package:
 `load` takes module bytes or a compiled module, so read the file before calling it.
 For a script in the repository root:
 

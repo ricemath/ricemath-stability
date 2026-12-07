@@ -96,5 +96,8 @@ export interface Stability {
   readonly f32: Precision;
 }
 
-/** Compile and start the module; it has no import. */
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Stability>;
+/**
+ * Compile and start the module; it has no import. With no argument, load the file stability.wasm
+ * packaged next to stability.js (Node: read from disk; browser: fetch).
+ */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Stability>;

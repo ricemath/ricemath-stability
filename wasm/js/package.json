@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/stability",
   "version": "0.1.0",
-  "private": true,
   "description": "JavaScript wrapper of the ricemath-stability WebAssembly module",
   "type": "module",
   "main": "./stability.js",
@@ -11,6 +10,26 @@
       "types": "./stability.d.ts",
       "default": "./stability.js"
     }
+  },
+  "files": [
+    "stability.js",
+    "stability.d.ts",
+    "stability.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-stability-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

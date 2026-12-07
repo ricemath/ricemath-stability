@@ -21,7 +21,7 @@ for (const precision of [m.f64, m.f32]) {
 }
 assert.match(declarations, /export interface Precision extends Functions\s*\{[^}]*\bcall\(/);
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.private, true);
+assert.equal(Object.hasOwn(pkg, 'private'), false, 'the npm package is publishable');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }
