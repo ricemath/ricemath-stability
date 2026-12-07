@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The maturin wheel: pyo3 module and ctypes layer, the wheels workflow and the Python docs.
 
@@ -35,7 +34,10 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, import pyrmstability uses the compiled pyrmstability._native_pyo3."""
     wheel_path()
     native = import_module("pyrmstability._native_pyo3")
-    location = pathlib.Path(native.__file__).resolve()
+    native_file = native.__file__
+    if native_file is None:
+        pytest.fail("pyrmstability._native_pyo3 has no __file__; it is not a compiled module")
+    location = pathlib.Path(native_file).resolve()
     verify(rm.BACKEND == "pyo3", f"backend is {rm.BACKEND}")
     verify(location.suffix in {".so", ".pyd"}, f"not a compiled module: {location}")
     verify("site-packages" in location.parts, f"module not from the installed wheel: {location}")
