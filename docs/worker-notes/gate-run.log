@@ -1611,3 +1611,17 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 51 column 5
 
+MATLAB replay: 3119 rows, 1311 replayed, 1808 unbound, 0 differences
+Functions without bindings: amplification_fixed_point_load, amplification_fixed_uniform_end, amplification_fixed_uniform_mid, deflection_amplification_fixed_point_load, deflection_amplification_fixed_uniform_load, deflection_amplification_point_load, deflection_amplification_uniform_load, euler_load_foundation, g_for_k_braced, g_for_k_sway, ltb_moment_monosymmetric, plate_k_compression_clamped, plate_k_compression_free_edge, secant_max_stress_unequal, secant_yield_stress_unequal, stability_functions, stepped_column_factor, tangent_modulus, tangent_modulus_stress
+Bound functions without rows: none
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
+   Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.35s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/excel-xll/src/xll.c.
