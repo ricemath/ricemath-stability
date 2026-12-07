@@ -210,13 +210,19 @@ fn f3_every_public_function_documents_arithmetic_policy() {
     let functions = documented_functions();
     assert!(functions.len() >= 40, "found {}", functions.len());
     for (name, doc) in functions {
-        assert!(doc.contains("# Arithmetic"), "{name}: no Arithmetic section");
+        assert!(
+            doc.contains("# Arithmetic"),
+            "{name}: no Arithmetic section"
+        );
         let lower = doc.to_lowercase();
         assert!(
             lower.contains("caller-type arithmetic") || lower.contains("f64 evaluation"),
             "{name}: no caller-type or f64 evaluation statement"
         );
-        assert!(lower.contains("rounded"), "{name}: no final rounding statement");
+        assert!(
+            lower.contains("rounded"),
+            "{name}: no final rounding statement"
+        );
     }
 }
 #[test]
@@ -224,7 +230,8 @@ fn f3_every_public_function_has_an_f32_doc_example() {
     for (name, doc) in documented_functions() {
         let short = name.rsplit("::").next().unwrap();
         assert!(
-            doc.lines().any(|l| l.contains(&format!("{short}(")) && l.contains("_f32")),
+            doc.lines()
+                .any(|l| l.contains(&format!("{short}(")) && l.contains("_f32")),
             "{name}: no f32 rustdoc example"
         );
     }
