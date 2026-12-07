@@ -37,6 +37,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any
 
+    Mpf = Any  # mpmath is loaded at run time; its mpf type is opaque to the checker.
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 if "--bindings" not in sys.argv:
@@ -221,16 +223,85 @@ def extended_oracle(name: str, a: tuple) -> list:
         "stability_functions": ("alignment_inverse", "stab_o", False),
         "stepped_column_factor": ("stepped_column", "references", True),
         "ltb_moment_monosymmetric": ("ltb_mono", "reference", True),
-        "plate_k_compression_clamped": ("plate_clamped", "reference", False),
         "plate_k_compression_free_edge": ("plate_free", "reference", False),
     }
     if name not in routes:
-        return beam_oracle(name, a)
+        clamped = name == "plate_k_compression_clamped"
+        return clamped_reference(a[0]) if clamped else beam_oracle(name, a)
     module, function, packed = routes[name]
     reference = getattr(importlib.import_module("gen_" + module), function)
     value = reference(list(a)) if packed else reference(*map(mp.mpf, a))
+    if value is None:
+        # The free-edge oracle brackets only the lowest root inside (1/a^2, (a+1/a)^2).
+        print(f"SKIPPED point {name} {a}: lowest root outside the oracle interval")
+        return []
     value = value if module == "alignment_inverse" else value[0]
     return value if isinstance(value, list) else [value]
+
+
+def laplace_det(rows: list[list]) -> Mpf:
+    """Return the determinant by cofactor expansion along the first row (no pivoting)."""
+    if len(rows) == 1:
+        return rows[0][0]
+    return mp.fsum((-1) ** j * rows[0][j] * laplace_det([r[:j] + r[j + 1:] for r in rows[1:]])
+                   for j in range(len(rows)))
+
+
+def clamped_determinant(z: Mpf, q: Mpf) -> Mpf:
+    """Return the 4x4 clamped-edge determinant of both parities at y=+-b/2."""
+    r = mp.sqrt(z * z + 2 * q * q)
+    t, c, s, v = mp.tanh(r), mp.cos(z), mp.sin(z), z / r
+    return laplace_det([[1, -t, c, -s], [-t, 1, v * s, v * c],
+                        [1, t, c, s], [t, 1, -v * s, v * c]])
+
+
+def sign_bisect(
+    f: Callable[[Mpf], Mpf], lo: Mpf, hi: Mpf,
+) -> Mpf | None:
+    """Return the sign-change root of f in (lo, hi) to 1e-55 relative, or None."""
+    flo = f(lo)
+    if flo * f(hi) > 0:
+        return None
+    while hi - lo > mp.mpf("1e-55") * hi:
+        mid = (lo + hi) / 2
+        fmid = f(mid)
+        if fmid == 0:
+            return mid
+        if (fmid > 0) == (flo > 0):
+            lo, flo = mid, fmid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def clamped_reference(alpha: float) -> list:
+    """Return [k, mode] of the clamped plate: O scalar bisection, S full determinant.
+
+    S replaces the LU determinant of gen_plate_clamped, which fails in the installed mpmath
+    when its secant iterate leaves the bracket, by an explicit cofactor expansion and a
+    sign-change bisection. Both parities and modes 1..50 plus the O candidates are searched.
+    """
+    a = mp.mpf(alpha)
+    modes = range(max(1, int(a / mp.mpf("0.7"))), int(a / mp.mpf("0.6")) + 2)
+    candidates = []
+    for m in modes:
+        q = m * mp.pi / (2 * a)
+        z = F.bisect(lambda z, q=q: -(z * mp.sin(z) + mp.sqrt(z * z + 2 * q * q)
+                                      * mp.tanh(mp.sqrt(z * z + 2 * q * q)) * mp.cos(z)),
+                     mp.pi / 2, mp.pi)
+        candidates.append(((2 * (z * z + q * q) / (mp.pi * q)) ** 2, m))
+    o, mode = min(candidates)
+    independent = []
+    for n in sorted(set(range(1, 51)) | set(modes)):
+        q = n * mp.pi / (2 * a)
+        for lo, hi in ((mp.pi / 2, mp.pi), (mp.pi, 3 * mp.pi / 2)):
+            z = sign_bisect(lambda z, q=q: clamped_determinant(z, q), lo, hi)
+            if z is not None:
+                independent.append(((2 * (z * z + q * q) / (mp.pi * q)) ** 2, n))
+    s, smode = min(independent)
+    assert abs(o - s) < mp.mpf("1e-44") * o, (alpha, o, s)
+    assert mode == smode, (alpha, mode, smode)
+    return [o, mp.mpf(mode)]
 
 
 def beam_oracle(name: str, a: tuple) -> list:
