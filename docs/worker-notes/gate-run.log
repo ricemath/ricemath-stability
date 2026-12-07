@@ -1538,3 +1538,46 @@ ok  	github.com/ricemath/ricemath-stability-rust/go/cgo	0.036s
    Compiling libm v0.2.16
    Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
    Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi)
+   Compiling ricemath-stability-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/wasm)
+    Finished `release` profile [optimized] target(s) in 7.83s
+types check: 3 value exports and 40 Functions members
+wasm replay: 3119 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+16 files already formatted
+
+== Python: pyo3 module pyrmstability._native_pyo3 (python/pyo3): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmstability-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.84s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling syn v3.0.10
+   Compiling pyo3-ffi v0.30.1
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
