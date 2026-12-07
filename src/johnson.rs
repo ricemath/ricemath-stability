@@ -67,6 +67,14 @@ use crate::float::Float;
 ///
 /// - [`johnson_stress`]: stress on either side of the transition.
 /// - [`crate::euler_slenderness`]: slenderness at a target Euler stress.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::johnson_transition;
+/// assert!(johnson_transition(250.0_f32, 200_000.0).is_ok());
+/// ```
 pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
@@ -116,6 +124,14 @@ pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
 /// - [`johnson_transition`]: transition slenderness.
 /// - [`rankine_stress`]: Rankine-Gordon combination.
 /// - [`crate::euler_stress`]: purely elastic stress.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::johnson_stress;
+/// assert!(johnson_stress(250.0_f32, 200_000.0, 50.0).is_ok());
+/// ```
 pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
@@ -168,6 +184,14 @@ pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result
 ///
 /// - [`johnson_stress`]: parabola with Euler continuation.
 /// - [`crate::euler_stress`]: purely elastic stress.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::rankine_stress;
+/// assert!(rankine_stress(250.0_f32, 200_000.0, 50.0).is_ok());
+/// ```
 pub fn rankine_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
@@ -215,6 +239,14 @@ fn power<T: Float>(base: T, exponent: T) -> T {
 /// # See also
 ///
 /// - [`tangent_modulus_stress`]: the buckling stress that uses this modulus.
+///
+/// # Arithmetic
+/// Mixed evaluation: ordinary operations are evaluated in `T`; the power step uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::johnson::tangent_modulus;
+/// assert!(tangent_modulus(200_000.0_f32, 250.0, 10.0, 100.0).is_ok());
+/// ```
 pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T, Error> {
     curve_inputs(e, sigma_02, n)?;
     check_nonnegative("sigma", sigma)?;
@@ -252,6 +284,14 @@ pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T,
 ///
 /// - [`tangent_modulus`]: the modulus at a given stress.
 /// - [`crate::euler_stress`]: the elastic limit of this stress.
+///
+/// # Arithmetic
+/// Mixed evaluation: ordinary operations are evaluated in `T`; the power step uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::johnson::tangent_modulus_stress;
+/// assert!(tangent_modulus_stress(200_000.0_f32, 250.0, 10.0, 50.0).is_ok());
+/// ```
 pub fn tangent_modulus_stress<T: Float>(
     e: T,
     sigma_02: T,

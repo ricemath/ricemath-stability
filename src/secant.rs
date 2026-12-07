@@ -69,6 +69,14 @@ use crate::solve::bisect;
 ///
 /// - [`secant_yield_stress`]: inverse at first yield.
 /// - [`crate::euler_stress`]: elastic upper load limit expressed as stress.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::secant_max_stress;
+/// assert!(secant_max_stress(100.0_f32, 200_000.0, 50.0, 0.1).is_ok());
+/// ```
 pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Result<T, Error> {
     check_nonnegative("sigma", sigma)?;
     check_positive("e", e)?;
@@ -116,6 +124,14 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 ///
 /// - [`secant_max_stress`]: forward maximum stress.
 /// - [`crate::euler_stress`]: elastic upper load limit expressed as stress.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::secant_yield_stress;
+/// assert!(secant_yield_stress(250.0_f32, 200_000.0, 50.0, 0.1).is_ok());
+/// ```
 pub fn secant_yield_stress<T: Float>(
     yield_stress: T,
     e: T,
@@ -162,6 +178,14 @@ pub fn secant_yield_stress<T: Float>(
 /// # See also
 ///
 /// [`secant_yield_stress_unequal`] inverts this relation at first yield.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::secant::secant_max_stress_unequal;
+/// assert!(secant_max_stress_unequal(100.0_f32, 200_000.0, 80.0, -0.3, 0.3).is_ok());
+/// ```
 pub fn secant_max_stress_unequal<T: Float>(
     sigma: T,
     e: T,
@@ -227,6 +251,14 @@ fn check_ends<T: Float>(a: T, b: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`secant_max_stress_unequal`] computes the forward largest stress.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::secant::secant_yield_stress_unequal;
+/// assert!(secant_yield_stress_unequal(250.0_f32, 200_000.0, 80.0, -1.0, 1.0).is_ok());
+/// ```
 pub fn secant_yield_stress_unequal<T: Float>(
     yield_stress: T,
     e: T,
