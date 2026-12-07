@@ -224,9 +224,8 @@ def extended_oracle(name: str, a: tuple) -> list:
         "plate_k_compression_free_edge": ("plate_free", "reference", False),
     }
     if name not in routes:
-        if name == "plate_k_compression_clamped":
-            return clamped_reference(a[0])
-        return beam_oracle(name, a)
+        clamped = name == "plate_k_compression_clamped"
+        return clamped_reference(a[0]) if clamped else beam_oracle(name, a)
     module, function, packed = routes[name]
     reference = getattr(importlib.import_module("gen_" + module), function)
     value = reference(list(a)) if packed else reference(*map(mp.mpf, a))
