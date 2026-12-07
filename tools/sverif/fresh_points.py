@@ -37,7 +37,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any
 
-sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 if "--bindings" not in sys.argv:
@@ -479,7 +478,7 @@ def native_bindings(rows: list[list[str]]) -> None:
         name = row[0] + ("_f32" if row[1] == "f32" else "")
         args = [float(a) for a in row[3].split(",")]
         result = getattr(api, name)(*args)
-        values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+        values = (result,) if isinstance(result, float) else dataclasses.astuple(result)
         check_value(row, values[int(row[2])])
         scalar = ct.c_float if row[1] == "f32" else ct.c_double
         outputs = [scalar() for _ in values]
@@ -508,11 +507,10 @@ def native_bindings(rows: list[list[str]]) -> None:
             actual = getattr(native.LIB, "rm_stability_" + name + suffix)(
                 *args, *(ct.byref(v) for v in outputs), ct.byref(detail)
             )
-            expected = native.Detail(
-                code=code, set=mask, field=field.encode(), reason=reason.encode()
-            )
             steps = 1 if name == "k_braced" and not suffix else 0
-            expected.found = steps
+            expected = native.Detail(
+                code=code, set=mask, found=steps, field=field.encode(), reason=reason.encode()
+            )
             assert actual == code
             assert bytes(detail) == bytes(expected)
             assert all(v.value == -7.0 for v in outputs)
@@ -536,14 +534,10 @@ def check_python_error(error: object, code: int, field: str, reason: str, steps:
         type(error).__name__
         == {257: "InvalidInputError", 2: "NotFiniteError", 3: "NotConvergedError"}[code]
     )
-    assert (
-        error.status,
-        error.kind,
-        error.kind_name,
-        error.position,
-        error.name,
-        error.reason,
-    ) == (code, code & 255, expected_kind, 0 if code == 257 else None, field, reason)
+    fields = ("status", "kind", "kind_name", "position", "name", "reason")
+    assert tuple(getattr(error, key) for key in fields) == (
+        code, code & 255, expected_kind, 0 if code == 257 else None, field, reason
+    )
     assert {
         key: getattr(error, key)
         for key in ("expected", "found", "index", "expected_value", "found_value")
@@ -638,19 +632,7 @@ def go_bindings(rows: list[list[str]]) -> None:
             eps = 2.0 ** (-23 if row[1] == "f32" else -52)
             bound = float(row[6]) * eps * abs(float(row[4]))
             cases.append(
-                "{v,e:="
-                + pkg
-                + "."
-                + fn
-                + "("
-                + argtext
-                + "); check(float64("
-                + value
-                + "),e,"
-                + row[4]
-                + ","
-                + repr(bound)
-                + ")}"
+                f"{{v,e:={pkg}.{fn}({argtext}); check(float64({value}),e,{row[4]},{bound!r})}}"
             )
     assert len(seen["s"]) == 80
     assert len(seen["c"]) == 42
