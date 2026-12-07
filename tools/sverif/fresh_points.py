@@ -359,6 +359,11 @@ def route_x(name: str, a: tuple) -> float | None:
 def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
     """Return the tsv rows of one function at one rounded input."""
     x = route_x(name, a)
+    # Near K=1 the inverse sway numerator subtracts O(1) terms to obtain O(K-1).
+    # Propagating an absolute rounding error through that cancellation contributes
+    # eps/(K-1) relative error. This bound depends only on inputs, never on Rust.
+    if name == "g_for_k_sway":
+        k *= max(1.0, 1.0 / abs(a[0] - 1.0))
     rows = []
     for idx, ov in enumerate(oracle(name, a)):
         xs = "-" if (x is None or idx > 0) else repr(float(x))
