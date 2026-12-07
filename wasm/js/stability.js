@@ -1,5 +1,6 @@
 // JavaScript wrapper of the ricemath-stability WebAssembly module (see docs/wasm.md).
-// It computes nothing: every number comes from the module. No import, no network.
+// It computes nothing: every number comes from the module. `load()` with no argument reads
+// the packaged file stability.wasm next to this file (Node: node:fs/promises, browser: fetch).
 
 /**
  * Status codes: the kinds of the C library and the status of a wrong call.
@@ -186,15 +187,43 @@ function precision(instance, exportName, names, bad) {
   return out;
 }
 
+/** File name of the packaged module, next to this file. */
+const WASM_FILE = 'stability.wasm';
+
+/**
+ * Read the packaged module: in Node with node:fs/promises, in a browser with fetch.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  /** @type {any} */
+  const g = globalThis;
+  if (url.protocol === 'file:' && g.process?.versions?.node) {
+    // Non-literal specifiers keep browser bundlers and the type check free of Node types.
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    const fs = await import(fsName);
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  }
+  return response.arrayBuffer();
+}
+
 /**
  * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source] The module or its bytes; with no
+ *   argument, the file stability.wasm packaged next to this file.
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[],
  *   f64: any, f32: any}>}
  */
 export async function load(source) {
+  const bytes = source === undefined ? await packaged() : source;
   const module =
-    source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {any} */ (source));
+    bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(/** @type {any} */ (bytes));
   const instance = await WebAssembly.instantiate(module, {});
   /** @type {any} */
   const x = instance.exports;
