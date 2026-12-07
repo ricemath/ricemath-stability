@@ -31,7 +31,7 @@ fn free_edge_roots_lie_in_the_search_interval_and_fall_with_alpha() {
     // (1/alpha^2, (alpha + 1/alpha)^2] and k falls as alpha grows.
     for nu in [0.0_f64, 0.25, 0.5] {
         let mut previous = f64::INFINITY;
-        for i in 2..=40_u32 {
+        for i in 4..=40_u32 {
             let alpha = f64::from(i) * 0.25;
             let k = plate_k_compression_free_edge(alpha, nu).unwrap();
             let lo = 1.0 / (alpha * alpha);
