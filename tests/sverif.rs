@@ -674,7 +674,8 @@ fn binding_replay_python() {
         let expected = format!("BOUNDARY\t{class}\t{}\t{name}\t{code}", code.min(7));
         assert_eq!(found[&format!("boundary-{code}")], expected);
     }
-    assert_eq!(found["null-pointer"], "BOUNDARY\tNullPointerError\t4\tnull_pointer\t4");
+    // A real C null-pointer failure: kind 4 at argument position 4 (the out pointer): 4 << 8 | 4.
+    assert_eq!(found["null-pointer"], "BOUNDARY\tNullPointerError\t4\tnull_pointer\t1028");
 }
 
 const GO_REPLAY_HEAD: &str = r#"package stabilitycgo
@@ -771,6 +772,15 @@ fn go_entry(name: &str) -> String {
         wrap("float64"),
     )
 }
+/// The Go toolchain folder that tools/gate.sh adds to PATH, else `go` from PATH.
+fn go_tool() -> std::path::PathBuf {
+    let local = std::env::var_os("HOME")
+        .map(|home| std::path::PathBuf::from(home).join(".local/go/bin/go"));
+    match local {
+        Some(path) if path.is_file() => path,
+        _ => std::path::PathBuf::from("go"),
+    }
+}
 #[test]
 fn binding_replay_cgo() {
     if c_library("a").is_none() {
@@ -795,7 +805,7 @@ fn binding_replay_cgo() {
     std::fs::write(&overlay, json).unwrap();
     let Some(stdout) = run_binding(
         "Go cgo",
-        std::process::Command::new("go")
+        std::process::Command::new(go_tool())
             .args(["test", "-count=1", "-v", "-run", "^TestSverifReplay$"])
             .arg(format!("-overlay={}", overlay.display()))
             .arg("./cgo")
