@@ -231,6 +231,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Independent fresh oracle replay through C, Python, wasm, Go and cgo"
+python3 -I tools/sverif/fresh_points.py --bindings
+
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 
 step "Perl: perl -c and podchecker (perl/)"
