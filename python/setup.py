@@ -48,8 +48,9 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-stability-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        # argv[0] is only the program name; `executable` is the absolute cargo path from PATH.
+        command = ["./cargo", "build", "--release", "--locked", "-p", "ricemath-stability-capi"]
+        subprocess.run(command, executable=cargo, cwd=ROOT, check=True)
         release = ROOT / "target"
         triple = os.environ.get("CARGO_BUILD_TARGET")
         if triple:
