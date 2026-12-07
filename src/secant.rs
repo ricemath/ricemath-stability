@@ -193,7 +193,7 @@ pub fn secant_yield_stress<T: Float>(
 ///
 /// ```
 /// use ricemath_stability::secant::secant_max_stress_unequal;
-/// assert!(secant_max_stress_unequal(100.0_f32, 200_000.0, 50.0, 0.1, 0.05).is_ok());
+/// assert!(secant_max_stress_unequal(100.0_f32, 200_000.0, 80.0, -0.3, 0.3).is_ok());
 /// ```
 pub fn secant_max_stress_unequal<T: Float>(
     sigma: T,
@@ -269,7 +269,7 @@ fn check_ends<T: Float>(a: T, b: T) -> Result<(), Error> {
 ///
 /// ```
 /// use ricemath_stability::secant::secant_yield_stress_unequal;
-/// assert!(secant_yield_stress_unequal(250.0_f32, 200_000.0, 50.0, 0.1, 0.05).is_ok());
+/// assert!(secant_yield_stress_unequal(250.0_f32, 200_000.0, 80.0, -1.0, 1.0).is_ok());
 /// ```
 pub fn secant_yield_stress_unequal<T: Float>(
     yield_stress: T,
