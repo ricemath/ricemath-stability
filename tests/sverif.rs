@@ -140,12 +140,34 @@ fn fresh_f32() {
     fresh::<f32>("f32");
 }
 #[test]
-#[ignore = "SVERIF F1: inverse alignment checks gb before invalid k"]
 fn f1_inverse_alignment_argument_order() {
     assert!(matches!(
         r::alignment::g_for_k_braced(0.0_f64, 0.0),
         Err(Error::InvalidInput { name: "k", .. })
     ));
+    assert!(matches!(
+        r::alignment::g_for_k_braced(0.0_f32, 0.0),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
+    assert!(matches!(
+        r::alignment::g_for_k_sway(0.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
+    assert!(matches!(
+        r::alignment::g_for_k_sway(0.0_f32, 0.0),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
+    assert!(matches!(
+        r::alignment::g_for_k_braced(0.75_f64, 0.0),
+        Err(Error::InvalidInput { name: "gb", .. })
+    ));
+    assert!(matches!(
+        r::alignment::g_for_k_sway(2.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "gb", .. })
+    ));
+    let ga = r::alignment::g_for_k_braced(0.75_f64, 5.0).unwrap();
+    let k = r::alignment::k_braced(ga, 5.0).unwrap();
+    assert!((k - 0.75).abs() < 1e-9);
 }
 #[test]
 #[ignore = "SVERIF F2: Johnson transition loses a representable result to overflow"]
