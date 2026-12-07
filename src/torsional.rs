@@ -55,6 +55,17 @@ use crate::solve::bisect;
 /// - [`flexural_torsional_symmetric`]: coupled load for one axis of symmetry.
 /// - [`flexural_torsional_load`]: coupled load for a section with no symmetry.
 /// - [`euler_load`](crate::euler_load): pure flexural buckling load.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::torsional_load;
+/// assert!(torsional_load(200e9_f32, 80e9, 1e-8, 1e-9, 4.0, 0.1).is_ok());
+/// ```
 pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -101,6 +112,17 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
 /// - [`torsional_load`]: computes the pure torsional input `pz`.
 /// - [`euler_load`](crate::euler_load): computes the flexural input `py`.
 /// - [`flexural_torsional_load`]: includes both shear centre offsets.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::flexural_torsional_symmetric;
+/// assert!(flexural_torsional_symmetric(100.0_f32, 200.0, 0.5).is_ok());
+/// ```
 pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, Error> {
     check_positive("py", py)?;
     check_positive("pz", pz)?;
@@ -153,6 +175,17 @@ pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, E
 /// - [`torsional_load`]: computes the pure torsional input `pz`.
 /// - [`euler_load`](crate::euler_load): computes each flexural input `px` and `py`.
 /// - [`flexural_torsional_symmetric`]: solves the coupled pair for one symmetry axis.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::flexural_torsional_load;
+/// assert!(flexural_torsional_load(300.0_f32, 100.0, 200.0, 0.0, 0.05, 0.1).is_ok());
+/// ```
 pub fn flexural_torsional_load<T: Float>(
     px: T,
     py: T,
