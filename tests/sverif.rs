@@ -604,22 +604,20 @@ fn c_library(extension: &str) -> Option<std::path::PathBuf> {
 }
 fn write_rows(file: &str) -> (std::path::PathBuf, Vec<Row>) {
     let rows = binding_rows();
-    let mut text = String::new();
+    let mut lines = Vec::new();
     for row in &rows {
         let args: Vec<_> = row.args.iter().map(|a| format!("{a:e}")).collect();
-        text += &format!(
-            "{}\t{}\t{}\t{}\n",
-            row.id,
-            row.function,
-            row.precision,
+        let (id, function, precision) = (&row.id, row.function, row.precision);
+        lines.push(format!(
+            "{id}\t{function}\t{precision}\t{}\n",
             args.join(",")
-        );
+        ));
     }
     for (code, _, _) in BOUNDARY {
-        text += &format!("boundary-{code}\tboundary\t-\t{code}\n");
+        lines.push(format!("boundary-{code}\tboundary\t-\t{code}\n"));
     }
     let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(file);
-    std::fs::write(&path, text).unwrap();
+    std::fs::write(&path, lines.concat()).unwrap();
     (path, rows)
 }
 /// Runs a binding; a missing tool is SKIPPED with its reason, a failing run fails the test.
