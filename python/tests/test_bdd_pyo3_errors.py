@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the pyo3 package and its error classes against the ctypes layer.
 
@@ -13,9 +12,8 @@ import tomllib
 from types import ModuleType
 from unittest import TestCase
 
-import pytest
-
 import pyrmstability._errors as ctypes_errors
+import pytest
 from pyrmstability._native import Detail
 
 verify = TestCase().assertTrue
@@ -46,7 +44,7 @@ def load_pyo3() -> ModuleType:
 
 
 def ctypes_error(status: int) -> ctypes_errors.StabilityError:
-    """The exception that the ctypes layer raises for a status and the C detail of that status."""
+    """Return the exception of the ctypes layer for a status and the C detail of that status."""
     field, reason, found = C_DETAILS.get(status & 255, (b"", b"", None))
     detail = Detail()
     detail.field, detail.reason = field, reason
@@ -58,7 +56,7 @@ def ctypes_error(status: int) -> ctypes_errors.StabilityError:
 
 
 def fields(error: BaseException) -> dict[str, object]:
-    """The public fields of an exception, missing ones as None."""
+    """Return the public fields of an exception, missing ones as None."""
     return {field: getattr(error, field, None) for field in FIELDS}
 
 

@@ -164,7 +164,9 @@ fn failure_of_status(status: i32) -> Failure {
 #[pyfunction]
 fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
     if status == 0 {
-        return Err(pyo3::exceptions::PyValueError::new_err("status 0 is not an error"));
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "status 0 is not an error",
+        ));
     }
     Err(to_pyerr(py, failure_of_status(status))?)
 }
