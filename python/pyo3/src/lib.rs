@@ -181,29 +181,3 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     Ok(())
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{Error, class_name, failure_of, kind_name};
-
-    #[test]
-    fn core_errors_map_to_the_c_kinds() {
-        let invalid = Error::InvalidInput {
-            name: "e",
-            reason: "r",
-        };
-        assert_eq!(failure_of(&invalid).status, 1);
-        assert_eq!(failure_of(&Error::NotFinite).status, 2);
-        let steps = failure_of(&Error::NotConverged { steps: 9 });
-        assert_eq!((steps.status, steps.found), (3, Some(9)));
-    }
-
-    #[test]
-    fn statuses_map_to_classes_and_kind_names() {
-        assert_eq!(class_name(1 + 256 * 2), "InvalidInputError");
-        assert_eq!(class_name(6), "UnknownError");
-        assert_eq!(class_name(7), "UnknownError");
-        assert_eq!(kind_name(7), "unknown");
-        assert_eq!(kind_name(5), "panic");
-    }
-}

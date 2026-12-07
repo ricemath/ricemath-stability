@@ -286,10 +286,20 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: pyo3 module pyrmstability._native_pyo3 (python/pyo3): fmt, clippy, build"
+PYO3_TOML=python/pyo3/Cargo.toml
+# python/pyo3 is outside the root workspace and has its own Cargo.lock.
+[ -f python/pyo3/Cargo.lock ] || cargo generate-lockfile --offline --manifest-path "$PYO3_TOML"
+cargo fmt --manifest-path "$PYO3_TOML" --check
+cargo clippy --offline --locked $J --manifest-path "$PYO3_TOML" --target-dir target/pyo3-build --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path "$PYO3_TOML" --target-dir target/pyo3-build
+mkdir -p target/pyo3
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+
+step "Python: package tests under pytest (ctypes over the C library; pyo3 error classes)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so" RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
 # A missing build module fails the gate, as a missing tool does (no skip path).
