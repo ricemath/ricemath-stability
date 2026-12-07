@@ -456,3 +456,34 @@ check_specs: 18 specs (18 implemented), 40 items, all consistent
 
 == cargo clippy -D warnings
    Compiling libm v0.2.16
+    Checking ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
+    Checking ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi)
+    Checking ricemath-stability-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.67s
+
+== lint standard v1
+lint standard v1: ok, 4 baseline exceptions
+lint standard v1: self-test ok (5 planted faults found)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
+   Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.69s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi/examples/example.c.
+1478 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi/tests/smoke.c.
+5577 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
+   Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/capi)
+   Compiling ricemath-stability-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/wasm)
