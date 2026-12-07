@@ -405,12 +405,8 @@ def native_bindings(rows: list[list[str]]) -> None:
                 caught = error
             else:
                 raise AssertionError((name, suffix, "missing Python exception"))
-            kind, error_class = {
-                257: ("invalid_input", "InvalidInputError"),
-                2: ("not_finite", "NotFiniteError"),
-                3: ("not_converged", "NotConvergedError"),
-            }[code]
-            assert type(caught).__name__ == error_class
+            kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
+            assert type(caught).__name__ == "".join(part.title() for part in kind.split("_")) + "Error"
             assert vars(caught) == {
                 "status": code, "kind": code & 255, "kind_name": kind,
                 "position": 0 if code == 257 else None, "name": field, "reason": reason,

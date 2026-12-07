@@ -180,15 +180,10 @@ fn in_domain(function: &str, name: &str, value: f64) -> bool {
         "n" => value > 1.0,
         "k" if function == "g_for_k_braced" => value > 0.5 && value < 1.0,
         "k" if function == "g_for_k_sway" => value > 1.0,
-        "p" => {
-            value >= 0.0
-                && value
-                    < if function.contains("fixed") || function == "stability_functions" {
-                        4.0
-                    } else {
-                        1.0
-                    }
+        "p" if function.contains("fixed") || function == "stability_functions" => {
+            (0.0..4.0).contains(&value)
         }
+        "p" => (0.0..1.0).contains(&value),
         "beta" => (-1.0..=1.0).contains(&value),
         "nu" if function == "plate_k_compression_free_edge" => (0.0..=0.5).contains(&value),
         "nu" => value > -1.0 && value <= 0.5,
