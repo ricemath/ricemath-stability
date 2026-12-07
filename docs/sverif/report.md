@@ -9,7 +9,7 @@ Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TM
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18 | yes | 18 implemented specs / 40 signatures; `tests/sverif.rs::fresh_f64/fresh_f32` compile module calls in spec order; original 21 root exports in `src/lib.rs`. |
 | D1.19 | yes | `src/float.rs` sealed trait and libm implementations; `src/error.rs` non-exhaustive enum; core unit tests. |
-| D1.20 | yes | `python3 -I tools/check_specs.py`: 18 implemented specs, 40 items, all consistent; `rg -n "todo!|unimplemented!|panic!" src/`: no matches (exit 1). |
+| D1.20 | yes | `python3 -I tools/check_specs.py`: 18 implemented specs, 40 items, all consistent; `rg -n "todo!\|unimplemented!\|panic!" src/`: no matches (exit 1). |
 | D1.21 | yes | Upstream inventory unavailable; no book text or structural upstream API was inspected. No complete upstream coverage claim; F4. |
 | D1.22 | no | F3: `PLAN.md` Later still lists monosymmetric LTB, Python and WebAssembly although corresponding specs/surfaces exist. |
 | D1.23 | yes | Cargo manifest: libm only, no dev dependencies; `src/lib.rs` forbids unsafe, feature-gated no_std; gate builds host and thumb; no design-code values found in scoped APIs. |
