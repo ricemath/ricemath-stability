@@ -524,14 +524,7 @@ fn probe_alignment_inverse_range_ends() {
         assert!(rejects(name, &[k, 2.0], "k"), "{name} k={k}");
         assert!(rejects(
             name,
-            &[
-                if name.contains("sway") {
-                    2.0
-                } else {
-                    0.8
-                },
-                0.0
-            ],
+            &[if name.contains("sway") { 2.0 } else { 0.8 }, 0.0],
             "gb"
         ));
     }
