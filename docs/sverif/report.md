@@ -10,6 +10,8 @@ The standard-library mode `python3 -I tools/sverif/fresh_points.py --bindings` p
 
 SKIPPED: approved pinned oracle environment (mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1) is unavailable offline. The extension was generated with local mpmath 1.4.1 and numpy 2.3.5 at 200 bits, without SciPy. `--extend` retains prior independent rows for eight SciPy-dependent APIs: stepped column, monosymmetric LTB, clamped/free-edge plate, unequal secant forward/inverse, tangent modulus forward/inverse. New explicit end/branch rules for those eight are written but their regeneration remains SKIPPED, rather than silently substituting crate results. Reproduce the full generation with the approved oracle interpreter and no `--extend`; generation fails before writing on a missing dependency. The extension-only mode prints each unavailable route. Coverage/mutation tools and upstream text/inventory checks from the original audit remain SKIPPED; no new claim is made for them.
 
+Current gate evidence: the first run stopped at a read-only default staticcheck cache. A retry with checkout-local XDG_CACHE_HOME, XDG_RUNTIME_DIR and TMPDIR passed default/no_std tests, docs, embedded builds, C checks, Go lint and Go race tests; the remaining gate steps are in progress.
+
 Historical audit follows.
 
 Audit date: 2026-12-06. Base: `4b5f50ede6d7767135da4a88715fa04efa5f2f5b`. Grade **C**, the lowest finding grade. No implementation fixes are included.
