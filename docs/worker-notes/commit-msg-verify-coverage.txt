@@ -1,0 +1,7 @@
+STAB-SVERIF-FIX-R2-1-VERIFY-COVERAGE: add independent probes, close D3.1 and D3.23
+
+Add probe tests for series-join continuity, dimensional scaling, inverse
+round trip and NotConverged payloads. Mark D3.1 and D3.23 yes with evidence.
+Binding replay and the remaining F4 rows stay SKIPPED.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
