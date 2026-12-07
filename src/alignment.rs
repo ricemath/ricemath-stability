@@ -194,10 +194,10 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 ///
 /// - [`k_braced`]: the forward chart.
 pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
-    check_positive("gb", gb)?;
     if !(k.is_finite() && k > T::HALF && k < T::ONE) {
         return Err(invalid("k", "must be finite and in (1/2, 1)"));
     }
+    check_positive("gb", gb)?;
     let x = T::PI / k;
     let ct = x * x.cos() / x.sin();
     let one_ct = T::ONE - ct;
@@ -231,10 +231,10 @@ pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
 ///
 /// - [`k_sway`]: the forward chart.
 pub fn g_for_k_sway<T: Float>(k: T, gb: T) -> Result<T, Error> {
-    check_positive("gb", gb)?;
     if !(k.is_finite() && k > T::ONE) {
         return Err(invalid("k", "must be finite and greater than 1"));
     }
+    check_positive("gb", gb)?;
     let x = T::PI / k;
     let ct = x * x.cos() / x.sin();
     let six = T::from_u32(6);
