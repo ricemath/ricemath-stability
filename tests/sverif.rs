@@ -318,6 +318,9 @@ fn infeasible_inverse_payloads() {
             reason: "no positive end restraint gives this K",
         };
         assert_eq!(call::<f64>(name, &args), Err(expected));
-        assert_eq!(call::<f32>(name, &args.map(|v| v as f32)), Err(expected));
+        assert_eq!(
+            call::<f32>(name, &args.map(<f32 as Float>::from_f64)),
+            Err(expected)
+        );
     }
 }
