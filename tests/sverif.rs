@@ -170,7 +170,6 @@ fn f1_inverse_alignment_argument_order() {
     assert!((k - 0.75).abs() < 1e-9);
 }
 #[test]
-#[ignore = "SVERIF F2: Johnson transition loses a representable result to overflow"]
 fn f2_johnson_transition_intermediate_overflow() {
     let value = r::johnson_transition(f32::MAX, f32::MAX).unwrap();
     let expected = core::f64::consts::PI * 2.0_f64.sqrt();
