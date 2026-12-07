@@ -520,16 +520,14 @@ def native_bindings(rows: list[list[str]]) -> None:
             except api.StabilityError as error:
                 captured = error
             assert captured is not None
-            check_python_error(captured, code, mask, field, reason, steps)
+            check_python_error(captured, code, field, reason, steps)
     print(
         f"C/Python fresh oracle replay: {len(rows)} components each; "
         "complete reachable payloads PASS"
     )
 
 
-def check_python_error(
-    error: object, code: int, mask: int, field: str, reason: str, steps: int
-) -> None:
+def check_python_error(error: object, code: int, field: str, reason: str, steps: int) -> None:
     """Compare all exposed Python error fields with the independent contract."""
     expected_kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
     assert (
@@ -548,7 +546,7 @@ def check_python_error(
         key: getattr(error, key)
         for key in ("expected", "found", "index", "expected_value", "found_value")
         if hasattr(error, key)
-    } == ({"found": steps} if mask else {})
+    } == ({"found": steps} if code == 3 else {})
 
 
 NODE_REPLAY = r"""
