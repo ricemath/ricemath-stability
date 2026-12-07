@@ -102,6 +102,60 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the `include` key of Cargo.toml; a path that ends in "/" is a folder.
+EXTRA = ("docs/metadata.toml", "docs/guide/", "docs/validation-report.json")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = path in ALLOWED or path.startswith(FOLDERS) or any(
+        path.startswith(extra) if extra.endswith("/") else path == extra for extra in EXTRA
+    )
+    if not allowed:
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
