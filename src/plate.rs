@@ -72,6 +72,17 @@ use crate::float::Float;
 ///
 /// - [`plate_k_biaxial`]: additional transverse stress.
 /// - [`plate_critical_stress`]: stress from the coefficient.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::plate_k_compression;
+/// assert!(plate_k_compression(1.0_f32).is_ok());
+/// ```
 pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
     check_positive("alpha", alpha)?;
     let m0 = alpha.floor().max(T::ONE);
@@ -123,6 +134,17 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
 ///
 /// - [`plate_k_compression`]: uniaxial coefficient.
 /// - [`plate_critical_stress`]: stress from the coefficient.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::plate_k_biaxial;
+/// assert!(plate_k_biaxial(1.0_f32, 0.5).is_ok());
+/// ```
 pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
     check_positive("alpha", alpha)?;
     check_phi(phi)?;
@@ -171,6 +193,17 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 ///
 /// - [`plate_k_compression`]: uniaxial coefficient and half-wave count.
 /// - [`plate_k_biaxial`]: biaxial coefficient and half-wave count.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::plate_critical_stress;
+/// assert!(plate_critical_stress(4.0_f32, 200e9, 0.3, 0.01, 0.5).is_ok());
+/// ```
 pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<T, Error> {
     check_positive("k", k)?;
     check_positive("e", e)?;
