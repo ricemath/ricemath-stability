@@ -75,6 +75,9 @@ fn clamped_single_candidate_returns_its_first_mode() {
         let [k, m] = plate_k_compression_clamped(alpha).unwrap();
         assert!(m == 1.0 || m == 2.0, "alpha {alpha}: m {m}");
         let [k_other, _] = plate_k_compression_clamped(alpha / (3.0 - m)).unwrap();
-        assert!(k <= k_other * (1.0 + 1e-9), "alpha {alpha}: {k} > {k_other}");
+        assert!(
+            k <= k_other * (1.0 + 1e-9),
+            "alpha {alpha}: {k} > {k_other}"
+        );
     }
 }
