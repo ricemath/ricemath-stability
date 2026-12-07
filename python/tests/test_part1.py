@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
-import pytest
 import pyrmstability as rm
+import pytest
 
 _NAMES = """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
 secant_max_stress secant_yield_stress secant_max_stress_unequal secant_yield_stress_unequal

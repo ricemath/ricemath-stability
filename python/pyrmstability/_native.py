@@ -71,10 +71,8 @@ def load() -> c.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_STABILITY_LIB")
-    if explicit is not None:
-        chosen = Path(explicit)
-    else:
-        chosen = bundled if bundled.is_file() else fallback
+    installed = bundled if bundled.is_file() else fallback
+    chosen = Path(explicit) if explicit is not None else installed
     if not chosen.is_file():
         message = (
             f"Library not found: RICEMATH_STABILITY_LIB={explicit!r}; "

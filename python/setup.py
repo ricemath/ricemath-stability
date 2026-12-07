@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Build the platform wheel: cargo builds the C library, which goes into pyrmstability/_lib/."""
 

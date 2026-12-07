@@ -7,8 +7,8 @@ import inspect
 import struct
 from unittest import TestCase
 
-import pytest
 import pyrmstability as rm
+import pytest
 
 verify = TestCase().assertTrue
 
