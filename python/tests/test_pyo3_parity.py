@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the pyo3 module pyrmstability._native_pyo3 against the ctypes layer.
 
