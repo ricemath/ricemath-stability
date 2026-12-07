@@ -67,6 +67,17 @@ use crate::float::Float;
 ///
 /// - [`johnson_stress`]: stress on either side of the transition.
 /// - [`crate::euler_slenderness`]: slenderness at a target Euler stress.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::johnson_transition;
+/// assert!(johnson_transition(250.0_f32, 200_000.0).is_ok());
+/// ```
 pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
