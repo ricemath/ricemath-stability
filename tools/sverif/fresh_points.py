@@ -428,7 +428,7 @@ def check_value(row: list[str], value: float) -> None:
 def native_bindings(rows: list[list[str]]) -> None:
     """Replay C and Python and check complete reachable error records."""
     sys.path.insert(0, str(ROOT / "python"))
-    api = importlib.import_module("ricemath_stability")
+    api = importlib.import_module("pyrmstability")
     native = importlib.import_module("ricemath_stability._native")
     for row in rows:
         name = row[0] + ("_f32" if row[1] == "f32" else "")
