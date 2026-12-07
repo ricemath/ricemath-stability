@@ -15,16 +15,16 @@ from __future__ import annotations
 import ctypes as ct
 import dataclasses
 import datetime as dt
+import importlib
 import json
+import math
 import os
 import re
 import shutil
-import subprocess
-import tempfile
-import importlib
-import math
 import struct
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -68,53 +68,88 @@ def euler_se(e: float, lam: float) -> float:
 def points() -> dict[str, list[tuple]]:
     """Return the raw inputs of each function, drawn by rule."""
     p: dict[str, list[tuple]] = {}
-    p["euler_load"] = [(2.1e11, 3.37e-6, 5.5), (7.3e4, 4.1e5, 1234.5),
-                       (1.3e-3, 2.9e-7, 1.0e-4), (6.1e9, 8.8e3, 9.7e3)]
+    p["euler_load"] = [
+        (2.1e11, 3.37e-6, 5.5),
+        (7.3e4, 4.1e5, 1234.5),
+        (1.3e-3, 2.9e-7, 1.0e-4),
+        (6.1e9, 8.8e3, 9.7e3),
+    ]
     p["euler_stress"] = [(2.05e11, 17.3), (7.1e4, 199.9), (1.3e7, 1.0e-2), (3.3e9, 1.0e4)]
     p["euler_slenderness"] = [(2.05e11, 3.1e8), (7.1e4, 11.7), (4.4e10, 1.3e6), (1.0e9, 9.9e-3)]
     sec_f = [0.0003, 0.213, 0.58, 0.9, 0.9998]
     sec_lam = (10.0, 63.7, 150.3, 399.9, 220.5)
     sec_ecc = (1.9999, 0.31, 0.0, 0.77, 2.0)
-    p["secant_max_stress"] = [(f * euler_se(2.0e5, lam), 2.0e5, lam, ecc)
-                              for f, lam, ecc in zip(sec_f, sec_lam, sec_ecc, strict=True)]
-    p["secant_yield_stress"] = [(250.0, 2.0e5, 10.5, 1.0e-6), (345.7, 2.1e5, 87.3, 0.27),
-                                (250.0, 2.0e5, 399.0, 1.99), (410.2, 1.9e5, 142.2, 0.5)]
+    p["secant_max_stress"] = [
+        (f * euler_se(2.0e5, lam), 2.0e5, lam, ecc)
+        for f, lam, ecc in zip(sec_f, sec_lam, sec_ecc, strict=True)
+    ]
+    p["secant_yield_stress"] = [
+        (250.0, 2.0e5, 10.5, 1.0e-6),
+        (345.7, 2.1e5, 87.3, 0.27),
+        (250.0, 2.0e5, 399.0, 1.99),
+        (410.2, 1.9e5, 142.2, 0.5),
+    ]
     p["johnson_transition"] = [(355.5, 2.03e5), (1.0e-3, 7.7), (4.4e9, 1.9e11)]
     sy, e = 275.5, 1.97e5
     lt = math.pi * math.sqrt(2 * e / sy)
-    p["johnson_stress"] = [(sy, e, 0.0), (sy, e, lt * 0.999), (sy, e, lt * 1.001),
-                           (sy, e, 0.37 * lt), (sy, e, 3.3 * lt)]
+    p["johnson_stress"] = [
+        (sy, e, 0.0),
+        (sy, e, lt * 0.999),
+        (sy, e, lt * 1.001),
+        (sy, e, 0.37 * lt),
+        (sy, e, 3.3 * lt),
+    ]
     p["rankine_stress"] = [(sy, e, 0.0), (sy, e, 31.7), (sy, e, lt), (sy, e, 412.9)]
     p["k_braced"] = [(1.0e-6, 2.3), (0.37, 0.83), (1.0e6, 4.4), (15.5, 0.044), (2.7, 2.7)]
     p["k_sway"] = [(1.0e-6, 2.3), (0.37, 0.83), (1.0e6, 4.4), (15.5, 0.044), (1.7, 1.7)]
-    p["torsional_load"] = [(2.0e11, 7.7e10, 3.1e-8, 2.2e-7, 4.3, 0.081),
-                           (1.9e5, 7.3e4, 1.1e3, 2.4e7, 3300.0, 51.5),
-                           (2.0e5, 7.7e4, 9.0e2, 0.0, 2500.0, 40.0)]
-    p["flexural_torsional_symmetric"] = [(1000.0, 1500.0, 0.7), (1000.0, 1000.0, 0.9),
-                                         (800.0, 2500.0, 0.999), (1200.0, 900.0, 0.35),
-                                         (1500.0, 500.0, 1.0)]
-    p["flexural_torsional_load"] = [(1000.0, 1500.0, 2000.0, 0.3, 0.2, 1.1),
-                                    (900.0, 900.0, 1700.0, -0.4, 0.25, 0.9),
-                                    (1200.0, 700.0, 3000.0, 0.0, 0.0, 1.3),
-                                    (500.0, 800.0, 1300.0, 0.6, -0.1, 0.62)]
-    p["ltb_moment"] = [(2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 4300.0, 1.0, 1.0),
-                       (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 2750.0, 1.0, 1.0),
-                       (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 9100.0, 0.7, 0.7),
-                       (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 1.5e4, 1.0, 0.5)]
-    p["ltb_length"] = [(2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 1.9e9),
-                       (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 3.3e8),
-                       (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 4.7e8)]
+    p["torsional_load"] = [
+        (2.0e11, 7.7e10, 3.1e-8, 2.2e-7, 4.3, 0.081),
+        (1.9e5, 7.3e4, 1.1e3, 2.4e7, 3300.0, 51.5),
+        (2.0e5, 7.7e4, 9.0e2, 0.0, 2500.0, 40.0),
+    ]
+    p["flexural_torsional_symmetric"] = [
+        (1000.0, 1500.0, 0.7),
+        (1000.0, 1000.0, 0.9),
+        (800.0, 2500.0, 0.999),
+        (1200.0, 900.0, 0.35),
+        (1500.0, 500.0, 1.0),
+    ]
+    p["flexural_torsional_load"] = [
+        (1000.0, 1500.0, 2000.0, 0.3, 0.2, 1.1),
+        (900.0, 900.0, 1700.0, -0.4, 0.25, 0.9),
+        (1200.0, 700.0, 3000.0, 0.0, 0.0, 1.3),
+        (500.0, 800.0, 1300.0, 0.6, -0.1, 0.62),
+    ]
+    p["ltb_moment"] = [
+        (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 4300.0, 1.0, 1.0),
+        (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 2750.0, 1.0, 1.0),
+        (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 9100.0, 0.7, 0.7),
+        (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 1.5e4, 1.0, 0.5),
+    ]
+    p["ltb_length"] = [
+        (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 1.9e9),
+        (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 3.3e8),
+        (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 4.7e8),
+    ]
     p["plate_k_compression"] = [(0.1001,), (0.37,), (1.41,), (1.42,), (2.443,), (7.3,)]
     p["plate_k_biaxial"] = [(1.3, 0.5), (2.7, -0.4), (0.55, 1.9), (4.1, 2.0), (1.0e3 + 0.37, 1.0)]
-    p["plate_critical_stress"] = [(4.37, 2.05e11, 0.31, 0.0123, 0.47),
-                                  (3.9, 7.1e4, -0.3, 2.3, 140.0),
-                                  (6.2, 2.0e5, 0.5, 4.4, 105.0)]
+    p["plate_critical_stress"] = [
+        (4.37, 2.05e11, 0.31, 0.0123, 0.47),
+        (3.9, 7.1e4, -0.3, 2.3, 140.0),
+        (6.2, 2.0e5, 0.5, 4.4, 105.0),
+    ]
     p["amplification_uniform_load"] = [(0.0007,), (0.31,), (0.8765,), (0.9989,)]
     p["amplification_point_load"] = [(0.0007,), (0.31,), (0.8765,), (0.9989,)]
     u = math.pi / 2 * math.sqrt(0.5)
     bc = math.cos(2 * u)
-    p["amplification_end_moments"] = [(0.5, bc - 1.0e-3), (0.5, bc + 1.0e-3), (0.2, -0.77),
-                                      (0.93, 0.42), (0.77, 1.0), (0.4, -1.0)]
+    p["amplification_end_moments"] = [
+        (0.5, bc - 1.0e-3),
+        (0.5, bc + 1.0e-3),
+        (0.2, -0.77),
+        (0.93, 0.42),
+        (0.77, 1.0),
+        (0.4, -1.0),
+    ]
     for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
         if "_f32" in path.stem:
             continue
@@ -128,10 +163,15 @@ def points() -> dict[str, list[tuple]]:
                     tuple((v or 0.00031) * factor for v in raw) for factor in (1.001, 1.003, 1.007)
                 ]
     # Explicit endpoints, series joins, mode changes and asymmetric branches.
-    for name in ("amplification_fixed_uniform_end", "amplification_fixed_uniform_mid",
-                 "amplification_fixed_point_load", "deflection_amplification_uniform_load",
-                 "deflection_amplification_point_load", "deflection_amplification_fixed_uniform_load",
-                 "deflection_amplification_fixed_point_load"):
+    for name in (
+        "amplification_fixed_uniform_end",
+        "amplification_fixed_uniform_mid",
+        "amplification_fixed_point_load",
+        "deflection_amplification_uniform_load",
+        "deflection_amplification_point_load",
+        "deflection_amplification_fixed_uniform_load",
+        "deflection_amplification_fixed_point_load",
+    ):
         fixed = "fixed" in name
         end = 4.0 if fixed else 1.0
         join = (16.0 if fixed and "deflection" in name else 4.0) / math.pi**2
@@ -140,20 +180,26 @@ def points() -> dict[str, list[tuple]]:
     p["g_for_k_braced"] = [(0.7001, 0.001), (0.9997, 2.31)]
     p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 2.31)]
     p["plate_k_compression_clamped"] = [(0.713,), (1.317,), (2.631,), (5.713,)]
-    p["plate_k_compression_free_edge"] = [(a, nu) for a in (0.173, 3.713)
-                                                   for nu in (-0.999, 0.4999)]
-    p["euler_load_foundation"] = [(1.7, 2.3, 3.1, f * 4 * math.pi**4 * 1.7 * 2.3 / 3.1**4)
-                                  for f in (0.9999, 1.0001)]
-    p["stepped_column_factor"] = [(1.7, 2.3, 0.71, 1.0, 2.3, 1.31, 1.0),
-                                   (1.7, 0.23, 0.71, 0.01, 23.0, 1.31, 1.0)]
-    p["ltb_moment_monosymmetric"] = [(2e5, 7.7e4, 1.3e7, 2.9e5, cw, beta, 4301.0)
-                                      for cw in (0.0, 3.3e11) for beta in (-31.7, 31.7)]
+    p["plate_k_compression_free_edge"] = [
+        (a, nu) for a in (0.173, 3.713) for nu in (-0.999, 0.4999)
+    ]
+    p["euler_load_foundation"] = [
+        (1.7, 2.3, 3.1, f * 4 * math.pi**4 * 1.7 * 2.3 / 3.1**4) for f in (0.9999, 1.0001)
+    ]
+    p["stepped_column_factor"] = [
+        (1.7, 2.3, 0.71, 1.0, 2.3, 1.31, 1.0),
+        (1.7, 0.23, 0.71, 0.01, 23.0, 1.31, 1.0),
+    ]
+    p["ltb_moment_monosymmetric"] = [
+        (2e5, 7.7e4, 1.3e7, 2.9e5, cw, beta, 4301.0)
+        for cw in (0.0, 3.3e11)
+        for beta in (-31.7, 31.7)
+    ]
     p["tangent_modulus"] = [(2e5, 347.1, 4.7, v) for v in (0.000031, 347.0, 347.2, 713.1)]
     p["tangent_modulus_stress"] = [(2e5, 347.1, 4.7, v) for v in (0.031, 31.7, 713.1)]
     p["secant_max_stress_unequal"] = [(31.7, 2e5, 71.3, 0.0, v) for v in (0.000031, 0.713)]
     p["secant_yield_stress_unequal"] = [(347.1, 2e5, 71.3, 0.0, v) for v in (0.000031, 0.713)]
     return p
-
 
 
 def oracle(name: str, a: tuple) -> list:
@@ -249,9 +295,11 @@ def beam_oracle(name: str, a: tuple) -> list:
     u = mp.pi / 2 * mp.sqrt(mp.mpf(a[0]))
     if name.startswith("deflection_"):
         h = u / (2 if "fixed" in name else 1)
-        return [24 * (1 / mp.cos(h) - 1 - h*h/2) / (5*h**4)
-                if name == "deflection_amplification_uniform_load"
-                else 3 * (mp.tan(h) - h) / h**3]
+        return [
+            24 * (1 / mp.cos(h) - 1 - h * h / 2) / (5 * h**4)
+            if name == "deflection_amplification_uniform_load"
+            else 3 * (mp.tan(h) - h) / h**3
+        ]
     return [
         {
             "amplification_fixed_uniform_end": 3
@@ -283,30 +331,23 @@ def clamped(alpha: float) -> list:
     return list(min(candidates))
 
 
-
 def route_x(name: str, a: tuple) -> float | None:
     """Return the numpy float64 value of route X, or None."""
     pi = np.pi
     v: list[Any] = [np.float64(t) for t in a]
-    inner = (
-        v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
-    )
+    inner = v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
     table = {
         "euler_load": lambda: pi**2 * v[0] * v[1] / v[2] ** 2,
         "euler_stress": lambda: pi**2 * v[0] / v[1] ** 2,
         "euler_slenderness": lambda: pi * np.sqrt(v[0] / v[1]),
         "johnson_transition": lambda: pi * np.sqrt(2 * v[1] / v[0]),
         "rankine_stress": lambda: v[0] / (1 + v[0] * v[2] ** 2 / (pi**2 * v[1])),
-        "torsional_load": lambda: (v[1] * v[2] + pi**2 * v[0] * v[3] / v[4] ** 2)
-        / v[5] ** 2,
+        "torsional_load": lambda: (v[1] * v[2] + pi**2 * v[0] * v[3] / v[4] ** 2) / v[5] ** 2,
         "ltb_moment": lambda: pi / (v[6] * v[5]) * np.sqrt(v[0] * v[2] * inner),
-        "plate_critical_stress": lambda: v[0]
-        * pi**2
-        * v[1]
-        / (12 * (1 - v[2] ** 2))
-        * (v[3] / v[4]) ** 2,
-        "secant_max_stress": lambda: v[0]
-        * (1 + v[3] / np.cos(v[2] / 2 * np.sqrt(v[0] / v[1]))),
+        "plate_critical_stress": lambda: (
+            v[0] * pi**2 * v[1] / (12 * (1 - v[2] ** 2)) * (v[3] / v[4]) ** 2
+        ),
+        "secant_max_stress": lambda: v[0] * (1 + v[3] / np.cos(v[2] / 2 * np.sqrt(v[0] / v[1]))),
     }
     return table[name]() if name in table else None
 
@@ -359,36 +400,42 @@ def main() -> None:
                     break
     if skipped:
         rows = [row for row in rows if row.split("\t")[0] not in skipped]
-        rows.extend(line for line in out.read_text().splitlines()
-                    if not line.startswith(("#", "function\t"))
-                    and line.split("\t")[0] in skipped)
+        rows.extend(
+            line
+            for line in out.read_text().splitlines()
+            if not line.startswith(("#", "function\t")) and line.split("\t")[0] in skipped
+        )
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
-    head = (f"# generator: tools/sverif/fresh_points.py {today} "
-            f"mpmath {mp.__version__} numpy {np.__version__} precision 200 bits upstream {upstream}\n"
-            "# --extend retains prior rows when optional scipy is unavailable; see report.\n"
-            "# columns: function prec index args o x k; check |y - o| <= k * eps * |o|; "
-            "x: route X numpy float64 or -\n"
-            "function\tprec\tindex\targs\to\tx\tk\n")
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {today} "
+        f"mpmath {mp.__version__} numpy {np.__version__} precision 200 bits upstream {upstream}\n"
+        "# --extend retains prior rows when optional scipy is unavailable; see report.\n"
+        "# columns: function prec index args o x k; check |y - o| <= k * eps * |o|; "
+        "x: route X numpy float64 or -\n"
+        "function\tprec\tindex\targs\to\tx\tk\n"
+    )
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(head + "\n".join(rows) + "\n")
     print(f"{len(rows)} rows")
 
 
-
-
 def binding_rows() -> list[list[str]]:
     """Read independent O tuples without importing an oracle package."""
-    return [line.split("\t") for line in
-            (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
-            if not line.startswith(("#", "function\t"))]
+    return [
+        line.split("\t")
+        for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+        if not line.startswith(("#", "function\t"))
+    ]
 
 
 def check_value(row: list[str], value: float) -> None:
     """Apply the committed route O bound to a binding component."""
-    eps = 2.0**(-23 if row[1] == "f32" else -52)
+    eps = 2.0 ** (-23 if row[1] == "f32" else -52)
     oracle_value = float(row[4])
-    assert math.isfinite(value) and abs(value-oracle_value) <= float(row[6])*eps*abs(oracle_value), (row, value)
+    assert math.isfinite(value) and abs(value - oracle_value) <= float(row[6]) * eps * abs(
+        oracle_value
+    ), (row, value)
     if int(row[2]) > 0 and row[0] != "stability_functions":
         assert value == oracle_value, (row, value)
 
@@ -409,35 +456,68 @@ def native_bindings(rows: list[list[str]]) -> None:
         detail = native.Detail()
         ct.memset(ct.byref(detail), 0xA5, ct.sizeof(detail))
         code = getattr(native.LIB, "rm_stability_" + name)(
-            *args, *(ct.byref(v) for v in outputs), ct.byref(detail))
-        assert code == 0 and bytes(detail) == bytes(native.Detail())
+            *args, *(ct.byref(v) for v in outputs), ct.byref(detail)
+        )
+        assert code == 0
+        assert bytes(detail) == bytes(native.Detail())
         check_value(row, outputs[int(row[2])].value)
-    for suffix, scalar, maximum in (("", ct.c_double, sys.float_info.max),
-                                    ("_f32", ct.c_float, float.fromhex("0x1.fffffep127"))):
-        witnesses = [("euler_load", [-1.0, 1.0, 1.0], 257, 0, "e", "must be finite and greater than 0"),
-                     ("euler_load", [maximum, maximum, 1.0], 2, 0, "", ""),
-                     ("plate_k_compression_clamped", [1e20], 3, 2, "", "")]
+    for suffix, scalar, maximum in (
+        ("", ct.c_double, sys.float_info.max),
+        ("_f32", ct.c_float, float.fromhex("0x1.fffffep127")),
+    ):
+        witnesses = [
+            ("euler_load", [-1.0, 1.0, 1.0], 257, 0, "e", "must be finite and greater than 0"),
+            ("euler_load", [maximum, maximum, 1.0], 2, 0, "", ""),
+            ("plate_k_compression_clamped", [1e20], 3, 2, "", ""),
+        ]
         for name, args, code, mask, field, reason in witnesses:
             outputs = [scalar(-7.0) for _ in range(2 if "plate" in name else 1)]
             detail = native.Detail()
             ct.memset(ct.byref(detail), 0xA5, ct.sizeof(detail))
             actual = getattr(native.LIB, "rm_stability_" + name + suffix)(
-                *args, *(ct.byref(v) for v in outputs), ct.byref(detail))
-            expected = native.Detail(code=code, set=mask, field=field.encode(), reason=reason.encode())
-            assert actual == code and bytes(detail) == bytes(expected)
+                *args, *(ct.byref(v) for v in outputs), ct.byref(detail)
+            )
+            expected = native.Detail(
+                code=code, set=mask, field=field.encode(), reason=reason.encode()
+            )
+            assert actual == code
+            assert bytes(detail) == bytes(expected)
             assert all(v.value == -7.0 for v in outputs)
             try:
                 getattr(api, name + suffix)(*args)
             except api.StabilityError as error:
-                assert (error.status, error.kind, error.kind_name, error.position, error.name, error.reason) == (
-                    code, code & 255, ("invalid_input" if code == 257 else
-                    "not_finite" if code == 2 else "not_converged"),
-                    0 if code == 257 else None, field, reason)
-                assert {key: getattr(error, key) for key in ("expected", "found", "index", "expected_value", "found_value")
-                        if hasattr(error, key)} == ({"found": 0} if mask else {})
+                assert (
+                    error.status,
+                    error.kind,
+                    error.kind_name,
+                    error.position,
+                    error.name,
+                    error.reason,
+                ) == (
+                    code,
+                    code & 255,
+                    (
+                        "invalid_input"
+                        if code == 257
+                        else "not_finite"
+                        if code == 2
+                        else "not_converged"
+                    ),
+                    0 if code == 257 else None,
+                    field,
+                    reason,
+                )
+                assert {
+                    key: getattr(error, key)
+                    for key in ("expected", "found", "index", "expected_value", "found_value")
+                    if hasattr(error, key)
+                } == ({"found": 0} if mask else {})
             else:
-                raise AssertionError("missing Python error")
-    print(f"C/Python fresh oracle replay: {len(rows)} components each; complete reachable payloads PASS")
+                msg = "missing Python error"
+                raise AssertionError(msg)
+    print(
+        f"C/Python fresh oracle replay: {len(rows)} components each; complete reachable payloads PASS"
+    )
 
 
 NODE_REPLAY = r"""
@@ -485,17 +565,39 @@ def go_bindings(rows: list[list[str]]) -> None:
             typ = "float32" if row[1] == "f32" else "float64"
             fn = name + suffix if pkg == "c" else name + "[" + typ + "]"
             argtext = ",".join(typ + "(" + a + ")" for a in args)
-            pair = row[0] in {"plate_k_compression", "plate_k_biaxial", "stability_functions",
-                                 "plate_k_compression_clamped", "euler_load_foundation"}
+            pair = row[0] in {
+                "plate_k_compression",
+                "plate_k_biaxial",
+                "stability_functions",
+                "plate_k_compression_clamped",
+                "euler_load_foundation",
+            }
             value = "v[" + row[2] + "]" if pair else "v"
-            eps = 2.0**(-23 if row[1] == "f32" else -52)
-            bound = float(row[6])*eps*abs(float(row[4]))
-            cases.append('{v,e:=' + pkg + '.' + fn + '(' + argtext + '); check(float64(' + value + '),e,' + row[4] + ',' + repr(bound) + ')}')
-    source = '''package main
+            eps = 2.0 ** (-23 if row[1] == "f32" else -52)
+            bound = float(row[6]) * eps * abs(float(row[4]))
+            cases.append(
+                "{v,e:="
+                + pkg
+                + "."
+                + fn
+                + "("
+                + argtext
+                + "); check(float64("
+                + value
+                + "),e,"
+                + row[4]
+                + ","
+                + repr(bound)
+                + ")}"
+            )
+    source = (
+        """package main
 import("math"; "fmt"; s "github.com/ricemath/ricemath-stability-rust/go"; c "github.com/ricemath/ricemath-stability-rust/go/cgo")
 func check(y float64,e error,o,b float64){if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,o,b))}}
 func main(){
-''' + "\n".join(cases) + '''
+"""
+        + "\n".join(cases)
+        + """
 for _,f:=range []func(float64,float64,float64)(float64,error){s.EulerLoad[float64],c.EulerLoad}{
 _,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError); if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
 _,e=f(math.MaxFloat64,math.MaxFloat64,1); if _,ok:=e.(*s.NotFiniteError);!ok{panic(e)}
@@ -507,14 +609,21 @@ _,e=f(math.MaxFloat32,math.MaxFloat32,1); if _,ok:=e.(*s.NotFiniteError);!ok{pan
 for _,alpha:=range []float64{1e20}{_,e:=s.PlateKCompressionClamped(alpha);v,ok:=e.(*s.NotConvergedError);if !ok||v.Steps!=0{panic(e)}}
 fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
 }
-'''
+"""
+    )
     folder = ROOT / "target/sverif"
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path = Path(tmp) / "main.go"
         path.write_text(source)
-        subprocess.run(["go", "run", str(path)], cwd=ROOT / "go", check=True, timeout=55,
-                       env=os.environ | {"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"})
+        subprocess.run(
+            ["go", "run", str(path)],
+            cwd=ROOT / "go",
+            check=True,
+            timeout=55,
+            env=os.environ
+            | {"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+        )
 
 
 def bindings() -> None:
@@ -522,10 +631,18 @@ def bindings() -> None:
     rows = binding_rows()
     native_bindings(rows)
     if shutil.which("node"):
-        subprocess.run(["node", "--input-type=module"], input=json.dumps(rows), text=True,
-                       check=True, timeout=55, env=os.environ | {
-                           "SVERIF_WRAPPER": (ROOT / "wasm/js/stability.js").as_uri(),
-                           "SVERIF_WASM": str(ROOT / "target/wasm/ricemath_stability_wasm.wasm")})
+        subprocess.run(
+            ["node", "--input-type=module"],
+            input=json.dumps(rows),
+            text=True,
+            check=True,
+            timeout=55,
+            env=os.environ
+            | {
+                "SVERIF_WRAPPER": (ROOT / "wasm/js/stability.js").as_uri(),
+                "SVERIF_WASM": str(ROOT / "target/wasm/ricemath_stability_wasm.wasm"),
+            },
+        )
     else:
         print("SKIPPED wasm fresh replay: node unavailable")
     if shutil.which("go"):
