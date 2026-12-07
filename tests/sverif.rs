@@ -450,3 +450,444 @@ fn probe_inverse_round_trip_and_not_converged_payload() {
         );
     }
 }
+
+// D5.10, D5.12, D5.13, D7.4: core error kinds, C boundary kinds 4 to 6 and fresh oracle tuples
+// replayed through the cgo and Python bindings. Each output must equal the Rust core bit for bit.
+// A binding whose tool or C library is absent is SKIPPED with a reason, never counted as a pass.
+const BOUND: [&str; 21] = [
+    "euler_load",
+    "euler_stress",
+    "euler_slenderness",
+    "secant_max_stress",
+    "secant_yield_stress",
+    "johnson_transition",
+    "johnson_stress",
+    "rankine_stress",
+    "k_braced",
+    "k_sway",
+    "torsional_load",
+    "flexural_torsional_symmetric",
+    "flexural_torsional_load",
+    "ltb_moment",
+    "ltb_length",
+    "plate_k_compression",
+    "plate_k_biaxial",
+    "plate_critical_stress",
+    "amplification_uniform_load",
+    "amplification_point_load",
+    "amplification_end_moments",
+];
+/// C boundary codes, the Python class and the C kind name each must give.
+const BOUNDARY: [(i32, &str, &str); 4] = [
+    (4, "NullPointerError", "null_pointer"),
+    (5, "PanicError", "panic"),
+    (6, "UnknownError", "unknown_error"),
+    (7, "UnknownError", "unknown"),
+];
+struct Row {
+    id: String,
+    function: &'static str,
+    precision: &'static str,
+    args: Vec<f64>,
+}
+fn widen(precision: &str, v: f64) -> f64 {
+    if precision == "f32" {
+        <f32 as Float>::from_f64(v).to_f64()
+    } else {
+        v
+    }
+}
+fn binding_rows() -> Vec<Row> {
+    let mut rows = Vec::new();
+    for precision in ["f64", "f32"] {
+        for (n, f) in fresh_rows(precision).enumerate() {
+            if BOUND.contains(&f[0]) {
+                let args = f[3]
+                    .split(',')
+                    .map(|v| widen(precision, v.parse().unwrap()));
+                let (id, function) = (format!("fresh-{precision}-{n}"), f[0]);
+                rows.push(Row {
+                    id,
+                    function,
+                    precision,
+                    args: args.collect(),
+                });
+            }
+        }
+        let max = widen(precision, f64::MAX);
+        for (id, function, args) in [
+            ("not-finite", "euler_load", vec![max, max, 1.0]),
+            ("not-converged", "k_braced", vec![max, max]),
+            ("invalid-first", "euler_load", vec![-1.0, -1.0, 1.0]),
+            (
+                "invalid-nan",
+                "secant_max_stress",
+                vec![1.0, 1.0, f64::NAN, 0.1],
+            ),
+            (
+                "invalid-inf",
+                "plate_critical_stress",
+                vec![4.0, 2.0, 0.3, f64::INFINITY, 1.0],
+            ),
+        ] {
+            let id = format!("{id}-{precision}");
+            rows.push(Row {
+                id,
+                function,
+                precision,
+                args,
+            });
+        }
+    }
+    rows
+}
+fn render(result: Result<Vec<f64>, Error>) -> String {
+    match result {
+        Ok(v) => format!(
+            "OK\t{}",
+            v.iter()
+                .map(|x| format!("{x:e}"))
+                .collect::<Vec<_>>()
+                .join(",")
+        ),
+        Err(Error::InvalidInput { name, reason }) => format!("ERR\tInvalidInput\t{name}\t{reason}"),
+        Err(Error::NotFinite) => "ERR\tNotFinite".to_string(),
+        Err(Error::NotConverged { steps }) => format!("ERR\tNotConverged\t{steps}"),
+        Err(other) => format!("ERR\tcore kind without a binding mapping: {other:?}"),
+    }
+}
+fn core_result(row: &Row) -> String {
+    render(if row.precision == "f64" {
+        call::<f64>(row.function, &row.args)
+    } else {
+        let args: Vec<f32> = row
+            .args
+            .iter()
+            .map(|&a| <f32 as Float>::from_f64(a))
+            .collect();
+        call::<f32>(row.function, &args).map(|v| v.iter().map(|x| x.to_f64()).collect())
+    })
+}
+/// Normalizes a binding line `SVERIF<tab>id<tab>OK<tab>values` so values compare by bits.
+fn binding_output(stdout: &str) -> std::collections::BTreeMap<String, String> {
+    let mut found = std::collections::BTreeMap::new();
+    for line in stdout.lines().filter_map(|l| l.strip_prefix("SVERIF\t")) {
+        let (id, rest) = line.split_once('\t').unwrap();
+        let rest = match rest.strip_prefix("OK\t") {
+            Some(values) => render(Ok(values.split(',').map(|v| v.parse().unwrap()).collect())),
+            None => rest.to_string(),
+        };
+        assert!(
+            found.insert(id.to_string(), rest).is_none(),
+            "duplicate {id}"
+        );
+    }
+    found
+}
+fn workspace() -> std::path::PathBuf {
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+/// The C library both bindings load, or the reason for a SKIPPED binding.
+fn c_library(extension: &str) -> Option<std::path::PathBuf> {
+    let path = workspace().join(format!(
+        "target/release/libricemath_stability_capi.{extension}"
+    ));
+    if path.is_file() {
+        Some(path)
+    } else {
+        println!(
+            "SKIPPED: {} is not built (cargo build --release -p ricemath-stability-capi)",
+            path.display()
+        );
+        None
+    }
+}
+fn write_rows(file: &str) -> (std::path::PathBuf, Vec<Row>) {
+    let rows = binding_rows();
+    let mut lines = Vec::new();
+    for row in &rows {
+        let args: Vec<_> = row.args.iter().map(|a| format!("{a:e}")).collect();
+        let (id, function, precision) = (&row.id, row.function, row.precision);
+        lines.push(format!(
+            "{id}\t{function}\t{precision}\t{}\n",
+            args.join(",")
+        ));
+    }
+    for (code, _, _) in BOUNDARY {
+        lines.push(format!("boundary-{code}\tboundary\t-\t{code}\n"));
+    }
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(file);
+    std::fs::write(&path, lines.concat()).unwrap();
+    (path, rows)
+}
+/// Runs a binding; a missing tool is SKIPPED with its reason, a failing run fails the test.
+fn run_binding(label: &str, command: &mut std::process::Command) -> Option<String> {
+    let output = match command.output() {
+        Ok(output) => output,
+        Err(error) => {
+            println!("SKIPPED: {label}: cannot start the tool: {error}");
+            return None;
+        }
+    };
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success(),
+        "{label} failed:\n{stdout}\n{stderr}"
+    );
+    Some(stdout)
+}
+fn compare_rows(label: &str, rows: &[Row], found: &std::collections::BTreeMap<String, String>) {
+    let mut kinds = std::collections::BTreeSet::new();
+    for row in rows {
+        let expected = core_result(row);
+        let actual = found
+            .get(&row.id)
+            .unwrap_or_else(|| panic!("{label}: no output for {}", row.id));
+        assert_eq!(
+            actual, &expected,
+            "{label}: {} {} {:?}",
+            row.id, row.function, row.args
+        );
+        kinds.insert(expected.split('\t').take(2).collect::<Vec<_>>().join(" "));
+    }
+    for kind in ["ERR InvalidInput", "ERR NotFinite", "ERR NotConverged"] {
+        assert!(kinds.contains(kind), "{label}: no {kind} witness");
+    }
+    assert!(rows.iter().filter(|r| r.id.starts_with("fresh-")).count() >= 80);
+}
+
+const PYTHON_REPLAY: &str = r#"import dataclasses
+import sys
+
+sys.path.insert(0, sys.argv[1])
+import ricemath_stability as rs
+from ricemath_stability import _errors, _native
+
+
+def render(error):
+    kind = type(error).__name__
+    if kind == "InvalidInputError":
+        return f"ERR\tInvalidInput\t{error.name}\t{error.reason}"
+    if kind == "NotFiniteError":
+        return "ERR\tNotFinite"
+    if kind == "NotConvergedError":
+        return f"ERR\tNotConverged\t{getattr(error, 'found', None)}"
+    return f"BOUNDARY\t{kind}\t{error.kind}\t{error.kind_name}\t{error.status}"
+
+
+def run(name, precision, args):
+    if name == "boundary":
+        _errors.check(int(args), _native.Detail())
+        return "OK\tboundary code gave no error"
+    if name == "null":
+        detail = _native.Detail()
+        _errors.check(_native.LIB.rm_stability_euler_load(1.0, 1.0, 1.0, None, None), detail)
+        return "OK\tnull pointer gave no error"
+    function = getattr(rs, name + ("_f32" if precision == "f32" else ""))
+    value = function(*map(float, args.split(",")))
+    values = dataclasses.astuple(value) if dataclasses.is_dataclass(value) else (value,)
+    return "OK\t" + ",".join(repr(float(v)) for v in values)
+
+
+with open(sys.argv[2], encoding="utf-8") as rows:
+    for line in rows:
+        ident, name, precision, args = line.rstrip("\n").split("\t")
+        try:
+            out = run(name, precision, args)
+        except _errors.StabilityError as error:
+            out = render(error)
+        print(f"SVERIF\t{ident}\t{out}")
+"#;
+#[test]
+fn binding_replay_python() {
+    let Some(library) = c_library("so") else {
+        return;
+    };
+    let (path, rows) = write_rows("sverif-python-rows.tsv");
+    let mut text = std::fs::read_to_string(&path).unwrap();
+    text += "null-pointer\tnull\t-\t0\n";
+    std::fs::write(&path, text).unwrap();
+    let script = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("sverif_python_replay.py");
+    std::fs::write(&script, PYTHON_REPLAY).unwrap();
+    let Some(stdout) = run_binding(
+        "Python ctypes",
+        std::process::Command::new("python3")
+            .arg("-I")
+            .arg(&script)
+            .arg(workspace().join("python"))
+            .arg(&path)
+            .env("RICEMATH_STABILITY_LIB", &library),
+    ) else {
+        return;
+    };
+    let found = binding_output(&stdout);
+    compare_rows("Python", &rows, &found);
+    for (code, class, name) in BOUNDARY {
+        let expected = format!("BOUNDARY\t{class}\t{}\t{name}\t{code}", code.min(7));
+        assert_eq!(found[&format!("boundary-{code}")], expected);
+    }
+    // A real C null-pointer failure: kind 4 at argument position 4 (the out pointer): 4 << 8 | 4.
+    assert_eq!(
+        found["null-pointer"],
+        "BOUNDARY\tNullPointerError\t4\tnull_pointer\t1028"
+    );
+}
+
+const GO_REPLAY_HEAD: &str = r#"package stabilitycgo
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+
+	stability "github.com/ricemath/ricemath-stability-rust/go"
+)
+
+func sverifOut[T real](v []T, err error) ([]float64, error) {
+	out := make([]float64, len(v))
+	for i, x := range v {
+		out[i] = float64(x)
+	}
+	return out, err
+}
+
+func sverifRender(v []float64, err error) string {
+	var bad *stability.InvalidInputError
+	var notFinite *stability.NotFiniteError
+	var notConverged *stability.NotConvergedError
+	switch {
+	case err == nil:
+		parts := make([]string, len(v))
+		for i, x := range v {
+			parts[i] = strconv.FormatFloat(x, 'g', -1, 64)
+		}
+		return "OK\t" + strings.Join(parts, ",")
+	case errors.As(err, &bad):
+		return "ERR\tInvalidInput\t" + bad.Name + "\t" + bad.Reason
+	case errors.As(err, &notFinite):
+		return "ERR\tNotFinite"
+	case errors.As(err, &notConverged):
+		return fmt.Sprintf("ERR\tNotConverged\t%d", notConverged.Steps)
+	}
+	return "BOUNDARY\t" + err.Error()
+}
+
+func TestSverifReplay(t *testing.T) {
+	file, err := os.Open(os.Getenv("SVERIF_ROWS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	scan := bufio.NewScanner(file)
+	for scan.Scan() {
+		f := strings.Split(scan.Text(), "\t")
+		if f[1] == "boundary" {
+			code, _ := strconv.Atoi(f[3])
+			fmt.Printf("SVERIF\t%s\t%s\n", f[0], sverifRender(nil, fail(status(code), &detail{}, "")))
+			continue
+		}
+		var a []float64
+		for _, s := range strings.Split(f[3], ",") {
+			x, err := strconv.ParseFloat(s, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a = append(a, x)
+		}
+		fn, ok := sverifFns[f[1]]
+		if !ok {
+			t.Fatalf("no cgo export for %s", f[1])
+		}
+		fmt.Printf("SVERIF\t%s\t%s\n", f[0], sverifRender(fn(a, f[2] == "f32")))
+	}
+}
+
+var sverifFns = map[string]func(a []float64, f32 bool) ([]float64, error){
+"#;
+fn go_entry(name: &str) -> String {
+    let camel: String = name
+        .split('_')
+        .map(|w| w[..1].to_uppercase() + &w[1..])
+        .collect();
+    let n = arguments(name).len();
+    let args = |cast: &str| {
+        (0..n)
+            .map(|i| format!("{cast}(a[{i}])"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let pair = matches!(name, "plate_k_compression" | "plate_k_biaxial");
+    let wrap = |t: &str| {
+        if pair {
+            "v[:]".to_string()
+        } else {
+            format!("[]{t}{{v}}")
+        }
+    };
+    format!(
+        "\t{name:?}: func(a []float64, f32 bool) ([]float64, error) {{\n\t\tif f32 {{\n\t\t\tv, err := {camel}F32({})\n\t\t\treturn sverifOut({}, err)\n\t\t}}\n\t\tv, err := {camel}({})\n\t\treturn sverifOut({}, err)\n\t}},\n",
+        args("float32"),
+        wrap("float32"),
+        args("float64"),
+        wrap("float64"),
+    )
+}
+/// The Go toolchain folder that tools/gate.sh adds to PATH, else `go` from PATH.
+fn go_tool() -> std::path::PathBuf {
+    let local = std::env::var_os("HOME")
+        .map(|home| std::path::PathBuf::from(home).join(".local/go/bin/go"));
+    match local {
+        Some(path) if path.is_file() => path,
+        _ => std::path::PathBuf::from("go"),
+    }
+}
+#[test]
+fn binding_replay_cgo() {
+    if c_library("a").is_none() {
+        return;
+    }
+    let (path, rows) = write_rows("sverif-cgo-rows.tsv");
+    let tmp = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let source = tmp.join("sverif_cgo_replay_test.go");
+    let mut go = GO_REPLAY_HEAD.to_string();
+    for name in BOUND {
+        go += &go_entry(name);
+    }
+    go += "}\n";
+    std::fs::write(&source, go).unwrap();
+    let target = workspace().join("go/cgo/sverif_cgo_replay_test.go");
+    let overlay = tmp.join("sverif-cgo-overlay.json");
+    let json = format!(
+        "{{\"Replace\":{{{:?}:{:?}}}}}",
+        target.display().to_string(),
+        source.display().to_string()
+    );
+    std::fs::write(&overlay, json).unwrap();
+    let Some(stdout) = run_binding(
+        "Go cgo",
+        std::process::Command::new(go_tool())
+            .args(["test", "-count=1", "-v", "-run", "^TestSverifReplay$"])
+            .arg(format!("-overlay={}", overlay.display()))
+            .arg("./cgo")
+            .current_dir(workspace().join("go"))
+            .env("SVERIF_ROWS", &path)
+            .env("CGO_ENABLED", "1")
+            .env("GOTOOLCHAIN", "local")
+            .env("GOPROXY", "off")
+            .env("GOWORK", "off")
+            .env("GOFLAGS", ""),
+    ) else {
+        return;
+    };
+    let found = binding_output(&stdout);
+    compare_rows("cgo", &rows, &found);
+    for (code, _, name) in BOUNDARY {
+        let expected = format!("BOUNDARY\tstabilitycgo: {name} (status {code})");
+        assert_eq!(found[&format!("boundary-{code}")], expected);
+    }
+}
