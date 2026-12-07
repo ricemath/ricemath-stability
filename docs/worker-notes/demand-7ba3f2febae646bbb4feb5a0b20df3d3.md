@@ -2,3 +2,5 @@
 Plan: read src/plate.rs and src/solve.rs at the mutant lines, write tests in tests/mutants_5_plate_solve.rs that kill MISSED mutants,
 document equivalent ones and TIMEOUT loop limits in docs/mutants/5-plate-solve.md, run gate.
 - read source and row-4 doc; row 4 listed all 13 as equivalent; trying f32 large-alpha clamped and free-edge error cases by hand mutation
+- killed 301 >= by f32 alpha 138217.11 (m differs by 128); now trying 394/399 mutants
+- killed 394 != by alpha 0.001 nu 0.3 (real Err, mutant Ok above hi); now 399
