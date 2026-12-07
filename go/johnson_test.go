@@ -110,8 +110,9 @@ func johnsonInputs[T Float](t *testing.T) {
 		}
 	}
 	huge := fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
-	require(t, errors.Is(errorOf(JohnsonTransition(T(1), huge)), ErrNotFinite), "transition overflow")
-	require(t, errors.Is(errorOf(JohnsonStress(T(1), huge, T(0))), ErrNotFinite), "transition before branch")
+	tiny := fromF64[T](choose(is32[T](), 1e-45, 5e-324))
+	require(t, errors.Is(errorOf(JohnsonTransition(tiny, huge)), ErrNotFinite), "transition overflow")
+	require(t, errors.Is(errorOf(JohnsonStress(tiny, huge, T(0))), ErrNotFinite), "transition before branch")
 }
 
 // Given equal largest finite yield and E, when Johnson transition runs for both types,
