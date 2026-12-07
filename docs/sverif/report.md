@@ -70,4 +70,9 @@ Tool availability: `cargo public-api` absent (used src/lib.rs exports and specs)
 ## Recheck 1
 `cargo test --offline --test sverif`: 12 passed, 0 failed, 0 ignored. F1, F2, F3 closed. F4 stays open (grade B): the SKIPPED and no rows listed there still lack independent evidence; `python3 -I -c "import mpmath"` still fails in the default interpreter, so they stay SKIPPED. No code was changed in this row.
 
-SVERIF: B 2026-12-06 27ac12b
+## Recheck 2
+`cargo test --offline --test sverif`: 15 passed, 0 failed, 0 ignored (0.56 s). F1, F2, F3 stay closed. D3.1 and D3.23 were closed by the fix row and still pass.
+`python3 -I -c 'import mpmath'` now succeeds. `python3 -B -I tools/sverif/fresh_points.py --extend` still fails with `TypeError: '>=' not supported between instances of 'NoneType' and 'int'` in the mpmath matrix code of the clamped plate reference, so fresh S regeneration is SKIPPED; the committed TSV is unchanged.
+F4 stays open (grade B). Still SKIPPED or no, with no new independent evidence: D2.19, D3.11 to D3.21, D4.4, D4.7, D4.12, D4.13, D4.14, D4.16, D4.18, D5.10, D5.12, D5.13, D6.1, D6.2, D7.2 to D7.4, D7.7. The code was not changed in this row.
+
+SVERIF: B 2026-12-06 8e18ef3
