@@ -238,20 +238,13 @@ def beam_oracle(name: str, a: tuple) -> list:
     u = mp.pi / 2 * mp.sqrt(mp.mpf(a[0]))
     if name.startswith("deflection_"):
         h = u / (2 if "fixed" in name else 1)
-        return [
-            24 * (1 / mp.cos(h) - 1 - h * h / 2) / (5 * h**4)
-            if name == "deflection_amplification_uniform_load"
-            else 3 * (mp.tan(h) - h) / h**3
-        ]
-    return [
-        {
-            "amplification_fixed_uniform_end": 3
-            * (mp.sin(u) - u * mp.cos(u))
-            / (u * u * mp.sin(u)),
-            "amplification_fixed_uniform_mid": 6 * (u - mp.sin(u)) / (u * u * mp.sin(u)),
-            "amplification_fixed_point_load": mp.tan(u / 2) / (u / 2),
-        }[name]
-    ]
+        ratio = importlib.import_module("gen_beamcolumn_deflection").ratio
+        return [ratio(h, mp.cos, mp.tan, uniform=name == "deflection_amplification_uniform_load")]
+    return [{
+        "amplification_fixed_uniform_end": 3 * (mp.sin(u) - u * mp.cos(u)) / (u*u*mp.sin(u)),
+        "amplification_fixed_uniform_mid": 6 * (u - mp.sin(u)) / (u*u*mp.sin(u)),
+        "amplification_fixed_point_load": mp.tan(u / 2) / (u / 2),
+    }[name]]
 
 
 def route_x(name: str, a: tuple) -> float | None:
