@@ -7,16 +7,29 @@ forms where one exists, else '-'. No value of the crate is used. Inputs are draw
 (main range, near a range end, each side of a regime change), rounded to the type of the
 row, and dropped or nudged when they equal a fixture row after rounding.
 Output: tests/sverif/generated/fresh_points.tsv. Columns: function prec index args o x k.
-k is the largest bound factor that the fixture file of the type holds for the function.
+--extend retains independent rows for unavailable routes; --bindings replays committed O
+through local bindings after their gate builds, without generating reference values.
+k starts at the largest per-function fixture factor. Inverse sway near K=1 and
+amplification near its critical load additionally propagate input-dependent cancellation
+and pole sensitivity; see point_rows and docs/sverif/report.md.
 """
 
 from __future__ import annotations
 
+import asyncio
+import ctypes as ct
+import dataclasses
 import datetime as dt
 import importlib
+import json
 import math
+import os
+import re
+import shutil
 import struct
 import sys
+import tempfile
+from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -26,9 +39,10 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-mp = importlib.import_module("mpmath")
-np = importlib.import_module("numpy")
-F = importlib.import_module("formulas")
+if "--bindings" not in sys.argv:
+    mp = importlib.import_module("mpmath")
+    np = importlib.import_module("numpy")
+    F = importlib.import_module("formulas")
 
 
 def r32(v: float) -> float:
@@ -39,15 +53,17 @@ def r32(v: float) -> float:
 def fixture_tuples(name: str, rnd: Callable[[float], float]) -> tuple[set, dict]:
     """Return the set of (function, rounded args) and the largest k per function."""
     seen, ks = set(), {}
-    for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
-        if line.startswith(("#", "function\t")):
-            continue
-        f = line.split("\t")
-        if f[5] != "-":
-            continue
-        args = tuple(rnd(float(a)) for a in f[3].split(","))
-        seen.add((f[0], args))
-        ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
+    paths = [ROOT / "tests/fixtures" / name]
+    paths.extend(path for path in (ROOT / "tests/data").glob("*.tsv")
+                 if ("_f32" in path.stem) == (rnd is r32))
+    for path in paths:
+        for line in path.read_text().splitlines():
+            if line.startswith(("#", "function\t")):
+                continue
+            f = line.split("\t")
+            if f[5] == "-":
+                seen.add((f[0], tuple(rnd(float(a)) for a in f[3].split(","))))
+                ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
     return seen, ks
 
 
@@ -118,8 +134,39 @@ def points() -> dict[str, list[tuple]]:
                 p[f[0]] = [
                     tuple((v or 0.00031) * factor for v in raw) for factor in (1.001, 1.003, 1.007)
                 ]
-    return p
+    return edge_points(p)
 
+
+def edge_points(p: dict[str, list[tuple]]) -> dict[str, list[tuple]]:
+    """Add explicit endpoints, series joins, mode changes and asymmetric branches."""
+    for name in [n for n in p if "amplification" in n
+                 and ("fixed" in n or n.startswith("deflection_"))]:
+        fixed = "fixed" in name
+        end = 4.0 if fixed else 1.0
+        join = (16.0 if fixed and "deflection" in name else 4.0) / math.pi**2
+        p[name] = [(v,) for v in (0.00000003, join * 0.9999, join * 1.0001, end * 0.9997)]
+    p["stability_functions"] = [(v,) for v in (0.00000003, 0.413, 3.9997)]
+    p["g_for_k_braced"] = [(0.713, 2.31), (0.913, 200.0)]
+    p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 200.0)]
+    p["plate_k_compression_clamped"] = [(0.713,), (1.317,), (2.631,), (5.713,)]
+    p["plate_k_compression_free_edge"] = [(a, nu) for a in (0.173, 3.713)
+                                           for nu in (0.0001, 0.4999)]
+    p["euler_load_foundation"] = [
+        (1.7, 2.3, 3.1, f * 4 * math.pi**4 * 1.7 * 2.3 / 3.1**4) for f in (0.9999, 1.0001)
+    ]
+    p["stepped_column_factor"] = [
+        (1.7, 2.3, 0.71, 1.0, 2.3, 1.31, 1.0),
+        (1.7, 0.23, 0.71, 0.01, 23.0, 1.31, 1.0),
+    ]
+    p["ltb_moment_monosymmetric"] = [
+        (2e5, 7.7e4, 1.3e7, 2.9e5, cw, beta, 4301.0)
+        for cw in (0.0, 3.3e11) for beta in (-31.7, 31.7)
+    ]
+    p["tangent_modulus"] = [(2e5, 347.1, 4.7, v) for v in (0.000031, 347.0, 347.2, 713.1)]
+    p["tangent_modulus_stress"] = [(2e5, 347.1, 4.7, v) for v in (0.031, 31.7, 713.1)]
+    p["secant_max_stress_unequal"] = [(31.7, 2e5, 71.3, 0.0, v) for v in (0.000031, 0.713)]
+    p["secant_yield_stress_unequal"] = [(347.1, 2e5, 71.3, 0.0, v) for v in (0.000031, 0.713)]
+    return p
 
 
 def oracle(name: str, a: tuple) -> list:
@@ -156,104 +203,48 @@ def oracle(name: str, a: tuple) -> list:
 
 
 def extended_oracle(name: str, a: tuple) -> list:
-    """Evaluate the later public contracts independently."""
-    m = [mp.mpf(x) for x in a]
-    g = importlib.import_module("gen_alignment_inverse")
-    extra = {
-        "g_for_k_braced": g.braced_o,
-        "g_for_k_sway": g.sway_o,
-        "stability_functions": g.stab_o,
-    }
-    if name in extra:
-        v = extra[name](*m)
-        return list(v) if isinstance(v, list) else [v]
+    """Reuse independent oracle routes for the later public contracts."""
     if name == "euler_load_foundation":
-        e, inertia, length, foundation = m
-        return list(
-            min(
-                (
-                    mp.pi**2 * e * inertia * j * j / length**2
-                    + foundation * length**2 / (j * j * mp.pi**2),
-                    j,
-                )
-                for j in range(1, 201)
-            )
-        )
-    return special_oracle(name, a)
-
-
-def special_oracle(name: str, a: tuple) -> list:
-    """Use existing reference routes for the extended mechanics."""
-    modules = {
-        "stepped_column_factor": "stepped_column",
-        "ltb_moment_monosymmetric": "ltb_mono",
-        "plate_k_compression_clamped": "plate_clamped",
-        "plate_k_compression_free_edge": "plate_free",
-    }
-    if name in modules:
-        mod = importlib.import_module("gen_" + modules[name])
-        adapters = {
-            "stepped_column_factor": lambda: [mod.references(list(a))[0]],
-            "ltb_moment_monosymmetric": lambda: [mod.reference(list(a))[0]],
-            "plate_k_compression_clamped": lambda: clamped(a[0]),
-            "plate_k_compression_free_edge": lambda: [mod.reference(*a)[0]],
-        }
-        return adapters[name]()
+        e, inertia, length, foundation = map(mp.mpf, a)
+        return list(min(
+            (mp.pi**2 * e * inertia * j*j / length**2
+             + foundation * length**2 / (j*j * mp.pi**2), j) for j in range(1, 201)
+        ))
     if name.startswith("tangent_modulus"):
         return [importlib.import_module("gen_tangent_modulus").reference(name, list(a))[0]]
     if name.endswith("unequal"):
-        return [
-            importlib.import_module("gen_secant_unequal").reference(
-                list(a), inverse="yield" in name
-            )[0]
-        ]
-    return beam_oracle(name, a)
+        return [importlib.import_module("gen_secant_unequal").reference(
+            list(a), inverse="yield" in name)[0]]
+    routes = {
+        "g_for_k_braced": ("alignment_inverse", "braced_o", False),
+        "g_for_k_sway": ("alignment_inverse", "sway_o", False),
+        "stability_functions": ("alignment_inverse", "stab_o", False),
+        "stepped_column_factor": ("stepped_column", "references", True),
+        "ltb_moment_monosymmetric": ("ltb_mono", "reference", True),
+        "plate_k_compression_clamped": ("plate_clamped", "reference", False),
+        "plate_k_compression_free_edge": ("plate_free", "reference", False),
+    }
+    if name not in routes:
+        return beam_oracle(name, a)
+    module, function, packed = routes[name]
+    reference = getattr(importlib.import_module("gen_" + module), function)
+    value = reference(list(a)) if packed else reference(*map(mp.mpf, a))
+    value = value if module == "alignment_inverse" else value[0]
+    return value if isinstance(value, list) else [value]
 
 
 def beam_oracle(name: str, a: tuple) -> list:
     """Evaluate fixed moment and deflection closed forms at 60 digits."""
     u = mp.pi / 2 * mp.sqrt(mp.mpf(a[0]))
     if name.startswith("deflection_"):
-        mod = importlib.import_module("gen_beamcolumn_deflection")
-        return [
-            mod.ratio(
-                u / (2 if "fixed" in name else 1),
-                mp.cos,
-                mp.tan,
-                uniform=name == "deflection_amplification_uniform_load",
-            )
-        ]
-    importlib.import_module("gen_beamcolumn_fixed")
-    return [
-        {
-            "amplification_fixed_uniform_end": 3
-            * (mp.sin(u) - u * mp.cos(u))
-            / (u * u * mp.sin(u)),
-            "amplification_fixed_uniform_mid": 6 * (u - mp.sin(u)) / (u * u * mp.sin(u)),
-            "amplification_fixed_point_load": mp.tan(u / 2) / (u / 2),
-        }[name]
-    ]
-
-
-def clamped(alpha: float) -> list:
-    """O symmetric clamped determinant; avoid the unavailable S solver path."""
-    a = mp.mpf(alpha)
-    candidates = []
-    for j in range(max(1, int(a / mp.mpf("0.7"))), int(a / mp.mpf("0.6")) + 2):
-        q = j * mp.pi / (2 * a)
-        z = F.bisect(
-            lambda z, q=q: (
-                -(
-                    z * mp.sin(z)
-                    + mp.sqrt(z * z + 2 * q * q) * mp.tanh(mp.sqrt(z * z + 2 * q * q)) * mp.cos(z)
-                )
-            ),
-            mp.pi / 2,
-            mp.pi,
-        )
-        candidates.append(((2 * (z * z + q * q) / (mp.pi * q)) ** 2, j))
-    return list(min(candidates))
-
+        h = u / (2 if "fixed" in name else 1)
+        ratio = importlib.import_module("gen_beamcolumn_deflection").ratio
+        return [ratio(h, mp.cos, mp.tan, uniform=name == "deflection_amplification_uniform_load")]
+    return [{
+        "amplification_fixed_uniform_end": 3 * (mp.sin(u) - u * mp.cos(u)) / (u*u*mp.sin(u)),
+        "amplification_fixed_uniform_mid": 6 * (u - mp.sin(u)) / (u*u*mp.sin(u)),
+        "amplification_fixed_point_load": mp.tan(u / 2) / (u / 2),
+    }[name]]
 
 
 def route_x(name: str, a: tuple) -> float | None:
@@ -286,6 +277,13 @@ def route_x(name: str, a: tuple) -> float | None:
 def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
     """Return the tsv rows of one function at one rounded input."""
     x = route_x(name, a)
+    # Near K=1 cancellation contributes eps/(K-1) relative error, from inputs alone.
+    if name == "g_for_k_sway":
+        k *= max(1.0, 1.0 / abs(a[0] - 1.0))
+    # A simple pole propagates phase rounding as eps/(1-p/pcrit) relative error.
+    if "amplification" in name:
+        critical = 4.0 if "fixed" in name else 1.0
+        k *= max(1.0, 1.0 / (1.0 - a[0] / critical))
     rows = []
     for idx, ov in enumerate(oracle(name, a)):
         xs = "-" if (x is None or idx > 0) else repr(float(x))
@@ -304,33 +302,264 @@ def main() -> None:
     seen64, k64 = fixture_tuples("cases.tsv", float)
     seen32, k32 = fixture_tuples("cases_f32.tsv", r32)
     mp.mp.prec = 200
-    for path in (ROOT / "tests" / "data").glob("*.tsv"):
-        ks = k32 if "_f32" in path.stem else k64
-        for line in path.read_text().splitlines():
-            if line.startswith(("#", "function")):
-                continue
-            f = line.split("\t")
-            if f[5] == "-":
-                ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
-    rows: list[str] = []
-    for name, plist in points().items():
-        for prec, rnd, seen, ks in (("f64", float, seen64, k64), ("f32", r32, seen32, k32)):
-            for raw in plist:
-                a = tuple(rnd(v) for v in raw)
-                while (name, a) in seen:
-                    a = tuple(rnd(v * 1.0009765625) for v in a)
-                rows.extend(point_rows(name, a, prec, ks[name]))
+    rows = generate_rows(seen64, k64, seen32, k32)
+
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
     head = (f"# generator: tools/sverif/fresh_points.py {today} "
-            f"mpmath {mp.__version__} upstream {upstream}\n"
-            "# columns: function prec index args o x k; check |y - o| <= k * eps * |o|; "
-            "x: route X numpy float64 or -\n"
-            "function\tprec\tindex\targs\to\tx\tk\n")
+        f"mpmath {mp.__version__} numpy {np.__version__} precision 200 bits upstream {upstream}\n"
+        "# --extend retains prior rows when optional scipy is unavailable; see report.\n"
+        "# columns: function prec index args o x k; check |y - o| <= k * eps * |o|; "
+        "x: route X numpy float64 or -\n"
+        "function\tprec\tindex\targs\to\tx\tk\n")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(head + "\n".join(rows) + "\n")
     print(f"{len(rows)} rows")
 
 
+def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict) -> list[str]:
+    """Compute new tuples, preserving unavailable extended routes only on request."""
+    rows: list[str] = []
+    for name, plist in points().items():
+        generated = []
+        try:
+            for prec, rnd, seen, ks in (("f64", float, seen64, k64), ("f32", r32, seen32, k32)):
+                for raw in plist:
+                    a = tuple(rnd(v) for v in raw)
+                    while (name, a) in seen:
+                        a = tuple(rnd(v * 1.0009765625) for v in a)
+                    generated.extend(point_rows(name, a, prec, ks[name]))
+        except ModuleNotFoundError as error:
+            if "--extend" not in sys.argv:
+                raise
+            print(f"SKIPPED generation {name}: {error}")
+            generated = ["\t".join(row) for row in binding_rows() if row[0] == name]
+        rows.extend(generated)
+    return rows
+
+
+def binding_rows() -> list[list[str]]:
+    """Read independent O tuples without importing an oracle package."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    return [line.split("\t") for line in path.read_text().splitlines()
+            if not line.startswith(("#", "function\t"))]
+
+
+def check_value(row: list[str], value: float) -> None:
+    """Apply the committed route O bound to a binding component."""
+    eps = 2.0 ** (-23 if row[1] == "f32" else -52)
+    oracle_value = float(row[4])
+    assert math.isfinite(value), (row, value)
+    assert abs(value - oracle_value) <= float(row[6]) * eps * abs(oracle_value), (row, value)
+    if int(row[2]) > 0 and row[0] != "stability_functions":
+        assert value == oracle_value, (row, value)
+
+
+def native_bindings(rows: list[list[str]]) -> None:
+    """Replay C and Python and check complete reachable error records."""
+    sys.path.insert(0, str(ROOT / "python"))
+    api = importlib.import_module("ricemath_stability")
+    native = importlib.import_module("ricemath_stability._native")
+    for row in rows:
+        name = row[0] + ("_f32" if row[1] == "f32" else "")
+        args = [float(a) for a in row[3].split(",")]
+        result = getattr(api, name)(*args)
+        values = (result,) if isinstance(result, float) else dataclasses.astuple(result)
+        check_value(row, values[int(row[2])])
+        scalar = ct.c_float if row[1] == "f32" else ct.c_double
+        outputs = [scalar() for _ in values]
+        detail = native.Detail()
+        ct.memset(ct.byref(detail), 0xA5, ct.sizeof(detail))
+        code = getattr(native.LIB, "rm_stability_" + name)(
+            *args, *(ct.byref(v) for v in outputs), ct.byref(detail)
+        )
+        assert code == 0
+        assert bytes(detail) == bytes(native.Detail())
+        check_value(row, outputs[int(row[2])].value)
+    for suffix, scalar, maximum in (
+        ("", ct.c_double, sys.float_info.max),
+        ("_f32", ct.c_float, float.fromhex("0x1.fffffep127")),
+    ):
+        witnesses = [
+            ("euler_load", [-1.0, 1.0, 1.0], 257, 0, "e", "must be finite and greater than 0"),
+            ("euler_load", [maximum, maximum, 1.0], 2, 0, "", ""),
+            ("plate_k_compression_clamped", [1e20], 3, 2, "", ""),
+            ("k_braced", [maximum, maximum], 3, 2, "", ""),
+        ]
+        for name, args, code, mask, field, reason in witnesses:
+            outputs = [scalar(-7.0) for _ in range(2 if "plate" in name else 1)]
+            detail = native.Detail()
+            ct.memset(ct.byref(detail), 0xA5, ct.sizeof(detail))
+            actual = getattr(native.LIB, "rm_stability_" + name + suffix)(
+                *args, *(ct.byref(v) for v in outputs), ct.byref(detail)
+            )
+            steps = 1 if name == "k_braced" and not suffix else 0
+            expected = native.Detail(
+                code=code, set=mask, found=steps, field=field.encode(), reason=reason.encode()
+            )
+            assert actual == code
+            assert bytes(detail) == bytes(expected)
+            assert all(v.value == -7.0 for v in outputs)
+            try:
+                getattr(api, name + suffix)(*args)
+            except api.StabilityError as error:
+                caught = error
+            else:
+                raise AssertionError((name, suffix, "missing Python exception"))
+            kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
+            error_class = "".join(part.title() for part in kind.split("_")) + "Error"
+            assert type(caught).__name__ == error_class
+            assert vars(caught) == {
+                "status": code, "kind": code & 255, "kind_name": kind,
+                "position": 0 if code == 257 else None, "name": field, "reason": reason,
+            } | ({"found": steps} if code == 3 else {})
+    print(f"C/Python fresh oracle replay: {len(rows)} components each; payloads PASS")
+
+
+NODE_REPLAY = r"""
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const {load} = await import(process.argv[1]);
+const api = await load(readFileSync(process.argv[2]));
+const rows = JSON.parse(readFileSync(0, 'utf8'));
+for (const r of rows) {
+  const raw = api[r[1]].call(r[0], r[3].split(',').map(Number));
+  const y = (Array.isArray(raw) ? raw : [raw])[Number(r[2])];
+  const o = Number(r[4]), bound = Number(r[6]) * 2**(r[1] === 'f32' ? -23 : -52) * Math.abs(o);
+  assert(Number.isFinite(y) && Math.abs(y-o) <= bound, `${r}: ${y}`);
+  if (Number(r[2]) > 0 && r[0] !== 'stability_functions') assert.equal(y,o);
+}
+for (const prec of ['f64','f32']) {
+  const max = prec === 'f64' ? Number.MAX_VALUE : (2-2**-23)*2**127;
+  for (const [fn,args,status,input,reason,set] of [
+    ['euler_load',[-1,1,1],257,'e','must be finite and greater than 0',0],
+    ['euler_load',[max,max,1],2,'','',0],
+    ['plate_k_compression_clamped',[1e20],3,'','',2],
+    ['k_braced',[max,max],3,'','',2]]) {
+    assert.throws(() => api[prec].call(fn,args), e => {
+      assert.equal(e.name, 'StabilityError');
+      assert.equal(e.status,status); assert.equal(e.input,input); assert.equal(e.reason,reason);
+      const code = status === 257 ? 'invalid_input' :
+        status === 2 ? 'not_finite' : 'not_converged';
+      assert.equal(e.code, code);
+      const found = fn === 'k_braced' && prec === 'f64' ? 1 : 0;
+      assert.deepEqual(e.detail,{set,expected:0,found,index:0,expectedValue:0,foundValue:0});
+      return true;
+    });
+  }
+}
+console.log(`wasm fresh oracle replay: ${rows.length} components; payloads PASS`);
+"""
+
+
+async def run_program(
+    args: list[str], *, env: dict | None = None, cwd: Path = ROOT, data: bytes | None = None
+) -> None:
+    """Run a local binding adapter with a bounded duration and checked status."""
+    executable = shutil.which(args[0])
+    if executable is None:
+        print(f"SKIPPED fresh binding replay: {args[0]} unavailable")
+        return
+    child = await asyncio.create_subprocess_exec(
+        executable, *args[1:], cwd=cwd, env=os.environ | (env or {}),
+        stdin=asyncio.subprocess.PIPE if data is not None else None,
+    )
+    try:
+        await asyncio.wait_for(child.communicate(data), timeout=55)
+    except TimeoutError:
+        child.kill()
+        await child.wait()
+        raise
+    assert child.returncode == 0, (args[0], child.returncode)
+
+
+def go_errors(typ: str, suffix: str, maximum: str) -> str:
+    """Generate the same complete error witnesses for both Go precisions."""
+    steps = 1 if typ == "float64" else 0
+    return f"""
+for _,f:=range []func({typ},{typ},{typ})({typ},error){{s.EulerLoad[{typ}],c.EulerLoad{suffix}}}{{
+_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError)
+if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{{panic(e)}}
+_,e=f({maximum},{maximum},1); if _,ok:=e.(*s.NotFiniteError);!ok{{panic(e)}}
+}}
+_,e{suffix}:=s.PlateKCompressionClamped({typ}(1e20));v{suffix},ok{suffix}:=e{suffix}.(*s.NotConvergedError)
+if !ok{suffix}||v{suffix}.Steps!=0{{panic(e{suffix})}}
+for _,f:=range []func({typ},{typ})({typ},error){{s.KBraced[{typ}],c.KBraced{suffix}}}{{
+_,e:=f({maximum},{maximum});v,ok:=e.(*s.NotConvergedError)
+if !ok||v.Steps!={steps}{{panic(e)}}
+}}
+"""
+
+
+def go_bindings(rows: list[list[str]]) -> None:
+    """Compile a temporary Go replay adapter for the base-present exports."""
+    exports = (ROOT / "go/cgo/stabilitycgo.go").read_text()
+    cases = []
+    seen = {"s": set(), "c": set()}
+    for row in rows:
+        name = "".join(part.capitalize() for part in row[0].split("_"))
+        if row[0] == "stability_functions":
+            name = "Functions"
+        args = row[3].split(",")
+        for pkg in ("s", "c"):
+            suffix = "F32" if row[1] == "f32" else ""
+            if pkg == "c" and not re.search(r"func " + name + suffix + r"\(", exports):
+                continue
+            seen[pkg].add((row[0], row[1]))
+            typ = "float32" if row[1] == "f32" else "float64"
+            fn = name + suffix if pkg == "c" else name + "[" + typ + "]"
+            argtext = ",".join(typ + "(" + a + ")" for a in args)
+            pair = row[0] in {r[0] for r in rows if r[2] == "1"}
+            value = "v[" + row[2] + "]" if pair else "v"
+            eps = 2.0 ** (-23 if row[1] == "f32" else -52)
+            bound = float(row[6]) * eps * abs(float(row[4]))
+            cases.append(
+                f"{{v,e:={pkg}.{fn}({argtext}); check(float64({value}),e,{row[4]},{bound!r})}}"
+            )
+    assert (len(seen["s"]), len(seen["c"])) == (80, 42)
+    source = (
+        """package main
+import("math"; "fmt"
+s "github.com/ricemath/ricemath-stability-rust/go"
+c "github.com/ricemath/ricemath-stability-rust/go/cgo")
+func check(y float64,e error,o,b float64){
+if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,o,b))}}
+func main(){
+"""
+        + "\n".join(cases)
+        + "\n".join(starmap(go_errors, (
+            ("float64", "", "math.MaxFloat64"), ("float32", "F32", "math.MaxFloat32")
+        )))
+        + """
+fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
+}
+"""
+    )
+    folder = ROOT / "target/sverif"
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        path = Path(tmp) / "main.go"
+        path.write_text(source)
+        asyncio.run(run_program(
+            ["go", "run", str(path)], cwd=ROOT / "go",
+            env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+        ))
+
+
+def bindings() -> None:
+    """Run fresh binding verification; report absent optional tools explicitly."""
+    rows = binding_rows()
+    native_bindings(rows)
+    asyncio.run(run_program(
+        ["node", "--input-type=module", "-e", NODE_REPLAY,
+         (ROOT / "wasm/js/stability.js").as_uri(),
+         str(ROOT / "target/wasm/ricemath_stability_wasm.wasm")],
+        data=json.dumps(rows).encode(),
+    ))
+    go_bindings(rows)
+
+
 if __name__ == "__main__":
-    main()
+    if "--bindings" in sys.argv:
+        bindings()
+    else:
+        main()
