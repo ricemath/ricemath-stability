@@ -1588,4 +1588,70 @@ All checks passed!
     Finished `release` profile [optimized] target(s) in 32.67s
 
 == Python: package tests under pytest (ctypes over the C library; pyo3 error classes)
-.....F........................................................
+.....F........................................................F......... [ 48%]
+........................................................................ [ 97%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+____________________ test_document_sections_and_public_api _____________________
+
+    def test_document_sections_and_public_api() -> None:
+        """Given the document, when read, then required sections and all exports exist."""
+        document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+        remainder = document
+        for heading in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+            marker = "## " + heading + "\n"
+            verify(marker in remainder, f"missing or out-of-order section: {heading}")
+            remainder = remainder.split(marker, 1)[1]
+        api = document.split("## API\n", 1)[1].split("## Threads\n", 1)[0]
+        names = set(
+            re.findall(
+                r"`([A-Za-z_]\w*)`",
+                "\n".join(line for line in api.splitlines() if line.startswith("|")),
+            ),
+        )
+        exports = set(vars(rm)["__all__"])
+>       verify(exports <= names, f"undocumented exports: {exports - names}")
+
+python/tests/test_example.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <unittest.case.TestCase testMethod=runTest>, expr = False
+msg = "False is not true : undocumented exports: {'BACKEND'}"
+
+    def assertTrue(self, expr, msg=None):
+        """Check that the expression is true."""
+        if not expr:
+            msg = self._formatMessage(msg, "%s is not true" % safe_repr(expr))
+>           raise self.failureException(msg)
+E           AssertionError: False is not true : undocumented exports: {'BACKEND'}
+
+/usr/lib/python3.14/unittest/case.py:762: AssertionError
+_________________________________ test_exports _________________________________
+
+    def test_exports() -> None:
+        """Given the package, expose matching stub signatures and the Cargo version."""
+        tree = ast.parse((ROOT / "python/pyrmstability/__init__.pyi").read_text())
+        declarations = {
+            node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
+        }
+        for name in vars(rm)["__all__"]:
+>           verify(name in declarations)
+
+python/tests/test_part1.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <unittest.case.TestCase testMethod=runTest>, expr = False
+msg = 'False is not true'
+
+    def assertTrue(self, expr, msg=None):
+        """Check that the expression is true."""
+        if not expr:
+            msg = self._formatMessage(msg, "%s is not true" % safe_repr(expr))
+>           raise self.failureException(msg)
+E           AssertionError: False is not true
+
+/usr/lib/python3.14/unittest/case.py:762: AssertionError
+=========================== short test summary info ============================
+FAILED python/tests/test_example.py::test_document_sections_and_public_api - ...
+FAILED python/tests/test_part1.py::test_exports - AssertionError: False is no...
+2 failed, 146 passed in 3.19s
