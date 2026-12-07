@@ -7,9 +7,8 @@ forms where one exists, else '-'. No value of the crate is used. Inputs are draw
 (main range, near a range end, each side of a regime change), rounded to the type of the
 row, and dropped or nudged when they equal a fixture row after rounding.
 Output: tests/sverif/generated/fresh_points.tsv. Columns: function prec index args o x k.
---extend retains the previous independent rows for routes whose optional imports are absent.
---bindings replays committed O tuples through the local bindings using the standard library;
-run it after the gate has built the C and wasm artifacts. It does not generate reference values.
+--extend retains independent rows for unavailable routes; --bindings replays committed O
+through local bindings after their gate builds, without generating reference values.
 k starts at the largest per-function fixture factor. Inverse sway near K=1 and
 amplification near its critical load additionally propagate input-dependent cancellation
 and pole sensitivity; see point_rows and docs/sverif/report.md.
@@ -525,8 +524,7 @@ def go_bindings(rows: list[list[str]]) -> None:
             cases.append(
                 f"{{v,e:={pkg}.{fn}({argtext}); check(float64({value}),e,{row[4]},{bound!r})}}"
             )
-    assert len(seen["s"]) == 80
-    assert len(seen["c"]) == 42
+    assert (len(seen["s"]), len(seen["c"])) == (80, 42)
     source = (
         """package main
 import("math"; "fmt"
