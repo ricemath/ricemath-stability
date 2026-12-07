@@ -1,6 +1,5 @@
 # SVERIF verification report
 Audit date: 2026-12-06. Base: `4b5f50ede6d7767135da4a88715fa04efa5f2f5b`. Grade **C**, the lowest finding grade. No implementation fixes are included.
-Checks below refer to the fixed [definitions of done](dod.md); grouped IDs share the same verdict and evidence. A yes applies only to the stated check, not all possible floating-point inputs.
 Fresh evidence: `tests/sverif/generated/fresh_points.tsv`, 334 rows over 40 functions and both types, generated offline using local mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3, at 200-bit precision. These differ from the pinned provenance environment; reproduction there is SKIPPED (F4). Original 21 have 3–6 targeted tuples; later functions have three perturbed ordinary tuples, so full fresh boundary coverage remains open.
 Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TMPDIR=target/sverif-tmp` and `XDG_CACHE_HOME=target/sverif-cache` resolved from the checkout; the retry also uses run-local `XDG_RUNTIME_DIR=target/sverif-runtime` (mode 0700).
 | Statement IDs | Result | Evidence |
@@ -30,12 +29,8 @@ Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TM
 | D4.16 | SKIPPED | `tests/beamcolumn_fixed.rs` and `tests/beamcolumn_deflection.rs` property/replay evidence; F4: strict full derivative/scaling/determinant/join obligation not fully established. |
 | D4.18 | SKIPPED | F4: no complete dimensional rescaling matrix across all load, stress, moment and mode APIs. |
 | D5.1 | yes | Binding replay sources checked before detailed core review. Absent pyo3/SIMD excluded; Go cgo limited to its declared original 21; no task-service reads. |
-| D5.2, D5.3, D5.4 | yes | Generated C header/check, C smoke, `capi/tests/replay.rs`, mutants_1_run_error through mutants_9_run and threads cover present ABI contracts; gate runs them. Later functions also traverse Python/C replay. |
-| D5.5, D5.6 | yes | `wasm/tests/check-types.mjs`, `wasm/tests/replay.mjs`: present 40 APIs both types, native bits/status/input and bad-call/detail tests; gate executes Node. |
-| D5.7, D5.8 | yes | `go/torsional_test.go::TestEveryRustFunctionHasAGoFunction` counts 40; module replay tests both types; `go/stability_test.go::TestErrors`; gate race tests. |
-| D5.9 | yes | `go/cgo/stabilitycgo_test.go`: original 21 APIs and f32 twins compared with pure Go; later missing exports excluded by base contract. |
+| D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.11 | yes | Generated C header/check, C smoke, `capi/tests/replay.rs`, mutants_1_run_error through mutants_9_run and threads cover present ABI contracts; gate runs them. Later functions also traverse Python/C replay. `wasm/tests/check-types.mjs`, `wasm/tests/replay.mjs`: present 40 APIs both types, native bits/status/input and bad-call/detail tests; gate executes Node. `go/torsional_test.go::TestEveryRustFunctionHasAGoFunction` counts 40; module replay tests both types; `go/stability_test.go::TestErrors`; gate race tests. `go/cgo/stabilitycgo_test.go`: original 21 APIs and f32 twins compared with pure Go; later missing exports excluded by base contract. Python replay FUNCTIONS enumerates all 40 names with f32 twins; native result transport checked through ctypes including result dataclasses. |
 | D5.10 | SKIPPED | F4: cgo InvalidInput and concurrency tested; NotFinite/NotConverged/boundary mapping lacks a complete public-call payload witness matrix. |
-| D5.11 | yes | Python replay FUNCTIONS enumerates all 40 names with f32 twins; native result transport checked through ctypes including result dataclasses. |
 | D5.12 | SKIPPED | F4: Python replay tests status/name; part tests cover invalid and loading failures; all six error kinds and complete detail payloads lack independent witnesses. |
 | D5.13 | no | F4: fixture transport and C/Python/Go concurrency tests exist; new O tuples are replayed only through Rust, not all binding surfaces. |
 | D6.1, D6.2 | SKIPPED | F4: doc-section checker passes; specs retain honest missing/read:none citations. Full per-item units/endpoints/citation agreement not established by that checker. |
