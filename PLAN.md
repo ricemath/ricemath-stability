@@ -115,12 +115,23 @@ rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-Moment gradient factors and load height for lateral-torsional buckling, monosymmetric and unsymmetric
-beams, plates with clamped or free edges and in shear, stiffened plates, columns with variable section or
-axial load, columns on elastic foundations, inelastic (tangent modulus) buckling with a caller stress-strain
-curve, frame buckling by the stiffness method (with `ricemath-frame`, STRUCT-3), design-code checks
-(separate crates after owner decision D13 and the legal check R4-7), units, the Python package,
-calculator pages, WebAssembly, the platform matrix.
+Implemented after the 0.1 list above, and so not "Later" any more: monosymmetric beams under uniform
+moment (`ltb_moment_monosymmetric`), plates with a clamped or a free edge (`plate_k_compression_clamped`,
+`plate_k_compression_free_edge`), stepped columns (`stepped_column_factor`), columns on elastic
+foundations (`euler_load_foundation`), unequal end eccentricities (`secant_*_unequal`), inelastic
+(tangent modulus) buckling (`tangent_modulus`,
+`tangent_modulus_stress`), fixed-end beam-columns and deflection amplification, and the inverse
+alignment functions (`g_for_k_braced`, `g_for_k_sway`, `stability_functions`). Binding folders
+(`python`, `wasm`, `capi`, `go`, `matlab`, `perl`, `excel-xll`) are present in the repository.
+
+Still later: moment gradient factors and load height for lateral-torsional buckling, unsymmetric
+beams, plates in shear, stiffened plates, columns with variable axial load, frame buckling by the
+stiffness method (with `ricemath-frame`, STRUCT-3), design-code checks (separate crates after owner
+decision D13 and the legal check R4-7), units, the platform matrix.
+
+Arithmetic policy: each public function states in its rustdoc whether it evaluates in the caller type
+`T` or with `f64` evaluation for a named step, and that the result is the last rounded value in `T`.
+`tests/sverif.rs` checks that statement and an `f32` rustdoc example for every public function.
 
 ## Not measured or not done in the seed
 

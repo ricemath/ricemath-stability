@@ -72,6 +72,14 @@ use crate::float::Float;
 ///
 /// - [`ltb_length`]: inverse span for unit effective length factors.
 /// - [`crate::torsional_load`]: axial torsional buckling load.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::ltb_moment;
+/// assert!(ltb_moment(200e9_f32, 80e9, 1e-6, 1e-8, 1e-9, 4.0, 1.0, 1.0).is_ok());
+/// ```
 pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -121,6 +129,14 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 /// # See also
 ///
 /// - [`ltb_moment`]: forward critical moment with effective length factors.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::ltb_length;
+/// assert!(ltb_length(200e9_f32, 80e9, 1e-6, 1e-8, 1e-9, 1e4).is_ok());
+/// ```
 pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -163,6 +179,14 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 ///
 /// - [`ltb_moment`]: the doubly symmetric section with effective length factors.
 /// - [`ltb_length`]: the length for a given moment.
+///
+/// # Arithmetic
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::ltb::ltb_moment_monosymmetric;
+/// assert!(ltb_moment_monosymmetric(200e9_f32, 80e9, 1e-6, 1e-8, 1e-9, 0.0, 4.0).is_ok());
+/// ```
 pub fn ltb_moment_monosymmetric<T: Float>(
     e: T,
     g: T,

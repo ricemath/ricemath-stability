@@ -173,6 +173,67 @@ fn f2_johnson_transition_intermediate_overflow() {
     let expected = core::f64::consts::PI * 2.0_f64.sqrt();
     assert!((f64::from(value) - expected).abs() <= 16.0 * f64::from(f32::EPSILON) * expected);
 }
+const SOURCES: [(&str, &str); 9] = [
+    ("alignment", include_str!("../src/alignment.rs")),
+    ("beamcolumn", include_str!("../src/beamcolumn.rs")),
+    ("euler", include_str!("../src/euler.rs")),
+    ("johnson", include_str!("../src/johnson.rs")),
+    ("ltb", include_str!("../src/ltb.rs")),
+    ("plate", include_str!("../src/plate.rs")),
+    ("secant", include_str!("../src/secant.rs")),
+    ("torsional", include_str!("../src/torsional.rs")),
+    ("lib", include_str!("../src/lib.rs")),
+];
+/// Each public function with the text of its rustdoc block.
+fn documented_functions() -> Vec<(String, String)> {
+    let mut found = Vec::new();
+    for (module, text) in SOURCES {
+        let lines: Vec<&str> = text.lines().collect();
+        for (n, line) in lines.iter().enumerate() {
+            let Some(rest) = line.strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name = rest.split(['<', '(']).next().unwrap();
+            let mut start = n;
+            while start > 0 && lines[start - 1].starts_with("///") {
+                start -= 1;
+            }
+            found.push((format!("{module}::{name}"), lines[start..n].join("\n")));
+        }
+    }
+    found
+}
+#[test]
+fn f3_every_public_function_documents_arithmetic_policy() {
+    let functions = documented_functions();
+    assert!(functions.len() >= 40, "found {}", functions.len());
+    for (name, doc) in functions {
+        assert!(
+            doc.contains("# Arithmetic"),
+            "{name}: no Arithmetic section"
+        );
+        let lower = doc.to_lowercase();
+        assert!(
+            lower.contains("caller-type arithmetic") || lower.contains("f64 evaluation"),
+            "{name}: no caller-type or f64 evaluation statement"
+        );
+        assert!(
+            lower.contains("rounded"),
+            "{name}: no final rounding statement"
+        );
+    }
+}
+#[test]
+fn f3_every_public_function_has_an_f32_doc_example() {
+    for (name, doc) in documented_functions() {
+        let short = name.rsplit("::").next().unwrap();
+        assert!(
+            doc.lines()
+                .any(|l| l.contains(&format!("{short}(")) && l.contains("_f32")),
+            "{name}: no f32 rustdoc example"
+        );
+    }
+}
 
 // Domains below come from the API contracts, independently of the validation helpers.
 fn in_domain(function: &str, name: &str, value: f64) -> bool {
