@@ -1,4 +1,4 @@
-//! Check that the internal `run` wrapper passes the core result through, in std and no_std builds.
+//! Check that the internal `run` wrapper passes the core result through, in std and `no_std` builds.
 use core::ptr::null_mut;
 use ricemath_stability::euler;
 use ricemath_stability_capi as capi;
