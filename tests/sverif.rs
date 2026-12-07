@@ -77,21 +77,25 @@ fn original_fixture_replay() {
     replay_original::<f64>();
     replay_original::<f32>();
 }
-fn fresh<T: Float>(precision: &str) {
-    let mut count = 0;
-    for line in include_str!("sverif/generated/fresh_points.tsv")
+fn fresh_rows(precision: &str) -> impl Iterator<Item = Vec<&'static str>> + '_ {
+    include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        if f[1] != precision {
-            continue;
-        }
-        let args: Vec<T> = f[3]
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(move |f| f[1] == precision)
+}
+fn inputs<T: Float>(row: &[&str]) -> Vec<T> {
+    row[3]
+        .split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()))
+        .collect()
+}
+fn fresh<T: Float>(precision: &str) {
+    let mut count = 0;
+    for f in fresh_rows(precision) {
+        let line = f.join("\t");
+        let args = inputs::<T>(&f);
         let values = call(f[0], &args).unwrap();
         let index: usize = f[2].parse().unwrap();
         let y = values[index].to_f64();
@@ -204,19 +208,11 @@ fn in_domain(function: &str, name: &str, value: f64) -> bool {
 // Finite extremes must either produce finite values or an explicit core error.
 fn special_values<T: Float>(precision: &str, tiny: f64, normal: f64, max: f64) {
     let mut seen = std::collections::BTreeSet::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        if f[1] != precision || !seen.insert(f[0]) {
+    for f in fresh_rows(precision) {
+        if !seen.insert(f[0]) {
             continue;
         }
-        let base: Vec<T> = f[3]
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
+        let base = inputs::<T>(&f);
         for (index, name) in arguments(f[0]).iter().enumerate() {
             for v in [
                 f64::NAN,
