@@ -102,7 +102,7 @@ The `include` key of `Cargo.toml` limits the crates.io package to the crate and 
 The gate step `crates.io package: file list and size` checks the list of `cargo package --list` and
 the size of a gzip archive of it. Its output line on this repository:
 
-    GATE-STEP-LINE
+    crates.io package: 102 files, archive 192153 bytes
 
 Extra paths of the `include` list (held in `EXTRA` of the gate step), and the test that reads each:
 
@@ -123,8 +123,8 @@ Owner steps for trusted publishing, after the first publish by hand:
 1. crates.io: the crate settings of `ricemath-stability`, Trusted Publishing: add repository
    `ricemath/ricemath-stability-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: add the environment `crates-io` with required reviewers.
-3. A later version: remove nothing from `.github/workflows/release.yml`; push the tag `v<version>`.
-   The workflow publishes nothing for a version that is on crates.io. It has never run.
+3. A later version: push the tag `v<version>`; `.github/workflows/release.yml` checks and publishes
+   it. The workflow publishes nothing for a version that is on crates.io. It has never run.
 
 Proof of the packed files (run once, not a gate step):
 
