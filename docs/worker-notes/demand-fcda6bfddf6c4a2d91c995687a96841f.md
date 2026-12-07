@@ -3,3 +3,4 @@ Plan: switch python/pyproject.toml to maturin (pyo3, module pyrmstability._nativ
 Tests: plain pytest in python/tests (no pytest-bdd in this project).
 - edited pyproject (maturin), removed setup.py, rewrote gate wheel step; next: tests, workflow, docs
 - wrote test_replay pyo3 replay, test_pyo3_wheel.py, wheels.yml; next: build wheel locally
+- gate running in background; maturin missing from .github/workflows/gate-setup.sh (out of scope, reported)
