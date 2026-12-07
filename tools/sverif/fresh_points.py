@@ -139,15 +139,8 @@ def points() -> dict[str, list[tuple]]:
 
 def edge_points(p: dict[str, list[tuple]]) -> dict[str, list[tuple]]:
     """Add explicit endpoints, series joins, mode changes and asymmetric branches."""
-    for name in (
-        "amplification_fixed_uniform_end",
-        "amplification_fixed_uniform_mid",
-        "amplification_fixed_point_load",
-        "deflection_amplification_uniform_load",
-        "deflection_amplification_point_load",
-        "deflection_amplification_fixed_uniform_load",
-        "deflection_amplification_fixed_point_load",
-    ):
+    for name in [n for n in p if "amplification" in n
+                 and ("fixed" in n or n.startswith("deflection_"))]:
         fixed = "fixed" in name
         end = 4.0 if fixed else 1.0
         join = (16.0 if fixed and "deflection" in name else 4.0) / math.pi**2
@@ -557,13 +550,10 @@ fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path = Path(tmp) / "main.go"
         path.write_text(source)
-        asyncio.run(
-            run_program(
-                ["go", "run", str(path)],
-                cwd=ROOT / "go",
-                env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
-            )
-        )
+        asyncio.run(run_program(
+            ["go", "run", str(path)], cwd=ROOT / "go",
+            env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+        ))
 
 
 def bindings() -> None:
