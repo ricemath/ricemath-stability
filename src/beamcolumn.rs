@@ -72,6 +72,17 @@ use crate::float::Float;
 ///
 /// - [`amplification_point_load`]: mid-span point loading.
 /// - [`amplification_end_moments`]: end-moment loading.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_uniform_load;
+/// assert!(amplification_uniform_load(0.25_f32).is_ok());
+/// ```
 pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
     check_p(p)?;
     let u = T::FRAC_PI_2 * p.sqrt();
@@ -110,6 +121,17 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`amplification_uniform_load`]: uniform transverse loading.
 /// - [`amplification_end_moments`]: end-moment loading.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_point_load;
+/// assert!(amplification_point_load(0.25_f32).is_ok());
+/// ```
 pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
     check_p(p)?;
     let u = T::FRAC_PI_2 * p.sqrt();
@@ -150,6 +172,17 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`amplification_uniform_load`]: uniform transverse loading.
 /// - [`amplification_point_load`]: mid-span point loading.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_end_moments;
+/// assert!(amplification_end_moments(0.25_f32, 0.5).is_ok());
+/// ```
 pub fn amplification_end_moments<T: Float>(p: T, beta: T) -> Result<T, Error> {
     check_p(p)?;
     check_finite("beta", beta)?;
