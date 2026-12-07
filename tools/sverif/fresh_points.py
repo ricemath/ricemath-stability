@@ -230,6 +230,10 @@ def extended_oracle(name: str, a: tuple) -> list:
     module, function, packed = routes[name]
     reference = getattr(importlib.import_module("gen_" + module), function)
     value = reference(list(a)) if packed else reference(*map(mp.mpf, a))
+    if value is None:
+        # The free-edge oracle brackets only the lowest root inside (1/a^2, (a+1/a)^2).
+        print(f"SKIPPED point {name} {a}: lowest root outside the oracle interval")
+        return []
     value = value if module == "alignment_inverse" else value[0]
     return value if isinstance(value, list) else [value]
 
