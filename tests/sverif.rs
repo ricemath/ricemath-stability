@@ -401,7 +401,10 @@ fn probe_endpoint_and_series_join_continuity() {
     ] {
         let top = if name.contains("fixed") { 3.5 } else { 0.95 };
         let at_zero = call::<f64>(name, &[0.0]).unwrap()[0];
-        assert!(rel_close(at_zero, 1.0, 1e-15), "{name}: p=0 gives {at_zero}");
+        assert!(
+            rel_close(at_zero, 1.0, 1e-15),
+            "{name}: p=0 gives {at_zero}"
+        );
         let mut p = 1e-7;
         while p < top {
             let a = call::<f64>(name, &[p]).unwrap()[0];
