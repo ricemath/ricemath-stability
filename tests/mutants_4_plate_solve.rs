@@ -10,14 +10,16 @@ use ricemath_stability::plate::{
 fn free_edge_without_a_positive_start_has_no_supported_root() {
     // Given nu = 1/2 and a short plate, the residual is negative at the first sample and
     // keeps its sign, when the search runs, then it reports InvalidInput "alpha".
-    for alpha in [0.05_f64, 0.1, 0.2, 0.3, 0.4, 0.5] {
+    for (alpha, alpha32) in [0.05_f64, 0.1, 0.2, 0.3, 0.4, 0.5]
+        .into_iter()
+        .zip([0.05_f32, 0.1, 0.2, 0.3, 0.4, 0.5])
+    {
         let r64 = plate_k_compression_free_edge(alpha, 0.5);
         assert!(
             matches!(r64, Err(Error::InvalidInput { name: "alpha", .. })),
             "alpha {alpha}: {r64:?}"
         );
-        #[expect(clippy::cast_possible_truncation, reason = "test input in f32")]
-        let r32 = plate_k_compression_free_edge(alpha as f32, 0.5);
+        let r32 = plate_k_compression_free_edge(alpha32, 0.5);
         assert!(
             matches!(r32, Err(Error::InvalidInput { name: "alpha", .. })),
             "alpha {alpha}: {r32:?}"
@@ -73,7 +75,10 @@ fn clamped_single_candidate_returns_its_first_mode() {
     // then the result is a mode of the interval and is not larger than the other mode.
     for alpha in [0.3_f64, 0.5, 0.66, 0.9, 1.0, 1.2] {
         let [k, m] = plate_k_compression_clamped(alpha).unwrap();
-        assert!(m == 1.0 || m == 2.0, "alpha {alpha}: m {m}");
+        assert!(
+            m.to_bits() == 1.0_f64.to_bits() || m.to_bits() == 2.0_f64.to_bits(),
+            "alpha {alpha}: m {m}"
+        );
         let [k_other, _] = plate_k_compression_clamped(alpha / (3.0 - m)).unwrap();
         assert!(
             k <= k_other * (1.0 + 1e-9),
