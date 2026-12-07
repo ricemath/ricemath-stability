@@ -1502,3 +1502,15 @@ all doctests ran in 0.76s; merged doctests compilation took 0.66s
    Compiling libm v0.2.16
    Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work)
    Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.47s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
