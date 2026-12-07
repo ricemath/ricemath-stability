@@ -502,9 +502,16 @@ fn binding_rows() -> Vec<Row> {
     for precision in ["f64", "f32"] {
         for (n, f) in fresh_rows(precision).enumerate() {
             if BOUND.contains(&f[0]) {
-                let args = f[3].split(',').map(|v| widen(precision, v.parse().unwrap()));
+                let args = f[3]
+                    .split(',')
+                    .map(|v| widen(precision, v.parse().unwrap()));
                 let (id, function) = (format!("fresh-{precision}-{n}"), f[0]);
-                rows.push(Row { id, function, precision, args: args.collect() });
+                rows.push(Row {
+                    id,
+                    function,
+                    precision,
+                    args: args.collect(),
+                });
             }
         }
         let max = widen(precision, f64::MAX);
@@ -512,18 +519,37 @@ fn binding_rows() -> Vec<Row> {
             ("not-finite", "euler_load", vec![max, max, 1.0]),
             ("not-converged", "k_braced", vec![max, max]),
             ("invalid-first", "euler_load", vec![-1.0, -1.0, 1.0]),
-            ("invalid-nan", "secant_max_stress", vec![1.0, 1.0, f64::NAN, 0.1]),
-            ("invalid-inf", "plate_critical_stress", vec![4.0, 2.0, 0.3, f64::INFINITY, 1.0]),
+            (
+                "invalid-nan",
+                "secant_max_stress",
+                vec![1.0, 1.0, f64::NAN, 0.1],
+            ),
+            (
+                "invalid-inf",
+                "plate_critical_stress",
+                vec![4.0, 2.0, 0.3, f64::INFINITY, 1.0],
+            ),
         ] {
             let id = format!("{id}-{precision}");
-            rows.push(Row { id, function, precision, args });
+            rows.push(Row {
+                id,
+                function,
+                precision,
+                args,
+            });
         }
     }
     rows
 }
 fn render(result: Result<Vec<f64>, Error>) -> String {
     match result {
-        Ok(v) => format!("OK\t{}", v.iter().map(|x| format!("{x:e}")).collect::<Vec<_>>().join(",")),
+        Ok(v) => format!(
+            "OK\t{}",
+            v.iter()
+                .map(|x| format!("{x:e}"))
+                .collect::<Vec<_>>()
+                .join(",")
+        ),
         Err(Error::InvalidInput { name, reason }) => format!("ERR\tInvalidInput\t{name}\t{reason}"),
         Err(Error::NotFinite) => "ERR\tNotFinite".to_string(),
         Err(Error::NotConverged { steps }) => format!("ERR\tNotConverged\t{steps}"),
@@ -534,7 +560,11 @@ fn core_result(row: &Row) -> String {
     render(if row.precision == "f64" {
         call::<f64>(row.function, &row.args)
     } else {
-        let args: Vec<f32> = row.args.iter().map(|&a| <f32 as Float>::from_f64(a)).collect();
+        let args: Vec<f32> = row
+            .args
+            .iter()
+            .map(|&a| <f32 as Float>::from_f64(a))
+            .collect();
         call::<f32>(row.function, &args).map(|v| v.iter().map(|x| x.to_f64()).collect())
     })
 }
@@ -547,7 +577,10 @@ fn binding_output(stdout: &str) -> std::collections::BTreeMap<String, String> {
             Some(values) => render(Ok(values.split(',').map(|v| v.parse().unwrap()).collect())),
             None => rest.to_string(),
         };
-        assert!(found.insert(id.to_string(), rest).is_none(), "duplicate {id}");
+        assert!(
+            found.insert(id.to_string(), rest).is_none(),
+            "duplicate {id}"
+        );
     }
     found
 }
@@ -556,11 +589,16 @@ fn workspace() -> std::path::PathBuf {
 }
 /// The C library both bindings load, or the reason for a SKIPPED binding.
 fn c_library(extension: &str) -> Option<std::path::PathBuf> {
-    let path = workspace().join(format!("target/release/libricemath_stability_capi.{extension}"));
+    let path = workspace().join(format!(
+        "target/release/libricemath_stability_capi.{extension}"
+    ));
     if path.is_file() {
         Some(path)
     } else {
-        println!("SKIPPED: {} is not built (cargo build --release -p ricemath-stability-capi)", path.display());
+        println!(
+            "SKIPPED: {} is not built (cargo build --release -p ricemath-stability-capi)",
+            path.display()
+        );
         None
     }
 }
@@ -569,7 +607,13 @@ fn write_rows(file: &str) -> (std::path::PathBuf, Vec<Row>) {
     let mut text = String::new();
     for row in &rows {
         let args: Vec<_> = row.args.iter().map(|a| format!("{a:e}")).collect();
-        text += &format!("{}\t{}\t{}\t{}\n", row.id, row.function, row.precision, args.join(","));
+        text += &format!(
+            "{}\t{}\t{}\t{}\n",
+            row.id,
+            row.function,
+            row.precision,
+            args.join(",")
+        );
     }
     for (code, _, _) in BOUNDARY {
         text += &format!("boundary-{code}\tboundary\t-\t{code}\n");
@@ -589,15 +633,24 @@ fn run_binding(label: &str, command: &mut std::process::Command) -> Option<Strin
     };
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(output.status.success(), "{label} failed:\n{stdout}\n{stderr}");
+    assert!(
+        output.status.success(),
+        "{label} failed:\n{stdout}\n{stderr}"
+    );
     Some(stdout)
 }
 fn compare_rows(label: &str, rows: &[Row], found: &std::collections::BTreeMap<String, String>) {
     let mut kinds = std::collections::BTreeSet::new();
     for row in rows {
         let expected = core_result(row);
-        let actual = found.get(&row.id).unwrap_or_else(|| panic!("{label}: no output for {}", row.id));
-        assert_eq!(actual, &expected, "{label}: {} {} {:?}", row.id, row.function, row.args);
+        let actual = found
+            .get(&row.id)
+            .unwrap_or_else(|| panic!("{label}: no output for {}", row.id));
+        assert_eq!(
+            actual, &expected,
+            "{label}: {} {} {:?}",
+            row.id, row.function, row.args
+        );
         kinds.insert(expected.split('\t').take(2).collect::<Vec<_>>().join(" "));
     }
     for kind in ["ERR InvalidInput", "ERR NotFinite", "ERR NotConverged"] {
@@ -650,7 +703,9 @@ with open(sys.argv[2], encoding="utf-8") as rows:
 "#;
 #[test]
 fn binding_replay_python() {
-    let Some(library) = c_library("so") else { return };
+    let Some(library) = c_library("so") else {
+        return;
+    };
     let (path, rows) = write_rows("sverif-python-rows.tsv");
     let mut text = std::fs::read_to_string(&path).unwrap();
     text += "null-pointer\tnull\t-\t0\n";
@@ -675,7 +730,10 @@ fn binding_replay_python() {
         assert_eq!(found[&format!("boundary-{code}")], expected);
     }
     // A real C null-pointer failure: kind 4 at argument position 4 (the out pointer): 4 << 8 | 4.
-    assert_eq!(found["null-pointer"], "BOUNDARY\tNullPointerError\t4\tnull_pointer\t1028");
+    assert_eq!(
+        found["null-pointer"],
+        "BOUNDARY\tNullPointerError\t4\tnull_pointer\t1028"
+    );
 }
 
 const GO_REPLAY_HEAD: &str = r#"package stabilitycgo
@@ -760,10 +818,19 @@ fn go_entry(name: &str) -> String {
         .collect();
     let n = arguments(name).len();
     let args = |cast: &str| {
-        (0..n).map(|i| format!("{cast}(a[{i}])")).collect::<Vec<_>>().join(", ")
+        (0..n)
+            .map(|i| format!("{cast}(a[{i}])"))
+            .collect::<Vec<_>>()
+            .join(", ")
     };
     let pair = matches!(name, "plate_k_compression" | "plate_k_biaxial");
-    let wrap = |t: &str| if pair { "v[:]".to_string() } else { format!("[]{t}{{v}}") };
+    let wrap = |t: &str| {
+        if pair {
+            "v[:]".to_string()
+        } else {
+            format!("[]{t}{{v}}")
+        }
+    };
     format!(
         "\t{name:?}: func(a []float64, f32 bool) ([]float64, error) {{\n\t\tif f32 {{\n\t\t\tv, err := {camel}F32({})\n\t\t\treturn sverifOut({}, err)\n\t\t}}\n\t\tv, err := {camel}({})\n\t\treturn sverifOut({}, err)\n\t}},\n",
         args("float32"),
