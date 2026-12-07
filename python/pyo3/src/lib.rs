@@ -221,9 +221,7 @@ fn pair_of<T: Into<f64>>(
     let [first, second] = finish(inputs, result)?;
     Python::attach(|py| {
         let types = PyModule::import(py, "pyrmstability._types")?;
-        let pair = types
-            .getattr(class)?
-            .call1((first.into(), second.into()))?;
+        let pair = types.getattr(class)?.call1((first.into(), second.into()))?;
         Ok(pair.unbind())
     })
 }
