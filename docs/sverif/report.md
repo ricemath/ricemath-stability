@@ -18,6 +18,8 @@ SKIPPED regeneration in this attempt: `python3 -B -I tools/sverif/fresh_points.p
 
 Post-check gate evidence: with checkout-local `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR`, `tools/gate.sh` passed prerequisite regressions, Rust lint and default/no_std tests, docs, embedded builds, C checks, Go lint/race/cross-builds, wasm, all 136 Python tests, the fresh binding replays and all 10426 Perl checks. A retry using `TMPDIR=/tmp` also completed Octave package/replay checks (zero replay differences), avoiding the package test rejection of a temporary directory inside the checkout. XLL cross-build and lint passed. The XLL UDF harness remains unavailable: wineserver cannot create its server directory beneath `/run/user/1000/wine` on the read-only runtime filesystem. The gate therefore exits 1 and does not print `GATE GREEN`; no gate checks were weakened. This is an environment limitation, separate from the fixed author post-check findings.
 
+Budget follow-up: replaced the Go witness comprehension with `itertools.starmap`, reused the existing independent deflection ratio, shared Rust precision replay/input parsing and error witnesses, and centralized optional executable checks. The test and generator files contain 35 fewer lines than the supplied attempt; all ten tests remain enabled. Ruff, refurb, lint-baseline validation and fresh C/Python/wasm/Go/cgo replay pass. Oracle regeneration remains SKIPPED because isolated Python cannot import mpmath; committed tuples are unchanged.
+
 Historical audit follows.
 
 Audit date: 2026-12-06. Base: `4b5f50ede6d7767135da4a88715fa04efa5f2f5b`. Grade **C**, the lowest finding grade. No implementation fixes are included.
