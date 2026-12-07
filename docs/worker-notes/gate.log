@@ -1379,3 +1379,178 @@ test report_equals_the_committed_file ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 
    Doc-tests ricemath_stability
+
+running 81 tests
+test src/alignment.rs - alignment::g_for_k_braced (line 203) ... ok
+test src/alignment.rs - alignment::g_for_k_braced (line 216) ... ok
+test src/alignment.rs - alignment::g_for_k_sway (line 248) ... ok
+test src/alignment.rs - alignment::g_for_k_sway (line 261) ... ok
+test src/alignment.rs - alignment::k_braced (line 74) ... ok
+test src/alignment.rs - alignment::k_braced (line 88) ... ok
+test src/alignment.rs - alignment::k_sway (line 148) ... ok
+test src/alignment.rs - alignment::k_sway (line 162) ... ok
+test src/alignment.rs - alignment::stability_functions (line 332) ... ok
+test src/alignment.rs - alignment::stability_functions (line 344) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_end_moments (line 173) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_point_load (line 256) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_end_moments (line 159) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_point_load (line 266) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_uniform_end (line 212) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_uniform_end (line 222) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_uniform_mid (line 237) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_point_load (line 111) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_point_load (line 125) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_uniform_load (line 65) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_uniform_load (line 79) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_point_load (line 401) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_point_load (line 411) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_uniform_load (line 374) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_uniform_load (line 384) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_point_load (line 347) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_uniform_load (line 320) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_point_load (line 357) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_uniform_load (line 330) ... ok
+test src/euler.rs - euler::euler_load (line 46) ... ok
+test src/euler.rs - euler::euler_load (line 62) ... ok
+test src/euler.rs - euler::euler_load_foundation (line 169) ... ok
+test src/euler.rs - euler::euler_load_foundation (line 183) ... ok
+test src/euler.rs - euler::euler_slenderness (line 272) ... ok
+test src/euler.rs - euler::euler_slenderness (line 287) ... ok
+test src/euler.rs - euler::euler_stress (line 228) ... ok
+test src/euler.rs - euler::euler_stress (line 243) ... ok
+test src/euler.rs - euler::stepped_column_factor (line 113) ... ok
+test src/euler.rs - euler::stepped_column_factor (line 99) ... ok
+test src/johnson.rs - johnson::johnson_stress (line 115) ... ok
+test src/johnson.rs - johnson::johnson_stress (line 131) ... ok
+test src/johnson.rs - johnson::johnson_transition (line 58) ... ok
+test src/johnson.rs - johnson::johnson_transition (line 74) ... ok
+test src/johnson.rs - johnson::rankine_stress (line 175) ... ok
+test src/johnson.rs - johnson::rankine_stress (line 191) ... ok
+test src/johnson.rs - johnson::tangent_modulus (line 234) ... ok
+test src/johnson.rs - johnson::tangent_modulus (line 246) ... ok
+test src/johnson.rs - johnson::tangent_modulus_stress (line 277) ... ok
+test src/johnson.rs - johnson::tangent_modulus_stress (line 291) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/lib.rs - (line 50) ... ok
+test src/ltb.rs - ltb::ltb_length (line 121) ... ok
+test src/ltb.rs - ltb::ltb_length (line 136) ... ok
+test src/ltb.rs - ltb::ltb_moment (line 64) ... ok
+test src/ltb.rs - ltb::ltb_moment (line 79) ... ok
+test src/ltb.rs - ltb::ltb_moment_monosymmetric (line 172) ... ok
+test src/ltb.rs - ltb::ltb_moment_monosymmetric (line 186) ... ok
+test src/plate.rs - plate::plate_critical_stress (line 179) ... ok
+test src/plate.rs - plate::plate_critical_stress (line 194) ... ok
+test src/plate.rs - plate::plate_k_biaxial (line 121) ... ok
+test src/plate.rs - plate::plate_k_biaxial (line 138) ... ok
+test src/plate.rs - plate::plate_k_compression (line 63) ... ok
+test src/plate.rs - plate::plate_k_compression (line 79) ... ok
+test src/plate.rs - plate::plate_k_compression_clamped (line 276) ... ok
+test src/plate.rs - plate::plate_k_compression_clamped (line 290) ... ok
+test src/plate.rs - plate::plate_k_compression_free_edge (line 363) ... ok
+test src/plate.rs - plate::plate_k_compression_free_edge (line 378) ... ok
+test src/secant.rs - secant::secant_max_stress (line 58) ... ok
+test src/secant.rs - secant::secant_max_stress (line 76) ... ok
+test src/secant.rs - secant::secant_max_stress_unequal (line 172) ... ok
+test src/secant.rs - secant::secant_max_stress_unequal (line 185) ... ok
+test src/secant.rs - secant::secant_yield_stress (line 131) ... ok
+test src/secant.rs - secant::secant_yield_stress (line 116) ... ok
+test src/secant.rs - secant::secant_yield_stress_unequal (line 245) ... ok
+test src/secant.rs - secant::secant_yield_stress_unequal (line 258) ... ok
+test src/torsional.rs - torsional::flexural_torsional_load (line 160) ... ok
+test src/torsional.rs - torsional::flexural_torsional_load (line 176) ... ok
+test src/torsional.rs - torsional::flexural_torsional_symmetric (line 100) ... ok
+test src/torsional.rs - torsional::flexural_torsional_symmetric (line 116) ... ok
+test src/torsional.rs - torsional::torsional_load (line 46) ... ok
+test src/torsional.rs - torsional::torsional_load (line 62) ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.84s; merged doctests compilation took 0.74s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/target/doc/ricemath_stability/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+122 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-stability-rust/go	2.431s
+ok  	github.com/ricemath/ricemath-stability-rust/go/cgo	1.115s
+?   	github.com/ricemath/ricemath-stability-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-stability-rust/go	0.006s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-stability-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkEulerLoadGo-88             	       1	       988.0 ns/op
+BenchmarkEulerLoadCgo-88            	       1	      6382 ns/op
+BenchmarkPlateKCompressionGo-88     	       1	       999.0 ns/op
+BenchmarkPlateKCompressionCgo-88    	       1	     98757 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-stability-rust/go/cgo	0.013s
+?   	github.com/ricemath/ricemath-stability-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports and 40 Functions members
+wasm replay: 3119 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+13 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 52%]
+................................................................         [100%]
+136 passed in 2.15s
+
+== Python: wheel build, install and replay
+...                                                                      [100%]
+3 passed in 0.23s
+wheel: pyrmstability-0.1.0-py3-none-linux_x86_64.whl installed and replayed
+
+== Independent fresh oracle replay through C, Python, wasm, Go and cgo
+wasm fresh oracle replay: 342 components; payloads PASS
+Go/cgo fresh oracle replay and reachable payloads PASS
+C/Python fresh oracle replay: 342 components each; payloads PASS
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Stability/Error.pm syntax OK
+perl/lib/Math/RiceMath/Stability/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Stability.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
