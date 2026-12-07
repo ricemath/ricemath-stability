@@ -402,18 +402,19 @@ def native_bindings(rows: list[list[str]]) -> None:
             try:
                 getattr(api, name + suffix)(*args)
             except api.StabilityError as error:
-                kind, error_class = {
-                    257: ("invalid_input", "InvalidInputError"),
-                    2: ("not_finite", "NotFiniteError"),
-                    3: ("not_converged", "NotConvergedError"),
-                }[code]
-                assert type(error).__name__ == error_class
-                assert vars(error) == {
-                    "status": code, "kind": code & 255, "kind_name": kind,
-                    "position": 0 if code == 257 else None, "name": field, "reason": reason,
-                } | ({"found": steps} if code == 3 else {})
+                caught = error
             else:
                 raise AssertionError((name, suffix, "missing Python exception"))
+            kind, error_class = {
+                257: ("invalid_input", "InvalidInputError"),
+                2: ("not_finite", "NotFiniteError"),
+                3: ("not_converged", "NotConvergedError"),
+            }[code]
+            assert type(caught).__name__ == error_class
+            assert vars(caught) == {
+                "status": code, "kind": code & 255, "kind_name": kind,
+                "position": 0 if code == 257 else None, "name": field, "reason": reason,
+            } | ({"found": steps} if code == 3 else {})
     print(f"C/Python fresh oracle replay: {len(rows)} components each; payloads PASS")
 
 
