@@ -497,6 +497,7 @@ def native_bindings(rows: list[list[str]]) -> None:
             ("euler_load", [-1.0, 1.0, 1.0], 257, 0, "e", "must be finite and greater than 0"),
             ("euler_load", [maximum, maximum, 1.0], 2, 0, "", ""),
             ("plate_k_compression_clamped", [1e20], 3, 2, "", ""),
+            ("k_braced", [maximum, maximum], 3, 2, "", ""),
         ]
         for name, args, code, mask, field, reason in witnesses:
             outputs = [scalar(-7.0) for _ in range(2 if "plate" in name else 1)]
@@ -508,6 +509,8 @@ def native_bindings(rows: list[list[str]]) -> None:
             expected = native.Detail(
                 code=code, set=mask, field=field.encode(), reason=reason.encode()
             )
+            steps = 1 if name == "k_braced" and not suffix else 0
+            expected.found = steps
             assert actual == code
             assert bytes(detail) == bytes(expected)
             assert all(v.value == -7.0 for v in outputs)
@@ -517,14 +520,16 @@ def native_bindings(rows: list[list[str]]) -> None:
             except api.StabilityError as error:
                 captured = error
             assert captured is not None
-            check_python_error(captured, code, mask, field, reason)
+            check_python_error(captured, code, mask, field, reason, steps)
     print(
         f"C/Python fresh oracle replay: {len(rows)} components each; "
         "complete reachable payloads PASS"
     )
 
 
-def check_python_error(error: object, code: int, mask: int, field: str, reason: str) -> None:
+def check_python_error(
+    error: object, code: int, mask: int, field: str, reason: str, steps: int
+) -> None:
     """Compare all exposed Python error fields with the independent contract."""
     expected_kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
     assert (
@@ -543,7 +548,7 @@ def check_python_error(error: object, code: int, mask: int, field: str, reason: 
         key: getattr(error, key)
         for key in ("expected", "found", "index", "expected_value", "found_value")
         if hasattr(error, key)
-    } == ({"found": 0} if mask else {})
+    } == ({"found": steps} if mask else {})
 
 
 NODE_REPLAY = r"""
@@ -564,14 +569,16 @@ for (const prec of ['f64','f32']) {
   for (const [fn,args,status,input,reason,set] of [
     ['euler_load',[-1,1,1],257,'e','must be finite and greater than 0',0],
     ['euler_load',[max,max,1],2,'','',0],
-    ['plate_k_compression_clamped',[1e20],3,'','',2]]) {
+    ['plate_k_compression_clamped',[1e20],3,'','',2],
+    ['k_braced',[max,max],3,'','',2]]) {
     assert.throws(() => api[prec].call(fn,args), e => {
       assert.equal(e.name, 'StabilityError');
       assert.equal(e.status,status); assert.equal(e.input,input); assert.equal(e.reason,reason);
       const code = status === 257 ? 'invalid_input' :
         status === 2 ? 'not_finite' : 'not_converged';
       assert.equal(e.code, code);
-      assert.deepEqual(e.detail,{set,expected:0,found:0,index:0,expectedValue:0,foundValue:0});
+      const found = fn === 'k_braced' && prec === 'f64' ? 1 : 0;
+      assert.deepEqual(e.detail,{set,expected:0,found,index:0,expectedValue:0,foundValue:0});
       return true;
     });
   }
@@ -672,6 +679,14 @@ _,e:=s.PlateKCompressionClamped(1e20);v,ok:=e.(*s.NotConvergedError)
 if !ok||v.Steps!=0{panic(e)}
 _,e=s.PlateKCompressionClamped(float32(1e20));v,ok=e.(*s.NotConvergedError)
 if !ok||v.Steps!=0{panic(e)}
+for _,f:=range []func(float64,float64)(float64,error){s.KBraced[float64],c.KBraced}{
+_,e:=f(math.MaxFloat64,math.MaxFloat64);v,ok:=e.(*s.NotConvergedError)
+if !ok||v.Steps!=1{panic(e)}
+}
+for _,f:=range []func(float32,float32)(float32,error){s.KBraced[float32],c.KBracedF32}{
+_,e:=f(math.MaxFloat32,math.MaxFloat32);v,ok:=e.(*s.NotConvergedError)
+if !ok||v.Steps!=0{panic(e)}
+}
 fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
 }
 """

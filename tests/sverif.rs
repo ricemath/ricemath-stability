@@ -324,3 +324,17 @@ fn infeasible_inverse_payloads() {
         );
     }
 }
+
+#[test]
+fn overflowed_alignment_root_payloads() {
+    // The pole-free equation has infinite opposite endpoints in f64, then NaN
+    // at the second midpoint. Rounded f32 pi instead gives NaN at the endpoint.
+    assert_eq!(
+        r::k_braced(f64::MAX, f64::MAX),
+        Err(Error::NotConverged { steps: 1 })
+    );
+    assert_eq!(
+        r::k_braced(f32::MAX, f32::MAX),
+        Err(Error::NotConverged { steps: 0 })
+    );
+}
