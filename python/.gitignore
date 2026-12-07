@@ -1,6 +1,8 @@
-# Build outputs of setup.py; the licence files are copies from the repository root.
+# Build inputs of the maturin wheel: copies of the licence files of the repository root and the
+# C library of capi/ (tools/gate.sh and .github/workflows/wheels.yml copy them before the build).
 /LICENSE-MIT
 /LICENSE-APACHE
 /NOTICE
+/pyrmstability/_lib/
 /build/
 /*.egg-info/

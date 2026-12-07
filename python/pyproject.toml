@@ -1,19 +1,21 @@
 # Copyright 2026 Kevin J. Rice
-# Platform wheel `pyrmstability`: the ctypes package with the C library of capi/ in _lib/.
-# setup.py builds the C library with cargo and copies the licence files from the repository root.
+# Platform wheel `pyrmstability`: the pyo3 module pyrmstability._native_pyo3 (python/pyo3, abi3)
+# and the ctypes layer (the Python files, and the C library of capi/ in pyrmstability/_lib/).
+# maturin builds the pyo3 module. tools/gate.sh and .github/workflows/wheels.yml build the C library,
+# copy it to pyrmstability/_lib/ and copy the licence files of the repository root here first.
 [build-system]
-# An SPDX `license` string needs setuptools 77 or later (PEP 639).
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmstability"
 version = "0.1.0"
-description = "Elastic stability of columns, beams and plates over the ricemath-stability C library."
+description = "Elastic stability of columns, beams and plates over the ricemath-stability core library."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
-requires-python = ">=3.10"
+# The pyo3 module uses the stable ABI of Python 3.11 (pyo3 feature abi3-py311).
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -31,9 +33,13 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-stability-rust"
 
-[tool.setuptools]
-packages = ["pyrmstability"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmstability = ["_lib/*", "py.typed", "__init__.pyi"]
+[tool.maturin]
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmstability._native_pyo3"
+python-source = "."
+# abi3: the pyo3 features abi3-py311 and extension-module give one cp311-abi3 wheel per platform.
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+strip = true
+include = [{ path = "pyrmstability/_lib/*", format = "wheel" }]
