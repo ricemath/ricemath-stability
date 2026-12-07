@@ -9,7 +9,7 @@ func JohnsonTransition[T Float](yieldStress, e T) (T, error) {
 	if err := positives([]string{"yield_stress", "e"}, yieldStress, e); err != nil {
 		return 0, err
 	}
-	return finite(fromF64[T](math.Pi) * sqrt(2*e) / sqrt(yieldStress))
+	return finite(fromF64[T](math.Pi*math.Sqrt2) * (sqrt(e) / sqrt(yieldStress)))
 }
 
 // JohnsonStress returns yieldStress*(1-(slenderness/transition)^2/2) up to the
@@ -24,7 +24,7 @@ func JohnsonStress[T Float](yieldStress, e, slenderness T) (T, error) {
 	if err := checkNonnegative("slenderness", slenderness); err != nil {
 		return 0, err
 	}
-	lt, err := finite(fromF64[T](math.Pi) * sqrt(2*e) / sqrt(yieldStress))
+	lt, err := finite(fromF64[T](math.Pi*math.Sqrt2) * (sqrt(e) / sqrt(yieldStress)))
 	if err != nil {
 		return 0, err
 	}

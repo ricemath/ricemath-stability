@@ -3,6 +3,9 @@ mod common;
 use ricemath_stability::{self as r, Error, Float};
 macro_rules! dispatch {
     ($(($name:literal, $path:path, $shape:ident, [$($arg:ident),+]));+;) => {
+        fn arguments(name: &str) -> Vec<&'static str> {
+            match name { $($name => vec![$(stringify!($arg)),+],)+ _ => unreachable!() }
+        }
         fn call<T: Float>(name: &str, args: &[T]) -> Result<Vec<T>, Error> {
             match name {
                 $($name => {
@@ -59,16 +62,9 @@ dispatch! {
     ("tangent_modulus", r::johnson::tangent_modulus, one, [e, sigma_02, n, sigma]);
     ("tangent_modulus_stress", r::johnson::tangent_modulus_stress, one, [e, sigma_02, n, slenderness]);
 }
-#[test]
-fn original_fixture_replay() {
+fn replay_original<T: Float>() {
     for (name, method) in common::PLAN {
-        common::replay::<f64, _>(name, method, |c| {
-            call(
-                &c.function,
-                &(0..c.arg_count()).map(|i| c.arg(i)).collect::<Vec<_>>(),
-            )
-        });
-        common::replay::<f32, _>(name, method, |c| {
+        common::replay::<T, _>(name, method, |c| {
             call(
                 &c.function,
                 &(0..c.arg_count()).map(|i| c.arg(i)).collect::<Vec<_>>(),
@@ -76,21 +72,30 @@ fn original_fixture_replay() {
         });
     }
 }
-fn fresh<T: Float>(precision: &str) {
-    let mut count = 0;
-    for line in include_str!("sverif/generated/fresh_points.tsv")
+#[test]
+fn original_fixture_replay() {
+    replay_original::<f64>();
+    replay_original::<f32>();
+}
+fn fresh_rows(precision: &str) -> impl Iterator<Item = Vec<&'static str>> + '_ {
+    include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .filter(|l| !l.starts_with('#'))
         .skip(1)
-    {
-        let f: Vec<_> = line.split('\t').collect();
-        if f[1] != precision {
-            continue;
-        }
-        let args: Vec<T> = f[3]
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(move |f| f[1] == precision)
+}
+fn inputs<T: Float>(row: &[&str]) -> Vec<T> {
+    row[3]
+        .split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()))
+        .collect()
+}
+fn fresh<T: Float>(precision: &str) {
+    let mut count = 0;
+    for f in fresh_rows(precision) {
+        let line = f.join("\t");
+        let args = inputs::<T>(&f);
         let values = call(f[0], &args).unwrap();
         let index: usize = f[2].parse().unwrap();
         let y = values[index].to_f64();
@@ -141,30 +146,23 @@ fn fresh_f32() {
 }
 #[test]
 fn f1_inverse_alignment_argument_order() {
-    assert!(matches!(
-        r::alignment::g_for_k_braced(0.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_braced(0.0_f32, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_sway(0.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_sway(0.0_f32, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_braced(0.75_f64, 0.0),
-        Err(Error::InvalidInput { name: "gb", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_sway(2.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "gb", .. })
-    ));
+    for (function, args, name) in [
+        ("g_for_k_braced", [0.0, 0.0], "k"),
+        ("g_for_k_sway", [0.0, 0.0], "k"),
+        ("g_for_k_braced", [0.75, 0.0], "gb"),
+        ("g_for_k_sway", [2.0, 0.0], "gb"),
+    ] {
+        for result in [
+            call::<f64>(function, &args).map(|_| ()),
+            call::<f32>(function, &args.map(<f32 as Float>::from_f64)).map(|_| ()),
+        ] {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. })
+                if actual == name),
+                "{function}: {result:?}"
+            );
+        }
+    }
     let ga = r::alignment::g_for_k_braced(0.75_f64, 5.0).unwrap();
     let k = r::alignment::k_braced(ga, 5.0).unwrap();
     assert!((k - 0.75).abs() < 1e-9);
@@ -235,4 +233,151 @@ fn f3_every_public_function_has_an_f32_doc_example() {
             "{name}: no f32 rustdoc example"
         );
     }
+}
+
+// Domains below come from the API contracts, independently of the validation helpers.
+fn in_domain(function: &str, name: &str, value: f64) -> bool {
+    match name {
+        "n" => value > 1.0,
+        "k" if function == "g_for_k_braced" => value > 0.5 && value < 1.0,
+        "k" if function == "g_for_k_sway" => value > 1.0,
+        "p" if function.contains("fixed") || function == "stability_functions" => {
+            (0.0..4.0).contains(&value)
+        }
+        "p" => (0.0..1.0).contains(&value),
+        "beta" => (-1.0..=1.0).contains(&value),
+        "nu" if function == "plate_k_compression_free_edge" => (0.0..=0.5).contains(&value),
+        "nu" => value > -1.0 && value <= 0.5,
+        "phi" => value <= 2.0,
+        "h" => value > 0.0 && value <= 1.0,
+        "x0" | "y0" | "beta_x" | "ecc_a" => true,
+        "cw" | "k_f" | "sigma" | "ecc_b" => value >= 0.0,
+        "ecc" if function == "secant_max_stress" => value >= 0.0,
+        "slenderness" if function == "johnson_stress" || function == "rankine_stress" => {
+            value >= 0.0
+        }
+        _ => value > 0.0,
+    }
+}
+
+// Given every API and type, nonfinite values fail at the substituted argument.
+// Finite extremes must either produce finite values or an explicit core error.
+fn special_values<T: Float>(precision: &str, tiny: f64, normal: f64, max: f64) {
+    let mut seen = std::collections::BTreeSet::new();
+    for f in fresh_rows(precision) {
+        if !seen.insert(f[0]) {
+            continue;
+        }
+        let base = inputs::<T>(&f);
+        for (index, name) in arguments(f[0]).iter().enumerate() {
+            for v in [
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                0.0,
+                -0.0,
+                tiny,
+                -tiny,
+                normal,
+                max,
+            ] {
+                let mut args = base.clone();
+                args[index] = T::from_f64(v);
+                let result = call(f[0], &args);
+                if !v.is_finite() {
+                    assert_eq!(
+                        result,
+                        Err(Error::InvalidInput {
+                            name,
+                            reason: match (f[0], *name) {
+                                ("g_for_k_braced", "k") => "must be finite and in (1/2, 1)",
+                                ("g_for_k_sway", "k") => "must be finite and greater than 1",
+                                ("stability_functions", "p") => "must be finite and in [0, 4)",
+                                _ => "must be finite",
+                            },
+                        }),
+                        "{} argument {index}: {v}",
+                        f[0]
+                    );
+                } else if !in_domain(f[0], name, v) {
+                    assert!(
+                        matches!(result, Err(Error::InvalidInput { name: actual, .. })
+                        if actual == *name),
+                        "{} argument {index}: {v}: {result:?}",
+                        f[0]
+                    );
+                } else if let Ok(values) = result {
+                    assert!(values.iter().all(|x| x.is_finite()), "{}: {v}", f[0]);
+                }
+            }
+        }
+    }
+    assert_eq!(seen.len(), 40);
+}
+#[test]
+fn special_value_matrix_f64() {
+    special_values::<f64>("f64", f64::from_bits(1), f64::MIN_POSITIVE, f64::MAX);
+}
+#[test]
+fn special_value_matrix_f32() {
+    special_values::<f32>(
+        "f32",
+        f64::from(f32::from_bits(1)),
+        f64::from(f32::MIN_POSITIVE),
+        f64::from(f32::MAX),
+    );
+}
+fn error_payloads<T: Float>(maximum: T) {
+    assert_eq!(
+        r::euler_load(T::from_f64(-1.0), T::ONE, T::ONE),
+        Err(Error::InvalidInput {
+            name: "e",
+            reason: "must be finite and greater than 0",
+        })
+    );
+    assert_eq!(
+        r::euler_load(maximum, maximum, T::ONE),
+        Err(Error::NotFinite)
+    );
+    assert_eq!(
+        r::plate::plate_k_compression_clamped(T::from_f64(1e20)),
+        Err(Error::NotConverged { steps: 0 })
+    );
+}
+#[test]
+fn reachable_error_payloads() {
+    error_payloads(f64::MAX);
+    error_payloads(f32::MAX);
+}
+
+#[test]
+fn infeasible_inverse_payloads() {
+    for (name, args) in [
+        ("g_for_k_braced", [0.7001, 0.001]),
+        ("g_for_k_sway", [13.1, 2.31]),
+    ] {
+        let expected = Error::InvalidInput {
+            name: "k",
+            reason: "no positive end restraint gives this K",
+        };
+        assert_eq!(call::<f64>(name, &args), Err(expected));
+        assert_eq!(
+            call::<f32>(name, &args.map(<f32 as Float>::from_f64)),
+            Err(expected)
+        );
+    }
+}
+
+#[test]
+fn overflowed_alignment_root_payloads() {
+    // The pole-free equation has infinite opposite endpoints in f64, then NaN
+    // at the second midpoint. Rounded f32 pi instead gives NaN at the endpoint.
+    assert_eq!(
+        r::k_braced(f64::MAX, f64::MAX),
+        Err(Error::NotConverged { steps: 1 })
+    );
+    assert_eq!(
+        r::k_braced(f32::MAX, f32::MAX),
+        Err(Error::NotConverged { steps: 0 })
+    );
 }

@@ -148,11 +148,12 @@ func inverseInputs[T Float](t *testing.T) {
 	} {
 		for _, k := range tc.bads {
 			alignmentInputError(t, errorOf(tc.fn(k, T(1))), "k", tc.reason)
-			alignmentInputError(t, errorOf(tc.fn(k, T(0))), "gb", "must be finite and greater than 0")
+			alignmentInputError(t, errorOf(tc.fn(k, T(0))), "k", tc.reason)
 		}
 		for _, gb := range []T{-1, T(math.NaN()), T(math.Inf(1))} {
 			reason := choose(isFinite(gb), "must be finite and greater than 0", "must be finite")
-			alignmentInputError(t, errorOf(tc.fn(T(2), gb)), "gb", reason)
+			okK := T(choose(tc.bads[0] == 0 && len(tc.bads) == 6, 0.75, 2))
+			alignmentInputError(t, errorOf(tc.fn(okK, gb)), "gb", reason)
 		}
 	}
 	for _, p := range []T{-1, 4, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
@@ -160,4 +161,20 @@ func inverseInputs[T Float](t *testing.T) {
 	}
 	alignmentInputError(t, errorOf(GForKBraced(T(0.6), T(1))), "k", "no positive end restraint gives this K")
 	alignmentInputError(t, errorOf(GForKSway(T(1.1), T(100))), "k", "no positive end restraint gives this K")
+}
+
+// Given invalid k and gb, when both inverse alignment calls run for both types,
+// then k is reported first.
+func TestGForKInvalidKReportedBeforeGb(t *testing.T) {
+	inverseOrder[float64](t)
+	inverseOrder[float32](t)
+}
+
+func inverseOrder[T Float](t *testing.T) {
+	for _, fn := range []func(T, T) (T, error){GForKBraced[T], GForKSway[T]} {
+		var input *InvalidInputError
+		require(t, errors.As(errorOf(fn(T(0.25), T(-1))), &input) && input.Name == "k")
+	}
+	var input *InvalidInputError
+	require(t, errors.As(errorOf(GForKBraced(T(0.75), T(0))), &input) && input.Name == "gb")
 }

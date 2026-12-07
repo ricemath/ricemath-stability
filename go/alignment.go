@@ -52,14 +52,14 @@ func KSway[T Float](ga, gb T) (T, error) {
 // GForKBraced returns the dimensionless end restraint ga for a braced target K.
 // For x = pi/k and ct = x*cos(x)/sin(x), ga is
 // (1-2*tan(x/2)/x-(gb/2)*(1-ct))/((gb/4)*x²+(1-ct)/2).
-// InvalidInputError checks finite positive gb first, then finite k in (1/2, 1).
+// InvalidInputError checks finite k in (1/2, 1) first, then finite positive gb.
 // An unattainable target (nonfinite or nonpositive ga) names k as invalid.
 func GForKBraced[T Float](k, gb T) (T, error) {
-	if err := checkPositive("gb", gb); err != nil {
-		return 0, err
-	}
 	if !isFinite(k) || k <= 0.5 || k >= 1 {
 		return 0, &InvalidInputError{Name: "k", Reason: "must be finite and in (1/2, 1)"}
+	}
+	if err := checkPositive("gb", gb); err != nil {
+		return 0, err
 	}
 	x := T(math.Pi) / k
 	ct := x * cos(x) / sin(x)
@@ -71,14 +71,14 @@ func GForKBraced[T Float](k, gb T) (T, error) {
 
 // GForKSway returns the dimensionless end restraint ga for a sway target K.
 // For x = pi/k and ct = x*cos(x)/sin(x), ga = (36+6*gb*ct)/(gb*x²-6*ct).
-// InvalidInputError checks finite positive gb first, then finite k > 1.
+// InvalidInputError checks finite k > 1 first, then finite positive gb.
 // An unattainable target (nonfinite or nonpositive ga) names k as invalid.
 func GForKSway[T Float](k, gb T) (T, error) {
-	if err := checkPositive("gb", gb); err != nil {
-		return 0, err
-	}
 	if !isFinite(k) || k <= 1 {
 		return 0, &InvalidInputError{Name: "k", Reason: "must be finite and greater than 1"}
+	}
+	if err := checkPositive("gb", gb); err != nil {
+		return 0, err
 	}
 	x := T(math.Pi) / k
 	ct := x * cos(x) / sin(x)
