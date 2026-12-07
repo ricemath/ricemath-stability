@@ -1,0 +1,61 @@
+# Platform wheels of the Python package `pyrmstability` (the C library of capi/ in pyrmstability/_lib/).
+# The wheels are uploaded as workflow artifacts only: this workflow publishes nothing and uses no secret.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, arch: x86_64 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, arch: aarch64 }
+          - { name: macos-x86_64, os: macos-13, arch: x86_64 }
+          - { name: macos-arm64, os: macos-14, arch: arm64 }
+          - { name: windows-amd64, os: windows-2022, arch: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@7940a4c0e76eb2030e473a5f864f291f63ee879b # v2.21.3
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          # The wheel is py3-none-<platform>: one interpreter per platform builds it.
+          CIBW_BUILD: "cp312-manylinux_* cp312-musllinux_* cp312-macosx_* cp312-win_*"
+          CIBW_BUILD_FRONTEND: "pip"
+          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH"'
+          CIBW_ENVIRONMENT_MACOS: 'MACOSX_DEPLOYMENT_TARGET=11.0'
+          # Rust in before-all; then the native fixture results that the replay test compares with.
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+            mkdir -p {project}/target &&
+            $HOME/.cargo/bin/cargo run --release --locked -p ricemath-stability-wasm --example fixture_results
+            > {project}/target/fixture_results.tsv
+          CIBW_BEFORE_ALL_MACOS: >-
+            mkdir -p {project}/target &&
+            cargo run --release --locked -p ricemath-stability-wasm --example fixture_results
+            > {project}/target/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            cargo build --release --locked -p ricemath-stability-wasm --example fixture_results &&
+            cargo run --release --locked -p ricemath-stability-wasm --example fixture_results
+            > {project}/target/fixture_results.tsv
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test of python/tests/test_replay.py against the installed wheel.
+          CIBW_TEST_COMMAND: >-
+            python -c "import os, sys, pytest; os.environ['RICEMATH_STABILITY_RESULTS'] = sys.argv[1];
+            os.environ.pop('RICEMATH_STABILITY_LIB', None);
+            sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', sys.argv[2]]))"
+            {project}/target/fixture_results.tsv {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
