@@ -12,6 +12,10 @@ SKIPPED: approved pinned oracle environment (mpmath 1.4.1, numpy 2.5.5, scipy 1.
 
 Current gate evidence: the first run stopped at a read-only default staticcheck cache. A retry with checkout-local XDG_CACHE_HOME, XDG_RUNTIME_DIR and TMPDIR passed default/no_std tests, docs, embedded builds, C checks, Go lint/race tests and cross builds, wasm type/replay checks, all 136 Python tests, the new fresh binding replay, all 10426 Perl tests, MATLAB lint/replay, and XLL cross-build/lint. `tools/gate.sh` exits 1 at the XLL UDF harness under Wine: `wineserver: mkdir /run/user/1000/wine/server-fc02-139b2044: Read-only file system`. The gate did not reach GATE GREEN. This is an environment-blocked test, retained as SKIPPED with its exact reason; no check is disabled, no core or binding implementation is changed, and no protected runtime directory is modified.
 
+Post-check correction: `fresh_points.py` now reuses the existing later oracle reference functions, shares fixture scans and Go precision witnesses, and checks the complete Python exception dictionary. Dataclass instances are narrowed before conversion; expected C step counts are initialized with the detail record. Ruff, pyright (zero errors), and vulture (zero findings) pass without suppressions. The script adds fewer than 400 lines against the audit base. C/Python, wasm and Go/cgo still replay the 340 committed independent components and reachable error payloads successfully. No core or binding implementation was changed.
+
+SKIPPED regeneration in this attempt: `python3 -B -I tools/sverif/fresh_points.py --extend` cannot import mpmath in the isolated interpreter. The committed generated TSV is unchanged. The clamped route now reuses `gen_plate_clamped.reference`, including its independent determinant check; when SciPy is unavailable, `--extend` reports SKIPPED and retains the prior independent clamped rows as it does for other optional routes.
+
 Historical audit follows.
 
 Audit date: 2026-12-06. Base: `4b5f50ede6d7767135da4a88715fa04efa5f2f5b`. Grade **C**, the lowest finding grade. No implementation fixes are included.
