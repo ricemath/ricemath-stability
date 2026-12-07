@@ -1536,3 +1536,48 @@ All checks passed!
 148 passed in 2.89s
 
 == Python: wheel build, install and replay
+...                                                                      [100%]
+3 passed in 0.38s
+wheel: pyrmstability-0.1.0-py3-none-linux_x86_64.whl installed and replayed
+
+== Independent fresh oracle replay through C, Python, wasm, Go and cgo
+wasm fresh oracle replay: 342 components; payloads PASS
+Go/cgo fresh oracle replay and reachable payloads PASS
+C/Python fresh oracle replay: 342 components each; payloads PASS
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Stability/Error.pm syntax OK
+perl/lib/Math/RiceMath/Stability/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Stability.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Stability/Error.pm source OK
+perl/lib/Math/RiceMath/Stability/FFI.pm source OK
+perl/lib/Math/RiceMath/Stability.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.03s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
