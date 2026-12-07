@@ -1,0 +1,6 @@
+STAB-SVERIF-FIX-3-ARITHMETIC-DOCS: arithmetic policy and f32 examples in rustdoc
+
+Add an Arithmetic section and an f32 doctest to each public function, correct the
+Later section of PLAN.md, and check both in tests/sverif.rs. Documentation only.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
