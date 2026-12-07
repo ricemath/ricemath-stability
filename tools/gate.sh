@@ -292,7 +292,9 @@ cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fix
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+# A missing build module fails the gate, as a missing tool does (no skip path).
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are not installed"
+{
   # Fresh output folders, so exactly one wheel of this build is found.
   python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
     target/wheels target/wheel-venv target/wheel-run
@@ -315,9 +317,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
       "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   )
   echo "wheel: $(basename "$WHEEL") installed and replayed"
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 step "Independent fresh oracle replay through C, Python, wasm, Go and cgo"
 python3 -I tools/sverif/fresh_points.py --bindings
