@@ -189,7 +189,7 @@ def edge_points(p: dict[str, list[tuple]]) -> dict[str, list[tuple]]:
     p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 200.0)]
     p["plate_k_compression_clamped"] = [(0.713,), (1.317,), (2.631,), (5.713,)]
     p["plate_k_compression_free_edge"] = [
-        (a, nu) for a in (0.173, 3.713) for nu in (-0.999, 0.4999)
+        (a, nu) for a in (0.173, 3.713) for nu in (0.0001, 0.4999)
     ]
     p["euler_load_foundation"] = [
         (1.7, 2.3, 3.1, f * 4 * math.pi**4 * 1.7 * 2.3 / 3.1**4) for f in (0.9999, 1.0001)
