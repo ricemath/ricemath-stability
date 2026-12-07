@@ -16,6 +16,8 @@ Post-check correction: `fresh_points.py` now reuses the existing later oracle re
 
 SKIPPED regeneration in this attempt: `python3 -B -I tools/sverif/fresh_points.py --extend` cannot import mpmath in the isolated interpreter. The committed generated TSV is unchanged. The clamped route now reuses `gen_plate_clamped.reference`, including its independent determinant check; when SciPy is unavailable, `--extend` reports SKIPPED and retains the prior independent clamped rows as it does for other optional routes.
 
+Post-check gate evidence: with checkout-local `XDG_CACHE_HOME` and `XDG_RUNTIME_DIR`, `tools/gate.sh` passed prerequisite regressions, Rust lint and default/no_std tests, docs, embedded builds, C checks, Go lint/race/cross-builds, wasm, all 136 Python tests, the fresh binding replays and all 10426 Perl checks. A retry using `TMPDIR=/tmp` also completed Octave package/replay checks (zero replay differences), avoiding the package test rejection of a temporary directory inside the checkout. XLL cross-build and lint passed. The XLL UDF harness remains unavailable: wineserver cannot create its server directory beneath `/run/user/1000/wine` on the read-only runtime filesystem. The gate therefore exits 1 and does not print `GATE GREEN`; no gate checks were weakened. This is an environment limitation, separate from the fixed author post-check findings.
+
 Historical audit follows.
 
 Audit date: 2026-12-06. Base: `4b5f50ede6d7767135da4a88715fa04efa5f2f5b`. Grade **C**, the lowest finding grade. No implementation fixes are included.
