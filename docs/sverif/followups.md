@@ -43,3 +43,14 @@ CRITERIA:
 1. Given all 40 APIs and both types, when tests/sverif.rs runs, then fresh end/branch points and the special-value matrix use independent references and stated route bounds.
 2. Given the base-present C, wasm, Go, cgo and Python APIs, when verification tests replay fresh oracle tuples and reachable errors, then outputs and complete payloads agree and missing tooling is explicitly SKIPPED.
 3. Given an approved pinned oracle environment and optional coverage tools, when the generator and checks run, then unavailable evidence is either supplied independently or retained as SKIPPED with reasons.
+
+KEY_TAIL: SVERIF-FIX-5-GO-EDGE-ERRORS
+TITLE: Preserve inverse input order and finite Johnson results in Go
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Findings: F1, F2, independently reproduced in pure Go. Turn on ignored tests: none in Go; Rust witnesses stay assigned to rows 1 and 2. Allowed files: go/alignment.go, go/johnson.go, go/alignment_test.go, go/johnson_test.go. Keep the standard-library-only API and caller-type arithmetic.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given invalid k and gb, when both pure Go inverse alignment calls run for both float types, then go/alignment_test.go checks that k is reported first and valid round trips remain correct.
+2. Given equal largest finite yield and E, when pure Go Johnson transition runs for both types, then go/johnson_test.go checks a finite pi*sqrt(2) within the route bound and all existing fixture tests pass.
