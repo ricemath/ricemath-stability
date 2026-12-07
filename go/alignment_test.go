@@ -148,11 +148,12 @@ func inverseInputs[T Float](t *testing.T) {
 	} {
 		for _, k := range tc.bads {
 			alignmentInputError(t, errorOf(tc.fn(k, T(1))), "k", tc.reason)
-			alignmentInputError(t, errorOf(tc.fn(k, T(0))), "gb", "must be finite and greater than 0")
+			alignmentInputError(t, errorOf(tc.fn(k, T(0))), "k", tc.reason)
 		}
 		for _, gb := range []T{-1, T(math.NaN()), T(math.Inf(1))} {
 			reason := choose(isFinite(gb), "must be finite and greater than 0", "must be finite")
-			alignmentInputError(t, errorOf(tc.fn(T(2), gb)), "gb", reason)
+			okK := T(choose(tc.bads[0] == 0 && len(tc.bads) == 6, 0.75, 2))
+			alignmentInputError(t, errorOf(tc.fn(okK, gb)), "gb", reason)
 		}
 	}
 	for _, p := range []T{-1, 4, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
