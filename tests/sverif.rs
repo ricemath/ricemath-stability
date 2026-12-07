@@ -62,22 +62,20 @@ dispatch! {
     ("tangent_modulus", r::johnson::tangent_modulus, one, [e, sigma_02, n, sigma]);
     ("tangent_modulus_stress", r::johnson::tangent_modulus_stress, one, [e, sigma_02, n, slenderness]);
 }
-#[test]
-fn original_fixture_replay() {
+fn replay_original<T: Float>() {
     for (name, method) in common::PLAN {
-        common::replay::<f64, _>(name, method, |c| {
-            call(
-                &c.function,
-                &(0..c.arg_count()).map(|i| c.arg(i)).collect::<Vec<_>>(),
-            )
-        });
-        common::replay::<f32, _>(name, method, |c| {
+        common::replay::<T, _>(name, method, |c| {
             call(
                 &c.function,
                 &(0..c.arg_count()).map(|i| c.arg(i)).collect::<Vec<_>>(),
             )
         });
     }
+}
+#[test]
+fn original_fixture_replay() {
+    replay_original::<f64>();
+    replay_original::<f32>();
 }
 fn fresh<T: Float>(precision: &str) {
     let mut count = 0;
@@ -277,35 +275,27 @@ fn special_value_matrix_f32() {
         f64::from(f32::MAX),
     );
 }
+fn error_payloads<T: Float>(maximum: T) {
+    assert_eq!(
+        r::euler_load(T::from_f64(-1.0), T::ONE, T::ONE),
+        Err(Error::InvalidInput {
+            name: "e",
+            reason: "must be finite and greater than 0",
+        })
+    );
+    assert_eq!(
+        r::euler_load(maximum, maximum, T::ONE),
+        Err(Error::NotFinite)
+    );
+    assert_eq!(
+        r::plate::plate_k_compression_clamped(T::from_f64(1e20)),
+        Err(Error::NotConverged { steps: 0 })
+    );
+}
 #[test]
 fn reachable_error_payloads() {
-    for (function, args, expected) in [
-        (
-            "euler_load",
-            vec![-1.0, 1.0, 1.0],
-            Error::InvalidInput {
-                name: "e",
-                reason: "must be finite and greater than 0",
-            },
-        ),
-        (
-            "euler_load",
-            vec![f64::MAX, f64::MAX, 1.0],
-            Error::NotFinite,
-        ),
-        (
-            "plate_k_compression_clamped",
-            vec![1e20],
-            Error::NotConverged { steps: 0 },
-        ),
-    ] {
-        assert_eq!(call::<f64>(function, &args), Err(expected));
-        let rounded: Vec<_> = args
-            .iter()
-            .map(|v| <f32 as Float>::from_f64(v.min(f64::from(f32::MAX))))
-            .collect();
-        assert_eq!(call::<f32>(function, &rounded), Err(expected));
-    }
+    error_payloads(f64::MAX);
+    error_payloads(f32::MAX);
 }
 
 #[test]
