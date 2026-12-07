@@ -106,7 +106,20 @@ def points() -> dict[str, list[tuple]]:
     bc = math.cos(2 * u)
     p["amplification_end_moments"] = [(0.5, bc - 1.0e-3), (0.5, bc + 1.0e-3), (0.2, -0.77),
                                       (0.93, 0.42), (0.77, 1.0), (0.4, -1.0)]
+    for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
+        if "_f32" in path.stem:
+            continue
+        for line in path.read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            f = line.split("\t")
+            if f[5] == "-" and f[0] not in p:
+                raw = tuple(float(v) for v in f[3].split(","))
+                p[f[0]] = [
+                    tuple((v or 0.00031) * factor for v in raw) for factor in (1.001, 1.003, 1.007)
+                ]
     return p
+
 
 
 def oracle(name: str, a: tuple) -> list:
@@ -137,7 +150,110 @@ def oracle(name: str, a: tuple) -> list:
         k, mode = pair[name](*m)
         return [k, mp.mpf(mode)]
     one["euler_stress"] = lambda e, lam: mp.pi**2 * e / lam**2
-    return [one[name](*m)]
+    if name in one:
+        return [one[name](*m)]
+    return extended_oracle(name, a)
+
+
+def extended_oracle(name: str, a: tuple) -> list:
+    """Evaluate the later public contracts independently."""
+    m = [mp.mpf(x) for x in a]
+    g = importlib.import_module("gen_alignment_inverse")
+    extra = {
+        "g_for_k_braced": g.braced_o,
+        "g_for_k_sway": g.sway_o,
+        "stability_functions": g.stab_o,
+    }
+    if name in extra:
+        v = extra[name](*m)
+        return list(v) if isinstance(v, list) else [v]
+    if name == "euler_load_foundation":
+        e, inertia, length, foundation = m
+        return list(
+            min(
+                (
+                    mp.pi**2 * e * inertia * j * j / length**2
+                    + foundation * length**2 / (j * j * mp.pi**2),
+                    j,
+                )
+                for j in range(1, 201)
+            )
+        )
+    return special_oracle(name, a)
+
+
+def special_oracle(name: str, a: tuple) -> list:
+    """Use existing reference routes for the extended mechanics."""
+    modules = {
+        "stepped_column_factor": "stepped_column",
+        "ltb_moment_monosymmetric": "ltb_mono",
+        "plate_k_compression_clamped": "plate_clamped",
+        "plate_k_compression_free_edge": "plate_free",
+    }
+    if name in modules:
+        mod = importlib.import_module("gen_" + modules[name])
+        adapters = {
+            "stepped_column_factor": lambda: [mod.references(list(a))[0]],
+            "ltb_moment_monosymmetric": lambda: [mod.reference(list(a))[0]],
+            "plate_k_compression_clamped": lambda: clamped(a[0]),
+            "plate_k_compression_free_edge": lambda: [mod.reference(*a)[0]],
+        }
+        return adapters[name]()
+    if name.startswith("tangent_modulus"):
+        return [importlib.import_module("gen_tangent_modulus").reference(name, list(a))[0]]
+    if name.endswith("unequal"):
+        return [
+            importlib.import_module("gen_secant_unequal").reference(
+                list(a), inverse="yield" in name
+            )[0]
+        ]
+    return beam_oracle(name, a)
+
+
+def beam_oracle(name: str, a: tuple) -> list:
+    """Evaluate fixed moment and deflection closed forms at 60 digits."""
+    u = mp.pi / 2 * mp.sqrt(mp.mpf(a[0]))
+    if name.startswith("deflection_"):
+        mod = importlib.import_module("gen_beamcolumn_deflection")
+        return [
+            mod.ratio(
+                u / (2 if "fixed" in name else 1),
+                mp.cos,
+                mp.tan,
+                uniform=name == "deflection_amplification_uniform_load",
+            )
+        ]
+    importlib.import_module("gen_beamcolumn_fixed")
+    return [
+        {
+            "amplification_fixed_uniform_end": 3
+            * (mp.sin(u) - u * mp.cos(u))
+            / (u * u * mp.sin(u)),
+            "amplification_fixed_uniform_mid": 6 * (u - mp.sin(u)) / (u * u * mp.sin(u)),
+            "amplification_fixed_point_load": mp.tan(u / 2) / (u / 2),
+        }[name]
+    ]
+
+
+def clamped(alpha: float) -> list:
+    """O symmetric clamped determinant; avoid the unavailable S solver path."""
+    a = mp.mpf(alpha)
+    candidates = []
+    for j in range(max(1, int(a / mp.mpf("0.7"))), int(a / mp.mpf("0.6")) + 2):
+        q = j * mp.pi / (2 * a)
+        z = F.bisect(
+            lambda z, q=q: (
+                -(
+                    z * mp.sin(z)
+                    + mp.sqrt(z * z + 2 * q * q) * mp.tanh(mp.sqrt(z * z + 2 * q * q)) * mp.cos(z)
+                )
+            ),
+            mp.pi / 2,
+            mp.pi,
+        )
+        candidates.append(((2 * (z * z + q * q) / (mp.pi * q)) ** 2, j))
+    return list(min(candidates))
+
 
 
 def route_x(name: str, a: tuple) -> float | None:
@@ -188,6 +304,14 @@ def main() -> None:
     seen64, k64 = fixture_tuples("cases.tsv", float)
     seen32, k32 = fixture_tuples("cases_f32.tsv", r32)
     mp.mp.prec = 200
+    for path in (ROOT / "tests" / "data").glob("*.tsv"):
+        ks = k32 if "_f32" in path.stem else k64
+        for line in path.read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            f = line.split("\t")
+            if f[5] == "-":
+                ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
     rows: list[str] = []
     for name, plist in points().items():
         for prec, rnd, seen, ks in (("f64", float, seen64, k64), ("f32", r32, seen32, k32)):
@@ -203,6 +327,7 @@ def main() -> None:
             "x: route X numpy float64 or -\n"
             "function\tprec\tindex\targs\to\tx\tk\n")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(head + "\n".join(rows) + "\n")
     print(f"{len(rows)} rows")
 
