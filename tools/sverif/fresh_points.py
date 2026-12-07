@@ -326,39 +326,7 @@ def main() -> None:
     mp.mp.prec = 200
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     rows = generate_rows(seen64, k64, seen32, k32, out)
-    write_rows(rows, out, upstream)
 
-
-def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict, out: Path) -> list[str]:
-    """Compute new tuples, preserving unavailable extended routes only on request."""
-    rows: list[str] = []
-    skipped = []
-    for name, plist in points().items():
-        for prec, rnd, seen, ks in (("f64", float, seen64, k64), ("f32", r32, seen32, k32)):
-            for raw in plist:
-                a = tuple(rnd(v) for v in raw)
-                while (name, a) in seen:
-                    a = tuple(rnd(v * 1.0009765625) for v in a)
-                try:
-                    rows.extend(point_rows(name, a, prec, ks[name]))
-                except ModuleNotFoundError as error:
-                    if "--extend" not in sys.argv:
-                        raise
-                    skipped.append(name)
-                    print(f"SKIPPED generation {name}: {error}")
-                    break
-    if skipped:
-        rows = [row for row in rows if row.split("\t")[0] not in skipped]
-        rows.extend(
-            line
-            for line in out.read_text().splitlines()
-            if not line.startswith(("#", "function\t")) and line.split("\t")[0] in skipped
-        )
-    return rows
-
-
-def write_rows(rows: list[str], out: Path, upstream: str) -> None:
-    """Write generated rows with the actual environment metadata."""
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
     head = (
         f"# generator: tools/sverif/fresh_points.py {today} "
@@ -368,10 +336,28 @@ def write_rows(rows: list[str], out: Path, upstream: str) -> None:
         "x: route X numpy float64 or -\n"
         "function\tprec\tindex\targs\to\tx\tk\n"
     )
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(head + "\n".join(rows) + "\n")
     print(f"{len(rows)} rows")
+
+def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict, out: Path) -> list[str]:
+    """Compute new tuples, preserving unavailable extended routes only on request."""
+    rows: list[str] = []
+    for name, plist in points().items():
+        generated = []
+        try:
+            for prec, rnd, seen, ks in (("f64", float, seen64, k64), ("f32", r32, seen32, k32)):
+                for raw in plist:
+                    a = tuple(rnd(v) for v in raw)
+                    while (name, a) in seen:
+                        a = tuple(rnd(v * 1.0009765625) for v in a)
+                    generated.extend(point_rows(name, a, prec, ks[name]))
+        except ModuleNotFoundError as error:
+            if "--extend" not in sys.argv:
+                raise
+            print(f"SKIPPED generation {name}: {error}")
+            generated = ["\t".join(row) for row in binding_rows() if row[0] == name]
+        rows.extend(generated)
+    return rows
 
 
 def binding_rows() -> list[list[str]]:
@@ -453,27 +439,21 @@ def native_bindings(rows: list[list[str]]) -> None:
 
 def check_python_error(error: object, code: int, field: str, reason: str, steps: int) -> None:
     """Compare all exposed Python error fields with the independent contract."""
-    expected_kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
-    assert (
-        type(error).__name__
-        == {257: "InvalidInputError", 2: "NotFiniteError", 3: "NotConvergedError"}[code]
-    )
-    fields = ("status", "kind", "kind_name", "position", "name", "reason")
-    assert tuple(getattr(error, key) for key in fields) == (
-        code, code & 255, expected_kind, 0 if code == 257 else None, field, reason
-    )
-    assert {
-        key: getattr(error, key)
-        for key in ("expected", "found", "index", "expected_value", "found_value")
-        if hasattr(error, key)
-    } == ({"found": steps} if code == 3 else {})
+    kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
+    classes = {257: "InvalidInputError", 2: "NotFiniteError", 3: "NotConvergedError"}
+    assert type(error).__name__ == classes[code]
+    expected = dict(zip(
+        ("status", "kind", "kind_name", "position", "name", "reason"),
+        (code, code & 255, kind, 0 if code == 257 else None, field, reason), strict=True
+    ))
+    assert vars(error) == expected | ({"found": steps} if code == 3 else {})
 
 
 NODE_REPLAY = r"""
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const {load} = await import(process.env.SVERIF_WRAPPER);
-const api = await load(readFileSync(process.env.SVERIF_WASM));
+const {load} = await import(process.argv[1]);
+const api = await load(readFileSync(process.argv[2]));
 const rows = JSON.parse(readFileSync(0, 'utf8'));
 for (const r of rows) {
   const raw = api[r[1]].call(r[0], r[3].split(',').map(Number));
@@ -506,16 +486,13 @@ console.log(`wasm fresh oracle replay: ${rows.length} components; payloads PASS`
 
 
 async def run_program(
-    args: list[str], *, env: dict, cwd: Path = ROOT, data: bytes | None = None
+    args: list[str], *, env: dict | None = None, cwd: Path = ROOT, data: bytes | None = None
 ) -> None:
     """Run a local binding adapter with a bounded duration and checked status."""
     executable = shutil.which(args[0])
     assert executable is not None
     child = await asyncio.create_subprocess_exec(
-        executable,
-        *args[1:],
-        cwd=cwd,
-        env=env,
+        executable, *args[1:], cwd=cwd, env=os.environ | (env or {}),
         stdin=asyncio.subprocess.PIPE if data is not None else None,
     )
     try:
@@ -563,13 +540,7 @@ def go_bindings(rows: list[list[str]]) -> None:
             typ = "float32" if row[1] == "f32" else "float64"
             fn = name + suffix if pkg == "c" else name + "[" + typ + "]"
             argtext = ",".join(typ + "(" + a + ")" for a in args)
-            pair = row[0] in {
-                "plate_k_compression",
-                "plate_k_biaxial",
-                "stability_functions",
-                "plate_k_compression_clamped",
-                "euler_load_foundation",
-            }
+            pair = row[0] in {r[0] for r in rows if r[2] == "1"}
             value = "v[" + row[2] + "]" if pair else "v"
             eps = 2.0 ** (-23 if row[1] == "f32" else -52)
             bound = float(row[6]) * eps * abs(float(row[4]))
@@ -605,8 +576,7 @@ fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
             run_program(
                 ["go", "run", str(path)],
                 cwd=ROOT / "go",
-                env=os.environ
-                | {"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+                env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
             )
         )
 
@@ -618,13 +588,10 @@ def bindings() -> None:
     if shutil.which("node"):
         asyncio.run(
             run_program(
-                ["node", "--input-type=module", "-e", NODE_REPLAY],
+                ["node", "--input-type=module", "-e", NODE_REPLAY,
+                 (ROOT / "wasm/js/stability.js").as_uri(),
+                 str(ROOT / "target/wasm/ricemath_stability_wasm.wasm")],
                 data=json.dumps(rows).encode(),
-                env=os.environ
-                | {
-                    "SVERIF_WRAPPER": (ROOT / "wasm/js/stability.js").as_uri(),
-                    "SVERIF_WASM": str(ROOT / "target/wasm/ricemath_stability_wasm.wasm"),
-                },
             )
         )
     else:
