@@ -1581,3 +1581,11 @@ All checks passed!
    Compiling heck v0.5.0
    Compiling libm v0.2.16
    Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmstability-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103121-27d9cd9fc28a405693db9332b487fd36/demand-4f579f6d368f4495a3babb639c263053-20261207-142125/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 32.67s
+
+== Python: package tests under pytest (ctypes over the C library; pyo3 error classes)
+.....F........................................................
