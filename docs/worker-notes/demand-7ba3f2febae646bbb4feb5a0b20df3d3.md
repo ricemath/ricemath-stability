@@ -4,3 +4,4 @@ document equivalent ones and TIMEOUT loop limits in docs/mutants/5-plate-solve.m
 - read source and row-4 doc; row 4 listed all 13 as equivalent; trying f32 large-alpha clamped and free-edge error cases by hand mutation
 - killed 301 >= by f32 alpha 138217.11 (m differs by 128); now trying 394/399 mutants
 - killed 394 != by alpha 0.001 nu 0.3 (real Err, mutant Ok above hi); now 399
+- 301 >= differs only at f32 alpha 138217.11 where real k is itself not least (mode 206197/206323 smaller): no principled test; documenting. Kept 394 test. Writing doc next.
