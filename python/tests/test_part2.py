@@ -8,7 +8,7 @@ import struct
 from unittest import TestCase
 
 import pytest
-import ricemath_stability as rm
+import pyrmstability as rm
 
 verify = TestCase().assertTrue
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from unittest import TestCase
 
 import pytest
-import ricemath_stability as rm
+import pyrmstability as rm
 
 _NAMES = """euler_load stepped_column_factor euler_load_foundation euler_stress euler_slenderness
 secant_max_stress secant_yield_stress secant_max_stress_unequal secant_yield_stress_unequal
@@ -78,7 +78,7 @@ def test_errors(name: str, args: tuple[float, ...], field: str, position: int, s
 
 def test_exports() -> None:
     """Given the package, expose matching stub signatures and the Cargo version."""
-    tree = ast.parse((ROOT / "python/ricemath_stability/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmstability/__init__.pyi").read_text())
     declarations = {
         node.name: node for node in tree.body if isinstance(node, (ast.ClassDef, ast.FunctionDef))
     }
@@ -95,7 +95,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given an explicit absent library, import reports both lookup locations."""
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_stability"],
+        [sys.executable, "-c", "import pyrmstability"],
         env=os.environ | {"RICEMATH_STABILITY_LIB": missing},
         capture_output=True,
         text=True,

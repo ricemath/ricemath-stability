@@ -2,7 +2,7 @@
 
 ## Status
 
-`python/ricemath_stability/` is a repository-local Python package over the shared C
+`python/pyrmstability/` is a repository-local Python package over the shared C
 library. It is not published, and no wheel is provided. The runtime uses only the
 Python standard library. Results are elastic values of mechanics; use a consistent
 unit system and radians. See the [function index](../README.md#find-a-function)
@@ -34,12 +34,12 @@ PYTHONPATH=python RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stabil
 ```
 
 An explicit missing path raises `LibraryNotFoundError`; it does not fall back to
-the default. Loading happens on import. `ricemath_stability.__version__` reports
+the default. Loading happens on import. `pyrmstability.__version__` reports
 the loaded C library's version. There is no pip install or wheel step.
 
 ## API
 
-Import with `import ricemath_stability as rm`. Arguments follow the C inputs in
+Import with `import pyrmstability as rm`. Arguments follow the C inputs in
 order, accept positional or keyword calls, and omit output pointers and `detail`.
 Every scalar result is a Python `float`. Names ending in `_f32` round inputs to C
 `float` and return the f32 result as an exactly representable Python `float`.

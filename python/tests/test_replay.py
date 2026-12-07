@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-import ricemath_stability as rm
+import pyrmstability as rm
 
 verify = TestCase().assertTrue
 COLUMN_COUNT = 8
