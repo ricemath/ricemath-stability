@@ -1,0 +1,6 @@
+STAB-SVERIF-FIX-R3-1: fix pyright invalid type forms in fresh_points.py
+
+mp is loaded through importlib at run time, so mp.mpf is a variable and
+not a valid type expression. Use a TYPE_CHECKING alias Mpf = Any instead.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

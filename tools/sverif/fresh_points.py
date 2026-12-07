@@ -37,6 +37,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import Any
 
+    Mpf = Any  # mpmath is loaded at run time; its mpf type is opaque to the checker.
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 if "--bindings" not in sys.argv:
@@ -237,7 +239,7 @@ def extended_oracle(name: str, a: tuple) -> list:
     return value if isinstance(value, list) else [value]
 
 
-def laplace_det(rows: list[list]) -> mp.mpf:
+def laplace_det(rows: list[list]) -> Mpf:
     """Return the determinant by cofactor expansion along the first row (no pivoting)."""
     if len(rows) == 1:
         return rows[0][0]
@@ -245,7 +247,7 @@ def laplace_det(rows: list[list]) -> mp.mpf:
                    for j in range(len(rows)))
 
 
-def clamped_determinant(z: mp.mpf, q: mp.mpf) -> mp.mpf:
+def clamped_determinant(z: Mpf, q: Mpf) -> Mpf:
     """Return the 4x4 clamped-edge determinant of both parities at y=+-b/2."""
     r = mp.sqrt(z * z + 2 * q * q)
     t, c, s, v = mp.tanh(r), mp.cos(z), mp.sin(z), z / r
@@ -254,8 +256,8 @@ def clamped_determinant(z: mp.mpf, q: mp.mpf) -> mp.mpf:
 
 
 def sign_bisect(
-    f: Callable[[mp.mpf], mp.mpf], lo: mp.mpf, hi: mp.mpf,
-) -> mp.mpf | None:
+    f: Callable[[Mpf], Mpf], lo: Mpf, hi: Mpf,
+) -> Mpf | None:
     """Return the sign-change root of f in (lo, hi) to 1e-55 relative, or None."""
     flo = f(lo)
     if flo * f(hi) > 0:
