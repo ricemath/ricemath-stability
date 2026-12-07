@@ -114,6 +114,22 @@ func johnsonInputs[T Float](t *testing.T) {
 	require(t, errors.Is(errorOf(JohnsonStress(T(1), huge, T(0))), ErrNotFinite), "transition before branch")
 }
 
+// Given equal largest finite yield and E, when Johnson transition runs for both types,
+// then the result is a finite pi*sqrt(2) within the route bound.
+func TestJohnsonTransitionEqualLargestFiniteStaysFinite(t *testing.T) {
+	johnsonLargest[float64](t)
+	johnsonLargest[float32](t)
+}
+
+func johnsonLargest[T Float](t *testing.T) {
+	huge := fromF64[T](choose(is32[T](), math.MaxFloat32, math.MaxFloat64))
+	got, err := JohnsonTransition(huge, huge)
+	require(t, err == nil, err)
+	want := math.Pi * math.Sqrt2
+	tol := choose(is32[T](), 1.2e-7, 2.3e-16) * 4 * want
+	require(t, math.Abs(float64(got)-want) <= tol, got, want)
+}
+
 func johnsonInputError(t *testing.T, err error, name, reason string) {
 	t.Helper()
 	var input *InvalidInputError
