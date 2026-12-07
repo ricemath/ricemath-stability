@@ -81,6 +81,17 @@ use crate::solve::bisect;
 ///
 /// - [`k_sway`]: effective length when sway is possible.
 /// - [`crate::euler_load`]: critical load from effective length.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::k_braced;
+/// assert!(k_braced(1.0_f32, 1.0).is_ok());
+/// ```
 pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
     check_positive("ga", ga)?;
     check_positive("gb", gb)?;
@@ -147,6 +158,17 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 ///
 /// - [`k_braced`]: effective length when sway is prevented.
 /// - [`crate::euler_load`]: critical load from effective length.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::k_sway;
+/// assert!(k_sway(1.0_f32, 1.0).is_ok());
+/// ```
 pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
     check_positive("ga", ga)?;
     check_positive("gb", gb)?;
@@ -193,6 +215,17 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`k_braced`]: the forward chart.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::alignment::g_for_k_braced;
+/// assert!(g_for_k_braced(0.75_f32, 5.0).is_ok());
+/// ```
 pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
     if !(k.is_finite() && k > T::HALF && k < T::ONE) {
         return Err(invalid("k", "must be finite and in (1/2, 1)"));
@@ -230,6 +263,17 @@ pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`k_sway`]: the forward chart.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::alignment::g_for_k_sway;
+/// assert!(g_for_k_sway(2.0_f32, 5.0).is_ok());
+/// ```
 pub fn g_for_k_sway<T: Float>(k: T, gb: T) -> Result<T, Error> {
     if !(k.is_finite() && k > T::ONE) {
         return Err(invalid("k", "must be finite and greater than 1"));
@@ -305,6 +349,17 @@ fn fun_g<T: Float>(w: T) -> T {
 /// # See also
 ///
 /// - [`crate::euler_load`]: the Euler load that scales `p`.
+///
+/// # Arithmetic
+///
+/// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
+///
+/// # Example in `f32`
+///
+/// ```
+/// use ricemath_stability::alignment::stability_functions;
+/// assert!(stability_functions(0.5_f32).is_ok());
+/// ```
 pub fn stability_functions<T: Float>(p: T) -> Result<[T; 2], Error> {
     if !(p.is_finite() && p >= T::ZERO && p < T::from_u32(4)) {
         return Err(invalid("p", "must be finite and in [0, 4)"));
