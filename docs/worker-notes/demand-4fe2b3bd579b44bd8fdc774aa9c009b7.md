@@ -10,3 +10,4 @@ test wasm/tests/package.mjs. Why: owner order 2026-12-07 (low priority row).
 - package.mjs: 4/4 pass in 10.6 s; the existing replay.mjs passes (3119 rows) against wasm/js/stability.wasm.
 - check-types.mjs asserted "private": true, which the task removes; flipped that one assertion (outside the listed scope, needed for the gate).
 - Running tools/gate.sh in full; then the final commit with the npm pack file list.
+- 2026-12-07T23:29:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/wasm.md, docs/worker-notes/demand-4fe2b3bd579b44bd8fdc774aa9c009b7.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/package.json, wasm/js/stability.d.ts, wasm/js/stability.js, wasm/tests/check-types.mjs, wasm/tests/package.mjs.
