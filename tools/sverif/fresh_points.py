@@ -364,6 +364,11 @@ def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
     # eps/(K-1) relative error. This bound depends only on inputs, never on Rust.
     if name == "g_for_k_sway":
         k *= max(1.0, 1.0 / abs(a[0] - 1.0))
+    # Amplification has a simple pole at the elastic critical load. An O(eps)
+    # phase error becomes O(eps / (1-p/pcrit)) relative error near that pole.
+    if "amplification" in name:
+        critical = 4.0 if "fixed" in name else 1.0
+        k *= max(1.0, 1.0 / (1.0 - a[0] / critical))
     rows = []
     for idx, ov in enumerate(oracle(name, a)):
         xs = "-" if (x is None or idx > 0) else repr(float(x))
