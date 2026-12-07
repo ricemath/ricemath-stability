@@ -1,7 +1,7 @@
 //! Boundary checks for the clamped and free-edge plate searches (mutation row 4).
 mod common;
 
-use ricemath_stability::error::Error;
+use ricemath_stability::Error;
 use ricemath_stability::plate::{
     plate_k_compression, plate_k_compression_clamped, plate_k_compression_free_edge,
 };
