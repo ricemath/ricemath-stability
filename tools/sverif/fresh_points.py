@@ -156,9 +156,8 @@ def edge_points(p: dict[str, list[tuple]]) -> dict[str, list[tuple]]:
     p["g_for_k_braced"] = [(0.713, 2.31), (0.913, 200.0)]
     p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 200.0)]
     p["plate_k_compression_clamped"] = [(0.713,), (1.317,), (2.631,), (5.713,)]
-    p["plate_k_compression_free_edge"] = [
-        (a, nu) for a in (0.173, 3.713) for nu in (0.0001, 0.4999)
-    ]
+    p["plate_k_compression_free_edge"] = [(a, nu) for a in (0.173, 3.713)
+                                           for nu in (0.0001, 0.4999)]
     p["euler_load_foundation"] = [
         (1.7, 2.3, 3.1, f * 4 * math.pi**4 * 1.7 * 2.3 / 3.1**4) for f in (0.9999, 1.0001)
     ]
@@ -168,8 +167,7 @@ def edge_points(p: dict[str, list[tuple]]) -> dict[str, list[tuple]]:
     ]
     p["ltb_moment_monosymmetric"] = [
         (2e5, 7.7e4, 1.3e7, 2.9e5, cw, beta, 4301.0)
-        for cw in (0.0, 3.3e11)
-        for beta in (-31.7, 31.7)
+        for cw in (0.0, 3.3e11) for beta in (-31.7, 31.7)
     ]
     p["tangent_modulus"] = [(2e5, 347.1, 4.7, v) for v in (0.000031, 347.0, 347.2, 713.1)]
     p["tangent_modulus_stress"] = [(2e5, 347.1, 4.7, v) for v in (0.031, 31.7, 713.1)]
@@ -238,10 +236,7 @@ def extended_oracle(name: str, a: tuple) -> list:
     module, function, packed = routes[name]
     reference = getattr(importlib.import_module("gen_" + module), function)
     value = reference(list(a)) if packed else reference(*map(mp.mpf, a))
-    if name == "plate_k_compression_clamped":
-        return value[0]
-    if module != "alignment_inverse":
-        value = value[0]
+    value = value if module == "alignment_inverse" else value[0]
     return value if isinstance(value, list) else [value]
 
 
@@ -296,13 +291,10 @@ def route_x(name: str, a: tuple) -> float | None:
 def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
     """Return the tsv rows of one function at one rounded input."""
     x = route_x(name, a)
-    # Near K=1 the inverse sway numerator subtracts O(1) terms to obtain O(K-1).
-    # Propagating an absolute rounding error through that cancellation contributes
-    # eps/(K-1) relative error. This bound depends only on inputs, never on Rust.
+    # Near K=1 cancellation contributes eps/(K-1) relative error, from inputs alone.
     if name == "g_for_k_sway":
         k *= max(1.0, 1.0 / abs(a[0] - 1.0))
-    # Amplification has a simple pole at the elastic critical load. An O(eps)
-    # phase error becomes O(eps / (1-p/pcrit)) relative error near that pole.
+    # A simple pole propagates phase rounding as eps/(1-p/pcrit) relative error.
     if "amplification" in name:
         critical = 4.0 if "fixed" in name else 1.0
         k *= max(1.0, 1.0 / (1.0 - a[0] / critical))
@@ -324,22 +316,21 @@ def main() -> None:
     seen64, k64 = fixture_tuples("cases.tsv", float)
     seen32, k32 = fixture_tuples("cases_f32.tsv", r32)
     mp.mp.prec = 200
-    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    rows = generate_rows(seen64, k64, seen32, k32, out)
+    rows = generate_rows(seen64, k64, seen32, k32)
 
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
-    head = (
-        f"# generator: tools/sverif/fresh_points.py {today} "
+    head = (f"# generator: tools/sverif/fresh_points.py {today} "
         f"mpmath {mp.__version__} numpy {np.__version__} precision 200 bits upstream {upstream}\n"
         "# --extend retains prior rows when optional scipy is unavailable; see report.\n"
         "# columns: function prec index args o x k; check |y - o| <= k * eps * |o|; "
         "x: route X numpy float64 or -\n"
-        "function\tprec\tindex\targs\to\tx\tk\n"
-    )
+        "function\tprec\tindex\targs\to\tx\tk\n")
+    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.write_text(head + "\n".join(rows) + "\n")
     print(f"{len(rows)} rows")
 
-def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict, out: Path) -> list[str]:
+
+def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict) -> list[str]:
     """Compute new tuples, preserving unavailable extended routes only on request."""
     rows: list[str] = []
     for name, plist in points().items():
@@ -362,11 +353,9 @@ def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict, out: Path) -> 
 
 def binding_rows() -> list[list[str]]:
     """Read independent O tuples without importing an oracle package."""
-    return [
-        line.split("\t")
-        for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
-        if not line.startswith(("#", "function\t"))
-    ]
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    return [line.split("\t") for line in path.read_text().splitlines()
+            if not line.startswith(("#", "function\t"))]
 
 
 def check_value(row: list[str], value: float) -> None:
@@ -424,17 +413,13 @@ def native_bindings(rows: list[list[str]]) -> None:
             assert actual == code
             assert bytes(detail) == bytes(expected)
             assert all(v.value == -7.0 for v in outputs)
-            captured = None
             try:
                 getattr(api, name + suffix)(*args)
             except api.StabilityError as error:
-                captured = error
-            assert captured is not None
-            check_python_error(captured, code, field, reason, steps)
-    print(
-        f"C/Python fresh oracle replay: {len(rows)} components each; "
-        "complete reachable payloads PASS"
-    )
+                check_python_error(error, code, field, reason, steps)
+            else:
+                raise AssertionError((name, suffix, "missing Python exception"))
+    print(f"C/Python fresh oracle replay: {len(rows)} components each; payloads PASS")
 
 
 def check_python_error(error: object, code: int, field: str, reason: str, steps: int) -> None:
