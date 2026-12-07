@@ -74,11 +74,8 @@ use crate::float::Float;
 /// - [`plate_critical_stress`]: stress from the coefficient.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::plate_k_compression;
 /// assert!(plate_k_compression(1.0_f32).is_ok());
@@ -136,11 +133,8 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
 /// - [`plate_critical_stress`]: stress from the coefficient.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::plate_k_biaxial;
 /// assert!(plate_k_biaxial(1.0_f32, 0.5).is_ok());
@@ -195,11 +189,8 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 /// - [`plate_k_biaxial`]: biaxial coefficient and half-wave count.
 ///
 /// # Arithmetic
-///
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::plate_critical_stress;
 /// assert!(plate_critical_stress(4.0_f32, 200e9, 0.3, 0.01, 0.5).is_ok());
@@ -294,11 +285,8 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 /// - [`plate_critical_stress`]: the stress from `k`.
 ///
 /// # Arithmetic
-///
 /// Mixed evaluation: ordinary operations are evaluated in `T`; the hyperbolic tangent uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::plate::plate_k_compression_clamped;
 /// assert!(plate_k_compression_clamped(1.0_f32).is_ok());
@@ -385,11 +373,8 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 /// - [`plate_critical_stress`]: the stress from `k`.
 ///
 /// # Arithmetic
-///
 /// Mixed evaluation: the residual and the root search use f64 evaluation through `libm` (the sign of the residual needs it for long plates), and the root is converted to `T`, so the returned value is the last rounded result in `T`.
-///
 /// # Example in `f32`
-///
 /// ```
 /// use ricemath_stability::plate::plate_k_compression_free_edge;
 /// assert!(plate_k_compression_free_edge(1.0_f32, 0.3).is_ok());
