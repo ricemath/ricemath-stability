@@ -1,1 +1,0 @@
-- Fix EXE001: set mode 100755 on python/tests/test_pyo3_wheel.py (like sibling tests), shebang kept; ruff clean.
