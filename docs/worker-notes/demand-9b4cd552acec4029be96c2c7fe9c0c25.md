@@ -9,3 +9,4 @@ Why: finding F4 says these statements lack evidence. Keep gate green.
 - clamped S failed in mpmath LU (singular pivot); replaced by own cofactor determinant + sign bisection in fresh_points.py.
 - free-edge oracle returns None at (0.173, 0.4999): point skipped with printed SKIPPED. --extend exits 0, 342 rows; sverif 15 pass.
 - next: add D3.11-D3.21 and D4.x probes to tests/sverif.rs, then report.
+- read dod.md statements; writing probes (residuals, endpoints, joins, scaling) in tests/sverif.rs.
