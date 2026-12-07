@@ -55,7 +55,7 @@ Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TM
 | D6.1, D6.2, D7.2, D7.3, D7.4 | SKIPPED | F4: no fix row has done the per-item audit. D6.1: `tools/lint/check_fn_docs.py` checks doc sections, not that units, endpoints, outputs and errors match each spec. D6.2: specs keep honest missing/read:none citations; no item-by-item citation audit. D7.2, D7.3: no audit of O/X/P evidence per output component and of every assertion tolerance against its route. D7.4: binding transport is now covered by `binding_replay_cgo`/`binding_replay_python`, but no mutation run of the core assertions. |
 | D7.5 | yes | Zero ignored tests remain; F1, F2 and F3 are closed; the remaining SKIPPED rows are listed in F4. |
 | D7.6 | yes | Recheck 3: `cargo test --offline --test sverif`: 27 passed, 0 failed, 0 ignored, 0.62 s without the release C library (binding replays print SKIPPED); with it built, the two binding replays pass in 26.7 s (cgo compile). Pure repository reads/calculations; protected files unchanged against base. |
-| D7.7 | SKIPPED | First gate exits 1 at Wine: wineserver cannot mkdir its server directory on the read-only runtime filesystem. Retry with local XDG_RUNTIME_DIR exits 1 at the same Wine path; WINE_SERVER_DIR also has no effect. A private bwrap bind cannot run: no permission to create a namespace. No GATE GREEN; sandbox prevents this test. All preceding gate steps passed. |
+| D7.7 | yes | Recheck 3: `bash tools/gate.sh` with run-local temporary and cache folders exits 0 and its last line is `GATE GREEN` (Wine and namespace limits of earlier runs did not occur). |
 
 **F1 — CLOSED (was C) — D3.2:** `alignment::g_for_k_braced(0_f64,0)` must report first argument `k`; it reports `InvalidInput { name: "gb", .. }`. `src/alignment.rs` checks gb first (also in sway). Proof: ignored `f1_inverse_alignment_argument_order` fails its k assertion. Pure Go independently reproduces this: `GForKBraced(0,0)` returns `&stability.InvalidInputError{Name:"gb", Reason:"must be finite and greater than 0"}`; `go/alignment.go` checks gb before k. A temporary program importing the local Go module produced that output. CLOSED in recheck 1: the test passes (`cargo test --offline --test sverif`: 12 passed, 0 ignored).
 
@@ -78,4 +78,10 @@ F4 stays open (grade B). Still SKIPPED or no, with no new independent evidence: 
 ## Fix R3-2 (binding error replay)
 New tests `binding_replay_cgo` and `binding_replay_python` in `tests/sverif.rs`: both pass with the release C library built (`cargo test --offline --test sverif binding_replay`: 2 passed, 12.5 s, mostly the cgo compile). D5.10, D5.12 and D5.13 are now yes. These tests also detect a wrong error kind, name, reason, step count or value in the cgo and Python transport, which is part of D7.4. D6.1, D6.2, D7.2, D7.3 and the full D7.4 mutation audit still need a documentation and assertion audit that this test-only row did not do, so they stay SKIPPED under F4.
 
-SVERIF: B 2026-12-06 8e18ef3
+## Recheck 3
+`cargo test --offline --test sverif`: 27 passed, 0 failed, 0 ignored (0.62 s). With the release C library built, `binding_replay_cgo` and `binding_replay_python` pass (26.7 s). F1, F2, F3 stay closed.
+`python3 -B -I tools/sverif/fresh_points.py --extend` exits 0 and writes 342 rows; the committed TSV is unchanged. Its clamped plate reference now checks the full determinant root (S) against the scalar root (O), so fresh S is no longer SKIPPED.
+Closed by the R3-1 probes, which all pass: D2.19, D3.11 to D3.21, D4.4, D4.7, D4.12, D4.13, D4.14, D4.16, D4.18. D5.10, D5.12, D5.13 stay yes. D7.7 is yes: the gate is green.
+F4 stays open (grade B) for D6.1, D6.2, D7.2, D7.3 and D7.4: no row has done the per-item documentation, citation, tolerance and mutation audit. Follow-ups: SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2. No code was changed in this row.
+
+SVERIF: B 2026-12-07 d0da056
