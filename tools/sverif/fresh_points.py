@@ -599,6 +599,8 @@ def go_bindings(rows: list[list[str]]) -> None:
     cases = []
     for row in rows:
         name = "".join(part.capitalize() for part in row[0].split("_"))
+        if row[0] == "stability_functions":
+            name = "Functions"
         args = row[3].split(",")
         for pkg in ("s", "c"):
             suffix = "F32" if row[1] == "f32" else ""
