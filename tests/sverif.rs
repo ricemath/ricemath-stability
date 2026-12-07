@@ -144,30 +144,23 @@ fn fresh_f32() {
 }
 #[test]
 fn f1_inverse_alignment_argument_order() {
-    assert!(matches!(
-        r::alignment::g_for_k_braced(0.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_braced(0.0_f32, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_sway(0.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_sway(0.0_f32, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_braced(0.75_f64, 0.0),
-        Err(Error::InvalidInput { name: "gb", .. })
-    ));
-    assert!(matches!(
-        r::alignment::g_for_k_sway(2.0_f64, 0.0),
-        Err(Error::InvalidInput { name: "gb", .. })
-    ));
+    for (function, args, name) in [
+        ("g_for_k_braced", [0.0, 0.0], "k"),
+        ("g_for_k_sway", [0.0, 0.0], "k"),
+        ("g_for_k_braced", [0.75, 0.0], "gb"),
+        ("g_for_k_sway", [2.0, 0.0], "gb"),
+    ] {
+        for result in [
+            call::<f64>(function, &args).map(|_| ()),
+            call::<f32>(function, &args.map(<f32 as Float>::from_f64)).map(|_| ()),
+        ] {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: actual, .. })
+                if actual == name),
+                "{function}: {result:?}"
+            );
+        }
+    }
     let ga = r::alignment::g_for_k_braced(0.75_f64, 5.0).unwrap();
     let k = r::alignment::k_braced(ga, 5.0).unwrap();
     assert!((k - 0.75).abs() < 1e-9);
@@ -286,25 +279,33 @@ fn special_value_matrix_f32() {
 }
 #[test]
 fn reachable_error_payloads() {
-    assert_eq!(
-        r::euler_load(-1.0_f64, 1.0, 1.0),
-        Err(Error::InvalidInput {
-            name: "e",
-            reason: "must be finite and greater than 0",
-        })
-    );
-    assert_eq!(
-        r::euler_load(f64::MAX, f64::MAX, 1.0),
-        Err(Error::NotFinite)
-    );
-    assert_eq!(
-        r::plate::plate_k_compression_clamped(1e20_f64),
-        Err(Error::NotConverged { steps: 0 })
-    );
-    assert_eq!(
-        r::plate::plate_k_compression_clamped(1e20_f32),
-        Err(Error::NotConverged { steps: 0 })
-    );
+    for (function, args, expected) in [
+        (
+            "euler_load",
+            vec![-1.0, 1.0, 1.0],
+            Error::InvalidInput {
+                name: "e",
+                reason: "must be finite and greater than 0",
+            },
+        ),
+        (
+            "euler_load",
+            vec![f64::MAX, f64::MAX, 1.0],
+            Error::NotFinite,
+        ),
+        (
+            "plate_k_compression_clamped",
+            vec![1e20],
+            Error::NotConverged { steps: 0 },
+        ),
+    ] {
+        assert_eq!(call::<f64>(function, &args), Err(expected));
+        let rounded: Vec<_> = args
+            .iter()
+            .map(|v| <f32 as Float>::from_f64(v.min(f64::from(f32::MAX))))
+            .collect();
+        assert_eq!(call::<f32>(function, &rounded), Err(expected));
+    }
 }
 
 #[test]

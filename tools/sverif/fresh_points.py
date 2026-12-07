@@ -29,6 +29,7 @@ import shutil
 import struct
 import sys
 import tempfile
+from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -535,9 +536,9 @@ if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,
 func main(){
 """
         + "\n".join(cases)
-        + "\n".join(go_errors(typ, suffix, maximum) for typ, suffix, maximum in (
+        + "\n".join(starmap(go_errors, (
             ("float64", "", "math.MaxFloat64"), ("float32", "F32", "math.MaxFloat32")
-        ))
+        )))
         + """
 fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
 }
