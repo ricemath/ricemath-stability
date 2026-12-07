@@ -1,0 +1,7 @@
+# Worker notes: STAB-SVERIF-FIX-R3-1-FRESH-S-AND-PROBES
+
+Plan: fix the clamped plate fresh S reference in tools/sverif/fresh_points.py (--extend writes S rows),
+add independent probes for D3.11-D3.21 and D4.x in tests/sverif.rs, update docs/sverif/report.md.
+Why: finding F4 says these statements lack evidence. Keep gate green.
+
+- start: reading AGENTS.md, report.md, fresh_points.py, tests/sverif.rs.
