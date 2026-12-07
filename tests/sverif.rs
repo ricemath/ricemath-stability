@@ -179,6 +179,36 @@ fn f2_johnson_transition_intermediate_overflow() {
     assert!((f64::from(value) - expected).abs() <= 16.0 * f64::from(f32::EPSILON) * expected);
 }
 
+// Domains below come from the API contracts, independently of the validation helpers.
+fn in_domain(function: &str, name: &str, value: f64) -> bool {
+    match name {
+        "n" => value > 1.0,
+        "k" if function == "g_for_k_braced" => value > 0.5 && value < 1.0,
+        "k" if function == "g_for_k_sway" => value > 1.0,
+        "p" => {
+            value >= 0.0
+                && value
+                    < if function.contains("fixed") || function == "stability_functions" {
+                        4.0
+                    } else {
+                        1.0
+                    }
+        }
+        "beta" => (-1.0..=1.0).contains(&value),
+        "nu" if function == "plate_k_compression_free_edge" => (0.0..=0.5).contains(&value),
+        "nu" => value > -1.0 && value <= 0.5,
+        "phi" => value <= 2.0,
+        "h" => value > 0.0 && value <= 1.0,
+        "x0" | "y0" | "beta_x" | "ecc_a" => true,
+        "cw" | "k_f" | "sigma" | "ecc_b" => value >= 0.0,
+        "ecc" if function == "secant_max_stress" => value >= 0.0,
+        "slenderness" if function == "johnson_stress" || function == "rankine_stress" => {
+            value >= 0.0
+        }
+        _ => value > 0.0,
+    }
+}
+
 // Given every API and type, nonfinite values fail at the substituted argument.
 // Finite extremes must either produce finite values or an explicit core error.
 fn special_values<T: Float>(precision: &str, tiny: f64, normal: f64, max: f64) {
@@ -226,6 +256,13 @@ fn special_values<T: Float>(precision: &str, tiny: f64, normal: f64, max: f64) {
                         "{} argument {index}: {v}",
                         f[0]
                     );
+                } else if !in_domain(f[0], name, v) {
+                    assert!(
+                        matches!(result, Err(Error::InvalidInput { name: actual, .. })
+                        if actual == *name),
+                        "{} argument {index}: {v}: {result:?}",
+                        f[0]
+                    );
                 } else if let Ok(values) = result {
                     assert!(values.iter().all(|x| x.is_finite()), "{}: {v}", f[0]);
                 }
@@ -268,4 +305,19 @@ fn reachable_error_payloads() {
         r::plate::plate_k_compression_clamped(1e20_f32),
         Err(Error::NotConverged { steps: 0 })
     );
+}
+
+#[test]
+fn infeasible_inverse_payloads() {
+    for (name, args) in [
+        ("g_for_k_braced", [0.7001, 0.001]),
+        ("g_for_k_sway", [13.1, 2.31]),
+    ] {
+        let expected = Error::InvalidInput {
+            name: "k",
+            reason: "no positive end restraint gives this K",
+        };
+        assert_eq!(call::<f64>(name, &args), Err(expected));
+        assert_eq!(call::<f32>(name, &args.map(|v| v as f32)), Err(expected));
+    }
 }
