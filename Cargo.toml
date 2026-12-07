@@ -15,7 +15,11 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/docs/metadata.toml", "/docs/guide/**", "/docs/validation-report.json",
+    "/docs/metadata.toml", "/docs/guide/**", "/docs/validation-report.json", "/PLAN.md",
+    "/docs/c-api.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md",
+    "/docs/python.md", "/docs/wasm.md", "/spec/alignment.yaml", "/spec/beamcolumn.yaml",
+    "/spec/euler.yaml", "/spec/johnson.yaml", "/spec/ltb.yaml", "/spec/plate.yaml",
+    "/spec/secant.yaml", "/spec/torsional.yaml",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
