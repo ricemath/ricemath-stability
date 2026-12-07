@@ -289,7 +289,6 @@ ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --co
 step "Python: pyo3 module pyrmstability._native_pyo3 (python/pyo3): fmt, clippy, build"
 PYO3_TOML=python/pyo3/Cargo.toml
 # python/pyo3 is outside the root workspace and has its own Cargo.lock.
-[ -f python/pyo3/Cargo.lock ] || cargo generate-lockfile --offline --manifest-path "$PYO3_TOML"
 cargo fmt --manifest-path "$PYO3_TOML" --check
 cargo clippy --offline --locked $J --manifest-path "$PYO3_TOML" --target-dir target/pyo3-build --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path "$PYO3_TOML" --target-dir target/pyo3-build
