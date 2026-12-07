@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the pyo3 package and its error classes against the ctypes layer.
 

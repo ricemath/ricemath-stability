@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the pyo3 module pyrmstability._native_pyo3 against the ctypes layer.
 
@@ -10,6 +9,7 @@ RICEMATH_STABILITY_PYO3.
 
 import array
 import ast
+import ctypes
 import inspect
 import itertools
 import math
@@ -52,7 +52,7 @@ def outcome(function: object, args: tuple[object, ...]) -> tuple[str, object]:
     """Return ("value", result) or ("error", class and public fields) of one call."""
     try:
         value = function(*args)
-    except Exception as error:
+    except (ArithmeticError, LookupError, TypeError, ValueError, ctypes.ArgumentError) as error:
         fields = tuple(repr(getattr(error, name, None)) for name in FIELDS)
         return "error", (type(error), *fields)
     if isinstance(value, float):
@@ -137,9 +137,12 @@ def backend(tmp_path: pathlib.Path, *, with_pyo3: bool) -> str:
     if with_pyo3:
         shutil.copy(os.environ["RICEMATH_STABILITY_PYO3"], folder / "pyrmstability")
         env["RICEMATH_STABILITY_LIB"] = str(folder / "no-such-library.so")
-    code = "import pyrmstability as p; print(p.BACKEND, p.euler_load.__module__, p.__version__)"
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [
+            sys.executable,
+            "-c",
+            "import pyrmstability as p; print(p.BACKEND, p.euler_load.__module__, p.__version__)",
+        ],
         capture_output=True,
         check=True,
         cwd=folder,
