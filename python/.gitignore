@@ -1,0 +1,6 @@
+# Build outputs of setup.py; the licence files are copies from the repository root.
+/LICENSE-MIT
+/LICENSE-APACHE
+/NOTICE
+/build/
+/*.egg-info/
