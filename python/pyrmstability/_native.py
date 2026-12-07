@@ -6,9 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The explicit or repository-local shared library is absent."""
+from ._types import LibraryNotFoundError
 
 
 class Detail(c.Structure):

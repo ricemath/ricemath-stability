@@ -14,5 +14,3 @@ class LibraryNotFoundError(OSError):
 FoundationResult = record("FoundationResult", [("load", float), ("mode", float)], frozen=True)
 PlateResult = record("PlateResult", [("k", float), ("m", float)], frozen=True)
 StabilityFunctions = record("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
-for _cls in (FoundationResult, PlateResult, StabilityFunctions):
-    _cls.__module__ = "pyrmstability._types"

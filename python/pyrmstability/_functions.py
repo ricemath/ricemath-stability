@@ -3,16 +3,12 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import make_dataclass as record
 from inspect import Parameter as Param
 from inspect import Signature
 
 from ._errors import ERRORS, StabilityError, check
-from ._native import LIB, TABLE, Detail, LibraryNotFoundError
-
-FoundationResult = record("FoundationResult", [("load", float), ("mode", float)], frozen=True)
-PlateResult = record("PlateResult", [("k", float), ("m", float)], frozen=True)
-StabilityFunctions = record("StabilityFunctions", [("s", float), ("c", float)], frozen=True)
+from ._native import LIB, TABLE, Detail
+from ._types import FoundationResult, LibraryNotFoundError, PlateResult, StabilityFunctions
 
 
 def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
@@ -30,7 +26,11 @@ def factory(name: str, parameters: str, count: int) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         outputs, detail = [scalar() for _ in range(count)], Detail()
         pointers = [ct.byref(out) for out in outputs]
-        code = native(*bound.arguments.values(), *pointers, ct.byref(detail))
+        try:
+            code = native(*bound.arguments.values(), *pointers, ct.byref(detail))
+        except ct.ArgumentError as error:
+            # The pyo3 module raises TypeError for an argument that is not a number.
+            raise TypeError(str(error)) from error
         check(code, detail)
         values = [out.value for out in outputs]
         return result_type(*values) if count > 1 else values[0]
