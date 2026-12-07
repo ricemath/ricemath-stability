@@ -70,7 +70,7 @@ use crate::float::Float;
 pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
     check_positive("yield_stress", yield_stress)?;
     check_positive("e", e)?;
-    finite(T::PI * (T::TWO * e).sqrt() / yield_stress.sqrt())
+    finite(T::PI * T::TWO.sqrt() * (e.sqrt() / yield_stress.sqrt()))
 }
 
 /// The Johnson compressive stress: the parabola `sy (1 - (lambda / lambda_t)^2 / 2)` up to
