@@ -467,3 +467,23 @@ lint standard v1: self-test ok (5 planted faults found)
 
 == C lint v1
    Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work)
+   Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.38s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/capi/examples/example.c.
+1478 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/capi/tests/smoke.c.
+5577 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work)
+   Compiling ricemath-stability-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/capi)
+   Compiling ricemath-stability-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-102263-ae00199a6def4844ae9de681a4e42983/demand-599bf11185694b07b4d9a98a6a4c7064-20261207-132410/work/wasm)
