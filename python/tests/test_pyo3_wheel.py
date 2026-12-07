@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """The maturin wheel: pyo3 module and ctypes layer, the wheels workflow and the Python docs.
 
@@ -31,7 +32,7 @@ def wheel_path() -> pathlib.Path:
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, import pyrmstability uses the compiled pyrmstability._native_pyo3."""
+    """Given the installed wheel, import pyrmstability uses the compiled _native_pyo3."""
     wheel_path()
     native = import_module("pyrmstability._native_pyo3")
     native_file = native.__file__
@@ -52,7 +53,8 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     verify(any(re.fullmatch(r"pyrmstability/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
     for name in ("_native.py", "_functions.py", "_errors.py", "_types.py", "py.typed"):
         verify(f"pyrmstability/{name}" in names, f"wheel has no pyrmstability/{name}")
-    verify(any(n.startswith("pyrmstability/_lib/") and "ricemath_stability_capi" in n for n in names))
+    capi = "ricemath_stability_capi"
+    verify(any(n.startswith("pyrmstability/_lib/") and capi in n for n in names))
 
 
 def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
