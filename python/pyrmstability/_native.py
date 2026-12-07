@@ -62,16 +62,24 @@ PROTOTYPES[42:42] = [
 
 
 def load() -> c.CDLL:
-    """Load the explicit library, or the platform's repository release library."""
+    """Load the explicit, the installed wheel's, or the repository release library."""
     stem = "ricemath_stability_capi"
     filename = stem + ".dll" if sys.platform == "win32" else "lib" + stem + ".so"
     if sys.platform == "darwin":
         filename = "lib" + stem + ".dylib"
-    fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_STABILITY_LIB")
-    chosen = Path(explicit) if explicit is not None else fallback
+    if explicit is not None:
+        chosen = Path(explicit)
+    else:
+        chosen = bundled if bundled.is_file() else fallback
     if not chosen.is_file():
-        message = f"Library not found: RICEMATH_STABILITY_LIB={explicit!r}; default={fallback}"
+        message = (
+            f"Library not found: RICEMATH_STABILITY_LIB={explicit!r}; "
+            f"wheel={bundled}; default={fallback}"
+        )
         raise LibraryNotFoundError(message)
     library = c.CDLL(str(chosen.resolve()))
     for name, args, result in PROTOTYPES:
