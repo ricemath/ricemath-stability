@@ -467,14 +467,14 @@ fn down(x: f64) -> f64 {
 fn root(f: impl Fn(f64) -> f64, mut lo: f64, mut hi: f64) -> f64 {
     let positive = f(lo) > 0.0;
     for _ in 0..200 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if (f(mid) > 0.0) == positive {
             lo = mid;
         } else {
             hi = mid;
         }
     }
-    0.5 * (lo + hi)
+    f64::midpoint(lo, hi)
 }
 /// Clamped-edge symmetric equation z sin z + R tanh R cos z, R = sqrt(z^2 + 2 q^2).
 fn clamped_equation(z: f64, q: f64) -> (f64, f64) {
@@ -525,7 +525,7 @@ fn probe_alignment_inverse_range_ends() {
         assert!(rejects(
             name,
             &[
-                if k == 1.0 && name.contains("sway") {
+                if name.contains("sway") {
                     2.0
                 } else {
                     0.8
@@ -743,7 +743,7 @@ fn probe_clamped_plate_lowest_mode() {
             })
             .fold((f64::INFINITY, 0.0), |a, b| if b.0 < a.0 { b } else { a });
         assert!(
-            rel_close(k, best.0, 1e-12) && m == best.1,
+            rel_close(k, best.0, 1e-12) && m.to_bits() == best.1.to_bits(),
             "alpha={alpha}: {v:?} vs {best:?}"
         );
     }
@@ -831,7 +831,7 @@ fn probe_branch_boundaries() {
             assert!(k[0] >= 4.0 * (1.0 - 1e-15));
             let b = call::<f64>("plate_k_biaxial", &[alpha, 0.0]).unwrap();
             assert!(
-                rel_close(b[0], k[0], 4.0 * f64::EPSILON) && b[1] == k[1],
+                rel_close(b[0], k[0], 4.0 * f64::EPSILON) && b[1].to_bits() == k[1].to_bits(),
                 "phi=0 alpha={alpha}"
             );
         }
