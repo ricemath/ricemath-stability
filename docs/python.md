@@ -49,6 +49,7 @@ An explicit missing path raises `LibraryNotFoundError`; it does not fall back to
 the default. Without `RICEMATH_STABILITY_LIB`, the package loads `_lib/` of an
 installed wheel, then the default under `target/release/`. Loading happens on import.
 `pyrmstability.__version__` reports the loaded C library's version.
+`pyrmstability.BACKEND` is `"pyo3"` when the package uses the pyo3 module, else `"ctypes"`.
 
 ## API
 

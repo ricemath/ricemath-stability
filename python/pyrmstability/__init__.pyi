@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from ._native import Detail
 
 __version__: str
+BACKEND: str
 
 class StabilityError(Exception):
     status: int

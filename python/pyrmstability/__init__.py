@@ -1,11 +1,22 @@
 # Copyright 2026 Kevin J. Rice
-"""Elastic stability mechanics through the stateless C library, in f64 and f32.
+"""Elastic stability mechanics through the stateless core library, in f64 and f32.
 
-Plate coefficient pairs return an immutable PlateResult with k and m fields.
+The package uses the pyo3 module pyrmstability._native_pyo3 when it is present, else the ctypes
+layer over the C library. BACKEND is "pyo3" or "ctypes". Plate coefficient pairs return an
+immutable PlateResult with k and m fields.
 """
 
-from ._functions import EXPORTS
-from ._native import LIB
+from importlib import import_module
 
-__version__: str = LIB.rm_stability_version().decode()
-globals().update(EXPORTS, __all__=list(EXPORTS))
+try:
+    _pyo3 = import_module("pyrmstability._native_pyo3")
+except ImportError:
+    _ctypes = import_module("pyrmstability._functions")
+    BACKEND: str = "ctypes"
+    __version__: str = import_module("pyrmstability._native").LIB.rm_stability_version().decode()
+    _exports = dict(_ctypes.EXPORTS)
+else:
+    BACKEND = "pyo3"
+    __version__ = _pyo3.__version__
+    _exports = {name: getattr(_pyo3, name) for name in _pyo3.__all__}
+globals().update(_exports, __all__=[*_exports])
