@@ -406,7 +406,8 @@ def native_bindings(rows: list[list[str]]) -> None:
             else:
                 raise AssertionError((name, suffix, "missing Python exception"))
             kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
-            assert type(caught).__name__ == "".join(part.title() for part in kind.split("_")) + "Error"
+            error_class = "".join(part.title() for part in kind.split("_")) + "Error"
+            assert type(caught).__name__ == error_class
             assert vars(caught) == {
                 "status": code, "kind": code & 255, "kind_name": kind,
                 "position": 0 if code == 257 else None, "name": field, "reason": reason,
@@ -455,7 +456,9 @@ async def run_program(
 ) -> None:
     """Run a local binding adapter with a bounded duration and checked status."""
     executable = shutil.which(args[0])
-    assert executable is not None
+    if executable is None:
+        print(f"SKIPPED fresh binding replay: {args[0]} unavailable")
+        return
     child = await asyncio.create_subprocess_exec(
         executable, *args[1:], cwd=cwd, env=os.environ | (env or {}),
         stdin=asyncio.subprocess.PIPE if data is not None else None,
@@ -546,21 +549,13 @@ def bindings() -> None:
     """Run fresh binding verification; report absent optional tools explicitly."""
     rows = binding_rows()
     native_bindings(rows)
-    if shutil.which("node"):
-        asyncio.run(
-            run_program(
-                ["node", "--input-type=module", "-e", NODE_REPLAY,
-                 (ROOT / "wasm/js/stability.js").as_uri(),
-                 str(ROOT / "target/wasm/ricemath_stability_wasm.wasm")],
-                data=json.dumps(rows).encode(),
-            )
-        )
-    else:
-        print("SKIPPED wasm fresh replay: node unavailable")
-    if shutil.which("go"):
-        go_bindings(rows)
-    else:
-        print("SKIPPED Go/cgo fresh replay: go unavailable")
+    asyncio.run(run_program(
+        ["node", "--input-type=module", "-e", NODE_REPLAY,
+         (ROOT / "wasm/js/stability.js").as_uri(),
+         str(ROOT / "target/wasm/ricemath_stability_wasm.wasm")],
+        data=json.dumps(rows).encode(),
+    ))
+    go_bindings(rows)
 
 
 if __name__ == "__main__":
