@@ -10,7 +10,9 @@ Output: tests/sverif/generated/fresh_points.tsv. Columns: function prec index ar
 --extend retains the previous independent rows for routes whose optional imports are absent.
 --bindings replays committed O tuples through the local bindings using the standard library;
 run it after the gate has built the C and wasm artifacts. It does not generate reference values.
-k is the largest bound factor that the fixture file of the type holds for the function.
+k starts at the largest per-function fixture factor. Inverse sway near K=1 and
+amplification near its critical load additionally propagate input-dependent cancellation
+and pole sensitivity; see point_rows and docs/sverif/report.md.
 """
 
 from __future__ import annotations
