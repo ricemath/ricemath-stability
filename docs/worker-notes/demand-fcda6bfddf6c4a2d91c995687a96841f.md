@@ -4,3 +4,4 @@ Tests: plain pytest in python/tests (no pytest-bdd in this project).
 - edited pyproject (maturin), removed setup.py, rewrote gate wheel step; next: tests, workflow, docs
 - wrote test_replay pyo3 replay, test_pyo3_wheel.py, wheels.yml; next: build wheel locally
 - gate running in background; maturin missing from .github/workflows/gate-setup.sh (out of scope, reported)
+- 2026-12-07T21:09:35Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python.md, docs/worker-notes/demand-fcda6bfddf6c4a2d91c995687a96841f.md, python/.gitignore, python/pyproject.toml, python/setup.py, python/tests/test_pyo3_wheel.py, python/tests/test_replay.py, tools/gate.sh.
