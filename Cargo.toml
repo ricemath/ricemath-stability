@@ -9,6 +9,18 @@ readme = "README.md"
 keywords = ["buckling", "stability", "column", "structural", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-stability-rust"
+# The crates.io package: the crate and its release files only. Each `/docs/` path is read by a test
+# under `tests/` (see docs/release-checklist-0.1.md, section "crates.io package").
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/metadata.toml", "/docs/guide/**", "/docs/validation-report.json", "/PLAN.md",
+    "/docs/c-api.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md",
+    "/docs/python.md", "/docs/wasm.md", "/spec/alignment.yaml", "/spec/beamcolumn.yaml",
+    "/spec/euler.yaml", "/spec/johnson.yaml", "/spec/ltb.yaml", "/spec/plate.yaml",
+    "/spec/secant.yaml", "/spec/torsional.yaml",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 

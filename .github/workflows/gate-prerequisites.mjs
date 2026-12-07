@@ -200,6 +200,78 @@ for (const [name, cff, json] of [
   });
 }
 
+const packageStep = 'step "crates.io package: file list and size"';
+const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
+const packageList = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+  cwd: repositoryRoot, encoding: 'utf8', timeout: 30000,
+});
+function runPackageStep(cargoBody) {
+  const start = gate.indexOf(packageStep);
+  assert.notEqual(start, -1, 'gate must check the crates.io package');
+  const end = gate.indexOf('\nstep ', start + packageStep.length);
+  assert.notEqual(end, -1, 'the package check must be a separate gate step');
+  return temporary((directory) => {
+    const bin = join(directory, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'cargo'), `#!/bin/bash\n${cargoBody}\n`);
+    chmodSync(join(bin, 'cargo'), 0o755);
+    writeFileSync(join(directory, 'list.txt'), listText);
+    return spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`], {
+      cwd: directory, env: { PATH: `${bin}:${process.env.PATH}` }, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+let listText = '';
+function runPackageList(list) {
+  listText = list;
+  return runPackageStep('cat list.txt');
+}
+test('package list of this repository passes', () => {
+  assert.equal(packageList.status, 0, packageList.stderr);
+  const result = runPackageList(packageList.stdout);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+test('package list with an extra path fails and names it', () => {
+  const result = runPackageList(`${packageList.stdout}tools/gate.sh\n`);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /tools\/gate\.sh/);
+});
+test('package list without LICENSE-MIT fails', () => {
+  const result = runPackageList(packageList.stdout.split('\n').filter((line) => line !== 'LICENSE-MIT').join('\n'));
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /LICENSE-MIT/);
+});
+test('failing cargo package fails the package step', () => {
+  const result = runPackageStep('exit 1');
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+test('release workflow publishes by trusted publishing from a tag only', () => {
+  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read$/m);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.doesNotMatch(workflow, /secrets\./);
+  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  const publish = workflow.slice(workflow.indexOf('\n  publish-crate:'));
+  assert.ok(workflow.indexOf('\n  check:') < workflow.indexOf('\n  publish-crate:'));
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /needs: check/);
+  assert.match(publish, /environment: crates-io/);
+  assert.match(publish, /id: exists/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(workflow, /cargo publish --dry-run --locked/);
+  for (const line of workflow.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
+    assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+  }
+  const result = runWorkflowStep(workflow);
+  assert.equal(result.status, 0, result.stderr);
+});
+
 test('CI runs setup, prerequisite tests, and the gate with pinned actions', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
