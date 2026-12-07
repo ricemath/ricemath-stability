@@ -1,10 +1,8 @@
 # SVERIF verification report
-
 Audit date: 2026-12-06. Base: `4b5f50ede6d7767135da4a88715fa04efa5f2f5b`. Grade **C**, the lowest finding grade. No implementation fixes are included.
 Checks below refer to the fixed [definitions of done](dod.md); grouped IDs share the same verdict and evidence. A yes applies only to the stated check, not all possible floating-point inputs.
 Fresh evidence: `tests/sverif/generated/fresh_points.tsv`, 334 rows over 40 functions and both types, generated offline using local mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3, at 200-bit precision. These differ from the pinned provenance environment; reproduction there is SKIPPED (F4). Original 21 have 3–6 targeted tuples; later functions have three perturbed ordinary tuples, so full fresh boundary coverage remains open.
-Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TMPDIR=target/sverif-tmp` and `XDG_CACHE_HOME=target/sverif-cache` resolved from the checkout.
-
+Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TMPDIR=target/sverif-tmp` and `XDG_CACHE_HOME=target/sverif-cache` resolved from the checkout; the retry also uses run-local `XDG_RUNTIME_DIR=target/sverif-runtime` (mode 0700).
 | Statement IDs | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18 | yes | 18 implemented specs / 40 signatures; `tests/sverif.rs::fresh_f64/fresh_f32` compile module calls in spec order; original 21 root exports in `src/lib.rs`. |
@@ -48,13 +46,11 @@ Commands use offline locked Cargo, nice level 10 and two jobs. The gate uses `TM
 | D7.2, D7.3, D7.4 | SKIPPED | F4: existing replays and `tests/replay_guard.rs` reject wrong values/errors; complete assertion-tolerance and mutation audit of every component/property not performed. |
 | D7.5 | yes | Exactly two ignored tests, linked to C findings F1/F2; coverage, upstream and unavailable checks explicitly listed in F4. |
 | D7.6 | yes | Focused run: 3 passed, 2 ignored, 0.62 s total; pure repository reads/calculations; no board/API/Petri/plan changes; protected files unchanged against base. |
-| D7.7 | SKIPPED | Gate running; final exit and last line pending. |
-
+| D7.7 | SKIPPED | First gate exits 1 at Wine: wineserver cannot mkdir its server directory on the read-only runtime filesystem. Retry uses a run-local XDG_RUNTIME_DIR; final result pending. |
 **F1 — C — D3.2:** `alignment::g_for_k_braced(0_f64,0)` must report first argument `k`; it reports `InvalidInput { name: "gb", .. }`. `src/alignment.rs` checks gb first (also in sway). Proof: ignored `f1_inverse_alignment_argument_order` fails its k assertion.
 **F2 — C — D3.5, D3.22:** `johnson_transition(f32::MAX,f32::MAX)` should be pi*sqrt(2), approximately 4.4428829381583662, from `tools/oracle/formulas.py::johnson_transition` with equal exact rounded arguments. Actual: `Err(NotFinite)` because `2*e` overflows. Ignored `f2_johnson_transition_intermediate_overflow` fails on unwrap. This is an extreme-input error, not an ordinary-range failure.
 **F3 — B — D1.22, D6.3, D6.4, D6.5:** arithmetic-policy rustdoc omissions, missing f32 examples and stale Later text. Proof: `python3 -I tools/lint/check_fn_docs.py` exits 0 despite no arithmetic-policy sentence in euler_load or k_braced; compare PLAN Later with implemented ltb_mono spec and Python/wasm declarations.
 **F4 — B — validation gaps and all SKIPPED rows:** unavailable approved upstream texts/inventory/adapter, pinned oracle environment, complete new binding O replay, exhaustive special values/joins/scaling, full doc/assertion/mutation audit. Existing passing tests cannot supply the omitted evidence. No function absence is inferred from an open or absent binding surface.
 Tool availability: `cargo public-api` absent (used src/lib.rs exports and specs); `cargo llvm-cov --offline --locked -j 2 --summary-only --lib --tests` exits 1: llvm-tools-preview unavailable, attempted component installation fails on read-only cache. Coverage is SKIPPED and gives no correctness evidence. No upstream source path was supplied or downloaded. Clamped fresh O uses the symmetric scalar determinant; fresh S is SKIPPED because the installed mpmath determinant solver raised TypeError in gen_plate_clamped.reference. Existing committed O/S/X plate fixtures still replay.
 `cargo test --offline --locked -j 2 --test sverif`: `3 passed; 0 failed; 2 ignored`, 0.62 s. `cargo test --offline --locked -j 2 --test sverif -- --ignored`: exit 101, `f1_inverse_alignment_argument_order ... FAILED`, `f2_johnson_transition_intermediate_overflow ... FAILED`; `0 passed; 2 failed`, 0.00 s. The failures are intentional witnesses and stay ignored until their follow-ups fix the core.
-
 SVERIF: C 2026-12-06 4b5f50ede6d7767135da4a88715fa04efa5f2f5b
