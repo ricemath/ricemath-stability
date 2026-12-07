@@ -75,88 +75,53 @@ def euler_se(e: float, lam: float) -> float:
 def points() -> dict[str, list[tuple]]:
     """Return the raw inputs of each function, drawn by rule."""
     p: dict[str, list[tuple]] = {}
-    p["euler_load"] = [
-        (2.1e11, 3.37e-6, 5.5),
-        (7.3e4, 4.1e5, 1234.5),
-        (1.3e-3, 2.9e-7, 1.0e-4),
-        (6.1e9, 8.8e3, 9.7e3),
-    ]
+    p["euler_load"] = [(2.1e11, 3.37e-6, 5.5), (7.3e4, 4.1e5, 1234.5),
+                       (1.3e-3, 2.9e-7, 1.0e-4), (6.1e9, 8.8e3, 9.7e3)]
     p["euler_stress"] = [(2.05e11, 17.3), (7.1e4, 199.9), (1.3e7, 1.0e-2), (3.3e9, 1.0e4)]
     p["euler_slenderness"] = [(2.05e11, 3.1e8), (7.1e4, 11.7), (4.4e10, 1.3e6), (1.0e9, 9.9e-3)]
     sec_f = [0.0003, 0.213, 0.58, 0.9, 0.9998]
     sec_lam = (10.0, 63.7, 150.3, 399.9, 220.5)
     sec_ecc = (1.9999, 0.31, 0.0, 0.77, 2.0)
-    p["secant_max_stress"] = [
-        (f * euler_se(2.0e5, lam), 2.0e5, lam, ecc)
-        for f, lam, ecc in zip(sec_f, sec_lam, sec_ecc, strict=True)
-    ]
-    p["secant_yield_stress"] = [
-        (250.0, 2.0e5, 10.5, 1.0e-6),
-        (345.7, 2.1e5, 87.3, 0.27),
-        (250.0, 2.0e5, 399.0, 1.99),
-        (410.2, 1.9e5, 142.2, 0.5),
-    ]
+    p["secant_max_stress"] = [(f * euler_se(2.0e5, lam), 2.0e5, lam, ecc)
+                              for f, lam, ecc in zip(sec_f, sec_lam, sec_ecc, strict=True)]
+    p["secant_yield_stress"] = [(250.0, 2.0e5, 10.5, 1.0e-6), (345.7, 2.1e5, 87.3, 0.27),
+                                (250.0, 2.0e5, 399.0, 1.99), (410.2, 1.9e5, 142.2, 0.5)]
     p["johnson_transition"] = [(355.5, 2.03e5), (1.0e-3, 7.7), (4.4e9, 1.9e11)]
     sy, e = 275.5, 1.97e5
     lt = math.pi * math.sqrt(2 * e / sy)
-    p["johnson_stress"] = [
-        (sy, e, 0.0),
-        (sy, e, lt * 0.999),
-        (sy, e, lt * 1.001),
-        (sy, e, 0.37 * lt),
-        (sy, e, 3.3 * lt),
-    ]
+    p["johnson_stress"] = [(sy, e, 0.0), (sy, e, lt * 0.999), (sy, e, lt * 1.001),
+                           (sy, e, 0.37 * lt), (sy, e, 3.3 * lt)]
     p["rankine_stress"] = [(sy, e, 0.0), (sy, e, 31.7), (sy, e, lt), (sy, e, 412.9)]
     p["k_braced"] = [(1.0e-6, 2.3), (0.37, 0.83), (1.0e6, 4.4), (15.5, 0.044), (2.7, 2.7)]
     p["k_sway"] = [(1.0e-6, 2.3), (0.37, 0.83), (1.0e6, 4.4), (15.5, 0.044), (1.7, 1.7)]
-    p["torsional_load"] = [
-        (2.0e11, 7.7e10, 3.1e-8, 2.2e-7, 4.3, 0.081),
-        (1.9e5, 7.3e4, 1.1e3, 2.4e7, 3300.0, 51.5),
-        (2.0e5, 7.7e4, 9.0e2, 0.0, 2500.0, 40.0),
-    ]
-    p["flexural_torsional_symmetric"] = [
-        (1000.0, 1500.0, 0.7),
-        (1000.0, 1000.0, 0.9),
-        (800.0, 2500.0, 0.999),
-        (1200.0, 900.0, 0.35),
-        (1500.0, 500.0, 1.0),
-    ]
-    p["flexural_torsional_load"] = [
-        (1000.0, 1500.0, 2000.0, 0.3, 0.2, 1.1),
-        (900.0, 900.0, 1700.0, -0.4, 0.25, 0.9),
-        (1200.0, 700.0, 3000.0, 0.0, 0.0, 1.3),
-        (500.0, 800.0, 1300.0, 0.6, -0.1, 0.62),
-    ]
-    p["ltb_moment"] = [
-        (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 4300.0, 1.0, 1.0),
-        (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 2750.0, 1.0, 1.0),
-        (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 9100.0, 0.7, 0.7),
-        (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 1.5e4, 1.0, 0.5),
-    ]
-    p["ltb_length"] = [
-        (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 1.9e9),
-        (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 3.3e8),
-        (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 4.7e8),
-    ]
+    p["torsional_load"] = [(2.0e11, 7.7e10, 3.1e-8, 2.2e-7, 4.3, 0.081),
+                           (1.9e5, 7.3e4, 1.1e3, 2.4e7, 3300.0, 51.5),
+                           (2.0e5, 7.7e4, 9.0e2, 0.0, 2500.0, 40.0)]
+    p["flexural_torsional_symmetric"] = [(1000.0, 1500.0, 0.7), (1000.0, 1000.0, 0.9),
+                                         (800.0, 2500.0, 0.999), (1200.0, 900.0, 0.35),
+                                         (1500.0, 500.0, 1.0)]
+    p["flexural_torsional_load"] = [(1000.0, 1500.0, 2000.0, 0.3, 0.2, 1.1),
+                                    (900.0, 900.0, 1700.0, -0.4, 0.25, 0.9),
+                                    (1200.0, 700.0, 3000.0, 0.0, 0.0, 1.3),
+                                    (500.0, 800.0, 1300.0, 0.6, -0.1, 0.62)]
+    p["ltb_moment"] = [(2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 4300.0, 1.0, 1.0),
+                       (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 2750.0, 1.0, 1.0),
+                       (2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 9100.0, 0.7, 0.7),
+                       (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 1.5e4, 1.0, 0.5)]
+    p["ltb_length"] = [(2.0e5, 7.7e4, 1.3e7, 2.9e5, 3.3e11, 1.9e9),
+                       (2.1e5, 8.1e4, 4.3e6, 1.1e5, 0.0, 3.3e8),
+                       (2.0e5, 7.7e4, 8.8e6, 6.1e4, 1.9e11, 4.7e8)]
     p["plate_k_compression"] = [(0.1001,), (0.37,), (1.41,), (1.42,), (2.443,), (7.3,)]
     p["plate_k_biaxial"] = [(1.3, 0.5), (2.7, -0.4), (0.55, 1.9), (4.1, 2.0), (1.0e3 + 0.37, 1.0)]
-    p["plate_critical_stress"] = [
-        (4.37, 2.05e11, 0.31, 0.0123, 0.47),
-        (3.9, 7.1e4, -0.3, 2.3, 140.0),
-        (6.2, 2.0e5, 0.5, 4.4, 105.0),
-    ]
+    p["plate_critical_stress"] = [(4.37, 2.05e11, 0.31, 0.0123, 0.47),
+                                  (3.9, 7.1e4, -0.3, 2.3, 140.0),
+                                  (6.2, 2.0e5, 0.5, 4.4, 105.0)]
     p["amplification_uniform_load"] = [(0.0007,), (0.31,), (0.8765,), (0.9989,)]
     p["amplification_point_load"] = [(0.0007,), (0.31,), (0.8765,), (0.9989,)]
     u = math.pi / 2 * math.sqrt(0.5)
     bc = math.cos(2 * u)
-    p["amplification_end_moments"] = [
-        (0.5, bc - 1.0e-3),
-        (0.5, bc + 1.0e-3),
-        (0.2, -0.77),
-        (0.93, 0.42),
-        (0.77, 1.0),
-        (0.4, -1.0),
-    ]
+    p["amplification_end_moments"] = [(0.5, bc - 1.0e-3), (0.5, bc + 1.0e-3), (0.2, -0.77),
+                                      (0.93, 0.42), (0.77, 1.0), (0.4, -1.0)]
     for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
         if "_f32" in path.stem:
             continue
@@ -276,7 +241,7 @@ def extended_oracle(name: str, a: tuple) -> list:
     if name == "plate_k_compression_clamped":
         return value[0]
     if module != "alignment_inverse":
-        return [value[0]]
+        value = value[0]
     return value if isinstance(value, list) else [value]
 
 
@@ -305,19 +270,25 @@ def route_x(name: str, a: tuple) -> float | None:
     """Return the numpy float64 value of route X, or None."""
     pi = np.pi
     v: list[Any] = [np.float64(t) for t in a]
-    inner = v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
+    inner = (
+        v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
+    )
     table = {
         "euler_load": lambda: pi**2 * v[0] * v[1] / v[2] ** 2,
         "euler_stress": lambda: pi**2 * v[0] / v[1] ** 2,
         "euler_slenderness": lambda: pi * np.sqrt(v[0] / v[1]),
         "johnson_transition": lambda: pi * np.sqrt(2 * v[1] / v[0]),
         "rankine_stress": lambda: v[0] / (1 + v[0] * v[2] ** 2 / (pi**2 * v[1])),
-        "torsional_load": lambda: (v[1] * v[2] + pi**2 * v[0] * v[3] / v[4] ** 2) / v[5] ** 2,
+        "torsional_load": lambda: (v[1] * v[2] + pi**2 * v[0] * v[3] / v[4] ** 2)
+        / v[5] ** 2,
         "ltb_moment": lambda: pi / (v[6] * v[5]) * np.sqrt(v[0] * v[2] * inner),
-        "plate_critical_stress": lambda: (
-            v[0] * pi**2 * v[1] / (12 * (1 - v[2] ** 2)) * (v[3] / v[4]) ** 2
-        ),
-        "secant_max_stress": lambda: v[0] * (1 + v[3] / np.cos(v[2] / 2 * np.sqrt(v[0] / v[1]))),
+        "plate_critical_stress": lambda: v[0]
+        * pi**2
+        * v[1]
+        / (12 * (1 - v[2] ** 2))
+        * (v[3] / v[4]) ** 2,
+        "secant_max_stress": lambda: v[0]
+        * (1 + v[3] / np.cos(v[2] / 2 * np.sqrt(v[0] / v[1]))),
     }
     return table[name]() if name in table else None
 
@@ -617,8 +588,6 @@ if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,
 func main(){
 """
         + "\n".join(cases)
-        + """
-"""
         + "\n".join(go_errors(typ, suffix, maximum) for typ, suffix, maximum in (
             ("float64", "", "math.MaxFloat64"), ("float32", "F32", "math.MaxFloat32")
         ))
