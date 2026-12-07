@@ -435,9 +435,10 @@ fn probe_inverse_round_trip_and_not_converged_payload() {
         let ga = call::<f64>("g_for_k_braced", &[0.8, gb]).unwrap()[0];
         let k = call::<f64>("k_braced", &[ga, gb]).unwrap()[0];
         assert!((k - 0.8).abs() < 1e-8, "braced gb={gb}: {k}");
-        let ga = call::<f64>("g_for_k_sway", &[1.5, gb]).unwrap()[0];
+        let target = call::<f64>("k_sway", &[2.0, gb]).unwrap()[0];
+        let ga = call::<f64>("g_for_k_sway", &[target, gb]).unwrap()[0];
         let k = call::<f64>("k_sway", &[ga, gb]).unwrap()[0];
-        assert!((k - 1.5).abs() < 1e-8, "sway gb={gb}: {k}");
+        assert!((k - target).abs() < 1e-8, "sway gb={gb}: {k}");
     }
     for alpha in [1e20, 1e30] {
         assert_eq!(
