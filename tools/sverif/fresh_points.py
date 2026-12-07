@@ -12,6 +12,7 @@ k is the largest bound factor that the fixture file of the type holds for the fu
 
 from __future__ import annotations
 
+import asyncio
 import ctypes as ct
 import dataclasses
 import datetime as dt
@@ -22,7 +23,6 @@ import os
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -162,7 +162,11 @@ def points() -> dict[str, list[tuple]]:
                 p[f[0]] = [
                     tuple((v or 0.00031) * factor for v in raw) for factor in (1.001, 1.003, 1.007)
                 ]
-    # Explicit endpoints, series joins, mode changes and asymmetric branches.
+    return edge_points(p)
+
+
+def edge_points(p: dict[str, list[tuple]]) -> dict[str, list[tuple]]:
+    """Add explicit endpoints, series joins, mode changes and asymmetric branches."""
     for name in (
         "amplification_fixed_uniform_end",
         "amplification_fixed_uniform_mid",
@@ -177,8 +181,8 @@ def points() -> dict[str, list[tuple]]:
         join = (16.0 if fixed and "deflection" in name else 4.0) / math.pi**2
         p[name] = [(v,) for v in (0.00000003, join * 0.9999, join * 1.0001, end * 0.9997)]
     p["stability_functions"] = [(v,) for v in (0.00000003, 0.413, 3.9997)]
-    p["g_for_k_braced"] = [(0.7001, 0.001), (0.9997, 2.31)]
-    p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 2.31)]
+    p["g_for_k_braced"] = [(0.713, 2.31), (0.913, 200.0)]
+    p["g_for_k_sway"] = [(1.0003, 0.00001), (13.1, 200.0)]
     p["plate_k_compression_clamped"] = [(0.713,), (1.317,), (2.631,), (5.713,)]
     p["plate_k_compression_free_edge"] = [
         (a, nu) for a in (0.173, 3.713) for nu in (-0.999, 0.4999)
@@ -382,6 +386,12 @@ def main() -> None:
             if f[5] == "-":
                 ks[f[0]] = max(ks.get(f[0], 16.0), float(f[8]))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    rows = generate_rows(seen64, k64, seen32, k32, out)
+    write_rows(rows, out, upstream)
+
+
+def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict, out: Path) -> list[str]:
+    """Compute new tuples, preserving unavailable extended routes only on request."""
     rows: list[str] = []
     skipped = []
     for name, plist in points().items():
@@ -405,6 +415,11 @@ def main() -> None:
             for line in out.read_text().splitlines()
             if not line.startswith(("#", "function\t")) and line.split("\t")[0] in skipped
         )
+    return rows
+
+
+def write_rows(rows: list[str], out: Path, upstream: str) -> None:
+    """Write generated rows with the actual environment metadata."""
     today = dt.datetime.now(tz=dt.UTC).date().isoformat()
     head = (
         f"# generator: tools/sverif/fresh_points.py {today} "
@@ -433,9 +448,8 @@ def check_value(row: list[str], value: float) -> None:
     """Apply the committed route O bound to a binding component."""
     eps = 2.0 ** (-23 if row[1] == "f32" else -52)
     oracle_value = float(row[4])
-    assert math.isfinite(value) and abs(value - oracle_value) <= float(row[6]) * eps * abs(
-        oracle_value
-    ), (row, value)
+    assert math.isfinite(value), (row, value)
+    assert abs(value - oracle_value) <= float(row[6]) * eps * abs(oracle_value), (row, value)
     if int(row[2]) > 0 and row[0] != "stability_functions":
         assert value == oracle_value, (row, value)
 
@@ -483,41 +497,35 @@ def native_bindings(rows: list[list[str]]) -> None:
             assert actual == code
             assert bytes(detail) == bytes(expected)
             assert all(v.value == -7.0 for v in outputs)
+            captured = None
             try:
                 getattr(api, name + suffix)(*args)
             except api.StabilityError as error:
-                assert (
-                    error.status,
-                    error.kind,
-                    error.kind_name,
-                    error.position,
-                    error.name,
-                    error.reason,
-                ) == (
-                    code,
-                    code & 255,
-                    (
-                        "invalid_input"
-                        if code == 257
-                        else "not_finite"
-                        if code == 2
-                        else "not_converged"
-                    ),
-                    0 if code == 257 else None,
-                    field,
-                    reason,
-                )
-                assert {
-                    key: getattr(error, key)
-                    for key in ("expected", "found", "index", "expected_value", "found_value")
-                    if hasattr(error, key)
-                } == ({"found": 0} if mask else {})
-            else:
-                msg = "missing Python error"
-                raise AssertionError(msg)
+                captured = error
+            assert captured is not None
+            check_python_error(captured, code, mask, field, reason)
     print(
-        f"C/Python fresh oracle replay: {len(rows)} components each; complete reachable payloads PASS"
+        f"C/Python fresh oracle replay: {len(rows)} components each; "
+        "complete reachable payloads PASS"
     )
+
+
+def check_python_error(error: object, code: int, mask: int, field: str, reason: str) -> None:
+    """Compare all exposed Python error fields with the independent contract."""
+    expected_kind = {257: "invalid_input", 2: "not_finite", 3: "not_converged"}[code]
+    assert (
+        error.status,
+        error.kind,
+        error.kind_name,
+        error.position,
+        error.name,
+        error.reason,
+    ) == (code, code & 255, expected_kind, 0 if code == 257 else None, field, reason)
+    assert {
+        key: getattr(error, key)
+        for key in ("expected", "found", "index", "expected_value", "found_value")
+        if hasattr(error, key)
+    } == ({"found": 0} if mask else {})
 
 
 NODE_REPLAY = r"""
@@ -541,14 +549,38 @@ for (const prec of ['f64','f32']) {
     ['plate_k_compression_clamped',[1e20],3,'','',2]]) {
     assert.throws(() => api[prec].call(fn,args), e => {
       assert.equal(e.status,status); assert.equal(e.input,input); assert.equal(e.reason,reason);
-      assert.equal(e.code, status === 257 ? 'invalid_input' : status === 2 ? 'not_finite' : 'not_converged');
+      const code = status === 257 ? 'invalid_input' :
+        status === 2 ? 'not_finite' : 'not_converged';
+      assert.equal(e.code, code);
       assert.deepEqual(e.detail,{set,expected:0,found:0,index:0,expectedValue:0,foundValue:0});
       return true;
     });
   }
 }
-console.log(`wasm fresh oracle replay: ${rows.length} components; complete reachable payloads PASS`);
+console.log(`wasm fresh oracle replay: ${rows.length} components; payloads PASS`);
 """
+
+
+async def run_program(
+    args: list[str], *, env: dict, cwd: Path = ROOT, data: bytes | None = None
+) -> None:
+    """Run a local binding adapter with a bounded duration and checked status."""
+    executable = shutil.which(args[0])
+    assert executable is not None
+    child = await asyncio.create_subprocess_exec(
+        executable,
+        *args[1:],
+        cwd=cwd,
+        env=env,
+        stdin=asyncio.subprocess.PIPE if data is not None else None,
+    )
+    try:
+        await asyncio.wait_for(child.communicate(data), timeout=55)
+    except TimeoutError:
+        child.kill()
+        await child.wait()
+        raise
+    assert child.returncode == 0, (args[0], child.returncode)
 
 
 def go_bindings(rows: list[list[str]]) -> None:
@@ -592,21 +624,29 @@ def go_bindings(rows: list[list[str]]) -> None:
             )
     source = (
         """package main
-import("math"; "fmt"; s "github.com/ricemath/ricemath-stability-rust/go"; c "github.com/ricemath/ricemath-stability-rust/go/cgo")
-func check(y float64,e error,o,b float64){if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,o,b))}}
+import("math"; "fmt"
+s "github.com/ricemath/ricemath-stability-rust/go"
+c "github.com/ricemath/ricemath-stability-rust/go/cgo")
+func check(y float64,e error,o,b float64){
+if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,o,b))}}
 func main(){
 """
         + "\n".join(cases)
         + """
 for _,f:=range []func(float64,float64,float64)(float64,error){s.EulerLoad[float64],c.EulerLoad}{
-_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError); if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
+_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError)
+if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
 _,e=f(math.MaxFloat64,math.MaxFloat64,1); if _,ok:=e.(*s.NotFiniteError);!ok{panic(e)}
 }
 for _,f:=range []func(float32,float32,float32)(float32,error){s.EulerLoad[float32],c.EulerLoadF32}{
-_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError); if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
+_,e:=f(-1,1,1); v,ok:=e.(*s.InvalidInputError)
+if !ok||v.Name!="e"||v.Reason!="must be finite and greater than 0"{panic(e)}
 _,e=f(math.MaxFloat32,math.MaxFloat32,1); if _,ok:=e.(*s.NotFiniteError);!ok{panic(e)}
 }
-for _,alpha:=range []float64{1e20}{_,e:=s.PlateKCompressionClamped(alpha);v,ok:=e.(*s.NotConvergedError);if !ok||v.Steps!=0{panic(e)}}
+_,e:=s.PlateKCompressionClamped(1e20);v,ok:=e.(*s.NotConvergedError)
+if !ok||v.Steps!=0{panic(e)}
+_,e=s.PlateKCompressionClamped(float32(1e20));v,ok=e.(*s.NotConvergedError)
+if !ok||v.Steps!=0{panic(e)}
 fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
 }
 """
@@ -616,13 +656,13 @@ fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path = Path(tmp) / "main.go"
         path.write_text(source)
-        subprocess.run(
-            ["go", "run", str(path)],
-            cwd=ROOT / "go",
-            check=True,
-            timeout=55,
-            env=os.environ
-            | {"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+        asyncio.run(
+            run_program(
+                ["go", "run", str(path)],
+                cwd=ROOT / "go",
+                env=os.environ
+                | {"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+            )
         )
 
 
@@ -631,17 +671,16 @@ def bindings() -> None:
     rows = binding_rows()
     native_bindings(rows)
     if shutil.which("node"):
-        subprocess.run(
-            ["node", "--input-type=module"],
-            input=json.dumps(rows),
-            text=True,
-            check=True,
-            timeout=55,
-            env=os.environ
-            | {
-                "SVERIF_WRAPPER": (ROOT / "wasm/js/stability.js").as_uri(),
-                "SVERIF_WASM": str(ROOT / "target/wasm/ricemath_stability_wasm.wasm"),
-            },
+        asyncio.run(
+            run_program(
+                ["node", "--input-type=module", "-e", NODE_REPLAY],
+                data=json.dumps(rows).encode(),
+                env=os.environ
+                | {
+                    "SVERIF_WRAPPER": (ROOT / "wasm/js/stability.js").as_uri(),
+                    "SVERIF_WASM": str(ROOT / "target/wasm/ricemath_stability_wasm.wasm"),
+                },
+            )
         )
     else:
         print("SKIPPED wasm fresh replay: node unavailable")
