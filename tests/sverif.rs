@@ -381,3 +381,68 @@ fn overflowed_alignment_root_payloads() {
         Err(Error::NotConverged { steps: 0 })
     );
 }
+
+// D2.19, D3.11 to D3.21, D4.x: independent probes that use only identities of the mathematics.
+fn rel_close(a: f64, b: f64, tol: f64) -> bool {
+    (a - b).abs() <= tol * a.abs().max(b.abs())
+}
+#[test]
+fn probe_endpoint_and_series_join_continuity() {
+    for name in [
+        "amplification_uniform_load",
+        "amplification_point_load",
+        "amplification_fixed_uniform_end",
+        "amplification_fixed_uniform_mid",
+        "amplification_fixed_point_load",
+        "deflection_amplification_uniform_load",
+        "deflection_amplification_point_load",
+        "deflection_amplification_fixed_uniform_load",
+        "deflection_amplification_fixed_point_load",
+    ] {
+        let top = if name.contains("fixed") { 3.5 } else { 0.95 };
+        let at_zero = call::<f64>(name, &[0.0]).unwrap()[0];
+        assert!(rel_close(at_zero, 1.0, 1e-15), "{name}: p=0 gives {at_zero}");
+        let mut p = 1e-7;
+        while p < top {
+            let a = call::<f64>(name, &[p]).unwrap()[0];
+            let b = call::<f64>(name, &[p * (1.0 + 1e-9)]).unwrap()[0];
+            assert!(a.is_finite() && b.is_finite(), "{name}: p={p}");
+            assert!(rel_close(a, b, 1e-5), "{name}: jump near p={p}: {a} vs {b}");
+            p *= 1.07;
+        }
+    }
+}
+#[test]
+fn probe_dimensional_scaling() {
+    let s = 3.0;
+    let base = call::<f64>("euler_load", &[2.0, 5.0, 7.0]).unwrap()[0];
+    let e2 = call::<f64>("euler_load", &[2.0 * s, 5.0, 7.0]).unwrap()[0];
+    let l2 = call::<f64>("euler_load", &[2.0, 5.0, 7.0 * s]).unwrap()[0];
+    assert!(rel_close(e2, base * s, 1e-14));
+    assert!(rel_close(l2, base / (s * s), 1e-14));
+    let j = call::<f64>("johnson_stress", &[250.0, 200.0, 60.0]).unwrap()[0];
+    let js = call::<f64>("johnson_stress", &[250.0 * s, 200.0 * s, 60.0]).unwrap()[0];
+    assert!(rel_close(js, j * s, 1e-14));
+    let plate = call::<f64>("plate_critical_stress", &[4.0, 200.0, 0.3, 2.0, 50.0]).unwrap()[0];
+    let thick = call::<f64>("plate_critical_stress", &[4.0, 200.0, 0.3, 2.0 * s, 50.0]).unwrap()[0];
+    assert!(rel_close(thick, plate * s * s, 1e-14));
+    let stiff = call::<f64>("plate_critical_stress", &[4.0, 200.0 * s, 0.3, 2.0, 50.0]).unwrap()[0];
+    assert!(rel_close(stiff, plate * s, 1e-14));
+}
+#[test]
+fn probe_inverse_round_trip_and_not_converged_payload() {
+    for gb in [5.0, 10.0, 50.0] {
+        let ga = call::<f64>("g_for_k_braced", &[0.8, gb]).unwrap()[0];
+        let k = call::<f64>("k_braced", &[ga, gb]).unwrap()[0];
+        assert!((k - 0.8).abs() < 1e-8, "braced gb={gb}: {k}");
+        let ga = call::<f64>("g_for_k_sway", &[1.5, gb]).unwrap()[0];
+        let k = call::<f64>("k_sway", &[ga, gb]).unwrap()[0];
+        assert!((k - 1.5).abs() < 1e-8, "sway gb={gb}: {k}");
+    }
+    for alpha in [1e20, 1e30] {
+        assert_eq!(
+            call::<f64>("plate_k_compression_clamped", &[alpha]),
+            Err(Error::NotConverged { steps: 0 })
+        );
+    }
+}
