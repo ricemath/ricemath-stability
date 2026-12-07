@@ -16,15 +16,31 @@ return types and copies each call's results and error details into Python object
 
 ## Install
 
-After the owner's first publish, install the platform wheel, which holds the C library:
+After the owner's first publish, install the platform wheel:
 
 ```sh
 pip install pyrmstability
 ```
 
-Then use `import pyrmstability`. The installed package loads the library from its
-`_lib/` folder. To build the same wheel from this repository, run
-`python3 -m pip wheel --no-deps -w target/wheels ./python` with Cargo installed.
+Then use `import pyrmstability`. The wheel uses the compiled module
+`pyrmstability._native_pyo3` (pyo3, stable ABI `abi3` for Python 3.11 or later), so
+`pyrmstability.BACKEND` is `"pyo3"`. The wheel also holds the ctypes layer and the C library in
+its `_lib/` folder; the package uses them only when the compiled module does not import.
+maturin builds the wheel from `python/pyproject.toml`. To build the same wheel from this
+repository, with Cargo and maturin installed, first build the C library and copy it and the
+licence files of the repository root into `python/`, as `tools/gate.sh` does:
+
+```sh
+cargo build --offline --locked --release -p ricemath-stability-capi
+mkdir -p python/pyrmstability/_lib
+cp target/release/libricemath_stability_capi.so python/pyrmstability/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+(cd python && maturin build --release --offline --out ../target/wheels)
+```
+
+## Call overhead: ctypes and pyo3
+
+CALL_OVERHEAD_NOTE
 
 ## Setup
 
