@@ -1,0 +1,1 @@
+- Fixing FURB124 chained comparison at test_pyo3_wheel.py:92; then rerun the test and gate.

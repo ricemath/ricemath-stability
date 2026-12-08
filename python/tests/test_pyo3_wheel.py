@@ -89,7 +89,7 @@ def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag_only() -> N
     verify("url: https://pypi.org/p/pyrmathstability" in publish, "the pypi url is wrong")
     verify("pypa/gh-action-pypi-publish@" in publish, "publish must use trusted publishing")
     # id-token: write appears only in the publish job; no secret is referenced anywhere.
-    verify(text.count("id-token: write") == 1 and publish.count("id-token: write") == 1, "id-token scope")
+    verify(text.count("id-token: write") == publish.count("id-token: write") == 1, "id-token scope")
     verify("secrets." not in text.lower(), "a secret reference")
     pins = re.findall(r"uses: ([^@\s]+)@([^\s]+)", text)
     verify(bool(pins) and all(re.fullmatch(r"[0-9a-f]{40}", sha) for _, sha in pins), str(pins))
