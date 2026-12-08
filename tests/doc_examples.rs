@@ -56,8 +56,9 @@ fn readme_sections_and_example_match() -> Result<(), Box<dyn core::error::Error>
     let readme = include_str!("../README.md");
     let mut remainder = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute an Euler buckling load",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Handle errors and choose a float type",
         "## Check accuracy and validation",
@@ -96,9 +97,10 @@ fn readme_example_inputs_replay_oracle() {
 fn readme_install_matches_package() {
     // Given the package, when installing from the README, then its name and version agree.
     let dependency = format!(
-        "{} = \"{}\"",
+        "{} = \"{}.{}\"",
         env!("CARGO_PKG_NAME"),
-        env!("CARGO_PKG_VERSION")
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR")
     );
     assert!(include_str!("../README.md").contains(&dependency));
 }
