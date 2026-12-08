@@ -3,3 +3,4 @@
 - 2026-12-08T20:34:57Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-dd94a0de011d4fe68aea0fe4bb72ad92.md, python/tests/test_pyo3_wheel.py, tests/doc_examples.rs, tests/readme_for_users.rs, tools/oracle/README.md.
 - 2026-12-08T20:35:57Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-dd94a0de011d4fe68aea0fe4bb72ad92.md, python/tests/test_pyo3_wheel.py, tests/doc_examples.rs, tests/readme_for_users.rs, tools/oracle/README.md.
 - Chained id-token comparison done (FURB124). Gate running; pytest collection fails only because pyrmathstability is not installed here.
+- Gate green (exit 0, last line GATE GREEN). Finished.
