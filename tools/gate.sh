@@ -59,6 +59,36 @@ if (existsSync(folder)) {
 }
 JS
 
+step "wheels.yml: py-v tag trigger, publish job with trusted publishing"
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs';
+const file = '.github/workflows/wheels.yml';
+const text = readFileSync(file, 'utf8');
+const lines = text.split('\n');
+const fail = (message) => { console.error(`gate: ERROR: ${file}: ${message}`); process.exitCode = 1; };
+const tagLines = lines.filter((line) => /^\s*tags:/.test(line));
+if (tagLines.length !== 1 || !/^\s*tags:\s*\["py-v\*"\]\s*$/.test(tagLines[0])) fail('the only tag trigger must be ["py-v*"] (no v* tag)');
+if (!lines.some((line) => /^  workflow_dispatch:\s*$/.test(line))) fail('workflow_dispatch trigger is missing');
+const start = lines.findIndex((line) => /^  publish:\s*$/.test(line));
+if (start < 0) {
+  fail('job publish is missing');
+} else {
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^  \S/.test(lines[i])) { end = i; break; }
+  }
+  const job = lines.slice(start, end).join('\n');
+  if (!/^    needs: wheels\s*$/m.test(job)) fail('job publish must need the build job wheels');
+  if (!/if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)/.test(job)) fail('job publish must run only on refs/tags/py-v');
+  if (!/^      name: pypi\s*$/m.test(job)) fail('job publish must use environment pypi');
+  if (!/^      url: https:\/\/pypi\.org\/p\/pyrmathstability\s*$/m.test(job)) fail('environment url must be https://pypi.org/p/pyrmathstability');
+  if (!/python\/pyproject\.toml/.test(job) || !/does not match tag/.test(job)) fail('job publish must check the version against the tag');
+  if (!/^\s*-?\s*uses: pypa\/gh-action-pypi-publish@[0-9a-f]{40} # v\S+\s*$/m.test(job)) fail('job publish must publish with pinned pypa/gh-action-pypi-publish');
+  if (!/^          packages-dir: dist\s*$/m.test(job)) fail('job publish must set packages-dir: dist');
+  const idTokenLines = lines.map((line, i) => [line, i]).filter(([line]) => /id-token:\s*write/.test(line)).map(([, i]) => i);
+  if (idTokenLines.length !== 1 || idTokenLines[0] < start || idTokenLines[0] >= end) fail('id-token: write must appear only in job publish');
+}
+JS
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
