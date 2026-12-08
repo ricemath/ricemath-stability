@@ -542,4 +542,31 @@ mod tests {
         assert_eq!(clamped_at_exact_window::<f64>(), 3);
         assert_eq!(clamped_at_exact_window::<f32>(), 3);
     }
+
+    fn scratch_alg<T: crate::float::Float>(alpha: T, ge: bool) -> [T; 2] {
+        let mut lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
+        let mut hi = (alpha / T::from_f64(0.6)).floor() + T::ONE;
+        while if ge { hi - lo >= T::from_f64(256.0) } else { hi - lo > T::from_f64(256.0) } {
+            let mid = lo + ((hi - lo) * T::HALF).floor();
+            if super::clamped_k(alpha, mid).unwrap() <= super::clamped_k(alpha, mid + T::ONE).unwrap() { hi = mid; } else { lo = mid + T::ONE; }
+        }
+        let mut best = [super::clamped_k(alpha, lo).unwrap(), lo];
+        let mut m = lo + T::ONE;
+        while m <= hi { best = smaller(best[0], best[1], super::clamped_k(alpha, m).unwrap(), m).unwrap(); m = m + T::ONE; }
+        best
+    }
+    fn scratch_scan<T: crate::float::Float>(name: &str) {
+        let mut diff = 0; let mut n = 0;
+        for e in 0..60 { for j in 0..40 {
+            let a = 1000.0 * libm::pow(10.0, f64::from(e) / 10.0) * (1.0 + 0.0137 * f64::from(j));
+            let alpha = T::from_f64(a);
+            if (alpha / T::from_f64(0.6)).floor() + T::ONE >= T::TWO / T::EPSILON { continue; }
+            n += 1;
+            let r = scratch_alg(alpha, false); let m = scratch_alg(alpha, true);
+            if r[0].to_f64().to_bits() != m[0].to_f64().to_bits() || r[1].to_f64() != m[1].to_f64() { diff += 1; eprintln!("{name} DIFF alpha {a} real {:?} mut {:?}", (r[0].to_f64(), r[1].to_f64()), (m[0].to_f64(), m[1].to_f64())); }
+        }}
+        eprintln!("{name} n {n} diff {diff}");
+    }
+    #[test]
+    fn scratch_m7() { scratch_scan::<f64>("f64"); scratch_scan::<f32>("f32"); }
 }
