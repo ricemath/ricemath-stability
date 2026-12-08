@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from unittest import TestCase
 
-import pyrmstability as rm
+import pyrmathstability as rm
 
 ROOT = Path(__file__).resolve().parents[2]
 verify = TestCase().assertTrue

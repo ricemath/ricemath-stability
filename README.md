@@ -28,6 +28,9 @@ ricemath-stability = "0.1"
 
 For `no_std`, use `ricemath-stability = { version = "0.1", default-features = false }`.
 
+The Python package is `pyrmathstability` on PyPI (platform wheels, see [docs/python.md](docs/python.md)).
+It is prepared for release but has not been published yet.
+
 ## Example
 
 This example calculates the critical load of a pinned column.
@@ -138,7 +141,7 @@ The report is evidence for the tested cases, not a uniform accuracy guarantee.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmstability`, with ctypes).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathstability`, with ctypes).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C

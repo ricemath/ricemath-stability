@@ -1,9 +1,9 @@
 [package]
-name = "pyrmstability-pyo3"
+name = "pyrmathstability-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The pyo3 extension module pyrmstability._native_pyo3 over ricemath-stability."
+description = "The pyo3 extension module pyrmathstability._native_pyo3 over ricemath-stability."
 license = "MIT OR Apache-2.0"
 publish = false
 

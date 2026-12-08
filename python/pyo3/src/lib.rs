@@ -1,9 +1,9 @@
-//! The pyo3 extension module `pyrmstability._native_pyo3`.
+//! The pyo3 extension module `pyrmathstability._native_pyo3`.
 //!
 //! A core [`Error`] becomes the C status that the C library gives for it, and the status becomes
-//! the exception class that the ctypes layer (`pyrmstability._errors.check`) raises for the same
-//! status, with the same fields. The classes are the class objects of `pyrmstability._errors`, so
-//! `except pyrmstability._errors.X` catches the errors of both layers.
+//! the exception class that the ctypes layer (`pyrmathstability._errors.check`) raises for the same
+//! status, with the same fields. The classes are the class objects of `pyrmathstability._errors`, so
+//! `except pyrmathstability._errors.X` catches the errors of both layers.
 //!
 //! Every public function of the ctypes layer is here with the same name and parameter names, in
 //! f64 and in f32 (suffix `_f32`). The math runs with the GIL released: it has no Python callback.
@@ -28,7 +28,7 @@ const PANIC: i32 = 5;
 /// The C status of an error kind that the C library does not know.
 const UNKNOWN_ERROR: i32 = 6;
 
-/// The class of each kind 1 to 6, in the order of `ERRORS` in `pyrmstability._errors`.
+/// The class of each kind 1 to 6, in the order of `ERRORS` in `pyrmathstability._errors`.
 const CLASSES: [&str; 6] = [
     "InvalidInputError",
     "NotFiniteError",
@@ -106,10 +106,10 @@ fn kind_name(status: i32) -> &'static str {
         .unwrap_or("unknown")
 }
 
-/// The Python exception of a failure: an instance of the class of `pyrmstability._errors` that the
+/// The Python exception of a failure: an instance of the class of `pyrmathstability._errors` that the
 /// ctypes layer raises for the same status, with the same fields and message.
 fn to_pyerr(py: Python<'_>, failure: Failure) -> PyResult<PyErr> {
-    let errors = PyModule::import(py, "pyrmstability._errors")?;
+    let errors = PyModule::import(py, "pyrmathstability._errors")?;
     let class = errors.getattr(class_name(failure.status))?;
     let exception = class.call_method1("__new__", (&class,))?;
     let kind = kind_name(failure.status);
@@ -212,7 +212,7 @@ fn finish<T>(inputs: &[&str], result: Result<T, Error>) -> PyResult<T> {
     })
 }
 
-/// The pair of a core result as an instance of the class `class` of `pyrmstability._types`.
+/// The pair of a core result as an instance of the class `class` of `pyrmathstability._types`.
 fn pair_of<T: Into<f64>>(
     class: &str,
     inputs: &[&str],
@@ -220,7 +220,7 @@ fn pair_of<T: Into<f64>>(
 ) -> PyResult<Py<PyAny>> {
     let [first, second] = finish(inputs, result)?;
     Python::attach(|py| {
-        let types = PyModule::import(py, "pyrmstability._types")?;
+        let types = PyModule::import(py, "pyrmathstability._types")?;
         let pair = types.getattr(class)?.call1((first.into(), second.into()))?;
         Ok(pair.unbind())
     })
@@ -358,7 +358,7 @@ table! {
     }
 }
 
-/// The public class names of `pyrmstability._types` that the module gives again.
+/// The public class names of `pyrmathstability._types` that the module gives again.
 const TYPES: [&str; 4] = [
     "LibraryNotFoundError",
     "FoundationResult",
@@ -366,17 +366,17 @@ const TYPES: [&str; 4] = [
     "PlateResult",
 ];
 
-/// The module `pyrmstability._native_pyo3`: the exception classes of `pyrmstability._errors`,
-/// the result classes of `pyrmstability._types`, every function of the ctypes layer, the error
+/// The module `pyrmathstability._native_pyo3`: the exception classes of `pyrmathstability._errors`,
+/// the result classes of `pyrmathstability._types`, every function of the ctypes layer, the error
 /// hook `raise_status`, `__version__` and `__all__`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let errors = PyModule::import(m.py(), "pyrmstability._errors")?;
+    let errors = PyModule::import(m.py(), "pyrmathstability._errors")?;
     for name in ["StabilityError"].into_iter().chain(CLASSES) {
         m.add(name, errors.getattr(name)?)?;
     }
-    let types = PyModule::import(m.py(), "pyrmstability._types")?;
+    let types = PyModule::import(m.py(), "pyrmathstability._types")?;
     for name in TYPES {
         m.add(name, types.getattr(name)?)?;
     }

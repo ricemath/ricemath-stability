@@ -1,6 +1,6 @@
-# Platform wheels of the Python package `pyrmstability`, built with maturin: the pyo3 module
-# pyrmstability._native_pyo3 (abi3, Python 3.11 or later) and the ctypes layer with the C library of
-# capi/ in pyrmstability/_lib/.
+# Platform wheels of the Python package `pyrmathstability`, built with maturin: the pyo3 module
+# pyrmathstability._native_pyo3 (abi3, Python 3.11 or later) and the ctypes layer with the C library of
+# capi/ in pyrmathstability/_lib/.
 # The wheels are uploaded as workflow artifacts only: this workflow publishes nothing and uses no secret.
 name: wheels
 on:
@@ -40,8 +40,8 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
           cargo build --release --locked -p ricemath-stability-capi
-          mkdir -p python/pyrmstability/_lib
-          cp "target/release/${{ matrix.lib }}" python/pyrmstability/_lib/
+          mkdir -p python/pyrmathstability/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathstability/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -54,8 +54,8 @@ jobs:
           before-script-linux: >-
             cd .. &&
             cargo build --release --locked -p ricemath-stability-capi &&
-            mkdir -p python/pyrmstability/_lib &&
-            cp target/release/${{ matrix.lib }} python/pyrmstability/_lib/
+            mkdir -p python/pyrmathstability/_lib &&
+            cp target/release/${{ matrix.lib }} python/pyrmathstability/_lib/
       # The native fixture results and the replay of the installed wheel through the pyo3 module.
       - name: Install the wheel and replay
         shell: bash
@@ -65,7 +65,7 @@ jobs:
           python -m venv wheel-venv
           if [ "$RUNNER_OS" = Windows ]; then VENV_PY=wheel-venv/Scripts/python; else VENV_PY=wheel-venv/bin/python; fi
           "$VENV_PY" -m pip install pytest
-          set -- wheelhouse/pyrmstability-*.whl
+          set -- wheelhouse/pyrmathstability-*.whl
           "$VENV_PY" -m pip install --no-deps "$1"
           cd wheelhouse
           RICEMATH_STABILITY_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" \

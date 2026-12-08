@@ -13,9 +13,9 @@ import tomllib
 from types import ModuleType
 from unittest import TestCase
 
-import pyrmstability._errors as ctypes_errors
+import pyrmathstability._errors as ctypes_errors
 import pytest
-from pyrmstability._native import Detail
+from pyrmathstability._native import Detail
 
 verify = TestCase().assertTrue
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -33,11 +33,11 @@ FIELDS = ("status", "kind", "kind_name", "name", "reason", "position", "found", 
 
 
 def load_pyo3() -> ModuleType:
-    """Load the built extension as pyrmstability._native_pyo3."""
+    """Load the built extension as pyrmathstability._native_pyo3."""
     path = os.environ.get("RICEMATH_STABILITY_PYO3")
     if not path:
         pytest.skip("RICEMATH_STABILITY_PYO3 is not set; tools/gate.sh sets it")
-    spec = importlib.util.spec_from_file_location("pyrmstability._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathstability._native_pyo3", path)
     verify(spec is not None and spec.loader is not None, f"no extension at {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -86,7 +86,7 @@ def test_pyo3_package_lints_and_features_match_the_owner_rules() -> None:
 def test_pyo3_exception_classes_match_the_ctypes_error_classes() -> None:
     """Given the built module, then each ctypes class is in it, with the same bases."""
     module = load_pyo3()
-    verify(module.__name__ == "pyrmstability._native_pyo3", module.__name__)
+    verify(module.__name__ == "pyrmathstability._native_pyo3", module.__name__)
     for name in CLASS_NAMES:
         native = getattr(module, name)
         expected = getattr(ctypes_errors, name)
