@@ -478,4 +478,68 @@ mod tests {
         assert_eq!(smaller(2.0_f64, 3.0, 1.5, 4.0), Ok([1.5, 4.0]));
         assert_eq!(smaller(2.0_f64, 3.0, 2.5, 4.0), Ok([2.0, 3.0]));
     }
+
+    #[test]
+    fn free_edge_negative_first_residual_has_no_root_in_the_interval() {
+        // Given a plate whose residual is negative at the first sample, when the
+        // search runs, then no sign change follows and the answer is the alpha
+        // error: the negative-to-positive branch of the bracket test is not reached.
+        let mut negative = 0_u32;
+        for i in 1..=80 {
+            for j in 0..=10 {
+                let alpha = 0.0125 * f64::from(i);
+                let nu = 0.05 * f64::from(j);
+                let lo = 1.0 / (alpha * alpha);
+                let hi = (alpha + 1.0 / alpha) * (alpha + 1.0 / alpha);
+                let ratio = libm::exp(libm::log(hi / lo) / 64.0);
+                let first = super::free_edge_f(alpha, nu, lo * ratio).unwrap();
+                if first < 0.0 {
+                    negative += 1;
+                    let r = super::plate_k_compression_free_edge(alpha, nu);
+                    assert!(
+                        matches!(
+                            r,
+                            Err(crate::error::Error::InvalidInput { name: "alpha", .. })
+                        ),
+                        "alpha {alpha}, nu {nu}: {r:?}"
+                    );
+                }
+            }
+        }
+        assert!(negative >= 20, "{negative}");
+    }
+
+    fn clamped_at_exact_window<T: crate::float::Float>() -> u32 {
+        let mut cases = 0;
+        for i in 0..400 {
+            let alpha = T::from_f64(1070.0 + 0.1 * f64::from(i));
+            let lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
+            let hi = (alpha / T::from_f64(0.6)).floor() + T::ONE;
+            let width = (hi - lo).to_f64();
+            if !(255.5..256.5).contains(&width) || cases == 3 {
+                continue;
+            }
+            cases += 1;
+            let mut best = [T::INFINITY, T::ZERO];
+            let mut m = lo;
+            while m <= hi {
+                let k = super::clamped_k(alpha, m).unwrap();
+                best = smaller(best[0], best[1], k, m).unwrap();
+                m = m + T::ONE;
+            }
+            let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
+            assert_eq!(k.to_f64().to_bits(), best[0].to_f64().to_bits());
+            assert_eq!(m.to_f64().to_bits(), best[1].to_f64().to_bits());
+        }
+        cases
+    }
+
+    #[test]
+    fn clamped_window_of_exactly_256_modes_matches_exhaustive_search() {
+        // Given alpha with hi - lo exactly 256 (the limit of the narrowing loop),
+        // when the coefficient is computed, then it has the bits of the
+        // exhaustive minimum over the whole candidate window.
+        assert_eq!(clamped_at_exact_window::<f64>(), 3);
+        assert_eq!(clamped_at_exact_window::<f32>(), 3);
+    }
 }
