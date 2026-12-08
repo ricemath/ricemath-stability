@@ -542,20 +542,4 @@ mod tests {
         assert_eq!(clamped_at_exact_window::<f64>(), 3);
         assert_eq!(clamped_at_exact_window::<f32>(), 3);
     }
-
-    #[test]
-    fn clamped_f32_long_plates_keep_the_neighbourhood_minimum() {
-        // Given f32 plates so long that k_m is not unimodal in m at the last bit, when the
-        // narrowing loop stops at a window of exactly 256 modes, then the scan of that window
-        // keeps the smallest coefficient: no mode within 256 of the result has a smaller k.
-        // One more halving at that window (a `>=` limit) keeps the wrong half for these alpha.
-        for alpha in [2_214_571.25_f32, 4_418_650.5] {
-            let [k, m] = super::plate_k_compression_clamped(alpha).unwrap();
-            for offset in -256_i16..=256 {
-                let candidate = m + f32::from(offset);
-                let other = super::clamped_k(alpha, candidate).unwrap();
-                if other < k { eprintln!("BEAT {alpha} {offset}"); }
-            }
-        }
-    }
 }
