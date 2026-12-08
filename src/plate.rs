@@ -497,7 +497,10 @@ mod tests {
                     negative += 1;
                     let r = super::plate_k_compression_free_edge(alpha, nu);
                     assert!(
-                        matches!(r, Err(crate::error::Error::InvalidInput { name: "alpha", .. })),
+                        matches!(
+                            r,
+                            Err(crate::error::Error::InvalidInput { name: "alpha", .. })
+                        ),
                         "alpha {alpha}, nu {nu}: {r:?}"
                     );
                 }
@@ -512,7 +515,8 @@ mod tests {
             let alpha = T::from_f64(1070.0 + 0.1 * f64::from(i));
             let lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
             let hi = (alpha / T::from_f64(0.6)).floor() + T::ONE;
-            if (hi - lo).to_f64() != 256.0 || cases == 3 {
+            let width = (hi - lo).to_f64();
+            if !(255.5..256.5).contains(&width) || cases == 3 {
                 continue;
             }
             cases += 1;
