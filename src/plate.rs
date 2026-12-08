@@ -503,4 +503,45 @@ mod tests {
         }
         println!("found {found}");
     }
+
+    fn scan_256<T: crate::float::Float + core::fmt::Debug>() {
+        let mut n = 0;
+        let mut diff = 0;
+        for i in 0..4000 {
+            let alpha = T::from_f64(1070.0 + 0.01 * f64::from(i));
+            let lo = (alpha / T::from_f64(0.7)).floor().max(T::ONE);
+            let hi = (alpha / T::from_f64(0.6)).floor() + T::ONE;
+            if (hi - lo).to_f64() != 256.0 {
+                continue;
+            }
+            n += 1;
+            let ex = |a: T, b: T| {
+                let mut best = [T::INFINITY, T::ZERO];
+                let mut m = a;
+                while m <= b {
+                    best = smaller(best[0], best[1], super::clamped_k(alpha, m).unwrap(), m).unwrap();
+                    m = m + T::ONE;
+                }
+                best
+            };
+            let full = ex(lo, hi);
+            let mid = lo + ((hi - lo) * T::HALF).floor();
+            let half = if super::clamped_k(alpha, mid).unwrap() <= super::clamped_k(alpha, mid + T::ONE).unwrap() {
+                ex(lo, mid)
+            } else {
+                ex(mid + T::ONE, hi)
+            };
+            if full[0].to_f64().to_bits() != half[0].to_f64().to_bits() || full[1].to_f64() != half[1].to_f64() {
+                diff += 1;
+                println!("DIFF {alpha:?} {full:?} {half:?}");
+            }
+        }
+        println!("n256 {n} diff {diff}");
+    }
+
+    #[test]
+    fn scratch_scan_256() {
+        scan_256::<f64>();
+        scan_256::<f32>();
+    }
 }
