@@ -8,3 +8,4 @@ Then rerun the default scan, a targeted no_std scan, and tools/gate.sh.
 - 2026-12-08T02:52:02Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
 - 2026-12-08T02:53:33Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/mutants/capi-11-run.md, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
 - 2026-12-08T02:54:34Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/mutants/capi-11-run.md, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
+- 2026-12-08T02:55:35Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/mutants/capi-11-run.md, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
