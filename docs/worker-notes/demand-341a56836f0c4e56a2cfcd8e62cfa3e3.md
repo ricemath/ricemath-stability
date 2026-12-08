@@ -12,3 +12,5 @@ Then rerun the default scan, a targeted no_std scan, and tools/gate.sh.
 - 2026-12-08T02:56:35Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/mutants/capi-11-run.md, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
 - 2026-12-08T02:57:36Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/mutants/capi-11-run.md, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
 - 2026-12-08T02:58:36Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/mutants/capi-11-run.md, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
+- default scan: 2 MISSED (no_std run, cfg'd out), 1 TIMEOUT copy_text; no_std scan: None killed, Default unviable; doc written
+- last: tools/gate.sh GATE GREEN; done
