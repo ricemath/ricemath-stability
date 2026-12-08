@@ -47,8 +47,8 @@ Output:
 
 ```text
 pinned load: 219325 N
-braced K: 0.775
-braced load: 365165 N
+braced K: 0.774265
+braced load: 365854 N
 ```
 
 Use one consistent unit system. Angles are in radians.
