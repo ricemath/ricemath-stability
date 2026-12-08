@@ -1,8 +1,0 @@
-STAB-PYTHON-README-FOR-PYPI: PyPI readme, project urls and install text for pyrmathstability
-
-Rewrite python/README.md for Python users with absolute links, set the
-project urls in python/pyproject.toml, move the install section of
-docs/python.md to the top with a build from source, and add
-python/tests/test_readme.py.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
