@@ -1,3 +1,4 @@
+Final: cargo mutants run needed approval (not run); the 3 killed mutants were applied by hand and both tests failed on each; src equals the base; tools/gate.sh GATE GREEN.
 Task STAB-MUTANTS-8-PLATE-SOLVE: add tests killing 12 mutants in src/plate.rs and src/solve.rs.
 Plan: read code, run cargo mutants, write tests/mutants_8_plate_solve.rs and docs/mutants/8-plate-solve.md.
 No src/ changes outside cfg(test) modules.
