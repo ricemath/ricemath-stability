@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmstability as rm
+import pyrmathstability as rm
 
 sys.stdout.write(f"euler_load: {rm.euler_load(200000, 1e6, 3000):.15g}\n")
 sys.stdout.write(f"secant_yield_stress: {rm.secant_yield_stress(250, 200000, 100, 0.25):.15g}\n")

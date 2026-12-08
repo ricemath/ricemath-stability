@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
-"""Check the pyo3 module pyrmstability._native_pyo3 against the ctypes layer.
+"""Check the pyo3 module pyrmathstability._native_pyo3 against the ctypes layer.
 
 Plain pytest (this project has no pytest-bdd). One test per criterion of the task: public names
 and signatures, f64 and f32 forms, buffer inputs, bad inputs, no unsafe and no numpy crate, the
@@ -22,16 +22,16 @@ import sys
 from types import ModuleType
 from unittest import TestCase
 
-import pyrmstability._errors as ctypes_errors
+import pyrmathstability._errors as ctypes_errors
 import pytest
-from pyrmstability import _types
-from pyrmstability._functions import EXPORTS, FUNCTIONS
+from pyrmathstability import _types
+from pyrmathstability._functions import EXPORTS, FUNCTIONS
 from test_bdd_pyo3_errors import load_pyo3
 
 verify = TestCase().assertTrue
 same = TestCase().assertEqual
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "pyrmstability"
+PACKAGE = ROOT / "python" / "pyrmathstability"
 # Probe inputs that reach the value path and every error path; they are not fixture values.
 PROBES = (1.0, 0.5, 2.0, 0.0, -1.0, math.nan, math.inf)
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position", "found", "args")
@@ -133,16 +133,16 @@ def test_pyo3_module_has_no_unsafe_and_no_numpy_crate() -> None:
 def backend(tmp_path: pathlib.Path, *, with_pyo3: bool) -> str:
     """Return BACKEND of a copy of the package, with or without the pyo3 module."""
     folder = tmp_path / ("with" if with_pyo3 else "without")
-    shutil.copytree(PACKAGE, folder / "pyrmstability", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(PACKAGE, folder / "pyrmathstability", ignore=shutil.ignore_patterns("__pycache__"))
     env = dict(os.environ, PYTHONPATH=str(folder), PYTHONDONTWRITEBYTECODE="1")
     if with_pyo3:
-        shutil.copy(os.environ["RICEMATH_STABILITY_PYO3"], folder / "pyrmstability")
+        shutil.copy(os.environ["RICEMATH_STABILITY_PYO3"], folder / "pyrmathstability")
         env["RICEMATH_STABILITY_LIB"] = str(folder / "no-such-library.so")
     result = subprocess.run(
         [
             sys.executable,
             "-c",
-            "import pyrmstability as p; print(p.BACKEND, p.euler_load.__module__, p.__version__)",
+            "import pyrmathstability as p; print(p.BACKEND, p.euler_load.__module__, p.__version__)",
         ],
         capture_output=True,
         check=True,
@@ -159,7 +159,7 @@ def test_import_falls_back_to_the_ctypes_layer(pyo3: ModuleType, tmp_path: pathl
     with_pyo3 = backend(tmp_path, with_pyo3=True).split()
     without = backend(tmp_path, with_pyo3=False).split()
     same(with_pyo3[0], "pyo3")
-    same(without[:2], ["ctypes", "pyrmstability._functions"])
+    same(without[:2], ["ctypes", "pyrmathstability._functions"])
     same(with_pyo3[2], without[2], "both layers give the same version")
 
 

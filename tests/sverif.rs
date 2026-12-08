@@ -1079,8 +1079,8 @@ const PYTHON_REPLAY: &str = r#"import dataclasses
 import sys
 
 sys.path.insert(0, sys.argv[1])
-import pyrmstability as rs
-from pyrmstability import _errors, _native
+import pyrmathstability as rs
+from pyrmathstability import _errors, _native
 
 
 def render(error):

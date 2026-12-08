@@ -284,9 +284,16 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so this file does not name it; case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-step "Python: pyo3 module pyrmstability._native_pyo3 (python/pyo3): fmt, clippy, build"
+step "Python: pyo3 module pyrmathstability._native_pyo3 (python/pyo3): fmt, clippy, build"
 PYO3_TOML=python/pyo3/Cargo.toml
 # python/pyo3 is outside the root workspace and has its own Cargo.lock.
 cargo fmt --manifest-path "$PYO3_TOML" --check
@@ -306,22 +313,22 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not install
 {
   # Fresh output folders, so exactly one wheel of this build is found.
   python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
-    target/wheels target/wheel-venv target/wheel-run python/pyrmstability/_lib
-  # The ctypes layer: the C library of capi/ (built above) goes into pyrmstability/_lib/.
-  mkdir -p python/pyrmstability/_lib
-  cp target/release/libricemath_stability_capi.so python/pyrmstability/_lib/
+    target/wheels target/wheel-venv target/wheel-run python/pyrmathstability/_lib
+  # The ctypes layer: the C library of capi/ (built above) goes into pyrmathstability/_lib/.
+  mkdir -p python/pyrmathstability/_lib
+  cp target/release/libricemath_stability_capi.so python/pyrmathstability/_lib/
   for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" python/; done
   ( cd python && maturin build --quiet --release --offline --target-dir ../target/pyo3-build --out ../target/wheels )
-  set -- target/wheels/pyrmstability-0.1.0-cp311-abi3-*.whl
-  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmstability-0.1.0-cp311-abi3-*.whl in target/wheels"
+  set -- target/wheels/pyrmathstability-0.1.0-cp311-abi3-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.0-cp311-abi3-*.whl in target/wheels"
   WHEEL="$1"
   python3 -m zipfile -l "$WHEEL" > target/wheels/contents.txt
-  grep -q 'pyrmstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \
-    || fail "wheel $WHEEL holds no pyo3 module pyrmstability/_native_pyo3.abi3.so"
-  grep -q 'pyrmstability/_lib/libricemath_stability_capi\.so' target/wheels/contents.txt \
-    || fail "wheel $WHEEL holds no C library in pyrmstability/_lib/"
-  grep -q 'pyrmstability/_native\.py' target/wheels/contents.txt \
-    || fail "wheel $WHEEL holds no ctypes layer pyrmstability/_native.py"
+  grep -q 'pyrmathstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \
+    || fail "wheel $WHEEL holds no pyo3 module pyrmathstability/_native_pyo3.abi3.so"
+  grep -q 'pyrmathstability/_lib/libricemath_stability_capi\.so' target/wheels/contents.txt \
+    || fail "wheel $WHEEL holds no C library in pyrmathstability/_lib/"
+  grep -q 'pyrmathstability/_native\.py' target/wheels/contents.txt \
+    || fail "wheel $WHEEL holds no ctypes layer pyrmathstability/_native.py"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   mkdir -p target/wheel-run

@@ -7,7 +7,7 @@ import inspect
 import struct
 from unittest import TestCase
 
-import pyrmstability as rm
+import pyrmathstability as rm
 import pytest
 
 verify = TestCase().assertTrue

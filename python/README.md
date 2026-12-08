@@ -1,15 +1,15 @@
-# pyrmstability
+# pyrmathstability
 
-`pyrmstability` is the Python package of the ricemath-stability Rust crate. It calls the
+`pyrmathstability` is the Python package of the ricemath-stability Rust crate. It calls the
 crate's C library through `ctypes`. Each platform wheel holds that library in
-`pyrmstability/_lib/`, so the package has no runtime dependency.
+`pyrmathstability/_lib/`, so the package has no runtime dependency.
 
 ```sh
-pip install pyrmstability
+pip install pyrmathstability
 ```
 
 ```python
-import pyrmstability as rm
+import pyrmathstability as rm
 
 print(rm.euler_load(200e9, 8.0e-6, 3.0))
 ```

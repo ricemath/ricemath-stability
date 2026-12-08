@@ -17,7 +17,7 @@ Each link below is a how-to page. The [guide index](docs/guide/index.md) maps qu
 
 ## Install and compute an Euler buckling load
 
-The Python package is `pyrmstability` on PyPI (platform wheels, see [docs/python.md](docs/python.md)).
+The Python package is `pyrmathstability` on PyPI (platform wheels, see [docs/python.md](docs/python.md)).
 
 The package is prepared for release but has not been published. After the owner's first publish,
 add this dependency to your `Cargo.toml`:

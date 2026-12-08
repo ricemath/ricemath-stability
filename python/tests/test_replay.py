@@ -13,7 +13,7 @@ from types import ModuleType
 from unittest import TestCase
 from unittest.mock import patch
 
-import pyrmstability as rm
+import pyrmathstability as rm
 import pytest
 
 verify = TestCase().assertTrue
@@ -235,7 +235,7 @@ def replay(table: Table) -> None:
 def pyo3_module() -> ModuleType:
     """Return the pyo3 module: the one in use, else the build that RICEMATH_STABILITY_PYO3 names."""
     if rm.BACKEND == "pyo3":
-        return import_module("pyrmstability._native_pyo3")
+        return import_module("pyrmathstability._native_pyo3")
     if not os.environ.get("RICEMATH_STABILITY_PYO3"):
         pytest.skip("no pyo3 module: not installed and RICEMATH_STABILITY_PYO3 is not set")
     return import_module("test_bdd_pyo3_errors").load_pyo3()

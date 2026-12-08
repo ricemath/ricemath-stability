@@ -21,7 +21,7 @@ class StabilityError(Exception):
         The C library loads at the first call, so the pyo3 module can import these classes
         without it.
         """
-        lib = import_module("pyrmstability._native").LIB
+        lib = import_module("pyrmathstability._native").LIB
         self.status, self.kind = status, int(lib.rm_stability_error_kind(status))
         self.kind_name = lib.rm_stability_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()

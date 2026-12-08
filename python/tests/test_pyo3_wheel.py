@@ -14,7 +14,7 @@ import zipfile
 from importlib import import_module
 from unittest import TestCase
 
-import pyrmstability as rm
+import pyrmathstability as rm
 import pytest
 
 verify = TestCase().assertTrue
@@ -32,12 +32,12 @@ def wheel_path() -> pathlib.Path:
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, import pyrmstability uses the compiled _native_pyo3."""
+    """Given the installed wheel, import pyrmathstability uses the compiled _native_pyo3."""
     wheel_path()
-    native = import_module("pyrmstability._native_pyo3")
+    native = import_module("pyrmathstability._native_pyo3")
     native_file = native.__file__
     if native_file is None:
-        pytest.fail("pyrmstability._native_pyo3 has no __file__; it is not a compiled module")
+        pytest.fail("pyrmathstability._native_pyo3 has no __file__; it is not a compiled module")
     location = pathlib.Path(native_file).resolve()
     verify(rm.BACKEND == "pyo3", f"backend is {rm.BACKEND}")
     verify(location.suffix in {".so", ".pyd"}, f"not a compiled module: {location}")
@@ -50,11 +50,11 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     with zipfile.ZipFile(wheel_path()) as wheel:
         names = set(wheel.namelist())
     verify(re.search(r"-cp311-abi3-", wheel_path().name) is not None, wheel_path().name)
-    verify(any(re.fullmatch(r"pyrmstability/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
+    verify(any(re.fullmatch(r"pyrmathstability/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
     for name in ("_native.py", "_functions.py", "_errors.py", "_types.py", "py.typed"):
-        verify(f"pyrmstability/{name}" in names, f"wheel has no pyrmstability/{name}")
+        verify(f"pyrmathstability/{name}" in names, f"wheel has no pyrmathstability/{name}")
     capi = "ricemath_stability_capi"
-    verify(any(n.startswith("pyrmstability/_lib/") and capi in n for n in names))
+    verify(any(n.startswith("pyrmathstability/_lib/") and capi in n for n in names))
 
 
 def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
@@ -64,10 +64,10 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     verify(all(r.startswith("maturin") for r in project["build-system"]["requires"]))
     maturin = project["tool"]["maturin"]
     verify(maturin["bindings"] == "pyo3")
-    verify(maturin["module-name"] == "pyrmstability._native_pyo3")
+    verify(maturin["module-name"] == "pyrmathstability._native_pyo3")
     verify("pyo3/abi3-py311" in maturin["features"])
     verify(maturin["manifest-path"] == "pyo3/Cargo.toml")
-    verify(any(item["path"] == "pyrmstability/_lib/*" for item in maturin["include"]))
+    verify(any(item["path"] == "pyrmathstability/_lib/*" for item in maturin["include"]))
     verify(not (ROOT / "python" / "setup.py").exists(), "setup.py of the old backend remains")
 
 
