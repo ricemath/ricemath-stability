@@ -18,7 +18,7 @@ import (
 
 type (
 	detail = C.rm_stability_error_detail
-	real   interface{ ~float32 | ~float64 }
+	floats interface{ ~float32 | ~float64 }
 	d64    = C.double
 	d32    = C.float
 	status = C.int32_t
@@ -44,7 +44,7 @@ func fail(code status, d *detail, names string) error {
 }
 
 // one runs a C function with a scalar result and its own error record.
-func one[T, O real](names string, f func(*O, *detail) status) (T, error) {
+func one[T, O floats](names string, f func(*O, *detail) status) (T, error) {
 	var out O
 	var d detail
 	if code := f(&out, &d); code != 0 {
@@ -54,7 +54,7 @@ func one[T, O real](names string, f func(*O, *detail) status) (T, error) {
 }
 
 // two runs a C function with a pair of results and its own error record.
-func two[T, O real](names string, f func(*O, *O, *detail) status) ([2]T, error) {
+func two[T, O floats](names string, f func(*O, *O, *detail) status) ([2]T, error) {
 	var out [2]O
 	var d detail
 	if code := f(&out[0], &out[1], &d); code != 0 {
