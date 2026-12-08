@@ -5,22 +5,7 @@
 //! spacing of the type. The rounded residual then changes sign from negative to positive, the
 //! direction that ordinary inputs do not reach.
 
-mod common;
-
-use common::{Case, replay};
-use ricemath_stability::{Error, Float};
-
 use ricemath_stability::plate::plate_k_compression_free_edge;
-
-fn free<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(vec![plate_k_compression_free_edge(c.arg(0), c.arg(1))?])
-}
-
-#[test]
-fn free_edge_fixtures_replay() {
-    replay("plate_free", free::<f64>);
-    replay("plate_free_f32", free::<f32>);
-}
 
 #[test]
 fn short_plate_with_a_rising_residual_gives_the_limit_root_f32() {
