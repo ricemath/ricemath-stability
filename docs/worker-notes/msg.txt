@@ -1,3 +1,0 @@
-STAB-REFACTORY-5: make excel-xll/tests/docs.c compile alone with v1 flags
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
