@@ -118,6 +118,17 @@ for (const action of [
     assert.match(result.stderr, /uses:.*full commit hash/);
   });
 }
+for (const runner of ['macos-13', 'macos-14']) {
+  test(`workflow naming retired runner ${runner} fails`, () => {
+    const result = runWorkflowStep(`jobs:\n  build:\n    runs-on: ${runner}\n`);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`retired macOS runner`));
+  });
+}
+test('workflow naming macos-15 and macos-15-intel passes', () => {
+  const result = runWorkflowStep('jobs:\n  a:\n    runs-on: macos-15\n  b:\n    runs-on: macos-15-intel\n');
+  assert.equal(result.status, 0, result.stderr);
+});
 test('action subpath with an uppercase full hash and tag passes', () => {
   const result = runWorkflowStep(`steps:\n  - uses: owner/repo/path@${'A'.repeat(40)} # v1\n`);
   assert.equal(result.status, 0, result.stderr);

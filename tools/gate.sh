@@ -54,6 +54,11 @@ if (existsSync(folder)) {
         console.error(`gate: ERROR: ${folder}/${file}:${index + 1}: uses: requires a full commit hash and # TAG`);
         process.exitCode = 1;
       }
+      // GitHub retired the macOS 13 and 14 runners: a job on them never runs.
+      if (/\bmacos-1[34]\b/.test(line)) {
+        console.error(`gate: ERROR: ${folder}/${file}:${index + 1}: retired macOS runner (use macos-15-intel or macos-15)`);
+        process.exitCode = 1;
+      }
     }
   }
 }

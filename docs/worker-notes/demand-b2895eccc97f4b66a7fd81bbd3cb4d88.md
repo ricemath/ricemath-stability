@@ -1,0 +1,3 @@
+- Plan: replace macos-13 -> macos-15-intel and macos-14 -> macos-15 in wheels.yml and every other tracked file naming them (git grep).
+- Add gate check in tools/check_wheels_workflow.py (fail on macos-13/14 in .github/workflows/) and a test if the gate has tests.
+- Run tools/gate.sh, expect GATE GREEN.
