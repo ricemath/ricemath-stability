@@ -141,7 +141,7 @@ The report is evidence for the tested cases, not a uniform accuracy guarantee.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmstability`, with ctypes).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathstability`, with ctypes).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
