@@ -83,11 +83,17 @@ fn run_error_at_bound_keeps_core_code_and_field() {
     assert_eq!(code, want);
     assert_eq!(code, capi::RM_STABILITY_INVALID_INPUT + 256);
     assert_eq!(code & 255, capi::RM_STABILITY_INVALID_INPUT);
-    assert_eq!(capi::rm_stability_error_kind(code), capi::RM_STABILITY_INVALID_INPUT);
+    assert_eq!(
+        capi::rm_stability_error_kind(code),
+        capi::RM_STABILITY_INVALID_INPUT
+    );
     assert_eq!(kind_name(code), kind_name(capi::RM_STABILITY_INVALID_INPUT));
     assert_ne!(code, capi::RM_STABILITY_PANIC);
     assert_eq!(d.code, want);
     assert_eq!(d.set & capi::RM_STABILITY_DETAIL_FOUND, 0);
     assert_eq!(field(&d), "alpha");
-    assert_eq!((k.to_bits(), m.to_bits()), (7.5_f64.to_bits(), 8.5_f64.to_bits()));
+    assert_eq!(
+        (k.to_bits(), m.to_bits()),
+        (7.5_f64.to_bits(), 8.5_f64.to_bits())
+    );
 }
