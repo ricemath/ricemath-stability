@@ -1,34 +1,38 @@
 # ricemath-stability
 
-Compute column buckling loads and stresses, beam buckling moments and plate buckling stress in Rust for engineers and scientists using Euler, secant, Johnson and Rankine-Gordon formulas in a consistent unit system.
+This Rust crate calculates elastic stability values for structural members.
+It gives column buckling loads and stresses, beam buckling moments and plate buckling stress.
+It is for engineers and scientists.
+It uses the Euler, secant, Johnson and Rankine-Gordon formulas in one consistent unit system.
+The results are mechanics values, not design strengths, and contain no design-code factors.
 
-## What you can compute
+- `no_std`: the crate works without the standard library.
+- No allocation: the library allocates nothing.
+- No unsafe code in the Rust crate.
+- `f32` and `f64`: every indexed function accepts both types.
+- All transcendental operations go through `libm`.
 
-Each link below is a how-to page. The [guide index](docs/guide/index.md) maps questions to pages.
+## Install
 
-- [Compute Euler column buckling load, stress and slenderness](docs/guide/euler-column-buckling.md).
-- [Compute eccentric column stress with the secant formula](docs/guide/secant-column-stress.md).
-- [Compute Johnson and Rankine-Gordon column stress](docs/guide/johnson-rankine-column-stress.md).
-- [Compute braced and sway effective length factors](docs/guide/alignment-chart-effective-length.md).
-- [Compute torsional and flexural-torsional buckling loads](docs/guide/torsional-column-buckling.md).
-- [Compute lateral-torsional beam buckling moment and span](docs/guide/lateral-torsional-beam-buckling.md).
-- [Compute simply supported plate buckling stress](docs/guide/simply-supported-plate-buckling.md).
-- [Compute pinned beam-column moment amplification](docs/guide/beam-column-moment-amplification.md).
+Run this command in your project:
 
-## Install and compute an Euler buckling load
-
-The Python package is `pyrmstability` on PyPI (platform wheels, see [docs/python.md](docs/python.md)).
-
-The package is prepared for release but has not been published. After the owner's first publish,
-add this dependency to your `Cargo.toml`:
-
-```toml
-[dependencies]
-ricemath-stability = "0.1.0"
+```sh
+cargo add ricemath-stability
 ```
 
-Compute the critical load of a pinned column, then use a braced alignment-chart factor to
-compute the load for an effective length. This example returns `Result<(), ricemath_stability::Error>`:
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-stability = "0.1"
+```
+
+For `no_std`, use `ricemath-stability = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates the critical load of a pinned column.
+Then it uses a braced alignment-chart factor to calculate the load for an effective length.
+The example returns `Result<(), ricemath_stability::Error>`:
 
 ```rust
 use ricemath_stability::{Error, euler_load, k_braced};
@@ -43,15 +47,27 @@ assert!(pinned > 0.0 && braced > pinned); // Both loads are in N.
 Ok::<(), Error>(())
 ```
 
-Use one consistent unit system. In the index below, F means force and L means length:
-with N and mm, stress is N/mm² (MPa), load is N and moment is N·mm.
-Angles are in radians. Section properties and effective lengths are caller inputs.
-The results describe mechanics; they are not design strengths and contain no design-code factors.
+Use one consistent unit system. In the tables below, F is force and L is length.
+With N and mm, stress is N/mm² (MPa), load is N and moment is N·mm.
+Angles are in radians. Section properties and effective lengths are inputs that you supply.
+
+## What you can calculate
+
+Each link below is a how-to page. The [guide index](docs/guide/index.md) maps questions to pages.
+
+- [Compute Euler column buckling load, stress and slenderness](docs/guide/euler-column-buckling.md).
+- [Compute eccentric column stress with the secant formula](docs/guide/secant-column-stress.md).
+- [Compute Johnson and Rankine-Gordon column stress](docs/guide/johnson-rankine-column-stress.md).
+- [Compute braced and sway effective length factors](docs/guide/alignment-chart-effective-length.md).
+- [Compute torsional and flexural-torsional buckling loads](docs/guide/torsional-column-buckling.md).
+- [Compute lateral-torsional beam buckling moment and span](docs/guide/lateral-torsional-beam-buckling.md).
+- [Compute simply supported plate buckling stress](docs/guide/simply-supported-plate-buckling.md).
+- [Compute pinned beam-column moment amplification](docs/guide/beam-column-moment-amplification.md).
 
 ## Find a function
 
-Every function below is re-exported at the [crate root](src/lib.rs).
-All return `Result<value, Error>`. Dimensionless quantities are marked “1”.
+The [crate root](src/lib.rs) re-exports every function below.
+All functions return `Result<value, Error>`. The mark “1” shows a dimensionless quantity.
 `e` is Young's modulus, `g` is shear modulus, and `slenderness = L_eff / r`.
 
 | Function | Returns (units) | Main inputs (units) | Note |
@@ -78,64 +94,83 @@ All return `Result<value, Error>`. Dimensionless quantities are marked “1”.
 | `amplification_point_load` | Moment amplification (1) | `p = P/P_e` (1) | Pinned beam-column with a mid-span point load. |
 | `amplification_end_moments` | Moment amplification (1) | `p = P/P_e`, `beta = M_A/M_B` (1) | End moments; `abs(M_B)` is the larger magnitude. |
 
-For the alignment equations, `G = sum(E I / L)` of the columns divided by that of the beams
-at each end. For torsional functions, `r0` is the polar radius of gyration about the shear centre;
-use the load definitions in [the module documentation](src/torsional.rs).
+For the alignment equations, `G = sum(E I / L)` of the columns divided by that of the beams at each end.
+For torsional functions, `r0` is the polar radius of gyration about the shear centre.
+Use the load definitions in [the module documentation](src/torsional.rs).
 `Float` is the sealed numeric trait, `Error` is the error enum, and `VERSION` is the package version.
 
 ## Handle errors and choose a float type
 
-Inputs must be finite. Moduli, effective lengths and positive section properties must be greater
-than zero. Exceptions and ratio domains follow; [module rustdoc](src/lib.rs) gives argument details.
+Inputs must be finite. Moduli, effective lengths and positive section properties must be greater than zero.
+The exceptions and ratio domains follow. The [module rustdoc](src/lib.rs) gives argument details.
 
-- `cw` and forward secant `ecc` may be zero; inverse secant `ecc` must be positive.
-- Johnson and Rankine slenderness may be zero; Euler and secant slenderness must be positive.
-- Forward secant `sigma` must be nonnegative and below the Euler stress, even when `ecc = 0`.
-- Alignment `ga` and `gb` must be positive and finite; fixed and pinned ends are limits.
-- Coupling requires `0 < h <= 1`, or `r0² > x0² + y0²`; shear centre offsets may have either sign.
+- `cw` and forward secant `ecc` can be zero. Inverse secant `ecc` must be positive.
+- Johnson and Rankine slenderness can be zero. Euler and secant slenderness must be positive.
+- Forward secant `sigma` must be nonnegative and below the Euler stress, also when `ecc = 0`.
+- Alignment `ga` and `gb` must be positive and finite. Fixed and pinned ends are limits.
+- Coupling requires `0 < h <= 1`, or `r0² > x0² + y0²`. Shear centre offsets can have either sign.
 - Plate `alpha` and `k` must be positive, `phi <= 2`, and `-1 < nu <= 0.5`.
-- Beam-column load ratio requires `0 <= p < 1`; end-moment ratio requires `-1 <= beta <= 1`.
+- The beam-column load ratio requires `0 <= p < 1`. The end-moment ratio requires `-1 <= beta <= 1`.
 
-`Error::InvalidInput { name, reason }` identifies a nonfinite or out-of-domain input. Checks run
-in argument order. `Error::NotFinite` means the computed result is not finite in the selected type.
-`Error::NotConverged { steps }` reports a failed root search in the inverse secant, alignment or
-coupled cubic calculation. The enum is non-exhaustive; callers need a fallback match arm.
+`Error::InvalidInput { name, reason }` identifies a nonfinite or out-of-domain input.
+The checks run in argument order.
+`Error::NotFinite` means that the result is not finite in the selected type.
+`Error::NotConverged { steps }` reports a failed root search in the inverse secant, alignment or coupled cubic calculation.
+The enum is non-exhaustive, so your match needs a fallback arm.
 
-Every indexed function accepts `f32` or `f64` through `Float`; all arguments of a call use the same
-type. Select it with a suffix such as `200_000.0_f64` or `200_000.0_f32`. The library allocates
-nothing. All transcendental operations go through `libm`.
-For `no_std`, use `ricemath-stability = { version = "0.1.0", default-features = false }`.
+Every indexed function accepts `f32` or `f64` through `Float`. All arguments of a call use the same type.
+Select the type with a suffix, for example `200_000.0_f64` or `200_000.0_f32`.
 
 ## Check accuracy and validation
 
-The [validation report](docs/validation-report.json) records 656 `f64` rows and 655 `f32` rows, including 72 and 76 error rows respectively.
-Route O compares against mpmath at 60 digits; route S independently checks the mathematics with mpmath, as described in [the plan](PLAN.md).
-Route X supplies numpy/scipy comparisons for 580 `f64` rows and 576 `f32` rows; route P tests properties such as inverses, limits and symmetry.
-Each fixture sets its own bound `abs(result - oracle) <= k * eps * scale`; the report's `worst` is measured in units of `eps * scale`, not relative error or decimal digits.
-Near critical loads, conditioning can magnify error; the report is evidence for the tested cases, not a uniform accuracy guarantee.
+The [validation report](docs/validation-report.json) records 656 `f64` rows and 655 `f32` rows.
+These include 72 and 76 error rows respectively.
+Route O compares against mpmath at 60 digits.
+Route S checks the mathematics independently with mpmath, as [the plan](PLAN.md) describes.
+Route X supplies numpy/scipy comparisons for 580 `f64` rows and 576 `f32` rows.
+Route P tests properties such as inverses, limits and symmetry.
+Each fixture sets its own bound `abs(result - oracle) <= k * eps * scale`.
+The `worst` value of the report is in units of `eps * scale`, not relative error or decimal digits.
+Near critical loads, conditioning can magnify error.
+The report is evidence for the tested cases, not a uniform accuracy guarantee.
 
-## C library
+## Other languages
 
-The C library `capi/` gives every function to C with the bits of the Rust result,
-in f64 and f32, also without `std`; see [docs/c-api.md](docs/c-api.md).
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-The C library is not published.
+### Python
 
-A pure Go port of every function is in `go/` (package `stability`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python (`pyrmstability`, with ctypes).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The WebAssembly module `wasm/` and its JavaScript wrapper expose every function in f64 and f32 to Node and browsers.
-The package is private and is not published; build and usage instructions, with a gate-checked Node example, are in [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a C library over this crate for C (`capi/`), in `f64` and `f32`, also without `std`.
+It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The repository-local package `ricemath_stability` uses ctypes over the shared C library and is not published.
-Setup, the API and a checked example are in [docs/python.md](docs/python.md).
-The Perl binding `Math::RiceMath::Stability` uses FFI::Platypus over the shared C library; see [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers (`wasm/`).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-- MATLAB/Octave functions, package build and a checked example: [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`, package `stability`, standard library only).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Stability`, with FFI::Platypus).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: partial. See [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The [specs](spec/) record these mechanics citations with `read: none` and `locator: missing`:
@@ -147,8 +182,8 @@ The [specs](spec/) record these mechanics citations with `read: none` and `locat
 - O. G. Julian and L. S. Lawrence, the alignment chart equations.
 - Ramberg and Osgood, the stress-strain curve (module-only tangent modulus functions; not in the root index).
 
-The oracle uses mpmath, numpy and scipy (BSD-3-Clause). Their spec citations also record `read: none`:
-the packages were called for values, and their source was not read. See [provenance](PROVENANCE.md)
-and [NOTICE](NOTICE) for the recorded source use. No upstream code was ported.
+The oracle uses mpmath, numpy and scipy (BSD-3-Clause). Their spec citations also record `read: none`.
+The oracle called the packages for values, and nobody read their source.
+See [provenance](PROVENANCE.md) and [NOTICE](NOTICE) for the recorded source use. No upstream code was ported.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
