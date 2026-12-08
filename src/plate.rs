@@ -397,7 +397,7 @@ pub fn plate_k_compression_free_edge<T: Float>(alpha: T, nu: T) -> Result<T, Err
             return Ok(kp);
         }
         if (fp < T::ZERO && f > T::ZERO) || (fp > T::ZERO && f < T::ZERO) {
-            let sign = if fp == T::ZERO { T::ONE } else { -T::ONE };
+            let sign = if fp < T::ZERO { T::ONE } else { -T::ONE };
             return crate::solve::bisect(
                 |x: T| sign * free_edge_f(alpha, nu, x).unwrap_or(T::NAN),
                 kp,
