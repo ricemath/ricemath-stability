@@ -1,6 +1,6 @@
 // Package stability provides elastic stability mechanics for structural members.
 // It ports the Rust crate ricemath-stability in this repository. Inputs use one
-// consistent unit system (for example newtons and millimetres); angles use radians.
+// consistent unit system (for example newtons and millimeters); angles use radians.
 // Results describe elastic mechanics, without design-code strength factors.
 package stability
 
