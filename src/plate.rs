@@ -478,4 +478,29 @@ mod tests {
         assert_eq!(smaller(2.0_f64, 3.0, 1.5, 4.0), Ok([1.5, 4.0]));
         assert_eq!(smaller(2.0_f64, 3.0, 2.5, 4.0), Ok([2.0, 3.0]));
     }
+
+    #[test]
+    fn scratch_scan_negative_start() {
+        let mut found = 0;
+        for i in 1..=400 {
+            for j in 0..=50 {
+                let alpha = 0.05 + 0.005 * f64::from(i);
+                let nu = 0.01 * f64::from(j);
+                let lo = 1.0 / (alpha * alpha);
+                let hi = (alpha + 1.0 / alpha) * (alpha + 1.0 / alpha);
+                let ratio = libm::exp(libm::log(hi / lo) / 64.0);
+                let f0 = super::free_edge_f(alpha, nu, lo * ratio).unwrap();
+                if f0 < 0.0 {
+                    let r = super::plate_k_compression_free_edge(alpha, nu);
+                    if r.is_ok() {
+                        found += 1;
+                        if found < 10 {
+                            println!("NEGSTART alpha={alpha} nu={nu} {r:?}");
+                        }
+                    }
+                }
+            }
+        }
+        println!("found {found}");
+    }
 }
