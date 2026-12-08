@@ -3,3 +3,4 @@ Plan: the 2 MISSED mutants are in the no_std `run` (cfg(not(feature = "std"))), 
 Add capi/tests/mutants_11_run.rs with tests that, in the --no-default-features build, fail on `None` (error path too).
 Document the Default mutant (unviable: no Default bound) and the copy_text timeout loop in docs/mutants/capi-11-run.md.
 Then rerun the default scan, a targeted no_std scan, and tools/gate.sh.
+- 2026-12-08T02:50:01Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/mutants_11_run.rs, docs/worker-notes/demand-341a56836f0c4e56a2cfcd8e62cfa3e3.md.
