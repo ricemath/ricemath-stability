@@ -1,4 +1,21 @@
 /* Included by the host harness: check the guide against exported UDF results. */
+#ifndef XLL_TEST_FILE
+/* Compiled alone (lint): declare what the harness supplies, so the file is self-contained. */
+#include <stdio.h>
+#include <stddef.h>
+#include <string.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include "xll_abi.h"
+static unsigned docs_failures;
+static const char *const names[] = {
+#define UDF(name, id, shape, inputs, help) "STABILITY." #id,
+#include "udf_list.h"
+#undef UDF
+};
+#define CHECK(call) do { if ((call) == 0) { ++docs_failures; } } while (0)
+#endif
 static int docs_line(FILE *file, char *line, size_t capacity)
 {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
@@ -89,3 +106,12 @@ static void test_docs(HMODULE module)
         }
     }
 }
+#ifndef XLL_TEST_FILE
+unsigned docs_run(HMODULE module);
+/* Entry point for the lone compile: run the check and return the failure count. */
+unsigned docs_run(HMODULE module)
+{
+    test_docs(module);
+    return docs_failures;
+}
+#endif
