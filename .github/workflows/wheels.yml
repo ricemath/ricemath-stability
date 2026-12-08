@@ -1,0 +1,78 @@
+# Platform wheels of the Python package `pyrmathstability`, built with maturin: the pyo3 module
+# pyrmathstability._native_pyo3 (abi3, Python 3.11 or later) and the ctypes layer with the C library of
+# capi/ in pyrmathstability/_lib/.
+# The wheels are uploaded as workflow artifacts only: this workflow publishes nothing and uses no secret.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64, lib: libricemath_stability_capi.so }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64, lib: libricemath_stability_capi.so }
+          - { name: macos-x86_64, os: macos-13, target: x86_64, lib: libricemath_stability_capi.dylib }
+          - { name: macos-arm64, os: macos-14, target: aarch64, lib: libricemath_stability_capi.dylib }
+          - { name: windows-amd64, os: windows-2022, target: x64, lib: ricemath_stability_capi.dll }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The licence files that python/pyproject.toml names are copies from the repository root.
+      - name: Copy the licence files
+        shell: bash
+        run: cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+      # macOS and Windows: the C library of the ctypes layer, built on the runner.
+      - name: Build the C library (macOS, Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          cargo build --release --locked -p ricemath-stability-capi
+          mkdir -p python/pyrmathstability/_lib
+          cp "target/release/${{ matrix.lib }}" python/pyrmathstability/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: "2_28"
+          args: --release --locked --out ../wheelhouse
+          # Linux: the C library is built in the manylinux container, so it has the same glibc floor.
+          before-script-linux: >-
+            cd .. &&
+            cargo build --release --locked -p ricemath-stability-capi &&
+            mkdir -p python/pyrmathstability/_lib &&
+            cp target/release/${{ matrix.lib }} python/pyrmathstability/_lib/
+      # The native fixture results and the replay of the installed wheel through the pyo3 module.
+      - name: Install the wheel and replay
+        shell: bash
+        run: |
+          mkdir -p target
+          cargo run --release --locked -p ricemath-stability-wasm --example fixture_results > target/fixture_results.tsv
+          python -m venv wheel-venv
+          if [ "$RUNNER_OS" = Windows ]; then VENV_PY=wheel-venv/Scripts/python; else VENV_PY=wheel-venv/bin/python; fi
+          "$VENV_PY" -m pip install pytest
+          set -- wheelhouse/pyrmathstability-*.whl
+          "$VENV_PY" -m pip install --no-deps "$1"
+          cd wheelhouse
+          RICEMATH_STABILITY_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" \
+            RICEMATH_STABILITY_WHEEL="$GITHUB_WORKSPACE/$1" \
+            "$GITHUB_WORKSPACE/$VENV_PY" -m pytest -q -p no:cacheprovider \
+            "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl

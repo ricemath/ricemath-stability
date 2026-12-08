@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-stability"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Column, beam and plate buckling in Rust: Euler, secant, Johnson, Rankine-Gordon, alignment charts and elastic stability for f32/f64 and no_std."
@@ -9,19 +9,17 @@ readme = "README.md"
 keywords = ["buckling", "stability", "column", "structural", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-stability-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The crates.io package: the crate and its release files only. Each `/docs/` path is read by a test
+# under `tests/` (see docs/release-checklist-0.1.md, section "crates.io package").
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/metadata.toml", "/docs/guide/**", "/docs/validation-report.json", "/PLAN.md",
+    "/docs/c-api.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md",
+    "/docs/python.md", "/docs/wasm.md", "/spec/alignment.yaml", "/spec/beamcolumn.yaml",
+    "/spec/euler.yaml", "/spec/johnson.yaml", "/spec/ltb.yaml", "/spec/plate.yaml",
+    "/spec/secant.yaml", "/spec/torsional.yaml",
 ]
 [lib]
 name = "ricemath_stability"
@@ -42,6 +40,7 @@ workspace = true
 # these two tables are exact.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

@@ -102,6 +102,66 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import pathlib
+import subprocess
+import tarfile
+import tempfile
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# The extra paths of the `include` key of Cargo.toml; a path that ends in "/" is a folder.
+EXTRA = (
+    "docs/metadata.toml", "docs/guide/", "docs/validation-report.json", "PLAN.md",
+    "docs/c-api.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
+    "docs/python.md", "docs/wasm.md", "spec/alignment.yaml", "spec/beamcolumn.yaml",
+    "spec/euler.yaml", "spec/johnson.yaml", "spec/ltb.yaml", "spec/plate.yaml",
+    "spec/secant.yaml", "spec/torsional.yaml",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"crates.io package: {message}")
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = path in ALLOWED or path.startswith(FOLDERS) or any(
+        path.startswith(extra) if extra.endswith("/") else path == extra for extra in EXTRA
+    )
+    if not allowed:
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -224,12 +284,64 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so this file does not name it; case-sensitive.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: pyo3 module pyrmathstability._native_pyo3 (python/pyo3): fmt, clippy, build"
+PYO3_TOML=python/pyo3/Cargo.toml
+# python/pyo3 is outside the root workspace and has its own Cargo.lock.
+cargo fmt --manifest-path "$PYO3_TOML" --check
+cargo clippy --offline --locked $J --manifest-path "$PYO3_TOML" --target-dir target/pyo3-build --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path "$PYO3_TOML" --target-dir target/pyo3-build
+mkdir -p target/pyo3
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+
+step "Python: package tests under pytest (ctypes over the C library; pyo3 error classes)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so" RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+# A missing maturin fails the gate, as a missing tool does (no skip path).
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed"
+{
+  # Fresh output folders, so exactly one wheel of this build is found.
+  python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
+    target/wheels target/wheel-venv target/wheel-run python/pyrmathstability/_lib
+  # The ctypes layer: the C library of capi/ (built above) goes into pyrmathstability/_lib/.
+  mkdir -p python/pyrmathstability/_lib
+  cp target/release/libricemath_stability_capi.so python/pyrmathstability/_lib/
+  for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" python/; done
+  ( cd python && maturin build --quiet --release --offline --target-dir ../target/pyo3-build --out ../target/wheels )
+  set -- target/wheels/pyrmathstability-0.1.0-cp311-abi3-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.0-cp311-abi3-*.whl in target/wheels"
+  WHEEL="$1"
+  python3 -m zipfile -l "$WHEEL" > target/wheels/contents.txt
+  grep -q 'pyrmathstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \
+    || fail "wheel $WHEEL holds no pyo3 module pyrmathstability/_native_pyo3.abi3.so"
+  grep -q 'pyrmathstability/_lib/libricemath_stability_capi\.so' target/wheels/contents.txt \
+    || fail "wheel $WHEEL holds no C library in pyrmathstability/_lib/"
+  grep -q 'pyrmathstability/_native\.py' target/wheels/contents.txt \
+    || fail "wheel $WHEEL holds no ctypes layer pyrmathstability/_native.py"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_STABILITY_LIB RICEMATH_STABILITY_PYO3 PYTHONPATH
+    VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      RICEMATH_STABILITY_WHEEL="$OLDPWD/$WHEEL" \
+      "$VENV_PY" -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  )
+  echo "wheel: $(basename "$WHEEL") installed; pyo3 module in use; replayed"
+}
 
 step "Independent fresh oracle replay through C, Python, wasm, Go and cgo"
 python3 -I tools/sverif/fresh_points.py --bindings

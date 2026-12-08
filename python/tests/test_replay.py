@@ -7,20 +7,25 @@ import os
 import re
 import struct
 from collections.abc import Callable
+from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 from unittest import TestCase
 from unittest.mock import patch
 
-import ricemath_stability as rm
+import pyrmathstability as rm
+import pytest
 
 verify = TestCase().assertTrue
 COLUMN_COUNT = 8
 BAD_CALL = 100
 MAX_DIFFERENCES = 10
 
+Table = dict[str, tuple[Callable[..., object], Callable[..., object], tuple[int, ...]]]
+
 # In native FUNCTION_NAMES order: f64 callable, f32 twin, integer argument positions.
 # All current native signatures take floats, including modes n1 and n2.
-FUNCTIONS: dict[str, tuple[Callable[..., object], Callable[..., object], tuple[int, ...]]] = {
+FUNCTIONS: Table = {
     "euler_load": (rm.euler_load, rm.euler_load_f32, ()),
     "stepped_column_factor": (rm.stepped_column_factor, rm.stepped_column_factor_f32, ()),
     "euler_load_foundation": (rm.euler_load_foundation, rm.euler_load_foundation_f32, ()),
@@ -189,9 +194,9 @@ def load_rows() -> tuple[list[Case], int]:
     return rows, end
 
 
-def compare_case(case: Case) -> str | None:
+def compare_case(case: Case, table: Table = FUNCTIONS) -> str | None:
     """Call one decoded row; return a diagnostic only if bits or error detail differ."""
-    wide, narrow, integer_positions = FUNCTIONS[case.name]
+    wide, narrow, integer_positions = table[case.name]
     function = narrow if case.precision == "f32" else wide
     args = tuple(
         int(value) if position in integer_positions else value
@@ -213,18 +218,43 @@ def compare_case(case: Case) -> str | None:
     return f"{case.precision} {case.name} {case.label}: expected {expected}, got {actual}"
 
 
-def test_fixture_rows_replay() -> None:
-    """Given native rows, replay every call with equal bits, status and detail field."""
+def replay(table: Table) -> None:
+    """Replay every native row through the table with equal bits, status and detail field."""
     rows, _ = load_rows()
     count = 0
     first_ten = []
     for case in rows:
-        difference = compare_case(case)
+        difference = compare_case(case, table)
         if difference is not None:
             count += 1
             if len(first_ten) < MAX_DIFFERENCES:
                 first_ten.append(difference)
     verify(count == 0, f"{count} fixture differences:\n" + "\n".join(first_ten))
+
+
+def pyo3_module() -> ModuleType:
+    """Return the pyo3 module: the one in use, else the build that RICEMATH_STABILITY_PYO3 names."""
+    if rm.BACKEND == "pyo3":
+        return import_module("pyrmathstability._native_pyo3")
+    if not os.environ.get("RICEMATH_STABILITY_PYO3"):
+        pytest.skip("no pyo3 module: not installed and RICEMATH_STABILITY_PYO3 is not set")
+    return import_module("test_bdd_pyo3_errors").load_pyo3()
+
+
+def test_fixture_rows_replay() -> None:
+    """Given native rows, replay every call through the package with equal bits and errors."""
+    replay(FUNCTIONS)
+
+
+def test_fixture_rows_replay_through_pyo3() -> None:
+    """Given native rows, replay every f64 and f32 call through the pyo3 module with equal bits."""
+    module = pyo3_module()
+    table: Table = {
+        name: (getattr(module, name), getattr(module, name + "_f32"), positions)
+        for name, (_, _, positions) in FUNCTIONS.items()
+    }
+    verify(all(callable(wide) and callable(narrow) for wide, narrow, _ in table.values()))
+    replay(table)
 
 
 def test_every_function_covered() -> None:

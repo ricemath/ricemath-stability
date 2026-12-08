@@ -78,13 +78,13 @@ func unequalReplay[T Float](t *testing.T) {
 		}
 	}
 	require(t, len(failures) == 0, failures)
-	total, errors := 0, 0
+	total, errorRows := 0, 0
 	for name, r := range reports {
 		t.Logf("secant_unequal %s float32=%v: %+v", name, is32[T](), r)
 		total += r.Rows
-		errors += r.ErrorRows
+		errorRows += r.ErrorRows
 	}
-	require(t, total == 258 && errors >= 5, total, errors)
+	require(t, total == 258 && errorRows >= 5, total, errorRows)
 	require(t, reports["secant_max_stress_unequal"].Rows >= 180 && reports["secant_yield_stress_unequal"].Rows >= 45, reports)
 }
 

@@ -2,9 +2,9 @@
 
 ## Status
 
-`python/ricemath_stability/` is a repository-local Python package over the shared C
-library. It is not published, and no wheel is provided. The runtime uses only the
-Python standard library. Results are elastic values of mechanics; use a consistent
+`python/pyrmathstability/` is a repository-local Python package over the shared C
+library. It is prepared for PyPI as platform wheels named `pyrmathstability`; it is not
+published yet. The runtime uses only the Python standard library. Results are elastic values of mechanics; use a consistent
 unit system and radians. See the [function index](../README.md#find-a-function)
 and the [C library documentation](c-api.md) for input domains and ABI details.
 
@@ -13,6 +13,46 @@ and the [C library documentation](c-api.md) for input domains and ABI details.
 `ctypes` calls the existing shared library without a Python extension build or a
 second implementation of the formulas. The package declares the C argument and
 return types and copies each call's results and error details into Python objects.
+
+## Install
+
+After the owner's first publish, install the platform wheel:
+
+```sh
+pip install pyrmathstability
+```
+
+Then use `import pyrmathstability`. The wheel uses the compiled module
+`pyrmathstability._native_pyo3` (pyo3, stable ABI `abi3` for Python 3.11 or later), so
+`pyrmathstability.BACKEND` is `"pyo3"`. The wheel also holds the ctypes layer and the C library in
+its `_lib/` folder; the package uses them only when the compiled module does not import.
+maturin builds the wheel from `python/pyproject.toml`. To build the same wheel from this
+repository, with Cargo and maturin installed, first build the C library and copy it and the
+licence files of the repository root into `python/`, as `tools/gate.sh` does:
+
+```sh
+cargo build --offline --locked --release -p ricemath-stability-capi
+mkdir -p python/pyrmathstability/_lib
+cp target/release/libricemath_stability_capi.so python/pyrmathstability/_lib/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+(cd python && maturin build --release --offline --out ../target/wheels)
+```
+
+## Call overhead: ctypes and pyo3
+
+Both paths compute the same bits; only the cost of one call from Python differs. The ctypes
+layer binds the arguments to the signature, converts each one to a C double, calls the C
+library and reads an error record back. The pyo3 module converts the arguments in Rust and calls
+the core library directly. One measurement (2026-12-07, x86_64 Linux, CPython 3.14, release
+build, `timeit` best of 5 runs of 200 000 calls of `euler_load(2.0e11, 8.0e-6, 3.0)`):
+
+| Path | Time per call |
+| --- | --- |
+| ctypes layer | about 6.6 µs |
+| pyo3 module | about 0.20 µs |
+
+The compiled module is about 30 times faster per call. The numbers are the call overhead, not
+the time of the formula, and they change with the machine.
 
 ## Setup
 
@@ -34,12 +74,14 @@ PYTHONPATH=python RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stabil
 ```
 
 An explicit missing path raises `LibraryNotFoundError`; it does not fall back to
-the default. Loading happens on import. `ricemath_stability.__version__` reports
-the loaded C library's version. There is no pip install or wheel step.
+the default. Without `RICEMATH_STABILITY_LIB`, the package loads `_lib/` of an
+installed wheel, then the default under `target/release/`. Loading happens on import.
+`pyrmathstability.__version__` reports the loaded C library's version.
+`pyrmathstability.BACKEND` is `"pyo3"` when the package uses the pyo3 module, else `"ctypes"`.
 
 ## API
 
-Import with `import ricemath_stability as rm`. Arguments follow the C inputs in
+Import with `import pyrmathstability as rm`. Arguments follow the C inputs in
 order, accept positional or keyword calls, and omit output pointers and `detail`.
 Every scalar result is a Python `float`. Names ending in `_f32` round inputs to C
 `float` and return the f32 result as an exactly representable Python `float`.

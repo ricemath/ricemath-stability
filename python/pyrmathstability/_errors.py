@@ -1,7 +1,13 @@
 # Copyright 2026 Kevin J. Rice
 """Typed C failures with copied, per-call source details."""
 
-from ._native import LIB, Detail
+from __future__ import annotations
+
+from importlib import import_module
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ._native import Detail
 
 NUMBERS = ("expected", "found", "index", "expected_value", "found_value")
 
@@ -10,9 +16,14 @@ class StabilityError(Exception):
     """A C status and its caller-owned detail values."""
 
     def __init__(self, status: int, detail: Detail) -> None:
-        """Copy only numeric fields marked valid by the C detail mask."""
-        self.status, self.kind = status, int(LIB.rm_stability_error_kind(status))
-        self.kind_name = LIB.rm_stability_error_kind_name(status).decode()
+        """Copy only numeric fields marked valid by the C detail mask.
+
+        The C library loads at the first call, so the pyo3 module can import these classes
+        without it.
+        """
+        lib = import_module("pyrmathstability._native").LIB
+        self.status, self.kind = status, int(lib.rm_stability_error_kind(status))
+        self.kind_name = lib.rm_stability_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, field in enumerate(NUMBERS):

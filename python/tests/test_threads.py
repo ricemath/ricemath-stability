@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
 from unittest import TestCase
 
-import ricemath_stability as rm
+import pyrmathstability as rm
 from test_replay import FUNCTIONS, Case, encode_values, load_rows
 
 verify = TestCase().assertTrue
