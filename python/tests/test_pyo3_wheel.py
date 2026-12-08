@@ -71,16 +71,26 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     verify(not (ROOT / "python" / "setup.py").exists(), "setup.py of the old backend remains")
 
 
-def test_wheels_workflow_builds_with_maturin_without_publish_or_secrets() -> None:
-    """Given wheels.yml, it builds with maturin-action on the five platforms, with no publish."""
+def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag_only() -> None:
+    """Given wheels.yml, it builds with maturin-action on five platforms and publishes on py-v* only."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     verify(MATURIN_ACTION in text)
     verify("cibuildwheel" not in text)
     for platform in PLATFORMS:
         verify(f"name: {platform}," in text, f"platform {platform} is missing")
-    lowered = text.lower()
-    verify("publish" not in lowered.replace("publishes nothing", ""), "a publish step")
-    verify("secrets." not in lowered and "token" not in lowered, "a secret reference")
+    verify('tags: ["py-v*"]' in text, "the py-v* tag trigger is missing")
+    verify("workflow_dispatch:" in text, "workflow_dispatch is missing")
+    verify('"v*"' not in text and "'v*'" not in text, "a v* tag trigger")
+    # The publish job: needs the build jobs, runs only on a py-v tag, uses the pypi environment.
+    publish = text[text.index("\n  publish:") :]
+    verify("needs: wheels" in publish, "publish must need the build jobs")
+    verify("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on py-v tags")
+    verify("name: pypi" in publish, "publish must use the pypi environment")
+    verify("url: https://pypi.org/p/pyrmathstability" in publish, "the pypi url is wrong")
+    verify("pypa/gh-action-pypi-publish@" in publish, "publish must use trusted publishing")
+    # id-token: write appears only in the publish job; no secret is referenced anywhere.
+    verify(text.count("id-token: write") == 1 and publish.count("id-token: write") == 1, "id-token scope")
+    verify("secrets." not in text.lower(), "a secret reference")
     pins = re.findall(r"uses: ([^@\s]+)@([^\s]+)", text)
     verify(bool(pins) and all(re.fullmatch(r"[0-9a-f]{40}", sha) for _, sha in pins), str(pins))
 
