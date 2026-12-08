@@ -23,6 +23,8 @@ Wheels are built for these platforms:
 A wheel has no runtime dependency.
 It contains the compiled module and the C library that the package calls.
 
+Read the [install guide](https://github.com/ricemath/ricemath-stability/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-stability/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-stability/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example calculates the critical load of a pinned column.
