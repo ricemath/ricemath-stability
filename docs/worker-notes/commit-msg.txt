@@ -1,8 +1,0 @@
-STAB-README-FOR-RUST-USERS: README for Rust users on crates.io
-
-Rewrite README.md: description first, Install, Example, guides, tables,
-one header per language under Other languages. Remove repository-work text.
-Add tests/readme_for_users.rs. Update the README heading list and the
-install check in tests/doc_examples.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
