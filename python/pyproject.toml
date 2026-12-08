@@ -10,7 +10,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathstability"
 version = "0.1.0"
-description = "Elastic stability of columns, beams and plates over the ricemath-stability core library."
+description = "Elastic buckling loads, stresses and moments of columns, beams and plates for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
@@ -31,7 +31,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-stability-rust"
+Homepage = "https://github.com/ricemath/ricemath-stability"
+Documentation = "https://github.com/ricemath/ricemath-stability/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-stability"
+Issues = "https://github.com/ricemath/ricemath-stability/issues"
 
 [tool.maturin]
 manifest-path = "pyo3/Cargo.toml"
