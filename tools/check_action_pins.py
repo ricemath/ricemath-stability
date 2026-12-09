@@ -7,14 +7,13 @@ or when a `uses: owner/repo@<ref>` line has a ref that is not 40 lowercase hex.
 import pathlib
 import re
 import sys
-from typing import List
 
 BAD_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*([^\s#]+)")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def check_text(name: str, text: str) -> List[str]:
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of problem strings for one workflow file's text."""
     problems = []
     for number, line in enumerate(text.splitlines(), 1):
@@ -44,7 +43,7 @@ def self_test() -> None:
     print("check_action_pins self-test: ok")
 
 
-def main(argv: List[str]) -> int:
+def main(argv: list[str]) -> int:
     """Run the self-test or check every workflow file under .github/workflows."""
     if "--self-test" in argv:
         self_test()
