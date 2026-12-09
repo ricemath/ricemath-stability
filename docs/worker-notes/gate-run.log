@@ -826,3 +826,300 @@ test binding_replay_python ... ok
 test original_fixture_replay ... ok
 test fresh_f32 ... ok
 test fresh_f64 ... ok
+test binding_replay_cgo ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.27s
+
+     Running tests/tangent_modulus.rs (target/debug/build/ricemath-stability/30d6ea248903fdeb/out/tangent_modulus-30d6ea248903fdeb)
+
+running 2 tests
+test generated_rows_f64_and_f32 ... ok
+test route_p_limits_monotonicity_and_equilibrium ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/torsional.rs (target/debug/build/ricemath-stability/e7738da6041549ad/out/torsional-e7738da6041549ad)
+
+running 6 tests
+test coupled_load_is_below_each_flexural_load ... ok
+test input_errors_name_the_argument ... ok
+test symmetric_at_full_h_is_the_minimum ... ok
+test zero_offsets_give_the_minimum_load_exactly ... ok
+test zero_x_offset_matches_the_symmetric_root ... ok
+test torsional_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-stability/72234b55abfda068/out/validation_report-72234b55abfda068)
+
+running 1 test
+test report_equals_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-stability-capi/4e72d4269c049b91/out/ricemath_stability_capi-4e72d4269c049b91)
+
+running 19 tests
+test tests::detail_layout ... ok
+test tests::exports_f32::invalid_calls_preserve_outputs_and_details ... ok
+test tests::f32_overflow ... ok
+test tests::f32s::bits ... ok
+test tests::f32s::details_and_success_reset ... ok
+test tests::exports_f64::all_exports_match_core_bits ... ok
+test tests::exports_f64::invalid_calls_preserve_outputs_and_details ... ok
+test tests::codes_and_names ... ok
+test tests::exports_f32::all_exports_match_core_bits ... ok
+test tests::copy_text_short_buffers_and_utf8_boundary ... ok
+test tests::f64s::bits ... ok
+test tests::f64s::details_and_success_reset ... ok
+test tests::faults_and_utf8 ... ok
+test tests::run_evaluates_once_and_preserves_nondefault_results ... ok
+test tests::panic_detail ... ok
+test tests::f32s::independent_threads ... ok
+test tests::rest_bits_f64 ... ok
+test tests::f64s::independent_threads ... ok
+test tests::rest_bits_f32 ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_10_run.rs (target/debug/build/ricemath-stability-capi/27c69d7d1c394691/out/mutants_10_run-27c69d7d1c394691)
+
+running 3 tests
+test run_passes_core_error_not_panic ... ok
+test run_passes_core_success_f32 ... ok
+test run_passes_core_success_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_11_run.rs (target/debug/build/ricemath-stability-capi/87cd3c8c70a97516/out/mutants_11_run-87cd3c8c70a97516)
+
+running 3 tests
+test run_error_keeps_core_code_field_and_kind ... ok
+test run_success_euler_slenderness_f32_writes_core_bits ... ok
+test run_success_euler_stress_writes_core_bits_and_code_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_12_run.rs (target/debug/build/ricemath-stability-capi/eeba90454c6ec2dc/out/mutants_12_run-eeba90454c6ec2dc)
+
+running 3 tests
+test run_error_at_bound_keeps_core_code_and_field ... ok
+test run_pair_success_writes_both_core_outputs ... ok
+test run_success_f32_writes_core_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_13_run.rs (target/debug/build/ricemath-stability-capi/728df80bffb08d22/out/mutants_13_run-728df80bffb08d22)
+
+running 1 test
+test run_gives_euler_core_result_and_core_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_run_error.rs (target/debug/build/ricemath-stability-capi/1daadfae10c7878a/out/mutants_1_run_error-1daadfae10c7878a)
+
+running 2 tests
+test every_kind_has_exact_code_and_exported_name ... ok
+test run_preserves_core_results_and_boundary_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_run.rs (target/debug/build/ricemath-stability-capi/70fbc4fbf4a4567d/out/mutants_2_run-70fbc4fbf4a4567d)
+
+running 2 tests
+test paired_f32_results_and_errors ... ok
+test paired_f64_results_and_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_run.rs (target/debug/build/ricemath-stability-capi/617b55583decbf3f/out/mutants_3_run-617b55583decbf3f)
+
+running 2 tests
+test point_load_f32_limits ... ok
+test point_load_f64_limits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_run.rs (target/debug/build/ricemath-stability-capi/f9f299c803d17568/out/mutants_4_run-f9f299c803d17568)
+
+running 3 tests
+test exported_kind_codes_and_names ... ok
+test paired_f32_execution_boundary ... ok
+test paired_f64_execution_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_run.rs (target/debug/build/ricemath-stability-capi/100282b6e74ed76a/out/mutants_5_run-100282b6e74ed76a)
+
+running 3 tests
+test every_exported_kind_with_position_bits ... ok
+test scalar_f32_run_contract ... ok
+test scalar_f64_run_contract ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_run.rs (target/debug/build/ricemath-stability-capi/6b4972bb8b589868/out/mutants_6_run-6b4972bb8b589868)
+
+running 3 tests
+test load_f32_run_boundary ... ok
+test all_kind_names_ignore_argument_position ... ok
+test load_f64_run_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_run.rs (target/debug/build/ricemath-stability-capi/ed6059afc99bb63b/out/mutants_7_run-ed6059afc99bb63b)
+
+running 3 tests
+test pair_f32_run_boundary ... ok
+test pair_f64_run_boundary ... ok
+test exact_kind_names_with_and_without_position ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_run.rs (target/debug/build/ricemath-stability-capi/6eab17b4e2b2bdd0/out/mutants_8_run-6eab17b4e2b2bdd0)
+
+running 3 tests
+test every_kind_name_ignores_position_bits ... ok
+test scalar_f32_run_boundary ... ok
+test scalar_f64_run_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_run.rs (target/debug/build/ricemath-stability-capi/c64334e271eaaf49/out/mutants_9_run-c64334e271eaaf49)
+
+running 3 tests
+test paired_f32_run_boundary ... ok
+test all_error_kind_names_preserve_only_the_low_byte ... ok
+test paired_f64_run_boundary ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-stability-capi/5c891acff857ae0e/out/replay-5c891acff857ae0e)
+
+running 3 tests
+test replay_cases_f32 ... ok
+test input_checks ... ok
+test replay_cases_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/threads.rs (target/debug/build/ricemath-stability-capi/b5014c66717e0e37/out/threads-b5014c66717e0e37)
+
+running 1 test
+test concurrent_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-stability-wasm/1f7447d9c8932f02/out/ricemath_stability_wasm-1f7447d9c8932f02)
+
+running 4 tests
+test tests::a_wrong_call_gives_100_and_an_empty_result ... ok
+test tests::names_and_counts ... ok
+test tests::one_core_error_per_module_gives_its_code_and_field ... ok
+test tests::core_bits ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_stability
+
+running 81 tests
+test src/alignment.rs - alignment::g_for_k_sway (line 261) ... ok
+test src/alignment.rs - alignment::g_for_k_braced (line 203) ... ok
+test src/alignment.rs - alignment::g_for_k_sway (line 248) ... ok
+test src/alignment.rs - alignment::k_braced (line 74) ... ok
+test src/alignment.rs - alignment::k_sway (line 162) ... ok
+test src/alignment.rs - alignment::stability_functions (line 344) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_end_moments (line 159) ... ok
+test src/alignment.rs - alignment::g_for_k_braced (line 216) ... ok
+test src/alignment.rs - alignment::stability_functions (line 332) ... ok
+test src/alignment.rs - alignment::k_braced (line 88) ... ok
+test src/alignment.rs - alignment::k_sway (line 148) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_end_moments (line 173) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_point_load (line 266) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_point_load (line 256) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_uniform_end (line 222) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_uniform_end (line 212) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_fixed_uniform_mid (line 237) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_uniform_load (line 65) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_point_load (line 111) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_uniform_load (line 79) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_point_load (line 411) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_uniform_load (line 374) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_point_load (line 401) ... ok
+test src/beamcolumn.rs - beamcolumn::amplification_point_load (line 125) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_fixed_uniform_load (line 384) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_point_load (line 357) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_point_load (line 347) ... ok
+test src/euler.rs - euler::euler_load (line 62) ... ok
+test src/euler.rs - euler::euler_load_foundation (line 169) ... ok
+test src/euler.rs - euler::euler_load_foundation (line 183) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_uniform_load (line 330) ... ok
+test src/euler.rs - euler::euler_load (line 46) ... ok
+test src/beamcolumn.rs - beamcolumn::deflection_amplification_uniform_load (line 320) ... ok
+test src/johnson.rs - johnson::johnson_stress (line 115) ... ok
+test src/johnson.rs - johnson::johnson_stress (line 131) ... ok
+test src/euler.rs - euler::stepped_column_factor (line 113) ... ok
+test src/euler.rs - euler::euler_stress (line 228) ... ok
+test src/euler.rs - euler::euler_slenderness (line 287) ... ok
+test src/johnson.rs - johnson::johnson_transition (line 58) ... ok
+test src/euler.rs - euler::euler_slenderness (line 272) ... ok
+test src/johnson.rs - johnson::johnson_transition (line 74) ... ok
+test src/euler.rs - euler::stepped_column_factor (line 99) ... ok
+test src/johnson.rs - johnson::rankine_stress (line 175) ... ok
+test src/johnson.rs - johnson::rankine_stress (line 191) ... ok
+test src/euler.rs - euler::euler_stress (line 243) ... ok
+test src/johnson.rs - johnson::tangent_modulus (line 234) ... ok
+test src/johnson.rs - johnson::tangent_modulus (line 246) ... ok
+test src/ltb.rs - ltb::ltb_length (line 121) ... ok
+test src/ltb.rs - ltb::ltb_moment (line 64) ... ok
+test src/ltb.rs - ltb::ltb_length (line 136) ... ok
+test src/lib.rs - (line 50) ... ok
+test src/ltb.rs - ltb::ltb_moment_monosymmetric (line 172) ... ok
+test src/plate.rs - plate::plate_critical_stress (line 179) ... ok
+test src/ltb.rs - ltb::ltb_moment_monosymmetric (line 186) ... ok
+test src/plate.rs - plate::plate_k_biaxial (line 138) ... ok
+test src/plate.rs - plate::plate_critical_stress (line 194) ... ok
+test src/plate.rs - plate::plate_k_biaxial (line 121) ... ok
+test src/plate.rs - plate::plate_k_compression (line 63) ... ok
+test src/ltb.rs - ltb::ltb_moment (line 79) ... ok
+test src/plate.rs - plate::plate_k_compression_clamped (line 290) ... ok
+test src/secant.rs - secant::secant_max_stress (line 58) ... ok
+test src/plate.rs - plate::plate_k_compression_free_edge (line 378) ... ok
+test src/plate.rs - plate::plate_k_compression (line 79) ... ok
+test src/plate.rs - plate::plate_k_compression_clamped (line 276) ... ok
+test src/secant.rs - secant::secant_max_stress_unequal (line 185) ... ok
+test src/plate.rs - plate::plate_k_compression_free_edge (line 363) ... ok
+test src/johnson.rs - johnson::tangent_modulus_stress (line 277) ... ok
+test src/secant.rs - secant::secant_max_stress_unequal (line 172) ... ok
+test src/secant.rs - secant::secant_max_stress (line 76) ... ok
+test src/secant.rs - secant::secant_yield_stress (line 116) ... ok
+test src/torsional.rs - torsional::flexural_torsional_load (line 160) ... ok
+test src/secant.rs - secant::secant_yield_stress_unequal (line 245) ... ok
+test src/secant.rs - secant::secant_yield_stress_unequal (line 258) ... ok
+test src/secant.rs - secant::secant_yield_stress (line 131) ... ok
+test src/torsional.rs - torsional::flexural_torsional_load (line 176) ... ok
+test src/torsional.rs - torsional::flexural_torsional_symmetric (line 116) ... ok
+test src/torsional.rs - torsional::torsional_load (line 46) ... ok
+test src/torsional.rs - torsional::flexural_torsional_symmetric (line 100) ... ok
+test src/johnson.rs - johnson::tangent_modulus_stress (line 291) ... ok
+test src/torsional.rs - torsional::torsional_load (line 62) ... ok
+test src/lib.rs - (line 31) ... ok
+
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.80s; merged doctests compilation took 0.75s
+   Doc-tests ricemath_stability_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_stability_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-stability v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work)
