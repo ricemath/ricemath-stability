@@ -1901,3 +1901,8 @@ Bound functions without rows: none
     Finished `release` profile [optimized] target(s) in 8.30s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/excel-xll/src/xll.c.
+77956 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/excel-xll/tests/harness.c.
