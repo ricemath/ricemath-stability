@@ -200,6 +200,10 @@ PYPACKAGE
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "workflow action pins are 40-hex shas and none is the bad pypa pin (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
 
