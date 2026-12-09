@@ -326,6 +326,9 @@ b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
+step "Python: version of python/pyproject.toml equals the crate version of Cargo.toml"
+node --test tools/version-check/python-version.test.mjs
+node tools/version-check/python-version.mjs Cargo.toml python/pyproject.toml
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: pyo3 module pyrmathstability._native_pyo3 (python/pyo3): fmt, clippy, build"
