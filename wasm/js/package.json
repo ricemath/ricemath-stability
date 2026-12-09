@@ -25,9 +25,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-stability-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-stability.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-stability/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-stability/issues"
+  },
+  "keywords": [
+    "buckling",
+    "stability",
+    "column",
+    "structural",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "engines": {
     "node": ">=22"
   },
