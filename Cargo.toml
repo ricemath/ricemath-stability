@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-stability"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Column, beam and plate buckling in Rust: Euler, secant, Johnson, Rankine-Gordon, alignment charts and elastic stability for f32/f64 and no_std."

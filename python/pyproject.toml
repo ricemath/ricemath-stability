@@ -9,7 +9,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathstability"
-version = "0.1.0"
+version = "0.1.1"
 description = "Elastic buckling loads, stresses and moments of columns, beams and plates for Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
