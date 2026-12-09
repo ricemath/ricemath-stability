@@ -1906,3 +1906,34 @@ Bound functions without rows: none
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/excel-xll/src/xll.c.
 77956 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/excel-xll/tests/harness.c.
+158914 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/target/xll/wine'
+XLL unregistered: stepped_column_factor: 26 rows
+XLL unregistered: euler_load_foundation: 17 rows
+XLL unregistered: secant_max_stress_unequal: 197 rows
+XLL unregistered: secant_yield_stress_unequal: 61 rows
+XLL unregistered: g_for_k_braced: 9 rows
+XLL unregistered: g_for_k_sway: 9 rows
+XLL unregistered: stability_functions: 15 rows
+XLL unregistered: amplification_fixed_uniform_end: 16 rows
+XLL unregistered: amplification_fixed_uniform_mid: 16 rows
+XLL unregistered: amplification_fixed_point_load: 16 rows
+XLL unregistered: deflection_amplification_uniform_load: 7 rows
+XLL unregistered: deflection_amplification_point_load: 7 rows
+XLL unregistered: deflection_amplification_fixed_uniform_load: 7 rows
+XLL unregistered: deflection_amplification_fixed_point_load: 7 rows
+XLL unregistered: tangent_modulus: 130 rows
+XLL unregistered: tangent_modulus_stress: 149 rows
+XLL unregistered: ltb_moment_monosymmetric: 141 rows
+XLL unregistered: plate_k_compression_clamped: 44 rows
+XLL unregistered: plate_k_compression_free_edge: 30 rows
+XLL replay: 3119 lines, 656 replayed, 2463 skipped, 0 differences
+STABILITY.EULER_LOAD(200000,1000000,3000): 219324.542246
+STABILITY.K_SWAY(1,1): 1.31727510263
+STABILITY.AMPLIFICATION_UNIFORM_LOAD(0.5): 2.02994462912
+STABILITY.EULER_LOAD(-1,1000000,3000): #NUM!
+XLL: 22 registrations, 21 UDFs, 0 failures
+
+GATE GREEN
