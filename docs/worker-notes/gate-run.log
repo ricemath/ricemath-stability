@@ -1617,3 +1617,165 @@ ok  	github.com/ricemath/ricemath-stability-rust/go/cgo	0.034s
 ?   	github.com/ricemath/ricemath-stability-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work)
+   Compiling ricemath-stability-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/capi)
+   Compiling ricemath-stability-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/wasm)
+    Finished `release` profile [optimized] target(s) in 8.97s
+types check: 3 value exports and 40 Functions members
+wasm replay: 3119 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: version of python/pyproject.toml equals the crate version of Cargo.toml
+TAP version 13
+# Subtest: equal versions pass
+ok 1 - equal versions pass
+  ---
+  duration_ms: 5.413232
+  type: 'test'
+  ...
+# Subtest: different versions fail and name both versions
+ok 2 - different versions fail and name both versions
+  ---
+  duration_ms: 0.784003
+  type: 'test'
+  ...
+# Subtest: a missing version fails
+ok 3 - a missing version fails
+  ---
+  duration_ms: 0.404458
+  type: 'test'
+  ...
+# Subtest: only the version of the named table counts
+ok 4 - only the version of the named table counts
+  ---
+  duration_ms: 0.364344
+  type: 'test'
+  ...
+# Subtest: the command exits 1 on a pyproject version that differs, and 0 on equal versions
+ok 5 - the command exits 1 on a pyproject version that differs, and 0 on equal versions
+  ---
+  duration_ms: 176.177368
+  type: 'test'
+  ...
+# Subtest: the repository head has equal versions
+ok 6 - the repository head has equal versions
+  ---
+  duration_ms: 1.390932
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 357.125111
+python version equals crate version 0.1.1
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+E501 Line too long (103 > 100)
+   --> python/tests/test_pyo3_parity.py:136:101
+    |
+134 |     """Return BACKEND of a copy of the package, with or without the pyo3 module."""
+135 |     folder = tmp_path / ("with" if with_pyo3 else "without")
+136 |     shutil.copytree(PACKAGE, folder / "pyrmathstability", ignore=shutil.ignore_patterns("__pycache__"))
+    |                                                                                                     ^^^
+137 |     env = dict(os.environ, PYTHONPATH=str(folder), PYTHONDONTWRITEBYTECODE="1")
+138 |     if with_pyo3:
+    |
+
+E501 Line too long (101 > 100)
+   --> python/tests/test_pyo3_parity.py:145:101
+    |
+143 |             sys.executable,
+144 |             "-c",
+145 |             "import pyrmathstability as p; print(p.BACKEND, p.euler_load.__module__, p.__version__)",
+    |                                                                                                     ^
+146 |         ],
+147 |         capture_output=True,
+    |
+
+E501 Line too long (104 > 100)
+  --> python/tests/test_pyo3_wheel.py:75:101
+   |
+74 | def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag_only() -> None:
+75 |     """Given wheels.yml, it builds with maturin-action on five platforms and publishes on py-v* only."""
+   |                                                                                                     ^^^^
+76 |     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+77 |     verify(MATURIN_ACTION in text)
+   |
+
+E501 Line too long (103 > 100)
+  --> python/tests/test_pyo3_wheel.py:87:101
+   |
+85 |     publish = text[text.index("\n  publish:") :]
+86 |     verify("needs: wheels" in publish, "publish must need the build jobs")
+87 |     verify("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on py-v tags")
+   |                                                                                                     ^^^
+88 |     verify("name: pypi" in publish, "publish must use the pypi environment")
+89 |     verify("url: https://pypi.org/p/pyrmathstability" in publish, "the pypi url is wrong")
+   |
+
+INP001 File `python/tests/test_pypi_docs.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_pypi_docs.py:1:1
+
+INP001 File `python/tests/test_readme.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> python/tests/test_readme.py:1:1
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:38:5
+   |
+36 |     code = re.search(r"^```python\n(.*?)^```\n", text, re.DOTALL | re.MULTILINE)
+37 |     verify(code is not None, "no python block in the readme")
+38 |     assert code is not None
+   |     ^^^^^^
+39 |     output = re.search(r"^```text\n(.*?)^```\n", text[code.end() :], re.DOTALL | re.MULTILINE)
+40 |     verify(output is not None, "no output block after the python block")
+   |
+
+S101 Use of `assert` detected
+  --> python/tests/test_readme.py:41:5
+   |
+39 |     output = re.search(r"^```text\n(.*?)^```\n", text[code.end() :], re.DOTALL | re.MULTILINE)
+40 |     verify(output is not None, "no output block after the python block")
+41 |     assert output is not None
+   |     ^^^^^^
+42 |     return code.group(1), output.group(1)
+   |
+
+S603 `subprocess` call: check for execution of untrusted input
+  --> python/tests/test_readme.py:48:14
+   |
+46 |     """Given the readme, when its example runs, then stdout equals the output block."""
+47 |     code, expected = example_and_output(readme())
+48 |     result = subprocess.run(
+   |              ^^^^^^^^^^^^^^
+49 |         [sys.executable, "-c", code],
+50 |         cwd=ROOT,
+   |
+
+Found 9 errors.
+
+== Python: pyo3 module pyrmathstability._native_pyo3 (python/pyo3): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
