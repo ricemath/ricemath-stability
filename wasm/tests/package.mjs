@@ -4,7 +4,7 @@
 // load() with no argument and through load(bytes). Nothing is published.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -53,6 +53,38 @@ test('package.json is publishable and matches the root Cargo.toml', () => {
     'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(manifest.files.includes(f), `files lists ${f}`);
   }
+});
+
+// STAB-NPM-PACKAGE-METADATA: npm checks the repository of a package published with provenance.
+test('package.json names the GitHub repository in repository, homepage and bugs', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = /^repository = "([^"]+)"/m.exec(cargo)?.[1];
+  assert.ok(repository, 'root Cargo.toml has a repository field');
+  assert.equal(manifest.repository?.url, `git+${repository}.git`, 'repository.url must equal "git+" + the Cargo.toml repository + ".git"');
+  assert.equal(manifest.repository?.directory, 'wasm/js', 'repository.directory must be "wasm/js"');
+  assert.ok(typeof manifest.homepage === 'string' && manifest.homepage.startsWith(repository), 'homepage must start with the Cargo.toml repository');
+  assert.ok(typeof manifest.bugs?.url === 'string' && manifest.bugs.url.startsWith(repository), 'bugs.url must start with the Cargo.toml repository');
+});
+
+test('package.json has keywords and a version equal to the root Cargo.toml version', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const cargoVersion = /^version = "([^"]+)"/m.exec(cargo)?.[1];
+  assert.equal(manifest.version, cargoVersion, 'version must equal the root Cargo.toml version');
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, 'keywords must be a non-empty array');
+  assert.ok(manifest.keywords.includes('webassembly') && manifest.keywords.includes('wasm'), 'keywords must include webassembly and wasm');
+});
+
+test('no file of the packed tarball contains the text ricemath-stability-rust', () => {
+  const extract = join(work, 'text-check');
+  mkdirSync(extract, { recursive: true });
+  execFileSync('tar', ['-xzf', tarball, '-C', extract]);
+  const offenders = [];
+  for (const entry of readdirSync(extract, { recursive: true })) {
+    const file = join(extract, String(entry));
+    if (!statSync(file).isFile()) continue;
+    if (readFileSync(file).includes(Buffer.from('ricemath-stability-rust'))) offenders.push(String(entry));
+  }
+  assert.deepEqual(offenders, [], `the tarball names ricemath-stability-rust in: ${offenders.join(', ')}`);
 });
 
 test('the tarball holds the .wasm file and no file outside the "files" list', () => {
