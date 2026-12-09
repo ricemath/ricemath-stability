@@ -214,7 +214,7 @@ mod exports {
     }
     /// Address of the version text.
     #[unsafe(no_mangle)]
-    pub extern "C" fn rm_stability_wasm_version() -> u32 { address(c"0.1.0".as_ptr()) }
+    pub extern "C" fn rm_stability_wasm_version() -> u32 { address(c"0.1.1".as_ptr()) }
 }
 pub use exports::*;
 #[cfg(test)]

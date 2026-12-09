@@ -36,7 +36,7 @@ pkg('load', 'ricemath-stability');
 ```
 
 `build_pkg(out_dir, mex_file)` returns
-`out_dir/ricemath-stability-0.1.0.tar.gz`. It stages everything under `out_dir`
+`out_dir/ricemath-stability-0.1.1.tar.gz`. It stages everything under `out_dir`
 and removes its staging directory on return, including on failure. Use a scratch
 directory outside the checkout. The archive includes the helper and gateway
 source from `matlab/src`, the generated namespace, the built MEX, `DESCRIPTION`,

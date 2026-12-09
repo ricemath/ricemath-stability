@@ -5,7 +5,7 @@ use warnings;
 use Exporter qw(import);
 use Symbol   qw(qualify_to_ref);
 use Math::RiceMath::Stability::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @table = (
     [qw(euler_load rm_stability_euler_load e i l_eff)],

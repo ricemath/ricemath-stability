@@ -25,7 +25,7 @@ The workflow builds no source distribution.
 
 ## What is inside a wheel
 
-A wheel for the version 0.1.0 holds these parts:
+A wheel for the version 0.1.1 holds these parts:
 
 - `pyrmathstability/_native_pyo3.abi3.so`: the compiled pyo3 module (the file name in the Linux wheel).
 - `pyrmathstability/_lib/`: the C library of the repository (`libricemath_stability_capi.so` on Linux).
