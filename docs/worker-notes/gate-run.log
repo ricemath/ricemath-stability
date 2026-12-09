@@ -1805,4 +1805,19 @@ Found 9 errors.
 == Python: package tests under pytest (ctypes over the C library; pyo3 error classes)
 ........................................................................ [ 41%]
 ........................................................................ [ 83%]
-ss..........................
+ss...........................                                            [100%]
+171 passed, 2 skipped in 3.57s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, locked, bindings from pyproject.toml
+📦 Including files matching "pyrmathstability/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathstability-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+.........                                                                [100%]
+9 passed in 0.41s
+wheel: pyrmathstability-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl installed; pyo3 module in use; replayed
+
+== Independent fresh oracle replay through C, Python, wasm, Go and cgo
+wasm fresh oracle replay: 342 components; payloads PASS
