@@ -480,3 +480,10 @@ check_specs: 18 specs (18 implemented), 40 items, all consistent
 
 == cargo clippy -D warnings
    Compiling libm v0.2.16
+    Checking ricemath-stability v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work)
+    Checking ricemath-stability-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/capi)
+    Checking ricemath-stability-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.92s
+
+== lint standard v1
+check_lints: tools/lint/ruff-baseline.toml: pairs differ from ruff: extra [], missing [('tools/check_action_pins.py', 'ANN001'), ('tools/check_action_pins.py', 'ANN201'), ('tools/check_action_pins.py', 'D103'), ('tools/check_action_pins.py', 'EXE001'), ('tools/check_action_pins.py', 'PIE810')]
