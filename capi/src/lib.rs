@@ -144,7 +144,7 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
     fault
 }
 
-const CORE_VERSION: &CStr = c"0.1.0";
+const CORE_VERSION: &CStr = c"0.1.1";
 
 /// The code of an error: `kind + 256 * (k + 1)`, `k` the position of the error's input name in
 /// `inputs`; the kind alone when the error has no name or the name is not listed.

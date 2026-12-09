@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains `Math::RiceMath::Stability` version 0.1.0. It is not on CPAN.
+`perl/` contains `Math::RiceMath::Stability` version 0.1.1. It is not on CPAN.
 The binding returns elastic mechanics values, with no design-code factors.
 Use consistent units and radians; section properties are caller inputs.
 See the [function index](../README.md#find-a-function) and

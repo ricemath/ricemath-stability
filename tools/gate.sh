@@ -54,6 +54,11 @@ if (existsSync(folder)) {
         console.error(`gate: ERROR: ${folder}/${file}:${index + 1}: uses: requires a full commit hash and # TAG`);
         process.exitCode = 1;
       }
+      // GitHub retired the macOS 13 and 14 runners: a job on them never runs.
+      if (/\bmacos-1[34]\b/.test(line)) {
+        console.error(`gate: ERROR: ${folder}/${file}:${index + 1}: retired macOS runner (use macos-15-intel or macos-15)`);
+        process.exitCode = 1;
+      }
     }
   }
 }
@@ -321,6 +326,9 @@ b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
+step "Python: version of python/pyproject.toml equals the crate version of Cargo.toml"
+node --test tools/version-check/python-version.test.mjs
+node tools/version-check/python-version.mjs Cargo.toml python/pyproject.toml
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 step "Python: pyo3 module pyrmathstability._native_pyo3 (python/pyo3): fmt, clippy, build"
@@ -349,8 +357,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not install
   cp target/release/libricemath_stability_capi.so python/pyrmathstability/_lib/
   for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" python/; done
   ( cd python && maturin build --quiet --release --offline --target-dir ../target/pyo3-build --out ../target/wheels )
-  set -- target/wheels/pyrmathstability-0.1.0-cp311-abi3-*.whl
-  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.0-cp311-abi3-*.whl in target/wheels"
+  set -- target/wheels/pyrmathstability-0.1.1-cp311-abi3-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.1-cp311-abi3-*.whl in target/wheels"
   WHEEL="$1"
   python3 -m zipfile -l "$WHEEL" > target/wheels/contents.txt
   grep -q 'pyrmathstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \

@@ -21,6 +21,9 @@ include = [
     "/spec/euler.yaml", "/spec/johnson.yaml", "/spec/ltb.yaml", "/spec/plate.yaml",
     "/spec/secant.yaml", "/spec/torsional.yaml",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_stability"
 
