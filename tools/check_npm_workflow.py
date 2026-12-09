@@ -14,6 +14,7 @@ Exit 0 when clean, 1 when a rule fails (each failure names the file and line).
 
 import re
 import sys
+from pathlib import Path
 
 GOOD = """\
 name: npm
@@ -186,8 +187,7 @@ def main(argv: list[str]) -> int:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
     path = argv[0]
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(path).read_text(encoding="utf-8")
     errors = check_text(text, path)
     for error in errors:
         print(error, file=sys.stderr)
