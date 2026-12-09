@@ -31,6 +31,13 @@ For `no_std`, use `ricemath-stability = { version = "0.1", default-features = fa
 The Python package is `pyrmathstability` on PyPI (platform wheels, see [docs/python.md](docs/python.md)).
 It is prepared for release but has not been published yet.
 
+The JavaScript package for npm is `@ricemath/stability` (Node 22 or later, see [docs/wasm.md](docs/wasm.md)).
+The command works after the first npm release:
+
+```sh
+npm install @ricemath/stability
+```
+
 ## Example
 
 This example calculates the critical load of a pinned column.
@@ -152,7 +159,9 @@ It uses `unsafe` only at the C boundary. Status: complete, not yet published. Se
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a WebAssembly module with a JavaScript wrapper for Node and browsers (`wasm/`).
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The npm package is `@ricemath/stability`. Install it with `npm install @ricemath/stability`.
+Status: complete, not yet published. The install command works after the first npm release.
+See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
