@@ -1890,3 +1890,14 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 51 column 5
 
+MATLAB replay: 3119 rows, 1311 replayed, 1808 unbound, 0 differences
+Functions without bindings: amplification_fixed_point_load, amplification_fixed_uniform_end, amplification_fixed_uniform_mid, deflection_amplification_fixed_point_load, deflection_amplification_fixed_uniform_load, deflection_amplification_point_load, deflection_amplification_uniform_load, euler_load_foundation, g_for_k_braced, g_for_k_sway, ltb_moment_monosymmetric, plate_k_compression_clamped, plate_k_compression_free_edge, secant_max_stress_unequal, secant_yield_stress_unequal, stability_functions, stepped_column_factor, tangent_modulus, tangent_modulus_stress
+Bound functions without rows: none
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-stability v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work)
+   Compiling ricemath-stability-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116526-a5f1d2e54b744a49adc85178fb97a699/demand-1283f380e2794364a0f56e097e7ccaf7-20261208-194803/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.30s
+
+== XLL: cross build with -Werror
