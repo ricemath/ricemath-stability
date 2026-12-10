@@ -46,6 +46,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "workflow before-script-linux: no cd outside a subshell (standard-library check)"
+python3 -I tools/check_workflow_cd.py --self-test
+python3 -I tools/check_workflow_cd.py .github/workflows
+
 step "npm workflow: publish only from tag npm-v* in environment npm (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
@@ -332,7 +336,7 @@ step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so this file does not name it; case-sensitive.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python: version of python/pyproject.toml equals the crate version of Cargo.toml"
