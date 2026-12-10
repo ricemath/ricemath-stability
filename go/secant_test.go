@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-stability-rust/go/internal/fixture"
+	"ricemath.com/stability/internal/fixture"
 )
 
 // Given the generated reference rows, when both precisions run, then O/X and input errors agree.
@@ -40,7 +40,7 @@ func TestSecantMaxStressUnequalAndSecantYieldStressUnequalReplay(t *testing.T) {
 
 // The unequal fixture permits scale=0 for exact-zero results; read it without the positive-scale helper.
 func unequalReplay[T Float](t *testing.T) {
-	table, err := fixture.Read("../tests/data/secant_unequal" + choose(is32[T](), "_f32.tsv", ".tsv"))
+	table, err := fixture.Read(repoPath(t, "tests/data/secant_unequal"+choose(is32[T](), "_f32.tsv", ".tsv")))
 	require(t, err == nil, err)
 	require(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", table.Columns)
 	reports := map[string]*replayReport{

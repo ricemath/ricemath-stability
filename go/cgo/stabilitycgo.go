@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package stabilitycgo
 
@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"strings"
 
-	stability "github.com/ricemath/ricemath-stability-rust/go"
+	stability "ricemath.com/stability"
 )
 
 type (

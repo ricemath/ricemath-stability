@@ -12,7 +12,7 @@ import (
 
 func readGoDoc(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile("../docs/go.md")
+	data, err := repoFile(t, "docs/go.md"), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

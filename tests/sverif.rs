@@ -1163,7 +1163,7 @@ import (
 	"strings"
 	"testing"
 
-	stability "github.com/ricemath/ricemath-stability-rust/go"
+	stability "ricemath.com/stability"
 )
 
 func sverifOut[T real](v []T, err error) ([]float64, error) {
