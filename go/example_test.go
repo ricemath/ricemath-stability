@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	stability "github.com/ricemath/ricemath-stability-rust/go"
+	stability "ricemath.com/stability"
 )
 
 func ExampleEulerLoad() {

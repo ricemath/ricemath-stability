@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package stabilitycgo
 
@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	stability "github.com/ricemath/ricemath-stability-rust/go"
-	"github.com/ricemath/ricemath-stability-rust/go/internal/fixture"
+	stability "ricemath.com/stability"
+	"ricemath.com/stability/internal/fixture"
 )
 
 // entry holds the pure Go and cgo functions of one Rust function, for both precisions.
@@ -157,11 +157,11 @@ func agreement(t *testing.T, file string, eps float64, pick func(entry) (any, an
 }
 
 func TestCgoAndPureGoAgreeOnCases(t *testing.T) {
-	agreement(t, "../../tests/fixtures/cases.tsv", 0x1p-52, func(e entry) (any, any) { return e.go64, e.cgo64 })
+	agreement(t, "../testdata/fixtures/cases.tsv", 0x1p-52, func(e entry) (any, any) { return e.go64, e.cgo64 })
 }
 
 func TestCgoAndPureGoAgreeOnCasesFloat32(t *testing.T) {
-	agreement(t, "../../tests/fixtures/cases_f32.tsv", 0x1p-23, func(e entry) (any, any) { return e.go32, e.cgo32 })
+	agreement(t, "../testdata/fixtures/cases_f32.tsv", 0x1p-23, func(e entry) (any, any) { return e.go32, e.cgo32 })
 }
 
 func TestInvalidInputGivesTheTypeAndNameOfPackageStability(t *testing.T) {
@@ -221,7 +221,7 @@ func TestEightGoroutinesGetTheResultOfTheirOwnCall(t *testing.T) {
 
 func firstGood(b *testing.B, name string) []float64 {
 	b.Helper()
-	rows, err := fixture.Read("../../tests/fixtures/cases.tsv")
+	rows, err := fixture.Read("../testdata/fixtures/cases.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

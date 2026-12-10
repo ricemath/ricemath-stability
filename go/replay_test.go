@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-stability-rust/go/internal/fixture"
+	"ricemath.com/stability/internal/fixture"
 )
 
 type (
@@ -40,8 +40,11 @@ func errorMatches(want string, err error) bool {
 func readReplay[T Float](t replayTester, group string) *fixture.Table {
 	t.Helper()
 	suffix := choose(is32[T](), "_f32.tsv", ".tsv")
-	folder := choose(group == "cases", "../tests/fixtures/", "../tests/data/")
-	table, err := fixture.Read(folder + group + suffix)
+	path := "testdata/fixtures/" + group + suffix
+	if group != "cases" {
+		path = repoPath(t, "tests/data/"+group+suffix)
+	}
+	table, err := fixture.Read(path)
 	require(t, err == nil, err)
 	require(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "invalid columns", table.Columns)
 	seen := make(map[string]bool)

@@ -590,8 +590,8 @@ def go_bindings(rows: list[list[str]]) -> None:
     source = (
         """package main
 import("math"; "fmt"
-s "github.com/ricemath/ricemath-stability-rust/go"
-c "github.com/ricemath/ricemath-stability-rust/go/cgo")
+s "ricemath.com/stability"
+c "ricemath.com/stability/cgo")
 func check(y float64,e error,o,b float64){
 if e!=nil||math.IsNaN(y)||math.IsInf(y,0)||math.Abs(y-o)>b{panic(fmt.Sprint(y,e,o,b))}}
 func main(){
@@ -611,7 +611,7 @@ fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
         path = Path(tmp) / "main.go"
         path.write_text(source)
         asyncio.run(run_program(
-            ["go", "run", str(path)], cwd=ROOT / "go",
+            ["go", "run", "-tags", "ricemath_capi", str(path)], cwd=ROOT / "go",
             env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
         ))
 
