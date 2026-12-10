@@ -1,94 +1,116 @@
-#!/usr/bin/env python3
-# Standard-library check: a before-script-linux value of a workflow must not change the directory
-# with cd outside a subshell ( ... ), because the next command of the action runs in that directory.
-# Usage: check_workflow_cd.py --self-test | check_workflow_cd.py <folder-or-file>...
+"""Check that no before-script-linux value of a workflow changes the directory outside a subshell.
+
+The step that runs the value continues in the directory the value leaves, so a bare ``cd``
+moves the whole build. A ``cd`` inside ``( ... )`` is allowed. Standard library only.
+
+Usage: python3 -I tools/check_workflow_cd.py --self-test
+       python3 -I tools/check_workflow_cd.py .github/workflows
+"""
+
+from __future__ import annotations
+
 import os
 import re
 import sys
 
-KEY = re.compile(r'^(\s*)(?:-\s*)?before-script-linux:\s*(.*)$')
-CD = re.compile(r'cd(?=\s|$)')
+KEY = re.compile(r"^(\s*)(?:-\s*)?before-script-linux:\s*(.*)$")
+CD = re.compile(r"cd(?=\s|$)")
+BLOCK_MARKERS = ("", ">", ">-", "|", "|-")
 
 
-def value_text(lines, index):
-    """Return the joined text of the value that starts on lines[index] (block or inline)."""
-    key_indent = len(KEY.match(lines[index]).group(1))
-    inline = KEY.match(lines[index]).group(2).strip()
-    parts = [] if inline in ('', '>', '>-', '|', '|-') else [inline]
-    for line in lines[index + 1:]:
-        if line.strip() == '':
+def value_text(lines: list[str], index: int) -> str:
+    """Return the joined text of the value that starts on lines[index]."""
+    match = KEY.match(lines[index])
+    if match is None:
+        return ""
+    key_indent = len(match.group(1))
+    inline = match.group(2).strip()
+    parts = [] if inline in BLOCK_MARKERS else [inline]
+    for line in lines[index + 1 :]:
+        if line.strip() == "":
             continue
         if len(line) - len(line.lstrip()) <= key_indent:
             break
         parts.append(line.strip())
-    return ' '.join(parts)
+    return " ".join(parts)
 
 
-def unsafe_cd(text):
-    """True when a cd command is found at parenthesis depth 0 (outside a subshell)."""
+def unsafe_cd(text: str) -> bool:
+    """Return True when a cd command sits at parenthesis depth 0 (outside a subshell)."""
     depth = 0
     for position, char in enumerate(text):
-        if char == '(':
+        if char == "(":
             depth += 1
-        elif char == ')':
+        elif char == ")":
             depth = max(0, depth - 1)
-        elif depth == 0 and (position == 0 or text[position - 1] in ' \t&;|') and CD.match(text, position):
-            return True
+        elif depth == 0 and (position == 0 or text[position - 1] in " \t&;|"):
+            if CD.match(text, position):
+                return True
     return False
 
 
-def scan(text):
-    """Return (line_number, value) pairs that change the directory outside a subshell."""
-    lines = text.split('\n')
+def scan(text: str) -> list[tuple[int, str]]:
+    """Return (line number, value) pairs whose value changes the directory outside a subshell."""
+    lines = text.split("\n")
     found = []
     for index, line in enumerate(lines):
-        if KEY.match(line):
-            value = value_text(lines, index)
-            if unsafe_cd(value):
-                found.append((index + 1, value))
+        if KEY.match(line) and unsafe_cd(value_text(lines, index)):
+            found.append((index + 1, value_text(lines, index)))
     return found
 
 
-def self_test():
-    cases = [
-        ('( cd .. && make )', False),
-        ('cd .. && make', True),
-        ('make && cd sub', True),
-        ('(cd a) && cd b', True),
-        ('( cd .. && cargo build && cp x y )', False),
-        ('echo abcd', False),
-        ('make; cd x', True),
-        ('abc cd', True),
-        ('cdx && make', False),
-    ]
-    for text, expected in cases:
+CASES = [
+    ("( cd .. && make )", False),
+    ("cd .. && make", True),
+    ("make && cd sub", True),
+    ("(cd a) && cd b", True),
+    ("( cd .. && cargo build && cp x y )", False),
+    ("echo abcd", False),
+    ("make; cd x", True),
+    ("abc cd", True),
+    ("cdx && make", False),
+]
+
+
+def self_test() -> int:
+    """Run the built-in cases; return 0 when all pass."""
+    for text, expected in CASES:
         if unsafe_cd(text) != expected:
-            print('check_workflow_cd: self-test failed for: ' + text, file=sys.stderr)
+            print("check_workflow_cd: self-test failed for: " + text, file=sys.stderr)
             return 1
-    print('check_workflow_cd: self-test ok')
+    print("check_workflow_cd: self-test ok")
     return 0
 
 
-def main(args):
-    if args == ['--self-test']:
-        return self_test()
-    files = []
+def collect(args: list[str]) -> list[str]:
+    """Expand folders to their .yml files and keep plain file names."""
+    files: list[str] = []
     for arg in args:
         if os.path.isdir(arg):
-            files += [os.path.join(arg, n) for n in sorted(os.listdir(arg)) if n.endswith('.yml')]
+            files += [os.path.join(arg, n) for n in sorted(os.listdir(arg)) if n.endswith(".yml")]
         else:
             files.append(arg)
+    return files
+
+
+def main(args: list[str]) -> int:
+    """Run the self-test or scan the given files; return the exit status."""
+    if args == ["--self-test"]:
+        return self_test()
     status = 0
-    for path in files:
-        with open(path, encoding='utf-8') as handle:
+    for path in collect(args):
+        with open(path, encoding="utf-8") as handle:
             for line_number, value in scan(handle.read()):
-                print('check_workflow_cd: ERROR: %s:%d: cd outside a subshell in before-script-linux: %s'
-                      % (path, line_number, value), file=sys.stderr)
+                print(
+                    f"check_workflow_cd: ERROR: {path}:{line_number}: "
+                    f"cd outside a subshell in before-script-linux: {value}",
+                    file=sys.stderr,
+                )
                 status = 1
     if status == 0:
-        print('check_workflow_cd: ok')
+        print("check_workflow_cd: ok")
     return status
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
