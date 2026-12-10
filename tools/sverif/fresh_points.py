@@ -611,7 +611,7 @@ fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
         path = Path(tmp) / "main.go"
         path.write_text(source)
         asyncio.run(run_program(
-            ["go", "run", str(path)], cwd=ROOT / "go",
+            ["go", "run", "-tags", "ricemath_capi", str(path)], cwd=ROOT / "go",
             env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
         ))
 
