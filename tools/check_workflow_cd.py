@@ -76,7 +76,7 @@ GOOD_YAML = "steps:\n  - with:\n      before-script-linux: >-\n        (\n      
 
 
 def self_test() -> int:
-    """Run the built-in cases and the workflow-level scan; return 0 when all pass."""
+    """Run the built-in cases and the workflow scan; return 0 when all pass."""
     for text, expected in CASES:
         if unsafe_cd(text) != expected:
             print("check_workflow_cd: self-test failed for: " + text, file=sys.stderr)
