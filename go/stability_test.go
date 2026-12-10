@@ -14,11 +14,7 @@ import (
 )
 
 func TestVersion(t *testing.T) {
-	data := repoFile(t, "Cargo.toml")
-	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
-		t.Fatal("version differs from Cargo.toml")
-	}
-	data, err = os.ReadFile("go.mod")
+	data, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,6 +23,10 @@ func TestVersion(t *testing.T) {
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("go.sum: %v", err)
+	}
+	data = repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("version differs from Cargo.toml")
 	}
 }
 
