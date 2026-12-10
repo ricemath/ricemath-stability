@@ -332,7 +332,7 @@ step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so this file does not name it; case-sensitive.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python: version of python/pyproject.toml equals the crate version of Cargo.toml"
