@@ -1163,7 +1163,7 @@ import (
 	"strings"
 	"testing"
 
-	stability "github.com/ricemath/ricemath-stability-rust/go"
+	stability "ricemath.com/stability"
 )
 
 func sverifOut[T real](v []T, err error) ([]float64, error) {
@@ -1289,7 +1289,15 @@ fn binding_replay_cgo() {
     let Some(stdout) = run_binding(
         "Go cgo",
         std::process::Command::new(go_tool())
-            .args(["test", "-count=1", "-v", "-run", "^TestSverifReplay$"])
+            .args([
+                "test",
+                "-tags",
+                "ricemath_capi",
+                "-count=1",
+                "-v",
+                "-run",
+                "^TestSverifReplay$",
+            ])
             .arg(format!("-overlay={}", overlay.display()))
             .arg("./cgo")
             .current_dir(workspace().join("go"))

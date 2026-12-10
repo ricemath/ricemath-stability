@@ -19,21 +19,21 @@ only the Go standard library and does not call Rust or C.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-stability-rust/go`; its package name is `stability`. Until
+Use Go 1.24 or newer. The module path is `ricemath.com/stability`; its package name is `stability`. Until
 publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace` line pointing to the clone's `go/`
 directory:
 
 ```go.mod
-require github.com/ricemath/ricemath-stability-rust/go v0.0.0
+require ricemath.com/stability v0.0.0
 
-replace github.com/ricemath/ricemath-stability-rust/go => /path/to/clone/go
+replace ricemath.com/stability => /path/to/clone/go
 ```
 
-Import `stability "github.com/ricemath/ricemath-stability-rust/go"` in your program.
+Import `stability "ricemath.com/stability"` in your program.
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-stability-rust/go/cgo` (package name `stabilitycgo`) gives the Rust results through
+The optional package `ricemath.com/stability/cgo` (package name `stabilitycgo`) gives the Rust results through
 the C library. It wraps all 21 calculation functions currently declared in the C header, with `float64` signatures and `F32` variants
 for `float32`. Functions without a C entry point remain available in the pure Go package; the cgo package comment lists them.
 Errors use the types of package `stability`, and each call owns its error detail record, including concurrent calls.
@@ -44,7 +44,7 @@ Build the static library from the repository root before building or testing the
 cargo build --release -p ricemath-stability-capi
 ```
 
-Then import `stabilitycgo "github.com/ricemath/ricemath-stability-rust/go/cgo"` and call, for example,
+Then import `stabilitycgo "ricemath.com/stability/cgo"` and call, for example,
 `stabilitycgo.EulerLoad(200e9, 8e-6, 4.0)`. This requires cgo and a C compiler. With `CGO_ENABLED=0`, only the package documentation is
 built; calculation functions are unavailable. The configured link flags target the repository's static archive and Linux system libraries.
 

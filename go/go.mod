@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-stability-rust/go
+module ricemath.com/stability
 
 go 1.24
