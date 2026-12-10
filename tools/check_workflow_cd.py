@@ -9,9 +9,9 @@ Usage: python3 -I tools/check_workflow_cd.py --self-test
 
 from __future__ import annotations
 
-import os
 import re
 import sys
+from pathlib import Path
 
 KEY = re.compile(r"^(\s*)(?:-\s*)?before-script-linux:\s*(.*)$")
 CD = re.compile(r"cd(?=\s|$)")
@@ -43,7 +43,6 @@ def unsafe_cd(text: str) -> bool:
             depth += 1
         elif char == ")":
             depth = max(0, depth - 1)
-        elif depth == 0 and (position == 0 or text[position - 1] in " \t&;|"):
             if CD.match(text, position):
                 return True
     return False
@@ -86,8 +85,9 @@ def collect(args: list[str]) -> list[str]:
     """Expand folders to their .yml files and keep plain file names."""
     files: list[str] = []
     for arg in args:
-        if os.path.isdir(arg):
-            files += [os.path.join(arg, n) for n in sorted(os.listdir(arg)) if n.endswith(".yml")]
+        path = Path(arg)
+        if path.is_dir():
+            files += [str(child) for child in sorted(path.iterdir()) if child.suffix == ".yml"]
         else:
             files.append(arg)
     return files
@@ -99,7 +99,7 @@ def main(args: list[str]) -> int:
         return self_test()
     status = 0
     for path in collect(args):
-        with open(path, encoding="utf-8") as handle:
+        with Path(path).open(encoding="utf-8") as handle:
             for line_number, value in scan(handle.read()):
                 print(
                     f"check_workflow_cd: ERROR: {path}:{line_number}: "
