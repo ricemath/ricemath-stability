@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 KEY = re.compile(r"^(\s*)(?:-\s*)?before-script-linux:\s*(.*)$")
-CD = re.compile(r"cd(?=\s|$)")
+CD = re.compile(r"(?<![\w.])cd(?=\s|$)")
 BLOCK_MARKERS = ("", ">", ">-", "|", "|-")
 
 
@@ -43,8 +43,8 @@ def unsafe_cd(text: str) -> bool:
             depth += 1
         elif char == ")":
             depth = max(0, depth - 1)
-            if CD.match(text, position):
-                return True
+        elif depth == 0 and CD.match(text, position):
+            return True
     return False
 
 
@@ -71,12 +71,19 @@ CASES = [
 ]
 
 
+BAD_YAML = "steps:\n  - with:\n      before-script-linux: >-\n        cd .. &&\n        make\n"
+GOOD_YAML = "steps:\n  - with:\n      before-script-linux: >-\n        (\n        cd .. &&\n        make\n        )\n"
+
+
 def self_test() -> int:
-    """Run the built-in cases; return 0 when all pass."""
+    """Run the built-in cases and the workflow-level scan; return 0 when all pass."""
     for text, expected in CASES:
         if unsafe_cd(text) != expected:
             print("check_workflow_cd: self-test failed for: " + text, file=sys.stderr)
             return 1
+    if len(scan(BAD_YAML)) != 1 or scan(GOOD_YAML):
+        print("check_workflow_cd: self-test failed for the workflow scan", file=sys.stderr)
+        return 1
     print("check_workflow_cd: self-test ok")
     return 0
 
