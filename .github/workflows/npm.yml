@@ -42,7 +42,7 @@ jobs:
       - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
         run: npm install -g npm@11.5.1
       - name: Build the package folder
-        run: wasm/build-npm.sh --locked
+        run: bash wasm/build-npm.sh --locked
       - name: Replay the recorded results through the wrapper
         run: |
           mkdir -p target/wasm
@@ -76,7 +76,7 @@ jobs:
       - name: npm 11.5.1 (trusted publishing needs npm 11.5.1 or later)
         run: npm install -g npm@11.5.1
       - name: Build the package folder
-        run: wasm/build-npm.sh --locked
+        run: bash wasm/build-npm.sh --locked
       - name: Publish
         working-directory: wasm/js
         run: npm publish --provenance --access public
