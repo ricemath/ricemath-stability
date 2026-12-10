@@ -72,7 +72,10 @@ CASES = [
 
 
 BAD_YAML = "steps:\n  - with:\n      before-script-linux: >-\n        cd .. &&\n        make\n"
-GOOD_YAML = "steps:\n  - with:\n      before-script-linux: >-\n        (\n        cd .. &&\n        make\n        )\n"
+GOOD_YAML = (
+    "steps:\n  - with:\n      before-script-linux: >-\n"
+    "        (\n        cd .. &&\n        make\n        )\n"
+)
 
 
 def self_test() -> int:
