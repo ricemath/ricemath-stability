@@ -1,0 +1,34 @@
+ricemath-stability
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. The methods are the textbook relations of elastic stability: the Euler load, the secant
+   formula, the Johnson parabola and the Rankine-Gordon formula, the alignment chart equations
+   of a restrained column, the torsional and flexural-torsional buckling equations, the elastic
+   lateral-torsional buckling moment, the buckling coefficient of a simply supported plate and
+   the moment amplification of a beam-column. No text source was read for the seed; the specs
+   cite the books of Timoshenko and Gere and of Timoshenko and Woinowsky-Krieger with
+   `read: none`.
+
+2. No design code (AISC, ACI, Eurocode, ASCE 7, ISO) was read or used: the crate holds no factor,
+   clause or table of a design standard (owner decision D13).
+
+3. No code of PyNite, OpenSees or another structural program was read or copied.
+
+4. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+5. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors of the fixtures, and route X values. No code of it is in this repository.
+
+6. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Used only for route X values (scipy.optimize.brentq). No code of it is in this repository;
+   its source was not read.
+
+7. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
