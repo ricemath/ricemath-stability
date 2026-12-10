@@ -13,6 +13,18 @@ record of the C library (`capi/`, see `docs/c-api.md`).
 | 3 | Gate step: types check and fixture replay | done |
 | 4 | Document and example | done |
 
+## Install from npm
+
+Use Node 22 or later. The package is an ES module only.
+Run this command in your project:
+
+```sh
+npm install @ricemath/stability
+```
+
+The npm page is <https://www.npmjs.com/package/@ricemath/stability>.
+To build the module from the source, see the next section.
+
 ## Build
 
 Run commands from the repository root. The owner installs the target once:
@@ -82,8 +94,7 @@ Slice arguments are the rest of the list.
 ## JavaScript wrapper
 
 `wasm/js/stability.js` is an ES module for Node 22 and browsers (JSDoc types, no import, no network).
-`wasm/js/stability.d.ts` holds the declarations; `wasm/js/package.json` names it `@ricemath/stability`
-(private). The wrapper computes nothing: every number comes from the module.
+`wasm/js/stability.d.ts` holds the declarations; `wasm/js/package.json` names it `@ricemath/stability`. The wrapper computes nothing: every number comes from the module.
 
 Exports:
 - `STATUS`: frozen object, `OK` 0, `INVALID_INPUT` 1, `NOT_FINITE` 2, `NOT_CONVERGED` 3, `BAD_CALL` 100.
@@ -165,7 +176,7 @@ try {
   a wrong argument count or an unknown function also gives `bad_call`.
 - A panic traps and appears in JavaScript as a `WebAssembly.RuntimeError`.
   Core validation errors instead throw `StabilityError` with `status`, `code`, `input` and `reason`.
-- The package `@ricemath/stability` is private and is not published. Use the local wrapper and module.
+- The package `@ricemath/stability` has no dependency.
 - Use one consistent unit system and radians. Results are elastic mechanics values, not design strengths.
 
 ## Example
@@ -193,7 +204,7 @@ error: status=257 code=invalid_input input=e reason=must be finite and greater t
 ## Tests and proof of equal bits
 
 Given Node and `wasm32-unknown-unknown`, `tools/gate.sh` builds the release module in `target/wasm/`.
-`wasm/tests/check-types.mjs` checks all value exports, the 40 named methods against `Functions`, `call` against `Precision`, and the private package without dependencies.
+`wasm/tests/check-types.mjs` checks all value exports, the 40 named methods against `Functions`, `call` against `Precision`, and the publishable package without dependencies.
 
 `wasm/examples/fixture_results.rs` includes all 22 fixture files, calls each row in f64 or f32, and rejects wrong error kinds, wrong input fields and every `BadCall`.
 Each tab-separated `R` line has precision, function number, case, argument bits, result bits, status and input field (`-` when absent). Numbers use 16 hexadecimal digits of the f64 representation, including widened f32 results.
