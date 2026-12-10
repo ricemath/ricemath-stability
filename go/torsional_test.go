@@ -1,6 +1,7 @@
 package stability
 
 import (
+	"io/fs"
 	"regexp"
 	"strings"
 	"testing"
@@ -52,7 +53,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := make(map[string]bool)
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"alignment", "beamcolumn", "euler", "johnson", "ltb", "plate", "secant", "torsional"} {
-		data := repoFile(t, "src/"+module+".rs")
+		data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
+		require(t, err == nil, module, err)
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range declaration.FindAllStringSubmatch(source, -1) {
 			name := match[1]
