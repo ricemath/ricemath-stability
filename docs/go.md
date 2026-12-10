@@ -19,15 +19,13 @@ only the Go standard library and does not call Rust or C.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/stability`; its package name is `stability`. Until
-publication, use a local clone. In your application's `go.mod`, add a requirement and a `replace` line pointing to the clone's `go/`
-directory:
+Use Go 1.24 or newer. The module path is `ricemath.com/stability`; its package name is `stability`. Install it from the module proxy:
 
-```go.mod
-require ricemath.com/stability v0.0.0
-
-replace ricemath.com/stability => /path/to/clone/go
+```sh
+go get ricemath.com/stability@latest
 ```
+
+The file [`go/README.md`](../go/README.md) is the README of the module.
 
 Import `stability "ricemath.com/stability"` in your program.
 
