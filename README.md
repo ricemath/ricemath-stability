@@ -166,7 +166,7 @@ See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (`go/`, package `stability`, standard library only).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/stability@latest`. Documentation: https://pkg.go.dev/ricemath.com/stability. See [docs/go.md](docs/go.md).
 
 ### Perl
 
