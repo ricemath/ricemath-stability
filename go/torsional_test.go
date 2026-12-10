@@ -54,8 +54,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := make(map[string]bool)
 	declaration := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"alignment", "beamcolumn", "euler", "johnson", "ltb", "plate", "secant", "torsional"} {
-		data, err := repoFile(t, "src/"+module+".rs"), error(nil)
-		require(t, err == nil, module, err)
+		data := repoFile(t, "src/"+module+".rs")
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range declaration.FindAllStringSubmatch(source, -1) {
 			name := match[1]
