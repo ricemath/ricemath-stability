@@ -46,6 +46,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "workflow before-script-linux: no cd outside a subshell (standard-library check)"
+python3 -I tools/check_workflow_cd.py --self-test
+python3 -I tools/check_workflow_cd.py .github/workflows
+
 step "npm workflow: publish only from tag npm-v* in environment npm (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
