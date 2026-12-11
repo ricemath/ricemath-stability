@@ -1,0 +1,3 @@
+# Worker notes: demand-6c268b29203d4bdca5b0ed32b5bd8c87
+
+- 2026-12-11T01:08:23Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: capi/tests/mutants_14_run.rs, docs/mutants/capi-14-run.md.
