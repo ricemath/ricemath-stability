@@ -20,7 +20,13 @@ fn euler_load_matches_core_bits_and_error_detail() {
     // Given a null output pointer, when the call runs, then the code is the null-pointer kind.
     // SAFETY: a null output is allowed and reported; a null detail is allowed.
     let code = unsafe {
-        capi::rm_stability_euler_load(1.5e11, 2.0e-6, 2.5, core::ptr::null_mut(), core::ptr::null_mut())
+        capi::rm_stability_euler_load(
+            1.5e11,
+            2.0e-6,
+            2.5,
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(
         capi::rm_stability_error_kind(code),
