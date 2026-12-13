@@ -144,8 +144,10 @@ def backend(tmp_path: pathlib.Path, *, with_pyo3: bool) -> str:
         [
             sys.executable,
             "-c",
-            "import pyrmathstability as p; "
-            "print(p.BACKEND, p.euler_load.__module__, p.__version__)",
+            (
+                "import pyrmathstability as p; "
+                "print(p.BACKEND, p.euler_load.__module__, p.__version__)"
+            ),
         ],
         capture_output=True,
         check=True,
