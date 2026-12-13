@@ -215,6 +215,10 @@ python3 -I tools/check_fixtures.py
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "every public function has Usage, Examples, See also (and Errors) sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
