@@ -72,7 +72,10 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 
 
 def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag_only() -> None:
-    """Given wheels.yml, it builds with maturin-action on five platforms and publishes on py-v* only."""
+    """Given wheels.yml, it builds with maturin-action on five platforms.
+
+    It publishes on py-v* tags only.
+    """
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     verify(MATURIN_ACTION in text)
     verify("cibuildwheel" not in text)
@@ -84,7 +87,10 @@ def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag_only() -> N
     # The publish job: needs the build jobs, runs only on a py-v tag, uses the pypi environment.
     publish = text[text.index("\n  publish:") :]
     verify("needs: wheels" in publish, "publish must need the build jobs")
-    verify("startsWith(github.ref, 'refs/tags/py-v')" in publish, "publish must run only on py-v tags")
+    verify(
+        "startsWith(github.ref, 'refs/tags/py-v')" in publish,
+        "publish must run only on py-v tags",
+    )
     verify("name: pypi" in publish, "publish must use the pypi environment")
     verify("url: https://pypi.org/p/pyrmathstability" in publish, "the pypi url is wrong")
     verify("pypa/gh-action-pypi-publish@" in publish, "publish must use trusted publishing")
