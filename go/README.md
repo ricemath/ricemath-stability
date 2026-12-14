@@ -134,7 +134,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `EulerLoad`
 
 - **In plain words:** Tells you the force at which a long, thin, straight column starts to bend sideways. You need it when you check that a column is not too slim for its load.
-- **Call:** `func EulerLoad[T Float](e, i, l_eff T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.EulerLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func EulerLoad[T Float](e, i, l_eff T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.EulerLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -166,7 +166,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `EulerStress`
 
 - **In plain words:** Tells you the stress at which a column of a given slenderness starts to bend sideways. Use it when you know the slenderness and not the section.
-- **Call:** `func EulerStress[T Float](e, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.EulerStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func EulerStress[T Float](e, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.EulerStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -197,7 +197,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `EulerSlenderness`
 
 - **In plain words:** Tells you how slim a column may be before a given stress makes it bend sideways. It is the reverse of `euler_stress`.
-- **Call:** `func EulerSlenderness[T Float](e, stress T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.EulerSlenderness[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func EulerSlenderness[T Float](e, stress T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.EulerSlenderness[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -228,7 +228,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `EulerLoadFoundation`
 
 - **In plain words:** Tells you the force at which a column that rests on an elastic bed starts to bend, and how many half waves the bent shape has. The bed can be soil or a row of springs along the column.
-- **Call:** `func EulerLoadFoundation[T Float](e, i, l, k_f T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.EulerLoadFoundation[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func EulerLoadFoundation[T Float](e, i, l, k_f T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.EulerLoadFoundation[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -261,7 +261,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `SteppedColumnFactor`
 
 - **In plain words:** Tells you by what factor you must multiply the force pattern of a column made of two segments of different stiffness to reach its buckling load. Use it for a column that has a thicker part and a thinner part.
-- **Call:** `func SteppedColumnFactor[T Float](e, i1, l1, n1, i2, l2, n2 T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.SteppedColumnFactor[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func SteppedColumnFactor[T Float](e, i1, l1, n1, i2, l2, n2 T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.SteppedColumnFactor[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -298,7 +298,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `SecantMaxStress`
 
 - **In plain words:** Tells you the largest stress in a column when the load does not push exactly on the centre line. Use it to see how much a small offset adds to the stress.
-- **Call:** `func SecantMaxStress[T Float](sigma, e, slenderness, ecc T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.SecantMaxStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func SecantMaxStress[T Float](sigma, e, slenderness, ecc T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.SecantMaxStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -331,7 +331,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `SecantYieldStress`
 
 - **In plain words:** Tells you the average stress at which an offset column first starts to yield (the material starts to deform for good). It is the reverse of `secant_max_stress`.
-- **Call:** `func SecantYieldStress[T Float](yield_stress, e, slenderness, ecc T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.SecantYieldStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func SecantYieldStress[T Float](yield_stress, e, slenderness, ecc T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.SecantYieldStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -365,7 +365,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `SecantMaxStressUnequal`
 
 - **In plain words:** Tells you the largest stress in a column when the load is offset by different amounts at the two ends. Use it when the load does not push at the same distance from the centre line at both ends.
-- **Call:** `func SecantMaxStressUnequal[T Float](sigma, e, slenderness, ecc_a, ecc_b T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.SecantMaxStressUnequal[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func SecantMaxStressUnequal[T Float](sigma, e, slenderness, ecc_a, ecc_b T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.SecantMaxStressUnequal[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -399,7 +399,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `SecantYieldStressUnequal`
 
 - **In plain words:** Tells you the average stress at which the largest stress of a column with different end offsets reaches the yield stress.
-- **Call:** `func SecantYieldStressUnequal[T Float](yield_stress, e, slenderness, ecc_a, ecc_b T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.SecantYieldStressUnequal[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func SecantYieldStressUnequal[T Float](yield_stress, e, slenderness, ecc_a, ecc_b T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.SecantYieldStressUnequal[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -434,7 +434,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `JohnsonTransition`
 
 - **In plain words:** Tells you the slenderness where two column rules meet. Below it the column fails by yielding. Above it the column bends sideways.
-- **Call:** `func JohnsonTransition[T Float](yield_stress, e T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.JohnsonTransition[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func JohnsonTransition[T Float](yield_stress, e T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.JohnsonTransition[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -465,7 +465,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `JohnsonStress`
 
 - **In plain words:** Tells you the failure stress of a column of a given slenderness, for short and long columns with one rule. Use it when a column may yield before it bends.
-- **Call:** `func JohnsonStress[T Float](yield_stress, e, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.JohnsonStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func JohnsonStress[T Float](yield_stress, e, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.JohnsonStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -497,7 +497,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `RankineStress`
 
 - **In plain words:** Tells you the failure stress of a column by a second rule. This rule blends yielding and sideways bending in one smooth curve.
-- **Call:** `func RankineStress[T Float](yield_stress, e, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.RankineStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func RankineStress[T Float](yield_stress, e, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.RankineStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -529,7 +529,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `TangentModulus`
 
 - **In plain words:** Tells you how stiff a material is at a given stress, when its stress-strain curve bends. Steel and aluminium without a clear yield point behave like this.
-- **Call:** `func TangentModulus[T Float](e, sigma_02, n, sigma T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.TangentModulus[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func TangentModulus[T Float](e, sigma_02, n, sigma T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.TangentModulus[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -562,7 +562,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `TangentModulusStress`
 
 - **In plain words:** Tells you the stress at which a column of a given slenderness starts to bend sideways, when the material stiffness falls as the stress grows.
-- **Call:** `func TangentModulusStress[T Float](e, sigma_02, n, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.TangentModulusStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func TangentModulusStress[T Float](e, sigma_02, n, slenderness T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.TangentModulusStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -596,7 +596,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `KBraced`
 
 - **In plain words:** Tells you how long a column behaves, as a share of its real length, when the frame cannot sway. Use the answer with `euler_load`.
-- **Call:** `func KBraced[T Float](ga, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.KBraced[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func KBraced[T Float](ga, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.KBraced[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -627,7 +627,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `KSway`
 
 - **In plain words:** Tells you how long a column behaves, as a share of its real length, when the frame can sway. The answer is more than 1.
-- **Call:** `func KSway[T Float](ga, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.KSway[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func KSway[T Float](ga, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.KSway[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -658,7 +658,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `GForKBraced`
 
 - **In plain words:** Tells you what end stiffness ratio one end of a braced frame column needs to reach a target effective length factor. It is the reverse of `k_braced`.
-- **Call:** `func GForKBraced[T Float](k, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.GForKBraced[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func GForKBraced[T Float](k, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.GForKBraced[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -689,7 +689,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `GForKSway`
 
 - **In plain words:** Tells you what end stiffness ratio one end of a sway frame column needs to reach a target effective length factor. It is the reverse of `k_sway`.
-- **Call:** `func GForKSway[T Float](k, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.GForKSway[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func GForKSway[T Float](k, gb T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.GForKSway[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -720,7 +720,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `Functions` (`stability_functions`)
 
 - **In plain words:** Tells you the two stiffness numbers of a beam that carries a compression force. They change the stiffness of a member in a frame analysis when it is loaded in compression.
-- **Call:** `func Functions[T Float](p T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.Functions[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func Functions[T Float](p T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.Functions[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -749,7 +749,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `AmplificationUniformLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when the sideways load is spread along the column.
-- **Call:** `func AmplificationUniformLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.AmplificationUniformLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func AmplificationUniformLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.AmplificationUniformLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -779,7 +779,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `AmplificationPointLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when one sideways load acts at mid-span.
-- **Call:** `func AmplificationPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.AmplificationPointLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func AmplificationPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.AmplificationPointLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -809,7 +809,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `AmplificationEndMoments`
 
 - **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when moments act at the two ends.
-- **Call:** `func AmplificationEndMoments[T Float](p, beta T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.AmplificationEndMoments[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func AmplificationEndMoments[T Float](p, beta T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.AmplificationEndMoments[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -840,7 +840,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `AmplificationFixedUniformEnd`
 
 - **In plain words:** Tells you by how much a compression force makes the bending at the ends of a column grow, when both ends are fixed and the sideways load is spread along the column.
-- **Call:** `func AmplificationFixedUniformEnd[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.AmplificationFixedUniformEnd[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func AmplificationFixedUniformEnd[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.AmplificationFixedUniformEnd[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -870,7 +870,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `AmplificationFixedUniformMid`
 
 - **In plain words:** Tells you by how much a compression force makes the bending at mid-span of a column grow, when both ends are fixed and the sideways load is spread along the column.
-- **Call:** `func AmplificationFixedUniformMid[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.AmplificationFixedUniformMid[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func AmplificationFixedUniformMid[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.AmplificationFixedUniformMid[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -900,7 +900,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `AmplificationFixedPointLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when both ends are fixed and one sideways load acts at mid-span.
-- **Call:** `func AmplificationFixedPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.AmplificationFixedPointLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func AmplificationFixedPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.AmplificationFixedPointLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -930,7 +930,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `DeflectionAmplificationUniformLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when the ends are pinned and the sideways load is spread along the column.
-- **Call:** `func DeflectionAmplificationUniformLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.DeflectionAmplificationUniformLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func DeflectionAmplificationUniformLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.DeflectionAmplificationUniformLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -960,7 +960,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `DeflectionAmplificationPointLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when the ends are pinned and one sideways load acts at mid-span.
-- **Call:** `func DeflectionAmplificationPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.DeflectionAmplificationPointLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func DeflectionAmplificationPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.DeflectionAmplificationPointLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -990,7 +990,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `DeflectionAmplificationFixedUniformLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when both ends are fixed and the sideways load is spread along the column.
-- **Call:** `func DeflectionAmplificationFixedUniformLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.DeflectionAmplificationFixedUniformLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func DeflectionAmplificationFixedUniformLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.DeflectionAmplificationFixedUniformLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1020,7 +1020,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `DeflectionAmplificationFixedPointLoad`
 
 - **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when both ends are fixed and one sideways load acts at mid-span.
-- **Call:** `func DeflectionAmplificationFixedPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.DeflectionAmplificationFixedPointLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func DeflectionAmplificationFixedPointLoad[T Float](p T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.DeflectionAmplificationFixedPointLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1050,7 +1050,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `LtbMoment`
 
 - **In plain words:** Tells you the bending moment at which a deep, narrow beam twists and falls sideways. You need it when a beam has no side support along its span.
-- **Call:** `func LtbMoment[T Float](e, g, iy, j, cw, l, k, kw T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.LtbMoment[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func LtbMoment[T Float](e, g, iy, j, cw, l, k, kw T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.LtbMoment[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1087,7 +1087,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `LtbLength`
 
 - **In plain words:** Tells you how long a beam may span between side supports before a given moment makes it fall sideways. It is the reverse of `ltb_moment` with both factors at 1.
-- **Call:** `func LtbLength[T Float](e, g, iy, j, cw, m T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.LtbLength[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func LtbLength[T Float](e, g, iy, j, cw, m T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.LtbLength[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1122,7 +1122,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `LtbMomentMonosymmetric`
 
 - **In plain words:** Tells you the bending moment at which a beam with unequal flanges twists and falls sideways. Use it when the section has one line of symmetry.
-- **Call:** `func LtbMomentMonosymmetric[T Float](e, g, iy, j, cw, beta_x, l T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.LtbMomentMonosymmetric[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func LtbMomentMonosymmetric[T Float](e, g, iy, j, cw, beta_x, l T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.LtbMomentMonosymmetric[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1158,7 +1158,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `PlateKCompression`
 
 - **In plain words:** Tells you the buckling coefficient of a flat rectangular plate that is pushed along its length. Use it before `plate_critical_stress`.
-- **Call:** `func PlateKCompression[T Float](alpha T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.PlateKCompression[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func PlateKCompression[T Float](alpha T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.PlateKCompression[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1188,7 +1188,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `PlateKBiaxial`
 
 - **In plain words:** Tells you the buckling coefficient of a flat plate that is pushed along its length and also pushed or pulled across its width.
-- **Call:** `func PlateKBiaxial[T Float](alpha, phi T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.PlateKBiaxial[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func PlateKBiaxial[T Float](alpha, phi T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.PlateKBiaxial[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1219,7 +1219,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `PlateCriticalStress`
 
 - **In plain words:** Tells you the stress at which a flat plate starts to buckle, when you know its coefficient, material, thickness and width.
-- **Call:** `func PlateCriticalStress[T Float](k, e, nu, t, b T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.PlateCriticalStress[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func PlateCriticalStress[T Float](k, e, nu, t, b T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.PlateCriticalStress[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1253,7 +1253,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `PlateKCompressionClamped`
 
 - **In plain words:** Tells you the buckling coefficient of a plate that is pressed on two opposite edges and clamped on its long sides, and the number of half waves.
-- **Call:** `func PlateKCompressionClamped[T Float](alpha T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.PlateKCompressionClamped[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func PlateKCompressionClamped[T Float](alpha T) ([2]T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.PlateKCompressionClamped[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1284,7 +1284,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `PlateKCompressionFreeEdge`
 
 - **In plain words:** Tells you the buckling coefficient of a plate that is pressed on two opposite edges, held on one long side and free on the other.
-- **Call:** `func PlateKCompressionFreeEdge[T Float](alpha, nu T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.PlateKCompressionFreeEdge[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func PlateKCompressionFreeEdge[T Float](alpha, nu T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.PlateKCompressionFreeEdge[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1316,7 +1316,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `TorsionalLoad`
 
 - **In plain words:** Tells you the force at which a thin open section, such as an angle or a channel, starts to twist along its length.
-- **Call:** `func TorsionalLoad[T Float](e, g, j, cw, l_z, r0 T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.TorsionalLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func TorsionalLoad[T Float](e, g, j, cw, l_z, r0 T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.TorsionalLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1351,7 +1351,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `FlexuralTorsionalSymmetric`
 
 - **In plain words:** Tells you the buckling force of a column that bends and twists together, when the section has one line of symmetry.
-- **Call:** `func FlexuralTorsionalSymmetric[T Float](py, pz, h T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.FlexuralTorsionalSymmetric[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func FlexuralTorsionalSymmetric[T Float](py, pz, h T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.FlexuralTorsionalSymmetric[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1383,7 +1383,7 @@ Each example below runs a function with realistic values and shows the printed r
 ### `FlexuralTorsionalLoad`
 
 - **In plain words:** Tells you the buckling force of a column that bends and twists together, when the section has no line of symmetry.
-- **Call:** `func FlexuralTorsionalLoad[T Float](px, py, pz, x0, y0, r0 T) (T, error)`. `T` is `float64` or `float32`. For single precision, write `stability.FlexuralTorsionalLoad[float32](...)`. The same section applies. All arguments have the same type.
+- **Call:** `func FlexuralTorsionalLoad[T Float](px, py, pz, x0, y0, r0 T) (T, error)`. `T` is `float64` or `float32`. For single precision, name the type: `stability.FlexuralTorsionalLoad[float32]`, then give the same arguments. The same section applies. All arguments have the same type.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1434,7 +1434,7 @@ Every function returns an `error` as its last value. The error is `nil` when the
 ## Number types
 
 - Every function takes `float64` or `float32`, and named types with these underlying types. The type set is `stability.Float`.
-- All arguments of one call have the same type. Go infers `float64` from constants such as `200e9`. Write `stability.EulerLoad[float32](...)` to choose single precision.
+- All arguments of one call have the same type. Go infers `float64` from constants such as `200e9`. Name the type, as in `stability.EulerLoad[float32]`, to choose single precision.
 - A function returns `(T, error)`. A pair function returns `([2]T, error)`.
 - `stability.Version` is the version of the Rust crate that this package follows.
 - A Go result can differ from the Rust result in the last bits.

@@ -268,7 +268,7 @@ def sec(i, lang):
     s += f"- **In plain words:** {d['plain']}\n"
     if lang == "go":
         ret = "([2]T, error)" if lab else "(T, error)"
-        s += f"- **Call:** `func {gn}[T Float]({', '.join(names)} T) {ret}`. `T` is `float64` or `float32`. For single precision, write `stability.{gn}[float32](...)`. The same section applies. All arguments have the same type.\n"
+        s += f"- **Call:** `func {gn}[T Float]({', '.join(names)} T) {ret}`. `T` is `float64` or `float32`. For single precision, name the type: `stability.{gn}[float32]`, then give the same arguments. The same section applies. All arguments have the same type.\n"
     else:
         s += f"- **Call:** `{rn}({', '.join('$' + n for n in names)})` and `{rn}_f32(...)`, after `use Math::RiceMath::Stability qw({rn});`. The `_f32` call has the same arguments. It rounds the inputs and the result to single precision (C `float`).\n"
     s += "- **Inputs:**\n\n" + indent(table(rows), "  ") + "\n"
@@ -450,7 +450,7 @@ Every function returns an `error` as its last value. The error is `nil` when the
 ## Number types
 
 - Every function takes `float64` or `float32`, and named types with these underlying types. The type set is `stability.Float`.
-- All arguments of one call have the same type. Go infers `float64` from constants such as `200e9`. Write `stability.EulerLoad[float32](...)` to choose single precision.
+- All arguments of one call have the same type. Go infers `float64` from constants such as `200e9`. Name the type, as in `stability.EulerLoad[float32]`, to choose single precision.
 - A function returns `(T, error)`. A pair function returns `([2]T, error)`.
 - `stability.Version` is the version of the Rust crate that this package follows.
 - A Go result can differ from the Rust result in the last bits.
