@@ -11,3 +11,4 @@ Gate passed Rust default/no_std, docs, embedded builds, and C smoke tests, then 
 Gate rerun uses writable lint caches. Built the wasm and native fixture results directly so the complete Excel suite can be verified before the gate reaches its Excel stage.
 All 31 Excel Node tests passed in 0.60 seconds: all 18 functions, five module error mappings, coverage guards, and 1560 f64 replay rows. Full gate rerun continues with writable caches.
 Focused Excel verification is green (1560 f64 replay lines); awaiting remaining full-gate language checks. No numeric fixtures, core code, dependencies, or gate configuration changed.
+Writable cache settings resolved the staticcheck failure; staticcheck and golangci-lint report zero issues. Go race tests passed while the full gate continues.
