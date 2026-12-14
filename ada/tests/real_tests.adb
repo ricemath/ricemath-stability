@@ -1,5 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases; use AUnit.Test_Cases;
+with AUnit.Test_Cases;
+use AUnit.Test_Cases.Registration;
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Ricemath_Stability; use Ricemath_Stability;
@@ -60,9 +61,9 @@ package body Real_Tests is
 
    overriding procedure Register_Tests (T : in out Test) is
    begin
-      Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
-      Register_Routine (T, Test_Error_Text'Access, "Error texts");
-      Register_Routine (T, Test_Check_Finite'Access, "Check_Finite");
+      Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine (T, Test_Error_Text'Unrestricted_Access, "Error texts");
+      Register_Routine (T, Test_Check_Finite'Unrestricted_Access, "Check_Finite");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is
