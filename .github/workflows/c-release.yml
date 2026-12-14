@@ -54,7 +54,9 @@ jobs:
           git show -s --format=%ct HEAD | sed 's/^/SOURCE_DATE_EPOCH=/' >> "$GITHUB_ENV"
       - name: Pack with stable order and timestamps, then verify the archive
         run: |
-          python - <<'PY'
+          python_cmd=python3
+          if [ "$RUNNER_OS" = Windows ]; then python_cmd=python; fi
+          "$python_cmd" - <<'PY'
           import gzip
           import os
           from pathlib import Path
