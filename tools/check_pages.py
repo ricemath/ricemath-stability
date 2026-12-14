@@ -103,8 +103,11 @@ def check_functions(root: Path, names: list[str]) -> list[str]:
     return faults
 
 
-def check_frame(rel: str, text: str) -> list[str]:
-    """Check the Languages line, footer, release notes and banned text of a page."""
+def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) -> list[str]:
+    """Check one page that has the user-page line."""
+    text = (root / rel).read_text(encoding="utf-8")
+    if MARK not in text:
+        return []
     faults = []
     if LANGUAGES not in text:
         faults.append(f"{rel}: the Languages line is missing or changed")
@@ -112,21 +115,10 @@ def check_frame(rel: str, text: str) -> list[str]:
         faults.append(f"{rel}: the footer text is missing or changed")
     if rel not in OWN and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
         faults.append(f"{rel}: the '## Release notes' section is missing")
-    split = TECH.search(text)
-    main = text[: split.start()] if split else text
+    main = text[: m.start()] if (m := TECH.search(text)) else text
     faults.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in main)
-    return faults
-
-
-def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) -> list[str]:
-    """Check one page that has the user-page line."""
-    text = (root / rel).read_text(encoding="utf-8")
-    if MARK not in text:
-        return []
-    faults = check_frame(rel, text)
     if rel in OWN:
         return faults
-    main = text[: m.start()] if (m := TECH.search(text)) else text
     fkeys = {key(n) for n in names}
     found = documented(main, fkeys)
     faults.extend(
