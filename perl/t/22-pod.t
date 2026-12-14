@@ -77,8 +77,11 @@ ok( scalar @exports, 'EXPORT_OK is not empty' );
 for my $function (@exports) {
     ok( defined $sections{$function} && $sections{$function} =~ /\w{3}/xms,
         "$function has a head2 section with text" );
-    like( $sections{$function} // q{},
-        qr/\b\Q$function\E\(/xms, "$function documents a function call" );
+    like(
+        $sections{$function} // q{},
+        qr/B<Example:>.*?\b\Q$function\E\(/xms,
+        "$function has an example that calls the function"
+    );
 }
 
 # Given the SYNOPSIS code, when it runs with $^X, then it exits 0 and prints text.
@@ -91,7 +94,11 @@ for my $line ( split /\n/xms, $synopsis ) {
 }
 my $code = join "\n", @code, q{};
 like( $code, qr/use[ ]Math::RiceMath::Stability/xms, 'the SYNOPSIS code uses the module' );
-like( $code, qr/\bprintf?\b/xms,                     'the SYNOPSIS code prints a result' );
+like( $code, qr/use[ ]strict;/xms,                   'the SYNOPSIS uses strict' );
+like( $code, qr/use[ ]warnings;/xms,                 'the SYNOPSIS uses warnings' );
+my @calls = grep { $code =~ /\b\Q$_\E\s*\(/xms } @exports;
+cmp_ok( scalar @calls, '>=', 2, 'the SYNOPSIS calls representative functions' );
+like( $code, qr/\bprintf?\b/xms, 'the SYNOPSIS code prints a result' );
 unlike(
     $code,
     qr/print\s*\(?\s*\$(?:Math::RiceMath::Stability::)?VERSION/xms,
@@ -105,7 +112,7 @@ sub native_missing {
     my $missing  = ref $error && $error->isa('Math::RiceMath::Stability::Error::LibraryNotFound');
     my $explicit = defined $ENV{RICEMATH_STABILITY_LIB} && length $ENV{RICEMATH_STABILITY_LIB};
     return 1 if $missing && !$explicit;
-    die $error;
+    croak $error;
 }
 
 SKIP: {

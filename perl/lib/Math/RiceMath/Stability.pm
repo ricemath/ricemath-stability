@@ -2274,6 +2274,11 @@ C<double>). A function with the suffix C<_f32> rounds the inputs and the result
 to single precision (C C<float>). It then widens the result to a Perl number. The
 two precisions can give different results. Use a Perl with double-precision or
 wider numbers to keep the double results.
+Integer, string and floating-point inputs pass through L<FFI::Platypus> as
+C<double> or C<float> arguments. This module does not have a separate integer
+or string input check. Use numeric values in the limits of the called function.
+The conversion can round a value that the selected precision cannot represent.
+
 C<$Math::RiceMath::Stability::VERSION> is the version of the Perl module.
 
 The library checks its results against an independent reference. The reference
