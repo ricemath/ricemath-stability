@@ -13,7 +13,9 @@ fn examples() -> Vec<(String, String)> {
     let mut rest = PAGE;
     while let Some(start) = rest.find("```c\n") {
         let after = rest.get(start + 5..).unwrap_or("");
-        let Some(end) = after.find("\n```\n") else { break };
+        let Some(end) = after.find("\n```\n") else {
+            break;
+        };
         let code = after.get(..end).unwrap_or("");
         let tail = after.get(end + 5..).unwrap_or("");
         if let Some(text) = tail.strip_prefix("\nPrints:\n\n```text\n") {
@@ -36,7 +38,13 @@ fn c_page_examples_print_the_text_of_the_page() {
     assert!(list.len() >= 23, "{} examples with output", list.len());
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let built = Command::new(cargo)
-        .args(["build", "--offline", "--release", "-p", "ricemath-stability-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--release",
+            "-p",
+            "ricemath-stability-capi",
+        ])
         .current_dir(root())
         .status()
         .unwrap();
