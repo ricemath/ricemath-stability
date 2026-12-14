@@ -636,7 +636,16 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 use ricemath_stability::{Error, ltb_moment};
 
 fn main() -> Result<(), Error> {
-    let moment = ltb_moment(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 4000.0, 1.0, 1.0)?;
+    let moment = ltb_moment(
+        200_000.0_f64,
+        77_000.0,
+        2.0e6,
+        1.0e5,
+        1.0e11,
+        4000.0,
+        1.0,
+        1.0,
+    )?;
     println!("critical moment = {moment:.1} N·mm");
     Ok(())
 }

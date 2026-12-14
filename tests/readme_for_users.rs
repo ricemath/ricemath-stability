@@ -54,7 +54,9 @@ fn readme_starts_with_languages_line_and_description_before_install() -> Result<
     let install = position("## Install").ok_or("## Install")?;
     let head = README.get(..install).ok_or("head")?;
     let languages = head.find("**Languages:**").ok_or("Languages line")?;
-    let description = head.find("is a library of small calculations").ok_or("description")?;
+    let description = head
+        .find("is a library of small calculations")
+        .ok_or("description")?;
     assert!(languages < description);
     assert!(README.contains("## Release notes") && README.contains("2026-12-08"));
     assert!(README.contains("<!-- user-page -->") && README.contains("justanyone.com"));
@@ -81,4 +83,3 @@ fn readme_has_no_repository_work_text() {
         assert!(!README.contains(text), "README.md contains {text:?}");
     }
 }
-

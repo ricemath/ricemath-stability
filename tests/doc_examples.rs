@@ -195,7 +195,16 @@ mod ex_ltb_moment {
     use ricemath_stability::{Error, ltb_moment};
 
     pub(crate) fn main() -> Result<(), Error> {
-        let moment = ltb_moment(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 4000.0, 1.0, 1.0)?;
+        let moment = ltb_moment(
+            200_000.0_f64,
+            77_000.0,
+            2.0e6,
+            1.0e5,
+            1.0e11,
+            4000.0,
+            1.0,
+            1.0,
+        )?;
         println!("critical moment = {moment:.1} N·mm");
         Ok(())
     }
@@ -292,16 +301,28 @@ fn examples() -> Vec<Example> {
         ("k_braced", ex_k_braced::main),
         ("k_sway", ex_k_sway::main),
         ("torsional_load", ex_torsional_load::main),
-        ("flexural_torsional_symmetric", ex_flexural_torsional_symmetric::main),
+        (
+            "flexural_torsional_symmetric",
+            ex_flexural_torsional_symmetric::main,
+        ),
         ("flexural_torsional_load", ex_flexural_torsional_load::main),
         ("ltb_moment", ex_ltb_moment::main),
         ("ltb_length", ex_ltb_length::main),
         ("plate_k_compression", ex_plate_k_compression::main),
         ("plate_k_biaxial", ex_plate_k_biaxial::main),
         ("plate_critical_stress", ex_plate_critical_stress::main),
-        ("amplification_uniform_load", ex_amplification_uniform_load::main),
-        ("amplification_point_load", ex_amplification_point_load::main),
-        ("amplification_end_moments", ex_amplification_end_moments::main),
+        (
+            "amplification_uniform_load",
+            ex_amplification_uniform_load::main,
+        ),
+        (
+            "amplification_point_load",
+            ex_amplification_point_load::main,
+        ),
+        (
+            "amplification_end_moments",
+            ex_amplification_end_moments::main,
+        ),
     ]
 }
 
@@ -346,7 +367,10 @@ fn readme_examples_run_and_print_the_shown_result() -> Result<(), Box<dyn core::
         run()?;
         let printed = take_output();
         if printed.trim_end() != shown {
-            faults.push(format!("{name}: printed {:?}, README shows {shown:?}", printed.trim_end()));
+            faults.push(format!(
+                "{name}: printed {:?}, README shows {shown:?}",
+                printed.trim_end()
+            ));
         }
     }
     assert!(faults.is_empty(), "{}", faults.join("\n"));
