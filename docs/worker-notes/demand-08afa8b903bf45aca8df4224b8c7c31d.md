@@ -4,3 +4,4 @@ Plan: rewrite wasm/js/README.md and docs/c-api.md as user pages (sections per fu
 Pages generated; example tests pass (wasm/tests/readme.mjs, capi/tests/page_examples.rs). Running gate.
 - 2026-12-14T09:21:18Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-08afa8b903bf45aca8df4224b8c7c31d.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T09:22:19Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-08afa8b903bf45aca8df4224b8c7c31d.md, wasm/js/README.md, wasm/tests/readme.mjs.
+- 2026-12-14T09:23:19Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-08afa8b903bf45aca8df4224b8c7c31d.md, wasm/js/README.md, wasm/tests/readme.mjs.
