@@ -484,7 +484,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+K = 1.3173
 ```
 
 - **Method:** Solves the alignment chart equation of Julian and Lawrence for a frame that can sway, by a root search.
@@ -524,7 +524,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+torsional load = 4582395.2 N
 ```
 
 - **Method:** Adds the St. Venant twist stiffness of the section and its warping stiffness, then divides by the polar radius squared.
@@ -561,7 +561,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+coupled load = 809900.3 N
 ```
 
 - **Method:** Solves a quadratic equation and takes the smaller root.
@@ -601,7 +601,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+coupled load = 860681.1 N
 ```
 
 - **Method:** Finds the lowest root of the coupled cubic equation by a root search.
@@ -643,7 +643,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+critical moment = 70313106.5 N·mm
 ```
 
 - **Method:** The elastic formula for a beam with equal end moments, with one term for twisting and one for warping.
@@ -683,7 +683,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+span = 2193.2 mm
 ```
 
 - **Method:** Solves the critical moment formula for the span.
@@ -718,7 +718,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+k = 4.1344, half waves = 3
 ```
 
 - **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
@@ -754,7 +754,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+k = 2.0388, half waves = 1
 ```
 
 - **Method:** Takes the lowest coefficient over the whole numbers of half waves, with the cross stress added.
@@ -793,7 +793,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+critical stress = 451.90 N/mm²
 ```
 
 - **Method:** The classic plate buckling formula: `k` times a stiffness term times thickness over width, squared.
@@ -828,7 +828,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+amplification = 1.4411
 ```
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
@@ -863,7 +863,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+amplification = 1.3511
 ```
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
@@ -899,7 +899,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+amplification = 1.1964
 ```
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
