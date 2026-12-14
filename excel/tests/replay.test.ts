@@ -12,28 +12,15 @@ function decimal(value: string): number {
 
 const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>> = functions;
 
-await test("all Euler, secant, alignment and requested beamcolumn functions are bound", (): void => {
-  const names = [
-    "euler_slenderness",
-    "secant_max_stress",
-    "secant_yield_stress",
-    "secant_max_stress_unequal",
-    "secant_yield_stress_unequal",
-    "k_braced",
-    "k_sway",
-    "g_for_k_braced",
-    "g_for_k_sway",
-    "stability_functions",
-    "amplification_uniform_load",
-    "amplification_point_load",
-    "amplification_end_moments",
-    "amplification_fixed_uniform_end",
-    "amplification_fixed_uniform_mid",
-    "amplification_fixed_point_load",
-    "deflection_amplification_uniform_load",
-    "deflection_amplification_point_load",
-  ];
-  for (const name of names) assert.equal(typeof bound[name], "function", name);
+function requireBinding(member: string, available: typeof bound): void {
+  const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+  assert.equal(typeof available[name], "function", `missing custom function for f64.${member}`);
+  const doc = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  assert.equal(doc.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, member);
+}
+
+await test("a missing custom function fails and names the wrapper member", (): void => {
+  assert.throws(() => requireBinding("johnsonTransition", {}), /f64\.johnsonTransition/);
 });
 
 await test("bit decoding preserves signed zero and treats dash as no values", (): void => {
@@ -51,12 +38,14 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
   assert.ok(wasm, "RICEMATH_STABILITY_WASM is not set");
   const module = await load(readFileSync(wasm));
   setEngine(module);
+  for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
+    requireBinding(member, bound);
+  }
   const source = fixtures();
   const rows = results(path);
   assert.equal(rows.length, [...source.keys()].filter((key) => !key.includes("_f32.tsv:")).length);
   const seen = new Set<string>();
   const replayed = new Set<string>();
-  const unbound = new Map<string, number>();
   for (const row of rows) {
     const name = module.functionNames[row.id];
     const fixture = source.get(row.label);
@@ -66,10 +55,7 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
     seen.add(row.label);
     assert.deepEqual(row.args.map(bits), fixture[3]?.split(",").map(decimal).map(bits), row.label);
     const fn = bound[name];
-    if (fn === undefined) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `missing custom function for ${name}`);
     replayed.add(name);
     if (row.status === STATUS.OK) {
       assert.equal(fixture[5], "-", row.label);
@@ -94,9 +80,7 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
     }
   }
   assert.deepEqual([...replayed].sort(), Object.keys(bound).sort());
-  const pending = [...unbound.values()].reduce((sum, count) => sum + count, 0);
   t.diagnostic(
-    `Excel replay: ${String(rows.length - pending)} f64 rows with equal bits or mapped errors`,
+    `Excel replay: ${String(rows.length)} f64 rows with equal bits or mapped errors`,
   );
-  t.diagnostic(`Unbound: ${String(pending)} rows; ${JSON.stringify(Object.fromEntries(unbound))}`);
 });
