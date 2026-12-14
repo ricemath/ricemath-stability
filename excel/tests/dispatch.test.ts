@@ -10,7 +10,7 @@ import {
   stepped_column_factor,
 } from "../src/functions.ts";
 
-const wasmPath = process.env["RICEMATH_STABILITY_WASM"];
+const wasmPath = process.env.RICEMATH_STABILITY_WASM;
 
 function bits(x: number): bigint {
   return new DataView(new Float64Array([x]).buffer).getBigUint64(0);
@@ -20,7 +20,7 @@ function same(actual: number, expected: number): void {
   assert.equal(bits(actual), bits(expected));
 }
 
-test("engine() before setEngine throws", (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/);
 });
 
