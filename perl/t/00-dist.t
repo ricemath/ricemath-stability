@@ -17,6 +17,8 @@ my $root = File::Spec->catdir( $dist, '..' );
 open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' );
 my @listed = <$manifest>;
 chomp @listed;
+@listed = map  { ( split /\s+/xms, $_ )[0] } @listed;
+@listed = grep { !/\A(?:MY)?META[.](?:yml|json)\z/xms } @listed;
 close $manifest;
 my @actual;
 find(
