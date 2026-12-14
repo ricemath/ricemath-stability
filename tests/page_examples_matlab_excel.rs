@@ -26,10 +26,24 @@ fn call(name: &str, a: &[f64]) -> Result<Vec<f64>, String> {
         "k_sway" => one(rs::k_sway(g(0), g(1))),
         "torsional_load" => one(rs::torsional_load(g(0), g(1), g(2), g(3), g(4), g(5))),
         "flexural_torsional_symmetric" => one(rs::flexural_torsional_symmetric(g(0), g(1), g(2))),
-        "flexural_torsional_load" => {
-            one(rs::flexural_torsional_load(g(0), g(1), g(2), g(3), g(4), g(5)))
-        }
-        "ltb_moment" => one(rs::ltb_moment(g(0), g(1), g(2), g(3), g(4), g(5), g(6), g(7))),
+        "flexural_torsional_load" => one(rs::flexural_torsional_load(
+            g(0),
+            g(1),
+            g(2),
+            g(3),
+            g(4),
+            g(5),
+        )),
+        "ltb_moment" => one(rs::ltb_moment(
+            g(0),
+            g(1),
+            g(2),
+            g(3),
+            g(4),
+            g(5),
+            g(6),
+            g(7),
+        )),
         "ltb_length" => one(rs::ltb_length(g(0), g(1), g(2), g(3), g(4), g(5))),
         "plate_k_compression" => two(rs::plate_k_compression(g(0))),
         "plate_k_biaxial" => two(rs::plate_k_biaxial(g(0), g(1))),
@@ -95,7 +109,11 @@ fn same(shown: &str, found: &Result<Vec<f64>, String>) -> Result<bool, Fail> {
 fn replay(page: &str, marker: &str, prefix: &str) -> Result<(Vec<String>, Vec<String>), Fail> {
     let lines: Vec<&str> = page.lines().collect();
     let (mut names, mut faults) = (Vec::new(), Vec::new());
-    for (n, line) in lines.iter().enumerate().filter(|(_, l)| l.starts_with(marker)) {
+    for (n, line) in lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| l.starts_with(marker))
+    {
         let (name, at) = name_after(line, prefix)?;
         let shown = if marker == "=" {
             lines.get(n + 1).ok_or("result")?.trim().to_string()
@@ -104,7 +122,9 @@ fn replay(page: &str, marker: &str, prefix: &str) -> Result<(Vec<String>, Vec<St
         };
         let found = call(&name, &arguments(line, at)?);
         if !same(&shown, &found)? {
-            faults.push(format!("{name}: page shows [{shown}], core gives {found:?}"));
+            faults.push(format!(
+                "{name}: page shows [{shown}], core gives {found:?}"
+            ));
         }
         names.push(name);
     }
