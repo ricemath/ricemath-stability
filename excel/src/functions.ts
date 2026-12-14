@@ -1,4 +1,4 @@
-import { call, engine } from './engine.ts';
+import { call, engine } from "./engine.ts";
 
 /**
  * Euler critical load of an ideal elastic column.

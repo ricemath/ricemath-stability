@@ -1,8 +1,8 @@
-import type { Stability } from '../../wasm/js/stability.js';
-import { StabilityError, STATUS } from '../../wasm/js/stability.js';
+import type { Stability } from "../../wasm/js/stability.js";
+import { StabilityError, STATUS } from "../../wasm/js/stability.js";
 
 /** The Excel error codes that a custom function throws. */
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 
 /** Make the error of an Excel error code with a message (part 4 passes `CustomFunctions.Error`). */
 export type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
@@ -20,7 +20,7 @@ export function setEngine(value: Stability): void {
 /** The loaded module; throws before `setEngine`. */
 export function engine(): Stability {
   if (current === undefined) {
-    throw new Error('STABILITY engine is not loaded: call setEngine first');
+    throw new Error("STABILITY engine is not loaded: call setEngine first");
   }
   return current;
 }
@@ -31,10 +31,12 @@ export function setErrorFactory(value: ErrorFactory): void {
 }
 
 function mapError(error: StabilityError): Error {
-  const named = error.input === '' ? '' : ` input ${error.input}`;
+  const named = error.input === "" ? "" : ` input ${error.input}`;
   const text = `${error.code}${named}: ${error.reason}`;
-  const numeric = error.status === STATUS.INVALID_INPUT;
-  return factory(numeric ? '#NUM!' : '#VALUE!', text);
+  const kind = error.status & 255;
+  const numeric =
+    kind === STATUS.INVALID_INPUT || kind === STATUS.NOT_FINITE || kind === STATUS.NOT_CONVERGED;
+  return factory(numeric ? "#NUM!" : "#VALUE!", text);
 }
 
 /** Run a wrapper call and map a `StabilityError` to an Excel error; other exceptions pass. */
