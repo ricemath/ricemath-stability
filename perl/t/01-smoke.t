@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use File::Spec;
+use Cwd                       qw(abs_path);
 use File::Path                qw(make_path);
 use FindBin                   qw($Bin);
 use Symbol                    qw(qualify_to_ref);
@@ -63,7 +64,7 @@ subtest 'ordered discovery' => sub {
     local *{ qualify_to_ref('Math::RiceMath::Stability::system_library') }
         = sub { return $system; };
     is( Math::RiceMath::Stability::library(), $override, 'override before Alien' );
-    $ENV{RICEMATH_STABILITY_LIB} = q{};
+    local $ENV{RICEMATH_STABILITY_LIB} = q{};
     is( Math::RiceMath::Stability::library(), $alien, 'Alien before share' );
     $alien = undef;
     is( Math::RiceMath::Stability::library(), $share, 'share before system' );
@@ -73,7 +74,8 @@ subtest 'ordered discovery' => sub {
     my $repo = File::Spec->rel2abs( File::Spec->catfile( $Bin, qw(.. .. target release), $name ) );
 
     if ( -f $repo ) {
-        is( Math::RiceMath::Stability::library(), $repo, 'repository fallback' );
+        is( abs_path( Math::RiceMath::Stability::library() ),
+            abs_path($repo), 'repository fallback' );
     }
     local *{ qualify_to_ref('Math::RiceMath::Stability::first_library') } = sub { return; };
     my $error = dies { Math::RiceMath::Stability::library() };
@@ -104,8 +106,8 @@ subtest 'optional providers and system paths' => sub {
         )
     {
         my ( $platform, $variable ) = @{$case};
-        my @names = Math::RiceMath::Stability::library_names($platform);
-        my $last  = touch( File::Spec->catfile( $temporary, $names[-1] ) );
+        my @names     = Math::RiceMath::Stability::library_names($platform);
+        my $alternate = touch( File::Spec->catfile( $temporary, $names[-1] ) );
         local $ENV{$variable} = $temporary;
         is( Math::RiceMath::Stability::system_library($platform),
             $last, "$platform environment scan" );
