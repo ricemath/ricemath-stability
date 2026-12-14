@@ -68,7 +68,7 @@ fn arguments(line: &str, start: usize) -> Result<Vec<f64>, Fail> {
 }
 
 /// Return the name of the function that follows `prefix` in `line`, and the position after it.
-fn name_after<'a>(line: &'a str, prefix: &str) -> Result<(String, usize), Fail> {
+fn name_after(line: &str, prefix: &str) -> Result<(String, usize), Fail> {
     let at = line.find(prefix).ok_or("prefix")? + prefix.len();
     let word: String = line
         .get(at..)
@@ -98,7 +98,7 @@ fn same(shown: &str, found: &Result<Vec<f64>, String>) -> Result<bool, Fail> {
             let mut equal = words.len() == values.len();
             for (word, value) in words.iter().zip(values) {
                 let rounded: f64 = format!("{value:.11e}").parse()?;
-                equal &= word.parse::<f64>()? == rounded;
+                equal &= word.parse::<f64>()?.to_bits() == rounded.to_bits();
             }
             equal
         }
