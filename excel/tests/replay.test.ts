@@ -80,7 +80,5 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
     }
   }
   assert.deepEqual([...replayed].sort(), Object.keys(bound).sort());
-  t.diagnostic(
-    `Excel replay: ${String(rows.length)} f64 rows with equal bits or mapped errors`,
-  );
+  t.diagnostic(`Excel replay: ${String(rows.length)} f64 rows with equal bits or mapped errors`);
 });

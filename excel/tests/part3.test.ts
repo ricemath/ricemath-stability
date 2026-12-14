@@ -40,10 +40,14 @@ const source = [...fixtures().entries()].filter(([label]) => !label.includes("_f
 for (const name of names) {
   const member = name.replace(/_([a-z])/g, (_, letter: string): string => letter.toUpperCase());
   await test(`${name} equals ${member} bit for bit for two valid inputs`, (): void => {
-    const wrapper = Reflect.get(module.f64, member) as (...args: number[]) => number | readonly number[];
+    const wrapper = Reflect.get(module.f64, member) as (
+      ...args: number[]
+    ) => number | readonly number[];
     const fn = bound[name];
     assert.ok(fn, name);
-    const inputs = new Set(source.filter(([, row]) => row[0] === name && row[5] === "-").map(([, row]) => row[3]));
+    const inputs = new Set(
+      source.filter(([, row]) => row[0] === name && row[5] === "-").map(([, row]) => row[3]),
+    );
     assert.ok(inputs.size >= 2, name);
     for (const input of [...inputs].slice(0, 2)) {
       assert.ok(input);
@@ -52,7 +56,10 @@ for (const name of names) {
       const actual = fn(...args);
       if (Array.isArray(expected)) assert.equal(Array.isArray(actual) && actual.length, 1);
       const values = Array.isArray(actual) ? actual.flat() : [actual];
-      assert.deepEqual(values.map(bits), (typeof expected === "number" ? [expected] : expected).map(bits));
+      assert.deepEqual(
+        values.map(bits),
+        (typeof expected === "number" ? [expected] : expected).map(bits),
+      );
     }
   });
 }
