@@ -10,8 +10,6 @@ The C library is in this repository. It is in no package registry. Build it from
 Run the commands from the repository root. You need a Rust toolchain and a C compiler.
 
 
-Run commands from the repository root. Build the static and shared libraries:
-
 ```sh
 cargo build --release -p ricemath-stability-capi
 ```
@@ -29,15 +27,6 @@ Or link the shared library and give its directory to the runtime loader:
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_stability_capi -lm -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
-
-For a no_std static library, with the target installed:
-
-```sh
-cargo rustc --release -p ricemath-stability-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
-```
-
-The archive is `target/thumbv7em-none-eabihf/release/libricemath_stability_capi.a`.
-It holds a panic handler, so firmware links one Rust static library only.
 
 - The header is [`capi/include/ricemath_stability.h`](https://github.com/ricemath/ricemath-stability/blob/main/capi/include/ricemath_stability.h). It is C99. It also works in C++.
 - Import line: `#include "ricemath_stability.h"`.
