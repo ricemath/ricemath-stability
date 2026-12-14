@@ -118,8 +118,7 @@ subtest 'optional providers and system paths' => sub {
 };
 
 # Given a native library, when called, then public functions obey core properties.
-my $path;
-my $found = eval { $path = Math::RiceMath::Stability::FFI::library(); 1 };
+my $found = eval { Math::RiceMath::Stability::FFI::library(); 1 };
 SKIP: {
     diag('No native library installed; live FFI checks skipped') if !$found;
     skip 'native library required', 3 if !$found;

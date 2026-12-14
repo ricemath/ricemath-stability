@@ -1,7 +1,8 @@
 # Math::RiceMath::Stability v0.1.1
 
 Calculate elastic column loads, beam moments and plate buckling stresses.
-Use consistent units. Functions support double and single precision through FFI::Platypus.
+Use consistent units.
+Functions support double and single precision through FFI::Platypus.
 Get a native C archive from [GitHub Releases](https://github.com/ricemath/ricemath-stability/releases).
 Extract it. Set `RICEMATH_STABILITY_LIB` to the absolute path of its shared library.
 Use `.so` on Linux, `.dylib` on macOS or `.dll` on Windows.
