@@ -1,0 +1,17 @@
+with "aunit";
+with "../ricemath_stability.gpr";
+
+project Ricemath_Stability_Tests is
+   Obj_Root := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Root & "/tests";
+   for Exec_Dir use Obj_Root & "/tests";
+   for Main use ("run_tests.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-gnaty", "-ffp-contract=off", "-O1");
+   end Compiler;
+end Ricemath_Stability_Tests;
