@@ -27,13 +27,41 @@ fn readme_starts_with_crate_name_and_description() {
 
 #[test]
 fn readme_headings_come_in_order() -> Result<(), &'static str> {
-    // Given README.md, when headings are found, then Install, Example and Citations come in order.
+    // Given README.md, when headings are found, then the sections come in the planned order.
+    let mut last = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = position(heading).ok_or(heading)?;
+        assert!(at > last, "{heading} is out of order");
+        last = at;
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_starts_with_languages_line_and_description_before_install() -> Result<(), &'static str> {
+    // Given README.md, when its start is read, then the Languages line and a plain description
+    // of the library come before Install.
     let install = position("## Install").ok_or("## Install")?;
-    let example = position("## Example").ok_or("## Example")?;
-    let citations = position("## Citations and licence").ok_or("## Citations and licence")?;
-    assert!(install < example && example < citations);
-    if let Some(other) = position("## Other languages") {
-        assert!(example < other);
+    let head = README.get(..install).ok_or("head")?;
+    let languages = head.find("**Languages:**").ok_or("Languages line")?;
+    let description = head
+        .find("is a library of small calculations")
+        .ok_or("description")?;
+    assert!(languages < description);
+    assert!(README.contains("## Release notes") && README.contains("2026-12-08"));
+    assert!(README.contains("<!-- user-page -->") && README.contains("justanyone.com"));
+    for gone in ["## Other languages", "Status: complete", "Factory progress"] {
+        assert!(!README.contains(gone), "README.md contains {gone:?}");
     }
     Ok(())
 }
@@ -54,33 +82,4 @@ fn readme_has_no_repository_work_text() {
     ] {
         assert!(!README.contains(text), "README.md contains {text:?}");
     }
-}
-
-#[test]
-fn readme_other_languages_have_status_and_link() -> Result<(), &'static str> {
-    // Given README.md, when each language header is read, then it has a status and a document link.
-    let start = position("## Other languages").ok_or("## Other languages")?;
-    let mut section = README.get(start..).ok_or("section")?;
-    for (heading, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        // Each search starts at the previous header, so a missing or misordered header fails.
-        let found = section.find(&format!("\n{heading}\n")).ok_or(heading)?;
-        let body = section.get(found + heading.len() + 2..).ok_or(heading)?;
-        let body = body.split("\n#").next().unwrap_or("");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{heading}: status"
-        );
-        assert!(body.contains(&format!("]({document})")), "{heading}: link");
-        section = section.get(found..).ok_or(heading)?;
-    }
-    Ok(())
 }
