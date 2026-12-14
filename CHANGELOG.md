@@ -1,36 +1,28 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Python package `python/ricemath_stability/` using ctypes, f64 and f32 fixture replay, thread checks and a checked example in `docs/python.md` (not published; no wheel).
-- WebAssembly module `wasm/` and private JavaScript wrapper, f64 and f32, fixture replay and a gate-checked Node example in `docs/wasm.md` (not published).
+- C library: a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout; it is not in a package registry. See `docs/c-api.md`.
+- Perl, MATLAB and Octave, and Excel: wrappers around the C library. Build them from a checkout; they are not in a package registry.
+- Go: a Go package in `go/`. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
+- New plain-language pages in `docs/pages/` explain each function, its inputs, its result and when it gives an error.
 
-- C library `capi/` (static and shared library, no_std static library, generated header `capi/include/ricemath_stability.h`, every function in f64 and f32, not published).
+## 0.1.1 (Rust 2026-12-08, Python 2026-12-11, JavaScript 2026-12-12)
 
-## 0.1.0 (not yet published)
+- Rust: `ricemath-stability` 0.1.1 on crates.io (2026-12-08). It has the same functions as 0.1.0.
+- Python: first release, `pyrmathstability` 0.1.1 on PyPI (2026-12-11). It has every function for `f64` and `f32`.
+- JavaScript and TypeScript: first release, `@ricemath/stability` 0.1.1 on npm (2026-12-12). It uses a WebAssembly module and has every function for `f64` and `f32`.
 
-Items of release 0.1, all for `f32` and `f64` and exported at the crate root:
+## 0.1.0 (2026-12-08)
 
-- `euler_load`, `euler_stress`, `euler_slenderness`.
-- `secant_max_stress`, `secant_yield_stress`.
-- `johnson_transition`, `johnson_stress`, `rankine_stress`.
-- `k_braced`, `k_sway`.
-- `torsional_load`, `flexural_torsional_symmetric`, `flexural_torsional_load`.
-- `ltb_moment`, `ltb_length`.
-- `plate_k_compression`, `plate_k_biaxial`, `plate_critical_stress`.
-- `amplification_uniform_load`, `amplification_point_load`, `amplification_end_moments`.
-- Validation report `docs/validation-report.json` (rows and largest route O error of each function, f64
-  and f32), compared by `tests/validation_report.rs`.
+First release of the Rust crate `ricemath-stability` on crates.io. Every function works for `f32` and `f64`:
 
-History of the work (the stubs of the first step are now implemented):
-
-- Repository seeded (gate with lint standard v1, rules, licences, plan).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error`, and a private bisection solver.
-- `euler_load`, `euler_stress`, `euler_slenderness`: Euler buckling of an ideal elastic column.
-- `secant_max_stress`, `secant_yield_stress`: the secant formula of an eccentrically loaded column and
-  its inverse at the yield stress, with unit tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the Johnson parabola and the Rankine-Gordon formula, the alignment chart
-  effective length factors, torsional and flexural-torsional buckling, lateral-torsional buckling,
-  plate buckling coefficients and beam-column moment amplification; fixtures for all of them from an
-  mpmath oracle, an independent mpmath route and numpy and scipy values; fixture, spec and lint checks
-  in the gate.
+- Euler column buckling: `euler_load`, `euler_stress`, `euler_slenderness`.
+- Columns with an offset load: `secant_max_stress`, `secant_yield_stress`.
+- Column stress by yield and slenderness: `johnson_transition`, `johnson_stress`, `rankine_stress`.
+- Frame effective length: `k_braced`, `k_sway`.
+- Twisting: `torsional_load`, `flexural_torsional_symmetric`, `flexural_torsional_load`.
+- Beam sideways buckling: `ltb_moment`, `ltb_length`.
+- Plate buckling: `plate_k_compression`, `plate_k_biaxial`, `plate_critical_stress`.
+- Beam-columns: `amplification_uniform_load`, `amplification_point_load`, `amplification_end_moments`.
+- A validation report, `docs/validation-report.json`, gives the number of test rows and the largest error of each function, for `f64` and `f32`.
