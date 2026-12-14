@@ -245,37 +245,19 @@ B<Call:> C<< euler_load($e, $i, $l_eff) >> and C<< euler_load_f32(...) >>, after
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: e.g. Pa. elastic modulus of the material, a stress. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< i >> - Type number. Unit: length to the power 4. second moment of area of the cross-section. Limits: Finite, above 0.
 
-Type number. Unit: e.g. Pa. elastic modulus of the material, a stress. Limits: Finite, above 0.
-
-=item C<< i >>
-
-Type number. Unit: length to the power 4. second moment of area of the cross-section. Limits: Finite, above 0.
-
-=item C<< l_eff >>
-
-Type number. Unit: length. effective length of the column. Limits: Finite, above 0.
-
-=back
+C<< l_eff >> - Type number. Unit: length. effective length of the column. Limits: Finite, above 0.
 
 B<Result:> A number. The critical force, in the force unit that fits C<< e >> and the lengths.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< e >>, C<< i >> or C<< l_eff >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< e >>, C<< i >> or C<< l_eff >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -302,33 +284,17 @@ B<Call:> C<< euler_stress($e, $slenderness) >> and C<< euler_stress_f32(...) >>,
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
-
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: no unit. effective length divided by radius of gyration. Limits: Finite, above 0.
-
-=back
+C<< slenderness >> - Type number. Unit: no unit. effective length divided by radius of gyration. Limits: Finite, above 0.
 
 B<Result:> A number. The critical stress, in the unit of C<< e >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< e >> or C<< slenderness >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< e >> or C<< slenderness >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -355,33 +321,17 @@ B<Call:> C<< euler_slenderness($e, $stress) >> and C<< euler_slenderness_f32(...
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
-
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
-
-=item C<< stress >>
-
-Type number. Unit: see meaning. target stress, same unit as C<< e >>. Limits: Finite, above 0.
-
-=back
+C<< stress >> - Type number. Unit: see meaning. target stress, same unit as C<< e >>. Limits: Finite, above 0.
 
 B<Result:> A number. The slenderness (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< e >> or C<< stress >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< e >> or C<< stress >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -408,41 +358,21 @@ B<Call:> C<< euler_load_foundation($e, $i, $l, $k_f) >> and C<< euler_load_found
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< i >> - Type number. Unit: length to the power 4. second moment of area. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< l >> - Type number. Unit: length. length of the column. Limits: Finite, above 0.
 
-=item C<< i >>
-
-Type number. Unit: length to the power 4. second moment of area. Limits: Finite, above 0.
-
-=item C<< l >>
-
-Type number. Unit: length. length of the column. Limits: Finite, above 0.
-
-=item C<< k_f >>
-
-Type number. Unit: force per length squared. stiffness of the bed. Limits: Finite, 0 or more.
-
-=back
+C<< k_f >> - Type number. Unit: force per length squared. stiffness of the bed. Limits: Finite, 0 or more.
 
 B<Result:> A hash reference. Key C<< k >> is the critical force (force). Key C<< m >> is the number of half waves (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< e >>, C<< i >> or C<< l >> is 0 or less; C<< k_f >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< e >>, C<< i >> or C<< l >> is 0 or less; C<< k_f >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -470,57 +400,29 @@ B<Call:> C<< stepped_column_factor($e, $i1, $l1, $n1, $i2, $l2, $n2) >> and C<< 
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< i1 >> - Type number. Unit: length to the power 4. second moment of area of segment 1. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< l1 >> - Type number. Unit: length. length of segment 1. Limits: Finite, above 0.
 
-=item C<< i1 >>
+C<< n1 >> - Type number. Unit: force. axial force in segment 1. Limits: Finite, above 0.
 
-Type number. Unit: length to the power 4. second moment of area of segment 1. Limits: Finite, above 0.
+C<< i2 >> - Type number. Unit: length to the power 4. second moment of area of segment 2. Limits: Finite, above 0.
 
-=item C<< l1 >>
+C<< l2 >> - Type number. Unit: length. length of segment 2. Limits: Finite, above 0.
 
-Type number. Unit: length. length of segment 1. Limits: Finite, above 0.
-
-=item C<< n1 >>
-
-Type number. Unit: force. axial force in segment 1. Limits: Finite, above 0.
-
-=item C<< i2 >>
-
-Type number. Unit: length to the power 4. second moment of area of segment 2. Limits: Finite, above 0.
-
-=item C<< l2 >>
-
-Type number. Unit: length. length of segment 2. Limits: Finite, above 0.
-
-=item C<< n2 >>
-
-Type number. Unit: force. axial force in segment 2. Limits: Finite, above 0.
-
-=back
+C<< n2 >> - Type number. Unit: force. axial force in segment 2. Limits: Finite, above 0.
 
 B<Result:> A number. The factor (no unit). Multiply C<< n1 >> and C<< n2 >> by it to get the buckling forces.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: An input is 0 or less or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-An input is 0 or less or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -547,41 +449,21 @@ B<Call:> C<< secant_max_stress($sigma, $e, $slenderness, $ecc) >> and C<< secant
 
 B<Inputs:>
 
-=over 4
+C<< sigma >> - Type number. Unit: stress. average stress, force over area. Limits: Finite, 0 or more, and below the Euler stress of the column.
 
-=item C<< sigma >>
+C<< e >> - Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
 
-Type number. Unit: stress. average stress, force over area. Limits: Finite, 0 or more, and below the Euler stress of the column.
+C<< slenderness >> - Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
 
-=item C<< e >>
-
-Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
-
-=item C<< ecc >>
-
-Type number. Unit: no unit. offset ratio, offset times distance to the edge over radius of gyration squared. Limits: Finite, 0 or more.
-
-=back
+C<< ecc >> - Type number. Unit: no unit. offset ratio, offset times distance to the edge over radius of gyration squared. Limits: Finite, 0 or more.
 
 B<Result:> A number. The largest stress, in the unit of C<< sigma >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< sigma >> is below 0, or is at or above the Euler stress; C<< e >> or C<< slenderness >> is 0 or less; C<< ecc >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< sigma >> is below 0, or is at or above the Euler stress; C<< e >> or C<< slenderness >> is 0 or less; C<< ecc >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -608,45 +490,23 @@ B<Call:> C<< secant_yield_stress($yield_stress, $e, $slenderness, $ecc) >> and C
 
 B<Inputs:>
 
-=over 4
+C<< yield_stress >> - Type number. Unit: stress. yield stress of the material. Limits: Finite, above 0.
 
-=item C<< yield_stress >>
+C<< e >> - Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
 
-Type number. Unit: stress. yield stress of the material. Limits: Finite, above 0.
+C<< slenderness >> - Type number. Unit: see meaning. no unit. Limits: Finite, above 0.
 
-=item C<< e >>
-
-Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: see meaning. no unit. Limits: Finite, above 0.
-
-=item C<< ecc >>
-
-Type number. Unit: no unit. offset ratio, as for C<< secant_max_stress >>. Limits: Finite, above 0.
-
-=back
+C<< ecc >> - Type number. Unit: no unit. offset ratio, as for C<< secant_max_stress >>. Limits: Finite, above 0.
 
 B<Result:> A number. The average stress at first yield, in the unit of C<< yield_stress >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: An input is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-An input is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -673,45 +533,23 @@ B<Call:> C<< secant_max_stress_unequal($sigma, $e, $slenderness, $ecc_a, $ecc_b)
 
 B<Inputs:>
 
-=over 4
+C<< sigma >> - Type number. Unit: stress. average stress, force over area. Limits: Finite, 0 or more, and below the Euler stress.
 
-=item C<< sigma >>
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-Type number. Unit: stress. average stress, force over area. Limits: Finite, 0 or more, and below the Euler stress.
+C<< slenderness >> - Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< ecc_a >> - Type number. Unit: no unit. offset ratio at end A. Limits: Finite; its size is at most C<< ecc_b >>; it may be negative.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
-
-=item C<< ecc_a >>
-
-Type number. Unit: no unit. offset ratio at end A. Limits: Finite; its size is at most C<< ecc_b >>; it may be negative.
-
-=item C<< ecc_b >>
-
-Type number. Unit: no unit. offset ratio at end B. Limits: Finite, 0 or more.
-
-=back
+C<< ecc_b >> - Type number. Unit: no unit. offset ratio at end B. Limits: Finite, 0 or more.
 
 B<Result:> A number. The largest compressive stress, in the unit of C<< sigma >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< sigma >> is below 0 or not below the Euler stress; C<< e >> or C<< slenderness >> is 0 or less; C<< ecc_b >> is below 0; the size of C<< ecc_a >> is above C<< ecc_b >>; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< sigma >> is below 0 or not below the Euler stress; C<< e >> or C<< slenderness >> is 0 or less; C<< ecc_b >> is below 0; the size of C<< ecc_a >> is above C<< ecc_b >>; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -738,49 +576,25 @@ B<Call:> C<< secant_yield_stress_unequal($yield_stress, $e, $slenderness, $ecc_a
 
 B<Inputs:>
 
-=over 4
+C<< yield_stress >> - Type number. Unit: stress. yield stress. Limits: Finite, above 0.
 
-=item C<< yield_stress >>
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-Type number. Unit: stress. yield stress. Limits: Finite, above 0.
+C<< slenderness >> - Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< ecc_a >> - Type number. Unit: no unit. offset ratio at end A. Limits: Finite; its size is at most C<< ecc_b >>; it may be negative.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
-
-=item C<< ecc_a >>
-
-Type number. Unit: no unit. offset ratio at end A. Limits: Finite; its size is at most C<< ecc_b >>; it may be negative.
-
-=item C<< ecc_b >>
-
-Type number. Unit: no unit. offset ratio at end B. Limits: Finite, 0 or more.
-
-=back
+C<< ecc_b >> - Type number. Unit: no unit. offset ratio at end B. Limits: Finite, 0 or more.
 
 B<Result:> A number. The average stress at first yield, in the unit of C<< yield_stress >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< yield_stress >>, C<< e >> or C<< slenderness >> is 0 or less; C<< ecc_b >> is below 0; the size of C<< ecc_a >> is above C<< ecc_b >>; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-C<< yield_stress >>, C<< e >> or C<< slenderness >> is 0 or less; C<< ecc_b >> is below 0; the size of C<< ecc_a >> is above C<< ecc_b >>; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -807,33 +621,17 @@ B<Call:> C<< johnson_transition($yield_stress, $e) >> and C<< johnson_transition
 
 B<Inputs:>
 
-=over 4
+C<< yield_stress >> - Type number. Unit: stress. yield stress. Limits: Finite, above 0.
 
-=item C<< yield_stress >>
-
-Type number. Unit: stress. yield stress. Limits: Finite, above 0.
-
-=item C<< e >>
-
-Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
-
-=back
+C<< e >> - Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
 
 B<Result:> A number. The transition slenderness (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< yield_stress >> or C<< e >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< yield_stress >> or C<< e >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -860,37 +658,19 @@ B<Call:> C<< johnson_stress($yield_stress, $e, $slenderness) >> and C<< johnson_
 
 B<Inputs:>
 
-=over 4
+C<< yield_stress >> - Type number. Unit: stress. yield stress. Limits: Finite, above 0.
 
-=item C<< yield_stress >>
+C<< e >> - Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
 
-Type number. Unit: stress. yield stress. Limits: Finite, above 0.
-
-=item C<< e >>
-
-Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: see meaning. no unit. Limits: Finite, 0 or more.
-
-=back
+C<< slenderness >> - Type number. Unit: see meaning. no unit. Limits: Finite, 0 or more.
 
 B<Result:> A number. The stress, in the unit of C<< yield_stress >>. A slenderness of 0 gives the yield stress.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< yield_stress >> or C<< e >> is 0 or less; C<< slenderness >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< yield_stress >> or C<< e >> is 0 or less; C<< slenderness >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -917,37 +697,19 @@ B<Call:> C<< rankine_stress($yield_stress, $e, $slenderness) >> and C<< rankine_
 
 B<Inputs:>
 
-=over 4
+C<< yield_stress >> - Type number. Unit: stress. yield stress. Limits: Finite, above 0.
 
-=item C<< yield_stress >>
+C<< e >> - Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
 
-Type number. Unit: stress. yield stress. Limits: Finite, above 0.
-
-=item C<< e >>
-
-Type number. Unit: see meaning. elastic modulus, same unit. Limits: Finite, above 0.
-
-=item C<< slenderness >>
-
-Type number. Unit: see meaning. no unit. Limits: Finite, 0 or more.
-
-=back
+C<< slenderness >> - Type number. Unit: see meaning. no unit. Limits: Finite, 0 or more.
 
 B<Result:> A number. The stress, in the unit of C<< yield_stress >>. A slenderness of 0 gives the yield stress.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< yield_stress >> or C<< e >> is 0 or less; C<< slenderness >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< yield_stress >> or C<< e >> is 0 or less; C<< slenderness >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -974,41 +736,21 @@ B<Call:> C<< tangent_modulus($e, $sigma_02, $n, $sigma) >> and C<< tangent_modul
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< sigma_02 >> - Type number. Unit: stress. stress at 0.2 percent permanent strain. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< n >> - Type number. Unit: no unit. shape number of the curve. Limits: Finite, above 1.
 
-=item C<< sigma_02 >>
-
-Type number. Unit: stress. stress at 0.2 percent permanent strain. Limits: Finite, above 0.
-
-=item C<< n >>
-
-Type number. Unit: no unit. shape number of the curve. Limits: Finite, above 1.
-
-=item C<< sigma >>
-
-Type number. Unit: stress. stress at which you want the stiffness. Limits: Finite, 0 or more.
-
-=back
+C<< sigma >> - Type number. Unit: stress. stress at which you want the stiffness. Limits: Finite, 0 or more.
 
 B<Result:> A number. The tangent modulus, in the unit of C<< e >>. At C<< sigma >> = 0 it equals C<< e >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< e >> or C<< sigma_02 >> is 0 or less; C<< n >> is 1 or less; C<< sigma >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< e >> or C<< sigma_02 >> is 0 or less; C<< n >> is 1 or less; C<< sigma >> is below 0; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1035,45 +777,23 @@ B<Call:> C<< tangent_modulus_stress($e, $sigma_02, $n, $slenderness) >> and C<< 
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< sigma_02 >> - Type number. Unit: stress. stress at 0.2 percent permanent strain. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< n >> - Type number. Unit: no unit. shape number of the curve. Limits: Finite, above 1.
 
-=item C<< sigma_02 >>
-
-Type number. Unit: stress. stress at 0.2 percent permanent strain. Limits: Finite, above 0.
-
-=item C<< n >>
-
-Type number. Unit: no unit. shape number of the curve. Limits: Finite, above 1.
-
-=item C<< slenderness >>
-
-Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
-
-=back
+C<< slenderness >> - Type number. Unit: no unit. effective length over radius of gyration. Limits: Finite, above 0.
 
 B<Result:> A number. The critical stress, in the unit of C<< e >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< e >>, C<< sigma_02 >> or C<< slenderness >> is 0 or less; C<< n >> is 1 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-C<< e >>, C<< sigma_02 >> or C<< slenderness >> is 0 or less; C<< n >> is 1 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -1100,33 +820,17 @@ B<Call:> C<< k_braced($ga, $gb) >> and C<< k_braced_f32(...) >>, after C<< use M
 
 B<Inputs:>
 
-=over 4
+C<< ga >> - Type number. Unit: no unit. stiffness ratio at one end, the sum of column stiffness over the sum of beam stiffness. Limits: Finite, above 0. Tested from 0.000001 to 1000000.
 
-=item C<< ga >>
-
-Type number. Unit: no unit. stiffness ratio at one end, the sum of column stiffness over the sum of beam stiffness. Limits: Finite, above 0. Tested from 0.000001 to 1000000.
-
-=item C<< gb >>
-
-Type number. Unit: see meaning. same ratio at the other end. Limits: Finite, above 0.
-
-=back
+C<< gb >> - Type number. Unit: see meaning. same ratio at the other end. Limits: Finite, above 0.
 
 B<Result:> A number. The effective length factor K (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< ga >> or C<< gb >> is not finite or is 0 or less; or the result is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< ga >> or C<< gb >> is not finite or is 0 or less; or the result is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -1153,33 +857,17 @@ B<Call:> C<< k_sway($ga, $gb) >> and C<< k_sway_f32(...) >>, after C<< use Math:
 
 B<Inputs:>
 
-=over 4
+C<< ga >> - Type number. Unit: no unit. stiffness ratio at one end. Limits: Finite, above 0. Tested from 0.000001 to 1000000.
 
-=item C<< ga >>
-
-Type number. Unit: no unit. stiffness ratio at one end. Limits: Finite, above 0. Tested from 0.000001 to 1000000.
-
-=item C<< gb >>
-
-Type number. Unit: see meaning. same ratio at the other end. Limits: Finite, above 0.
-
-=back
+C<< gb >> - Type number. Unit: see meaning. same ratio at the other end. Limits: Finite, above 0.
 
 B<Result:> A number. The effective length factor K (no unit), above 1.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< ga >> or C<< gb >> is not finite or is 0 or less; or the result is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< ga >> or C<< gb >> is not finite or is 0 or less; or the result is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -1206,33 +894,17 @@ B<Call:> C<< g_for_k_braced($k, $gb) >> and C<< g_for_k_braced_f32(...) >>, afte
 
 B<Inputs:>
 
-=over 4
+C<< k >> - Type number. Unit: no unit. target effective length factor. Limits: Finite, above 0.5 and below 1.
 
-=item C<< k >>
-
-Type number. Unit: no unit. target effective length factor. Limits: Finite, above 0.5 and below 1.
-
-=item C<< gb >>
-
-Type number. Unit: no unit. end stiffness ratio of the other end. Limits: Finite, above 0.
-
-=back
+C<< gb >> - Type number. Unit: no unit. end stiffness ratio of the other end. Limits: Finite, above 0.
 
 B<Result:> A number. The end stiffness ratio of the first end (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< k >> is not above 0.5 and below 1; C<< gb >> is 0 or less; an input is not finite; the target cannot be reached with this C<< gb >>. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< k >> is not above 0.5 and below 1; C<< gb >> is 0 or less; an input is not finite; the target cannot be reached with this C<< gb >>. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1259,33 +931,17 @@ B<Call:> C<< g_for_k_sway($k, $gb) >> and C<< g_for_k_sway_f32(...) >>, after C<
 
 B<Inputs:>
 
-=over 4
+C<< k >> - Type number. Unit: no unit. target effective length factor. Limits: Finite, above 1.
 
-=item C<< k >>
-
-Type number. Unit: no unit. target effective length factor. Limits: Finite, above 1.
-
-=item C<< gb >>
-
-Type number. Unit: no unit. end stiffness ratio of the other end. Limits: Finite, above 0.
-
-=back
+C<< gb >> - Type number. Unit: no unit. end stiffness ratio of the other end. Limits: Finite, above 0.
 
 B<Result:> A number. The end stiffness ratio of the first end (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< k >> is not above 1; C<< gb >> is 0 or less; an input is not finite; the target cannot be reached with this C<< gb >>. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< k >> is not above 1; C<< gb >> is 0 or less; an input is not finite; the target cannot be reached with this C<< gb >>. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1312,25 +968,13 @@ B<Call:> C<< stability_functions($p) >> and C<< stability_functions_f32(...) >>,
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force. Limits: Finite, 0 or more, and below 4.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force. Limits: Finite, 0 or more, and below 4.
 
 B<Result:> A hash reference. Key C<< k >> is C<< s >>, the first stability function. Key C<< m >> is C<< c >>, the second one (no unit).
 
 B<Errors:>
 
-=over 4
-
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 4 or more, or is not finite; or a result is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=back
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 4 or more, or is not finite; or a result is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
 B<Example:>
 
@@ -1358,29 +1002,15 @@ B<Call:> C<< amplification_uniform_load($p) >> and C<< amplification_uniform_loa
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 1.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 1.
 
 B<Result:> A number. The factor by which the bending grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1407,29 +1037,15 @@ B<Call:> C<< amplification_point_load($p) >> and C<< amplification_point_load_f3
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force. Limits: Finite, 0 or more, and below 1.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force. Limits: Finite, 0 or more, and below 1.
 
 B<Result:> A number. The factor by which the bending grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1456,33 +1072,17 @@ B<Call:> C<< amplification_end_moments($p, $beta) >> and C<< amplification_end_m
 
 B<Inputs:>
 
-=over 4
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force. Limits: Finite, 0 or more, and below 1.
 
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force. Limits: Finite, 0 or more, and below 1.
-
-=item C<< beta >>
-
-Type number. Unit: no unit. ratio of the two end moments. Limits: Finite, from -1 to 1.
-
-=back
+C<< beta >> - Type number. Unit: no unit. ratio of the two end moments. Limits: Finite, from -1 to 1.
 
 B<Result:> A number. The factor by which the bending grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 1 or more, or is not finite; C<< beta >> is outside -1 to 1 or not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 1 or more, or is not finite; C<< beta >> is outside -1 to 1 or not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1509,29 +1109,15 @@ B<Call:> C<< amplification_fixed_uniform_end($p) >> and C<< amplification_fixed_
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
 
 B<Result:> A number. The factor by which the bending at the ends grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1558,29 +1144,15 @@ B<Call:> C<< amplification_fixed_uniform_mid($p) >> and C<< amplification_fixed_
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
 
 B<Result:> A number. The factor by which the bending at mid-span grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1607,29 +1179,15 @@ B<Call:> C<< amplification_fixed_point_load($p) >> and C<< amplification_fixed_p
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
 
 B<Result:> A number. The factor by which the bending grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1656,29 +1214,15 @@ B<Call:> C<< deflection_amplification_uniform_load($p) >> and C<< deflection_amp
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 1.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 1.
 
 B<Result:> A number. The factor by which the sideways deflection grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1705,29 +1249,15 @@ B<Call:> C<< deflection_amplification_point_load($p) >> and C<< deflection_ampli
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 1.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 1.
 
 B<Result:> A number. The factor by which the sideways deflection grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 1 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1754,29 +1284,15 @@ B<Call:> C<< deflection_amplification_fixed_uniform_load($p) >> and C<< deflecti
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
 
 B<Result:> A number. The factor by which the sideways deflection grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1803,29 +1319,15 @@ B<Call:> C<< deflection_amplification_fixed_point_load($p) >> and C<< deflection
 
 B<Inputs:>
 
-=over 4
-
-=item C<< p >>
-
-Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
-
-=back
+C<< p >> - Type number. Unit: no unit. compression force over the Euler force of the column. Limits: Finite, 0 or more, and below 4.
 
 B<Result:> A number. The factor by which the sideways deflection grows (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< p >> is below 0, is 4 or more, or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1852,57 +1354,29 @@ B<Call:> C<< ltb_moment($e, $g, $iy, $j, $cw, $l, $k, $kw) >> and C<< ltb_moment
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< g >> - Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< iy >> - Type number. Unit: length to the power 4. second moment of area about the weak axis. Limits: Finite, above 0.
 
-=item C<< g >>
+C<< j >> - Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
 
-Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
+C<< cw >> - Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
 
-=item C<< iy >>
+C<< l >> - Type number. Unit: length. span between side supports. Limits: Finite, above 0.
 
-Type number. Unit: length to the power 4. second moment of area about the weak axis. Limits: Finite, above 0.
+C<< k >> - Type number. Unit: no unit. effective length factor for sideways bending. Limits: Finite, above 0.
 
-=item C<< j >>
-
-Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
-
-=item C<< cw >>
-
-Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
-
-=item C<< l >>
-
-Type number. Unit: length. span between side supports. Limits: Finite, above 0.
-
-=item C<< k >>
-
-Type number. Unit: no unit. effective length factor for sideways bending. Limits: Finite, above 0.
-
-=item C<< kw >>
-
-Type number. Unit: no unit. effective length factor for warping. Limits: Finite, above 0.
-
-=back
+C<< kw >> - Type number. Unit: no unit. effective length factor for warping. Limits: Finite, above 0.
 
 B<Result:> A number. The critical moment (force times length).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< cw >> is below 0; any other input is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< cw >> is below 0; any other input is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1929,49 +1403,25 @@ B<Call:> C<< ltb_length($e, $g, $iy, $j, $cw, $m) >> and C<< ltb_length_f32(...)
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< g >> - Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< iy >> - Type number. Unit: length to the power 4. weak axis second moment of area. Limits: Finite, above 0.
 
-=item C<< g >>
+C<< j >> - Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
 
-Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
+C<< cw >> - Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
 
-=item C<< iy >>
-
-Type number. Unit: length to the power 4. weak axis second moment of area. Limits: Finite, above 0.
-
-=item C<< j >>
-
-Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
-
-=item C<< cw >>
-
-Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
-
-=item C<< m >>
-
-Type number. Unit: force times length. target moment. Limits: Finite, above 0.
-
-=back
+C<< m >> - Type number. Unit: force times length. target moment. Limits: Finite, above 0.
 
 B<Result:> A number. The span (length).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< cw >> is below 0; any other input is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< cw >> is below 0; any other input is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -1998,53 +1448,27 @@ B<Call:> C<< ltb_moment_monosymmetric($e, $g, $iy, $j, $cw, $beta_x, $l) >> and 
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< g >> - Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< iy >> - Type number. Unit: length to the power 4. second moment of area about the weak axis. Limits: Finite, above 0.
 
-=item C<< g >>
+C<< j >> - Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
 
-Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
+C<< cw >> - Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
 
-=item C<< iy >>
+C<< beta_x >> - Type number. Unit: length. asymmetry length of the section. Limits: Finite; it may be negative. A positive value puts the larger flange in compression.
 
-Type number. Unit: length to the power 4. second moment of area about the weak axis. Limits: Finite, above 0.
-
-=item C<< j >>
-
-Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
-
-=item C<< cw >>
-
-Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
-
-=item C<< beta_x >>
-
-Type number. Unit: length. asymmetry length of the section. Limits: Finite; it may be negative. A positive value puts the larger flange in compression.
-
-=item C<< l >>
-
-Type number. Unit: length. span between side supports. Limits: Finite, above 0.
-
-=back
+C<< l >> - Type number. Unit: length. span between side supports. Limits: Finite, above 0.
 
 B<Result:> A number. The critical moment (force times length).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< cw >> is below 0; C<< e >>, C<< g >>, C<< iy >>, C<< j >> or C<< l >> is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< cw >> is below 0; C<< e >>, C<< g >>, C<< iy >>, C<< j >> or C<< l >> is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -2071,29 +1495,15 @@ B<Call:> C<< plate_k_compression($alpha) >> and C<< plate_k_compression_f32(...)
 
 B<Inputs:>
 
-=over 4
-
-=item C<< alpha >>
-
-Type number. Unit: no unit. length over width of the plate. Limits: Finite, above 0. Tested from 0.1 to 1000000.
-
-=back
+C<< alpha >> - Type number. Unit: no unit. length over width of the plate. Limits: Finite, above 0. Tested from 0.1 to 1000000.
 
 B<Result:> A hash reference. Key C<< k >> is the buckling coefficient (no unit). Key C<< m >> is the number of half waves, as a number (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< alpha >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< alpha >> is not finite or is 0 or less. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -2121,33 +1531,17 @@ B<Call:> C<< plate_k_biaxial($alpha, $phi) >> and C<< plate_k_biaxial_f32(...) >
 
 B<Inputs:>
 
-=over 4
+C<< alpha >> - Type number. Unit: no unit. length over width. Limits: Finite, above 0. Tested from 0.1 to 1000000.
 
-=item C<< alpha >>
-
-Type number. Unit: no unit. length over width. Limits: Finite, above 0. Tested from 0.1 to 1000000.
-
-=item C<< phi >>
-
-Type number. Unit: no unit. cross stress over length stress. Limits: Finite, at most 2. A negative value means a pull.
-
-=back
+C<< phi >> - Type number. Unit: no unit. cross stress over length stress. Limits: Finite, at most 2. A negative value means a pull.
 
 B<Result:> A hash reference. Key C<< k >> is the buckling coefficient (no unit). Key C<< m >> is the number of half waves, as a number (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< alpha >> is 0 or less; C<< phi >> is above 2; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< alpha >> is 0 or less; C<< phi >> is above 2; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -2175,45 +1569,23 @@ B<Call:> C<< plate_critical_stress($k, $e, $nu, $t, $b) >> and C<< plate_critica
 
 B<Inputs:>
 
-=over 4
+C<< k >> - Type number. Unit: no unit. buckling coefficient. Limits: Finite, above 0.
 
-=item C<< k >>
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-Type number. Unit: no unit. buckling coefficient. Limits: Finite, above 0.
+C<< nu >> - Type number. Unit: no unit. Poisson's ratio of the material, how much it gets thinner when you stretch it. Limits: Finite, above -1 and at most 0.5.
 
-=item C<< e >>
+C<< t >> - Type number. Unit: length. plate thickness. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
-
-=item C<< nu >>
-
-Type number. Unit: no unit. Poisson's ratio of the material, how much it gets thinner when you stretch it. Limits: Finite, above -1 and at most 0.5.
-
-=item C<< t >>
-
-Type number. Unit: length. plate thickness. Limits: Finite, above 0.
-
-=item C<< b >>
-
-Type number. Unit: length, same unit as C<< t >>. plate width. Limits: Finite, above 0.
-
-=back
+C<< b >> - Type number. Unit: length, same unit as C<< t >>. plate width. Limits: Finite, above 0.
 
 B<Result:> A number. The critical stress, in the unit of C<< e >>.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< k >>, C<< e >>, C<< t >> or C<< b >> is 0 or less; C<< nu >> is outside its range; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< k >>, C<< e >>, C<< t >> or C<< b >> is 0 or less; C<< nu >> is outside its range; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -2240,33 +1612,17 @@ B<Call:> C<< plate_k_compression_clamped($alpha) >> and C<< plate_k_compression_
 
 B<Inputs:>
 
-=over 4
-
-=item C<< alpha >>
-
-Type number. Unit: no unit. plate length over plate width. Limits: Finite, above 0.
-
-=back
+C<< alpha >> - Type number. Unit: no unit. plate length over plate width. Limits: Finite, above 0.
 
 B<Result:> A hash reference. Key C<< k >> is the buckling coefficient (no unit). Key C<< m >> is the number of half waves, as a number (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< alpha >> is 0 or less or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-C<< alpha >> is 0 or less or is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -2294,37 +1650,19 @@ B<Call:> C<< plate_k_compression_free_edge($alpha, $nu) >> and C<< plate_k_compr
 
 B<Inputs:>
 
-=over 4
+C<< alpha >> - Type number. Unit: no unit. plate length over plate width. Limits: Finite, above 0.
 
-=item C<< alpha >>
-
-Type number. Unit: no unit. plate length over plate width. Limits: Finite, above 0.
-
-=item C<< nu >>
-
-Type number. Unit: no unit. Poisson's ratio. Limits: Finite, 0 or more and at most 0.5.
-
-=back
+C<< nu >> - Type number. Unit: no unit. Poisson's ratio. Limits: Finite, 0 or more and at most 0.5.
 
 B<Result:> A number. The buckling coefficient C<< k >> (no unit).
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< alpha >> is 0 or less; C<< nu >> is outside 0 to 0.5; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-C<< alpha >> is 0 or less; C<< nu >> is outside 0 to 0.5; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
@@ -2351,49 +1689,25 @@ B<Call:> C<< torsional_load($e, $g, $j, $cw, $l_z, $r0) >> and C<< torsional_loa
 
 B<Inputs:>
 
-=over 4
+C<< e >> - Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
 
-=item C<< e >>
+C<< g >> - Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
 
-Type number. Unit: stress. elastic modulus. Limits: Finite, above 0.
+C<< j >> - Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
 
-=item C<< g >>
+C<< cw >> - Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
 
-Type number. Unit: stress. shear modulus. Limits: Finite, above 0.
+C<< l_z >> - Type number. Unit: length. effective length for twisting. Limits: Finite, above 0.
 
-=item C<< j >>
-
-Type number. Unit: length to the power 4. torsion constant. Limits: Finite, above 0.
-
-=item C<< cw >>
-
-Type number. Unit: length to the power 6. warping constant. Limits: Finite, 0 or more.
-
-=item C<< l_z >>
-
-Type number. Unit: length. effective length for twisting. Limits: Finite, above 0.
-
-=item C<< r0 >>
-
-Type number. Unit: length. polar radius of gyration about the shear centre. Limits: Finite, above 0.
-
-=back
+C<< r0 >> - Type number. Unit: length. polar radius of gyration about the shear centre. Limits: Finite, above 0.
 
 B<Result:> A number. The force at which twisting starts.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< cw >> is below 0; any other input is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< cw >> is below 0; any other input is 0 or less; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -2420,37 +1734,19 @@ B<Call:> C<< flexural_torsional_symmetric($py, $pz, $h) >> and C<< flexural_tors
 
 B<Inputs:>
 
-=over 4
+C<< py >> - Type number. Unit: force. Euler force for bending. Limits: Finite, above 0.
 
-=item C<< py >>
+C<< pz >> - Type number. Unit: force. force for pure twisting. Limits: Finite, above 0.
 
-Type number. Unit: force. Euler force for bending. Limits: Finite, above 0.
-
-=item C<< pz >>
-
-Type number. Unit: force. force for pure twisting. Limits: Finite, above 0.
-
-=item C<< h >>
-
-Type number. Unit: no unit. shape factor. Limits: Above 0 and at most 1.
-
-=back
+C<< h >> - Type number. Unit: no unit. shape factor. Limits: Above 0 and at most 1.
 
 B<Result:> A number. The smaller force at which bending and twisting buckle together.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: C<< py >>, C<< pz >> or C<< h >> is 0 or less; C<< h >> is above 1; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
-
-C<< py >>, C<< pz >> or C<< h >> is 0 or less; C<< h >> is above 1; an input is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
 B<Example:>
 
@@ -2477,53 +1773,27 @@ B<Call:> C<< flexural_torsional_load($px, $py, $pz, $x0, $y0, $r0) >> and C<< fl
 
 B<Inputs:>
 
-=over 4
+C<< px >> - Type number. Unit: force. Euler force about the first axis. Limits: Finite, above 0.
 
-=item C<< px >>
+C<< py >> - Type number. Unit: force. Euler force about the second axis. Limits: Finite, above 0.
 
-Type number. Unit: force. Euler force about the first axis. Limits: Finite, above 0.
+C<< pz >> - Type number. Unit: force. force for pure twisting. Limits: Finite, above 0.
 
-=item C<< py >>
+C<< x0 >> - Type number. Unit: length. shear centre offset in the first direction. Limits: Finite; it may be negative.
 
-Type number. Unit: force. Euler force about the second axis. Limits: Finite, above 0.
+C<< y0 >> - Type number. Unit: length. shear centre offset in the second direction. Limits: Finite; it may be negative.
 
-=item C<< pz >>
-
-Type number. Unit: force. force for pure twisting. Limits: Finite, above 0.
-
-=item C<< x0 >>
-
-Type number. Unit: length. shear centre offset in the first direction. Limits: Finite; it may be negative.
-
-=item C<< y0 >>
-
-Type number. Unit: length. shear centre offset in the second direction. Limits: Finite; it may be negative.
-
-=item C<< r0 >>
-
-Type number. Unit: length. polar radius about the shear centre. Limits: Finite, above 0. Its square must be above C<< x0 >> squared plus C<< y0 >> squared.
-
-=back
+C<< r0 >> - Type number. Unit: length. polar radius about the shear centre. Limits: Finite, above 0. Its square must be above C<< x0 >> squared plus C<< y0 >> squared.
 
 B<Result:> A number. The smallest force at which bending and twisting buckle together.
 
 B<Errors:>
 
-=over 4
+C<< Math::RiceMath::Stability::Error::InvalidInput >>: A force or C<< r0 >> is 0 or less; an offset is not finite. Method C<< field >> gives the first input that fails. Correct that input.
 
-=item C<< Math::RiceMath::Stability::Error::InvalidInput >>
+C<< Math::RiceMath::Stability::Error::NotFinite >>: the result is too large for the type. Use smaller values.
 
-A force or C<< r0 >> is 0 or less; an offset is not finite. Method C<< field >> gives the first input that fails. Correct that input.
-
-=item C<< Math::RiceMath::Stability::Error::NotFinite >>
-
-the result is too large for the type. Use smaller values.
-
-=item C<< Math::RiceMath::Stability::Error::NotConverged >>
-
-the root search ended before it found a result. Check the inputs; they may be extreme.
-
-=back
+C<< Math::RiceMath::Stability::Error::NotConverged >>: the root search ended before it found a result. Check the inputs; they may be extreme.
 
 B<Example:>
 
