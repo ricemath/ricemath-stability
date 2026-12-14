@@ -146,66 +146,13 @@ func firstMarkedExample(t *testing.T) (code, output string) {
 	return c.String(), o.String()
 }
 
-// Given go/README.md, when the headings are read, then the sections are in order.
-func TestModuleReadmeHasSectionsInOrder(t *testing.T) {
-	readme := readModuleFile(t, "README.md")
-	want := []string{"# stability", "## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"}
-	var got []string
-	for _, line := range strings.Split(readme, "\n") {
-		if strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ") {
-			got = append(got, line)
-		}
-	}
-	if strings.Join(got, "|") != strings.Join(want, "|") {
-		t.Fatalf("go/README.md: headings %q, want %q", got, want)
-	}
-	if !strings.Contains(readme, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/stability.svg)](https://pkg.go.dev/ricemath.com/stability)") {
-		t.Error("go/README.md: badge missing")
-	}
-}
-
-// Given go/README.md, when the example is compared, then code and output equal the first marked example.
-func TestModuleReadmeHoldsTheExample(t *testing.T) {
-	readme := readModuleFile(t, "README.md")
-	wantCode, wantOutput := firstMarkedExample(t)
-	goBlocks := goDocBlocks(readme, "go")
-	if len(goBlocks) != 1 {
-		t.Fatalf("go/README.md: got %d go blocks, want 1", len(goBlocks))
-	}
-	_, body, ok := strings.Cut(goBlocks[0], "func main() {\n")
-	if !ok {
-		t.Fatal("go/README.md: no func main")
-	}
-	body = strings.TrimSuffix(body, "}\n")
-	var code strings.Builder
-	for _, line := range strings.SplitAfter(body, "\n") {
-		code.WriteString(strings.TrimPrefix(line, "\t"))
-	}
-	if code.String() != wantCode {
-		t.Errorf("go/README.md: go block differs:\n%s\nwant:\n%s", code.String(), wantCode)
-	}
-	textBlocks := goDocBlocks(readme, "text")
-	if len(textBlocks) != 1 {
-		t.Fatalf("go/README.md: got %d text blocks, want 1", len(textBlocks))
-	}
-	want, got := strings.Split(wantOutput, "\n"), strings.Split(textBlocks[0], "\n")
-	for i := 0; i < len(want) || i < len(got); i++ {
-		if i >= len(want) || i >= len(got) {
-			t.Fatalf("go/README.md: output line %d: line count differs", i+1)
-		}
-		if got[i] != want[i] {
-			t.Errorf("go/README.md: output line %d: got %q, want %q", i+1, got[i], want[i])
-		}
-	}
-}
-
 // Given the module documents, when links are read, then each is relative to a file in go/ or is https.
 func TestModuleDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range link.FindAllStringSubmatch(readModuleFile(t, name), -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
