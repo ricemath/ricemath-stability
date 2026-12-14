@@ -1,4 +1,5 @@
 //! Checks the C archive workflow and rejects unsafe release guards and action references.
+#![cfg(test)]
 
 use std::fs;
 use std::path::Path;
