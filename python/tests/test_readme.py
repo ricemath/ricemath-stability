@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the PyPI readme of the Python package: its example, its links and its metadata."""
 
