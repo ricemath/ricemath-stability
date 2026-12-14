@@ -61,8 +61,7 @@ export function euler_stress(e: number, slenderness: number): number {
   return call(() => engine().f64.eulerStress(e, slenderness));
 }
 
-/**
- * Slenderness at which the Euler stress equals the target stress.
+/** Slenderness at which the Euler stress equals the target stress.
  * @customfunction EULER_SLENDERNESS
  * @param e Elastic modulus, stress units, finite and positive.
  * @param stress Target stress, same units as e, finite and positive.
@@ -72,8 +71,7 @@ export function euler_slenderness(e: number, stress: number): number {
   return call(() => engine().f64.eulerSlenderness(e, stress));
 }
 
-/**
- * Largest compressive stress of an eccentrically loaded pinned column.
+/** Largest compressive stress of an eccentrically loaded pinned column.
  * @customfunction SECANT_MAX_STRESS
  * @param sigma Average stress P / A, finite and nonnegative, below Euler stress.
  * @param e Elastic modulus, same stress units as sigma, finite and positive.
@@ -90,8 +88,7 @@ export function secant_max_stress(
   return call(() => engine().f64.secantMaxStress(sigma, e, slenderness, ecc));
 }
 
-/**
- * Average stress that first reaches the supplied yield stress.
+/** Average stress that first reaches the supplied yield stress.
  * @customfunction SECANT_YIELD_STRESS
  * @param yield_stress Yield stress, finite and positive.
  * @param e Elastic modulus, same stress units as yield_stress, finite and positive.
@@ -108,14 +105,13 @@ export function secant_yield_stress(
   return call(() => engine().f64.secantYieldStress(yield_stress, e, slenderness, ecc));
 }
 
-/**
- * Largest compressive stress with unequal signed end eccentricities.
+/** Largest compressive stress with unequal signed end eccentricities.
  * @customfunction SECANT_MAX_STRESS_UNEQUAL
  * @param sigma Average stress P / A, finite and nonnegative, below Euler stress.
  * @param e Elastic modulus, same stress units as sigma, finite and positive.
  * @param slenderness L_eff / r, dimensionless, finite and positive.
- * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, dimensionless and finite.
- * @param ecc_b Signed end B eccentricity ratio e_b c / r^2, dimensionless and finite.
+ * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, finite with |ecc_a| <= ecc_b.
+ * @param ecc_b Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.
  * @returns Maximum compressive stress, in the units of sigma.
  */
 export function secant_max_stress_unequal(
@@ -128,14 +124,13 @@ export function secant_max_stress_unequal(
   return call(() => engine().f64.secantMaxStressUnequal(sigma, e, slenderness, ecc_a, ecc_b));
 }
 
-/**
- * Average stress at first yield with unequal signed end eccentricities.
+/** Average stress at first yield with unequal signed end eccentricities.
  * @customfunction SECANT_YIELD_STRESS_UNEQUAL
  * @param yield_stress Yield stress, finite and positive.
  * @param e Elastic modulus, same stress units as yield_stress, finite and positive.
  * @param slenderness L_eff / r, dimensionless, finite and positive.
- * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, dimensionless and finite.
- * @param ecc_b Signed end B eccentricity ratio e_b c / r^2, dimensionless and finite.
+ * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, finite with |ecc_a| <= ecc_b.
+ * @param ecc_b Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.
  * @returns Average stress, in the units of yield_stress.
  */
 export function secant_yield_stress_unequal(
@@ -150,8 +145,7 @@ export function secant_yield_stress_unequal(
   );
 }
 
-/**
- * Effective length factor of a braced frame column.
+/** Effective length factor of a braced frame column.
  * @customfunction K_BRACED
  * @param ga End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.
  * @param gb End B column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.
@@ -161,8 +155,7 @@ export function k_braced(ga: number, gb: number): number {
   return call(() => engine().f64.kBraced(ga, gb));
 }
 
-/**
- * Effective length factor of a sway frame column.
+/** Effective length factor of a sway frame column.
  * @customfunction K_SWAY
  * @param ga End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.
  * @param gb End B column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.
@@ -172,8 +165,7 @@ export function k_sway(ga: number, gb: number): number {
   return call(() => engine().f64.kSway(ga, gb));
 }
 
-/**
- * End restraint for a target braced effective length factor.
+/** End restraint for a target braced effective length factor.
  * @customfunction G_FOR_K_BRACED
  * @param k Target effective length factor, dimensionless, finite in (1/2, 1), giving positive G.
  * @param gb Other end restraint ratio, dimensionless, finite and positive.
@@ -183,8 +175,7 @@ export function g_for_k_braced(k: number, gb: number): number {
   return call(() => engine().f64.gForKBraced(k, gb));
 }
 
-/**
- * End restraint for a target sway effective length factor.
+/** End restraint for a target sway effective length factor.
  * @customfunction G_FOR_K_SWAY
  * @param k Target effective length factor, dimensionless, finite above 1, giving positive G.
  * @param gb Other end restraint ratio, dimensionless, finite and positive.
@@ -194,19 +185,17 @@ export function g_for_k_sway(k: number, gb: number): number {
   return call(() => engine().f64.gForKSway(k, gb));
 }
 
-/**
- * Stability coefficients of a compressed member.
+/** Stability coefficients of a compressed member.
  * @customfunction STABILITY_FUNCTIONS
- * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
- * @returns One row with dimensionless coefficients s and c, in that order.
+ * @param p Load ratio P / P_e, dimensionless, finite in [0, 4).
+ * @returns One row with dimensionless coefficients s and s*c, in that order.
  */
 export function stability_functions(p: number): number[][] {
-  const [s, c] = call(() => engine().f64.stabilityFunctions(p));
-  return [[s, c]];
+  const [s, sc] = call(() => engine().f64.stabilityFunctions(p));
+  return [[s, sc]];
 }
 
-/**
- * Moment amplification of a pinned member under uniform transverse load.
+/** Moment amplification of a pinned member under uniform transverse load.
  * @customfunction AMPLIFICATION_UNIFORM_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
  * @returns Moment amplification, dimensionless.
@@ -215,8 +204,7 @@ export function amplification_uniform_load(p: number): number {
   return call(() => engine().f64.amplificationUniformLoad(p));
 }
 
-/**
- * Moment amplification of a pinned member under a mid-span point load.
+/** Moment amplification of a pinned member under a mid-span point load.
  * @customfunction AMPLIFICATION_POINT_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
  * @returns Moment amplification, dimensionless.
@@ -225,8 +213,7 @@ export function amplification_point_load(p: number): number {
   return call(() => engine().f64.amplificationPointLoad(p));
 }
 
-/**
- * Moment amplification of a pinned member loaded by end moments.
+/** Moment amplification of a pinned member loaded by end moments.
  * @customfunction AMPLIFICATION_END_MOMENTS
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
  * @param beta End moment ratio M_A / M_B with larger absolute M_B, dimensionless, finite in [-1, 1].
@@ -236,8 +223,7 @@ export function amplification_end_moments(p: number, beta: number): number {
   return call(() => engine().f64.amplificationEndMoments(p, beta));
 }
 
-/**
- * Fixed-end moment amplification under uniform transverse load.
+/** Fixed-end moment amplification under uniform transverse load.
  * @customfunction AMPLIFICATION_FIXED_UNIFORM_END
  * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
  * @returns End-moment amplification relative to q L^2 / 12, dimensionless.
@@ -246,8 +232,7 @@ export function amplification_fixed_uniform_end(p: number): number {
   return call(() => engine().f64.amplificationFixedUniformEnd(p));
 }
 
-/**
- * Fixed-end member mid-span moment amplification under uniform load.
+/** Fixed-end member mid-span moment amplification under uniform load.
  * @customfunction AMPLIFICATION_FIXED_UNIFORM_MID
  * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
  * @returns Mid-span moment amplification relative to q L^2 / 24, dimensionless.
@@ -256,8 +241,7 @@ export function amplification_fixed_uniform_mid(p: number): number {
   return call(() => engine().f64.amplificationFixedUniformMid(p));
 }
 
-/**
- * Fixed-end member moment amplification under a central point load.
+/** Fixed-end member moment amplification under a central point load.
  * @customfunction AMPLIFICATION_FIXED_POINT_LOAD
  * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
  * @returns End and mid-span moment amplification relative to F L / 8, dimensionless.
@@ -266,8 +250,7 @@ export function amplification_fixed_point_load(p: number): number {
   return call(() => engine().f64.amplificationFixedPointLoad(p));
 }
 
-/**
- * Pinned member mid-span deflection amplification under uniform load.
+/** Pinned member mid-span deflection amplification under uniform load.
  * @customfunction DEFLECTION_AMPLIFICATION_UNIFORM_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
  * @returns Deflection amplification relative to 5 q L^4 / (384 E I), dimensionless.
@@ -276,8 +259,7 @@ export function deflection_amplification_uniform_load(p: number): number {
   return call(() => engine().f64.deflectionAmplificationUniformLoad(p));
 }
 
-/**
- * Pinned member mid-span deflection amplification under a point load.
+/** Pinned member mid-span deflection amplification under a point load.
  * @customfunction DEFLECTION_AMPLIFICATION_POINT_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
  * @returns Deflection amplification relative to Q L^3 / (48 E I), dimensionless.
