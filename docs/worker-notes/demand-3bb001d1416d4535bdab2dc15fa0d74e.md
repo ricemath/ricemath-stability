@@ -20,3 +20,5 @@ Third gate run passed Rust, C, Go, and WebAssembly again and reached npm package
 npm package verification passed with the writable cache. Gate is compiling the Python binding; Excel changes total 399 added/deleted lines against the dependency head, within the 400-line limit.
 Python binding compilation and package tests passed (171 passed, 2 skipped); the local wheel was built and gate proceeds to installation/replay and the remaining bindings.
 Local Python wheel replay and independent fresh-oracle checks passed across C, Python, wasm, Go, and cgo. Gate passed Perl syntax/lint/format and is running Perl tests.
+Perl repository tests (10693) and standalone distribution tests passed. MATLAB generation/style/lint checks passed; gate is building/testing the MEX gateway and then the XLL.
+MATLAB replay passed with zero differences for its bound functions. Windows static library and XLL cross-build passed; XLL lint/harness and final Excel gate steps remain.
