@@ -912,7 +912,9 @@ Output:
 ```python
 import pyrmathstability as rm
 
-result = rm.ltb_moment_monosymmetric(200000.0, 80000.0, 1000000.0, 10000.0, 10000000000.0, 50.0, 3000.0)
+result = rm.ltb_moment_monosymmetric(
+    200000.0, 80000.0, 1000000.0, 10000.0, 10000000000.0, 50.0, 3000.0
+)
 print(result)
 ```
 

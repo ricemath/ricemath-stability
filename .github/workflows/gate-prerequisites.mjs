@@ -370,7 +370,8 @@ test('XLL and harness link the compiler runtime statically', () => {
 for (const wineStatus of [0, 2]) {
   test(`XLL loader receives the absolute Windows library path and preserves status ${wineStatus}`, () => {
     const start = gate.indexOf('step "XLL: UDF harness under wine"');
-    assert.notEqual(start, -1);
+    const end = gate.indexOf('JS_TOOLS=', start);
+    assert.ok(start >= 0 && end > start);
     temporary((directory) => {
       const checkout = join(directory, 'checkout with spaces');
       mkdirSync(checkout);
@@ -385,7 +386,7 @@ for (const wineStatus of [0, 2]) {
         writeFileSync(path, `#!/bin/bash\n${body}\n`);
         chmodSync(path, 0o755);
       }
-      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start)}`], {
+      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start, end)}\nprintf 'XLL harness complete\\n'`], {
         cwd: checkout,
         env: {
           PATH: bin,
@@ -396,8 +397,8 @@ for (const wineStatus of [0, 2]) {
       });
       assert.equal(result.error, undefined);
       assert.equal(result.status, wineStatus, result.stderr);
-      if (wineStatus === 0) assert.match(result.stdout, /GATE GREEN/);
-      else assert.doesNotMatch(result.stdout, /GATE GREEN/);
+      if (wineStatus === 0) assert.match(result.stdout, /XLL harness complete/);
+      else assert.doesNotMatch(result.stdout, /XLL harness complete/);
     });
   });
 }

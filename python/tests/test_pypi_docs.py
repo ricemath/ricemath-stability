@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check the three PyPI page documents, their links and the project URLs of the package."""
 

@@ -544,4 +544,31 @@ XLL_DLL="Z:$PWD/target/xll/ricemath_stability.xll"
 XLL_DLL=${XLL_DLL//\//\\}
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/xll/fixture_results.tsv tests/fixtures
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_t0=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "no excel/tools/addin.mjs yet: nothing to check"; fi
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed under $JS_TOOLS"
+tsc --noEmit --strict --target es2023 --module nodenext --lib es2023 --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable without a rule and ' -- <reason>' in excel/"
+fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; else echo "no excel/manifest.xml yet: nothing to check"; fi
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+RICEMATH_STABILITY_WASM="$PWD/target/wasm/ricemath_stability_wasm.wasm" RICEMATH_STABILITY_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; else echo "no excel/tools/addin.mjs yet: nothing to build"; fi
+printf 'Excel steps: %s s\n' "$((SECONDS - excel_t0))"
+
 printf '\nGATE GREEN\n'
