@@ -1,0 +1,1 @@
+- Plan: gate exits 2 at head; find failing step, fix, add cpan.yml, docs, 00-dist.t check.
