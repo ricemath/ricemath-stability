@@ -77,6 +77,8 @@ ok( scalar @exports, 'EXPORT_OK is not empty' );
 for my $function (@exports) {
     ok( defined $sections{$function} && $sections{$function} =~ /\w{3}/xms,
         "$function has a head2 section with text" );
+    like( $sections{$function} // q{},
+        qr/\b\Q$function\E\(/xms, "$function documents a function call" );
 }
 
 # Given the SYNOPSIS code, when it runs with $^X, then it exits 0 and prints text.
@@ -96,17 +98,18 @@ unlike(
     'the SYNOPSIS code does not only print VERSION'
 );
 
-my $available       = eval { Math::RiceMath::Stability::library(); 1 };
-my $discovery_error = $@;
-my $missing
-    = !$available
-    && ref $discovery_error
-    && $discovery_error->isa('Math::RiceMath::Stability::Error::LibraryNotFound');
-my $explicit = defined $ENV{RICEMATH_STABILITY_LIB} && length $ENV{RICEMATH_STABILITY_LIB};
-ok( $available || ( $missing && !$explicit ),
-    'library discovery succeeds unless no native library is installed' );
+sub native_missing {
+    my $available = eval { Math::RiceMath::Stability::library(); 1 };
+    my $error     = $@;
+    return 0 if $available;
+    my $missing  = ref $error && $error->isa('Math::RiceMath::Stability::Error::LibraryNotFound');
+    my $explicit = defined $ENV{RICEMATH_STABILITY_LIB} && length $ENV{RICEMATH_STABILITY_LIB};
+    return 1 if $missing && !$explicit;
+    die $error;
+}
+
 SKIP: {
-    skip 'no native library is present', 3 if $missing && !$explicit;
+    skip 'no native library is present', 3 if native_missing();
     my $directory = tempdir( CLEANUP => 1, TMPDIR => 1 );
     my $script    = File::Spec->catfile( $directory, 'synopsis.pl' );
     open my $handle, '>', $script or croak "Cannot write $script: $!";
@@ -115,7 +118,7 @@ SKIP: {
     my ( $exit, $output ) = run_perl($script);
     is( $exit, 0, 'the SYNOPSIS code exits 0' );
     like( $output, qr/\S/xms, 'the SYNOPSIS code prints non-empty output' );
-    my ($expected_output) = $synopsis =~ /This program prints these lines:\n\n(.*)/xms;
+    my ($expected_output) = $synopsis =~ /This[ ]program[ ]prints[ ]these[ ]lines:\n\n(.*)/xms;
     $expected_output //= q{};
     $expected_output =~ s/^[ ]{4}//xmsg;
     $expected_output =~ s/\s*\z/\n/xms;
@@ -130,3 +133,5 @@ ok( -f $changes, 'Changes exists' );
 like( slurp($changes), qr/\bv?\Q$version\E\b/xms, 'Changes names the current version' );
 
 done_testing;
+
+1;

@@ -274,7 +274,16 @@ B<Method:> Euler's elastic buckling formula: pi squared times stiffness over eff
 
 Single-precision twin of L</euler_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< euler_load_f32($e, $i, $l_eff) >>.
+
+The inputs, limits, units and errors are the same as L</euler_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(euler_load_f32);
+    printf "euler_load_f32: %.10g N\n", euler_load_f32(200000.0, 1000000.0, 3000.0);
+
+
 
 =head2 euler_stress
 
@@ -311,7 +320,16 @@ B<Method:> Euler stress: pi squared times C<< e >> over slenderness squared.
 
 Single-precision twin of L</euler_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< euler_stress_f32($e, $slenderness) >>.
+
+The inputs, limits, units and errors are the same as L</euler_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(euler_stress_f32);
+    printf "euler_stress_f32: %.10g N/mm^2\n", euler_stress_f32(200000.0, 100.0);
+
+
 
 =head2 euler_slenderness
 
@@ -348,7 +366,16 @@ B<Method:> Solves the Euler stress formula for the slenderness.
 
 Single-precision twin of L</euler_slenderness>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< euler_slenderness_f32($e, $stress) >>.
+
+The inputs, limits, units and errors are the same as L</euler_slenderness>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(euler_slenderness_f32);
+    printf "euler_slenderness_f32: %.10g\n", euler_slenderness_f32(200000.0, 150.0);
+
+
 
 =head2 euler_load_foundation
 
@@ -390,7 +417,17 @@ B<Method:> Tries whole numbers of half waves and takes the one with the lowest f
 
 Single-precision twin of L</euler_load_foundation>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< euler_load_foundation_f32($e, $i, $l, $k_f) >>.
+
+The inputs, limits, units and errors are the same as L</euler_load_foundation>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(euler_load_foundation_f32);
+    my $r = euler_load_foundation_f32(200000.0, 1000000.0, 3000.0, 0.5);
+    printf "euler_load_foundation_f32: load=%.10g m=%.10g\n", $r->{k}, $r->{m};
+
+
 
 =head2 stepped_column_factor
 
@@ -439,7 +476,16 @@ B<Method:> Finds the first root of the buckling condition of the two segments by
 
 Single-precision twin of L</stepped_column_factor>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< stepped_column_factor_f32($e, $i1, $l1, $n1, $i2, $l2, $n2) >>.
+
+The inputs, limits, units and errors are the same as L</stepped_column_factor>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(stepped_column_factor_f32);
+    printf "stepped_column_factor_f32: %.10g\n", stepped_column_factor_f32(200000.0, 1000000.0, 1500.0, 1000.0, 500000.0, 1500.0, 1000.0);
+
+
 
 =head2 secant_max_stress
 
@@ -480,7 +526,16 @@ B<Method:> The secant formula of a column with pinned ends and an offset load.
 
 Single-precision twin of L</secant_max_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< secant_max_stress_f32($sigma, $e, $slenderness, $ecc) >>.
+
+The inputs, limits, units and errors are the same as L</secant_max_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(secant_max_stress_f32);
+    printf "secant_max_stress_f32: %.10g N/mm^2\n", secant_max_stress_f32(100.0, 200000.0, 100.0, 0.2);
+
+
 
 =head2 secant_yield_stress
 
@@ -523,7 +578,16 @@ B<Method:> Searches by bisection for the stress at which the largest stress equa
 
 Single-precision twin of L</secant_yield_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< secant_yield_stress_f32($yield_stress, $e, $slenderness, $ecc) >>.
+
+The inputs, limits, units and errors are the same as L</secant_yield_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(secant_yield_stress_f32);
+    printf "secant_yield_stress_f32: %.10g N/mm^2\n", secant_yield_stress_f32(250.0, 200000.0, 100.0, 0.2);
+
+
 
 =head2 secant_max_stress_unequal
 
@@ -566,7 +630,16 @@ B<Method:> The secant formula with a different offset at each end. It uses the p
 
 Single-precision twin of L</secant_max_stress_unequal>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< secant_max_stress_unequal_f32($sigma, $e, $slenderness, $ecc_a, $ecc_b) >>.
+
+The inputs, limits, units and errors are the same as L</secant_max_stress_unequal>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(secant_max_stress_unequal_f32);
+    printf "secant_max_stress_unequal_f32: %.10g N/mm^2\n", secant_max_stress_unequal_f32(100.0, 200000.0, 100.0, 0.1, 0.2);
+
+
 
 =head2 secant_yield_stress_unequal
 
@@ -611,7 +684,16 @@ B<Method:> Searches by bisection for the average stress at which the largest str
 
 Single-precision twin of L</secant_yield_stress_unequal>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< secant_yield_stress_unequal_f32($yield_stress, $e, $slenderness, $ecc_a, $ecc_b) >>.
+
+The inputs, limits, units and errors are the same as L</secant_yield_stress_unequal>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(secant_yield_stress_unequal_f32);
+    printf "secant_yield_stress_unequal_f32: %.10g N/mm^2\n", secant_yield_stress_unequal_f32(250.0, 200000.0, 100.0, 0.1, 0.2);
+
+
 
 =head2 johnson_transition
 
@@ -648,7 +730,16 @@ B<Method:> Makes the parabola and the Euler curve meet with the same slope, and 
 
 Single-precision twin of L</johnson_transition>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< johnson_transition_f32($yield_stress, $e) >>.
+
+The inputs, limits, units and errors are the same as L</johnson_transition>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(johnson_transition_f32);
+    printf "johnson_transition_f32: %.10g\n", johnson_transition_f32(250.0, 200000.0);
+
+
 
 =head2 johnson_stress
 
@@ -687,7 +778,16 @@ B<Method:> A parabola below the transition slenderness, and the Euler stress abo
 
 Single-precision twin of L</johnson_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< johnson_stress_f32($yield_stress, $e, $slenderness) >>.
+
+The inputs, limits, units and errors are the same as L</johnson_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(johnson_stress_f32);
+    printf "johnson_stress_f32: %.10g N/mm^2\n", johnson_stress_f32(250.0, 200000.0, 60.0);
+
+
 
 =head2 rankine_stress
 
@@ -726,7 +826,16 @@ B<Method:> Combines the yield stress and the Euler stress as the reverse of the 
 
 Single-precision twin of L</rankine_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< rankine_stress_f32($yield_stress, $e, $slenderness) >>.
+
+The inputs, limits, units and errors are the same as L</rankine_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(rankine_stress_f32);
+    printf "rankine_stress_f32: %.10g N/mm^2\n", rankine_stress_f32(250.0, 200000.0, 100.0);
+
+
 
 =head2 tangent_modulus
 
@@ -767,7 +876,16 @@ B<Method:> The tangent of a Ramberg-Osgood stress-strain curve.
 
 Single-precision twin of L</tangent_modulus>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< tangent_modulus_f32($e, $sigma_02, $n, $sigma) >>.
+
+The inputs, limits, units and errors are the same as L</tangent_modulus>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(tangent_modulus_f32);
+    printf "tangent_modulus_f32: %.10g N/mm^2\n", tangent_modulus_f32(200000.0, 250.0, 10.0, 200.0);
+
+
 
 =head2 tangent_modulus_stress
 
@@ -810,7 +928,16 @@ B<Method:> Searches by bisection for the stress at which the Euler stress with t
 
 Single-precision twin of L</tangent_modulus_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< tangent_modulus_stress_f32($e, $sigma_02, $n, $slenderness) >>.
+
+The inputs, limits, units and errors are the same as L</tangent_modulus_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(tangent_modulus_stress_f32);
+    printf "tangent_modulus_stress_f32: %.10g N/mm^2\n", tangent_modulus_stress_f32(200000.0, 250.0, 10.0, 60.0);
+
+
 
 =head2 k_braced
 
@@ -847,7 +974,16 @@ B<Method:> Solves the alignment chart equation for a frame that cannot sway, by 
 
 Single-precision twin of L</k_braced>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< k_braced_f32($ga, $gb) >>.
+
+The inputs, limits, units and errors are the same as L</k_braced>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(k_braced_f32);
+    printf "k_braced_f32: %.10g\n", k_braced_f32(1.0, 1.0);
+
+
 
 =head2 k_sway
 
@@ -884,7 +1020,16 @@ B<Method:> Solves the alignment chart equation for a frame that can sway, by a r
 
 Single-precision twin of L</k_sway>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< k_sway_f32($ga, $gb) >>.
+
+The inputs, limits, units and errors are the same as L</k_sway>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(k_sway_f32);
+    printf "k_sway_f32: %.10g\n", k_sway_f32(1.0, 1.0);
+
+
 
 =head2 g_for_k_braced
 
@@ -921,7 +1066,16 @@ B<Method:> Solves the alignment equation of the braced frame for the stiffness r
 
 Single-precision twin of L</g_for_k_braced>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< g_for_k_braced_f32($k, $gb) >>.
+
+The inputs, limits, units and errors are the same as L</g_for_k_braced>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(g_for_k_braced_f32);
+    printf "g_for_k_braced_f32: %.10g\n", g_for_k_braced_f32(0.8, 1.0);
+
+
 
 =head2 g_for_k_sway
 
@@ -958,7 +1112,16 @@ B<Method:> Solves the alignment equation of the sway frame for the stiffness rat
 
 Single-precision twin of L</g_for_k_sway>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< g_for_k_sway_f32($k, $gb) >>.
+
+The inputs, limits, units and errors are the same as L</g_for_k_sway>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(g_for_k_sway_f32);
+    printf "g_for_k_sway_f32: %.10g\n", g_for_k_sway_f32(1.5, 1.0);
+
+
 
 =head2 stability_functions
 
@@ -992,7 +1155,17 @@ B<Method:> Closed formulas with sine and cosine of the load ratio; a series avoi
 
 Single-precision twin of L</stability_functions>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< stability_functions_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</stability_functions>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(stability_functions_f32);
+    my $r = stability_functions_f32(0.5);
+    printf "stability_functions_f32: s=%.10g\n", $r->{k};
+
+
 
 =head2 amplification_uniform_load
 
@@ -1027,7 +1200,16 @@ B<Method:> A closed formula from the beam-column equation for pinned ends.
 
 Single-precision twin of L</amplification_uniform_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< amplification_uniform_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</amplification_uniform_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(amplification_uniform_load_f32);
+    printf "amplification_uniform_load_f32: %.10g\n", amplification_uniform_load_f32(0.5);
+
+
 
 =head2 amplification_point_load
 
@@ -1062,7 +1244,16 @@ B<Method:> A closed formula from the beam-column equation for pinned ends.
 
 Single-precision twin of L</amplification_point_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< amplification_point_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</amplification_point_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(amplification_point_load_f32);
+    printf "amplification_point_load_f32: %.10g\n", amplification_point_load_f32(0.5);
+
+
 
 =head2 amplification_end_moments
 
@@ -1099,7 +1290,16 @@ B<Method:> A closed formula from the beam-column equation for pinned ends.
 
 Single-precision twin of L</amplification_end_moments>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< amplification_end_moments_f32($p, $beta) >>.
+
+The inputs, limits, units and errors are the same as L</amplification_end_moments>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(amplification_end_moments_f32);
+    printf "amplification_end_moments_f32: %.10g\n", amplification_end_moments_f32(0.5, 0.5);
+
+
 
 =head2 amplification_fixed_uniform_end
 
@@ -1134,7 +1334,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</amplification_fixed_uniform_end>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< amplification_fixed_uniform_end_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</amplification_fixed_uniform_end>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(amplification_fixed_uniform_end_f32);
+    printf "amplification_fixed_uniform_end_f32: %.10g\n", amplification_fixed_uniform_end_f32(1.0);
+
+
 
 =head2 amplification_fixed_uniform_mid
 
@@ -1169,7 +1378,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</amplification_fixed_uniform_mid>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< amplification_fixed_uniform_mid_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</amplification_fixed_uniform_mid>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(amplification_fixed_uniform_mid_f32);
+    printf "amplification_fixed_uniform_mid_f32: %.10g\n", amplification_fixed_uniform_mid_f32(1.0);
+
+
 
 =head2 amplification_fixed_point_load
 
@@ -1204,7 +1422,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</amplification_fixed_point_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< amplification_fixed_point_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</amplification_fixed_point_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(amplification_fixed_point_load_f32);
+    printf "amplification_fixed_point_load_f32: %.10g\n", amplification_fixed_point_load_f32(1.0);
+
+
 
 =head2 deflection_amplification_uniform_load
 
@@ -1239,7 +1466,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</deflection_amplification_uniform_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< deflection_amplification_uniform_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</deflection_amplification_uniform_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(deflection_amplification_uniform_load_f32);
+    printf "deflection_amplification_uniform_load_f32: %.10g\n", deflection_amplification_uniform_load_f32(0.5);
+
+
 
 =head2 deflection_amplification_point_load
 
@@ -1274,7 +1510,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</deflection_amplification_point_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< deflection_amplification_point_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</deflection_amplification_point_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(deflection_amplification_point_load_f32);
+    printf "deflection_amplification_point_load_f32: %.10g\n", deflection_amplification_point_load_f32(0.5);
+
+
 
 =head2 deflection_amplification_fixed_uniform_load
 
@@ -1309,7 +1554,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</deflection_amplification_fixed_uniform_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< deflection_amplification_fixed_uniform_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</deflection_amplification_fixed_uniform_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(deflection_amplification_fixed_uniform_load_f32);
+    printf "deflection_amplification_fixed_uniform_load_f32: %.10g\n", deflection_amplification_fixed_uniform_load_f32(1.0);
+
+
 
 =head2 deflection_amplification_fixed_point_load
 
@@ -1344,7 +1598,16 @@ B<Method:> A closed formula from the beam-column equation.
 
 Single-precision twin of L</deflection_amplification_fixed_point_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< deflection_amplification_fixed_point_load_f32($p) >>.
+
+The inputs, limits, units and errors are the same as L</deflection_amplification_fixed_point_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(deflection_amplification_fixed_point_load_f32);
+    printf "deflection_amplification_fixed_point_load_f32: %.10g\n", deflection_amplification_fixed_point_load_f32(1.0);
+
+
 
 =head2 ltb_moment
 
@@ -1393,7 +1656,16 @@ B<Method:> The elastic formula for a beam with equal end moments, with one term 
 
 Single-precision twin of L</ltb_moment>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< ltb_moment_f32($e, $g, $iy, $j, $cw, $l, $k, $kw) >>.
+
+The inputs, limits, units and errors are the same as L</ltb_moment>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(ltb_moment_f32);
+    printf "ltb_moment_f32: %.10g N mm\n", ltb_moment_f32(200000.0, 77000.0, 1000000.0, 10000.0, 1000000000.0, 3000.0, 1.0, 1.0);
+
+
 
 =head2 ltb_length
 
@@ -1438,7 +1710,16 @@ B<Method:> Solves the critical moment formula for the span.
 
 Single-precision twin of L</ltb_length>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< ltb_length_f32($e, $g, $iy, $j, $cw, $m) >>.
+
+The inputs, limits, units and errors are the same as L</ltb_length>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(ltb_length_f32);
+    printf "ltb_length_f32: %.10g mm\n", ltb_length_f32(200000.0, 77000.0, 1000000.0, 10000.0, 1000000000.0, 10000000.0);
+
+
 
 =head2 ltb_moment_monosymmetric
 
@@ -1485,7 +1766,16 @@ B<Method:> The elastic formula for a beam with one line of symmetry, with a term
 
 Single-precision twin of L</ltb_moment_monosymmetric>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< ltb_moment_monosymmetric_f32($e, $g, $iy, $j, $cw, $beta_x, $l) >>.
+
+The inputs, limits, units and errors are the same as L</ltb_moment_monosymmetric>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(ltb_moment_monosymmetric_f32);
+    printf "ltb_moment_monosymmetric_f32: %.10g N mm\n", ltb_moment_monosymmetric_f32(200000.0, 77000.0, 1000000.0, 10000.0, 1000000000.0, 50.0, 3000.0);
+
+
 
 =head2 plate_k_compression
 
@@ -1521,7 +1811,17 @@ B<Method:> Takes the lowest coefficient over the whole numbers of half waves, fo
 
 Single-precision twin of L</plate_k_compression>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< plate_k_compression_f32($alpha) >>.
+
+The inputs, limits, units and errors are the same as L</plate_k_compression>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(plate_k_compression_f32);
+    my $r = plate_k_compression_f32(2.4);
+    printf "plate_k_compression_f32: k=%.10g m=%.10g\n", $r->{k}, $r->{m};
+
+
 
 =head2 plate_k_biaxial
 
@@ -1559,7 +1859,17 @@ B<Method:> Takes the lowest coefficient over the whole numbers of half waves, wi
 
 Single-precision twin of L</plate_k_biaxial>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< plate_k_biaxial_f32($alpha, $phi) >>.
+
+The inputs, limits, units and errors are the same as L</plate_k_biaxial>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(plate_k_biaxial_f32);
+    my $r = plate_k_biaxial_f32(2.4, 0.5);
+    printf "plate_k_biaxial_f32: k=%.10g m=%.10g\n", $r->{k}, $r->{m};
+
+
 
 =head2 plate_critical_stress
 
@@ -1602,7 +1912,16 @@ B<Method:> The classic plate buckling formula: C<< k >> times a stiffness term t
 
 Single-precision twin of L</plate_critical_stress>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< plate_critical_stress_f32($k, $e, $nu, $t, $b) >>.
+
+The inputs, limits, units and errors are the same as L</plate_critical_stress>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(plate_critical_stress_f32);
+    printf "plate_critical_stress_f32: %.10g N/mm^2\n", plate_critical_stress_f32(4.0, 200000.0, 0.3, 10.0, 200.0);
+
+
 
 =head2 plate_k_compression_clamped
 
@@ -1640,7 +1959,17 @@ B<Method:> Solves the buckling equation of the clamped plate for each half-wave 
 
 Single-precision twin of L</plate_k_compression_clamped>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< plate_k_compression_clamped_f32($alpha) >>.
+
+The inputs, limits, units and errors are the same as L</plate_k_compression_clamped>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(plate_k_compression_clamped_f32);
+    my $r = plate_k_compression_clamped_f32(2.4);
+    printf "plate_k_compression_clamped_f32: k=%.10g m=%.10g\n", $r->{k}, $r->{m};
+
+
 
 =head2 plate_k_compression_free_edge
 
@@ -1679,7 +2008,16 @@ B<Method:> Finds the lowest root of the buckling equation of the plate with one 
 
 Single-precision twin of L</plate_k_compression_free_edge>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< plate_k_compression_free_edge_f32($alpha, $nu) >>.
+
+The inputs, limits, units and errors are the same as L</plate_k_compression_free_edge>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(plate_k_compression_free_edge_f32);
+    printf "plate_k_compression_free_edge_f32: %.10g\n", plate_k_compression_free_edge_f32(2.4, 0.3);
+
+
 
 =head2 torsional_load
 
@@ -1724,7 +2062,16 @@ B<Method:> Adds the twist stiffness of the section and its warping stiffness, th
 
 Single-precision twin of L</torsional_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< torsional_load_f32($e, $g, $j, $cw, $l_z, $r0) >>.
+
+The inputs, limits, units and errors are the same as L</torsional_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(torsional_load_f32);
+    printf "torsional_load_f32: %.10g N\n", torsional_load_f32(200000.0, 77000.0, 10000.0, 1000000000.0, 3000.0, 100.0);
+
+
 
 =head2 flexural_torsional_symmetric
 
@@ -1763,7 +2110,16 @@ B<Method:> Solves a quadratic equation and takes the smaller root.
 
 Single-precision twin of L</flexural_torsional_symmetric>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< flexural_torsional_symmetric_f32($py, $pz, $h) >>.
+
+The inputs, limits, units and errors are the same as L</flexural_torsional_symmetric>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(flexural_torsional_symmetric_f32);
+    printf "flexural_torsional_symmetric_f32: %.10g N\n", flexural_torsional_symmetric_f32(1000.0, 800.0, 0.8);
+
+
 
 =head2 flexural_torsional_load
 
@@ -1810,7 +2166,16 @@ B<Method:> Finds the lowest root of the coupled cubic equation by a root search.
 
 Single-precision twin of L</flexural_torsional_load>. It has the same arguments and the same result shape. It rounds the inputs and the result to single precision (C C<float>). Then it widens the result to a Perl number.
 
+B<Call:> C<< flexural_torsional_load_f32($px, $py, $pz, $x0, $y0, $r0) >>.
+
+The inputs, limits, units and errors are the same as L</flexural_torsional_load>.
+
+B<Example:>
+
     use Math::RiceMath::Stability qw(flexural_torsional_load_f32);
+    printf "flexural_torsional_load_f32: %.10g N\n", flexural_torsional_load_f32(1000.0, 900.0, 800.0, 10.0, 5.0, 100.0);
+
+
 
 =head1 ERRORS
 
@@ -1947,7 +2312,7 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) Kevin J. Rice. L<https://justanyone.com>
+Copyright (c) 2026 Kevin J. Rice. L<https://justanyone.com>
 
 This library is free software. It is licensed under MIT OR Apache-2.0.
 
