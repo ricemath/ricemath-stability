@@ -8,3 +8,4 @@ All 30 Excel Node tests pass, replaying all 1,560 f64 result lines. Fixed a Type
 Focused tsc (source and tests), strict ESLint and Prettier now pass. Replay requires all f64 members except call and exactly one matching custom-function ID; reviewing final scope while the full gate proceeds.
 Final diff is limited to the three named Excel files plus this required worker record, with fewer than 400 added lines. Full gate passed Rust, C, lint and documentation checks so far and is testing no_std.
 No further source changes are needed after static checks. Continuing the mandatory full gate; focused replay previously confirmed 1,560 f64 lines and all 40 wrapper members are covered.
+The first full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unmodified gate with XDG_CACHE_HOME under the ignored target directory so tools can write caches inside the checkout.
