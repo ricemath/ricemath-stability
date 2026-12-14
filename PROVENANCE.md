@@ -9,6 +9,23 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | scipy (`optimize.brentq`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called only, source not read |
 | Timoshenko and Gere, Theory of Elastic Stability; Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells; Young and Budynas, Roark's Formulas for Stress and Strain; Julian and Lawrence (1959, the alignment chart equations); J. B. Johnson (the parabolic column formula) | as published | books and papers (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
 
+## Citations
+
+The methods of the library come from these sources. The "Read" column says whether the authors read the
+source for this repository. The value `none` means that nobody read it. A citation has a locator
+(chapter, page or equation) only when someone read the source; no locator is recorded here.
+
+| Citation | Method | Read | Locator |
+|---|---|---|---|
+| S. P. Timoshenko and J. M. Gere, *Theory of Elastic Stability* | column, torsional, beam and plate buckling | none | missing |
+| S. P. Timoshenko and S. Woinowsky-Krieger, *Theory of Plates and Shells* | plate buckling | none | missing |
+| W. C. Young and R. G. Budynas, *Roark's Formulas for Stress and Strain* | stress and stability formulas | none | missing |
+| L. Euler, the elastic column | Euler load and stress | none | missing |
+| J. B. Johnson, the parabolic column formula | Johnson stress | none | missing |
+| O. G. Julian and L. S. Lawrence, the alignment chart equations | effective length factors | none | missing |
+| Ramberg and Osgood, the stress-strain curve | tangent modulus (module only, not in the crate root) | none | missing |
+| mpmath, numpy and scipy | values for the tests (called, source not read) | none | missing |
+
 The Rust code is written new from the mathematics: the Euler load of a pinned column, the secant formula
 from the beam-column equation, the Johnson parabola from the two touch conditions with the Euler curve,
 the alignment chart equations (checked by an independent derivation: a column with rotational end springs
