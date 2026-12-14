@@ -1,2 +1,0 @@
-- Plan: gate exits 2 at head; find failing step, fix, add cpan.yml, docs, 00-dist.t check.
-- 2026-12-14T21:05:38Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-a37a94b1b7f64ceba7de25a414b18ee4.md.
