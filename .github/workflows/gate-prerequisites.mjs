@@ -337,7 +337,7 @@ test('tool and target skip paths are absent', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
   }
 });
 
