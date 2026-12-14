@@ -40,7 +40,14 @@ export function results(path: string): ResultRow[] {
     assert.match(id, /^\d+$/);
     assert.match(status, /^\d+$/);
     numbers(expected);
-    const row = { id: Number(id), label, args: numbers(args), expected, status: Number(status), field };
+    const row = {
+      id: Number(id),
+      label,
+      args: numbers(args),
+      expected,
+      status: Number(status),
+      field,
+    };
     return precision === "f64" ? [row] : [];
   });
 }
@@ -51,7 +58,9 @@ export function fixtures(): Map<string, string[]> {
     const root = new URL(`../../../tests/${folder}/`, import.meta.url);
     for (const file of readdirSync(root).filter((name) => name.endsWith(".tsv"))) {
       const lines = readFileSync(new URL(file, root), "utf8")
-        .trimEnd().split("\n").filter((line) => !line.startsWith("#"));
+        .trimEnd()
+        .split("\n")
+        .filter((line) => !line.startsWith("#"));
       assert.equal(lines.shift(), "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx");
       lines.forEach((line, index) => {
         const columns = line.split("\t");

@@ -10,12 +10,24 @@ const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>
 
 await test("all Euler, secant, alignment and requested beamcolumn functions are bound", (): void => {
   const names = [
-    "euler_slenderness", "secant_max_stress", "secant_yield_stress",
-    "secant_max_stress_unequal", "secant_yield_stress_unequal", "k_braced", "k_sway",
-    "g_for_k_braced", "g_for_k_sway", "stability_functions", "amplification_uniform_load",
-    "amplification_point_load", "amplification_end_moments", "amplification_fixed_uniform_end",
-    "amplification_fixed_uniform_mid", "amplification_fixed_point_load",
-    "deflection_amplification_uniform_load", "deflection_amplification_point_load",
+    "euler_slenderness",
+    "secant_max_stress",
+    "secant_yield_stress",
+    "secant_max_stress_unequal",
+    "secant_yield_stress_unequal",
+    "k_braced",
+    "k_sway",
+    "g_for_k_braced",
+    "g_for_k_sway",
+    "stability_functions",
+    "amplification_uniform_load",
+    "amplification_point_load",
+    "amplification_end_moments",
+    "amplification_fixed_uniform_end",
+    "amplification_fixed_uniform_mid",
+    "amplification_fixed_point_load",
+    "deflection_amplification_uniform_load",
+    "deflection_amplification_point_load",
   ];
   for (const name of names) assert.equal(typeof bound[name], "function", name);
 });
@@ -66,13 +78,20 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
       const numeric = [STATUS.INVALID_INPUT, STATUS.NOT_FINITE, STATUS.NOT_CONVERGED].some(
         (kind) => kind === (row.status & 255),
       );
-      assert.throws(() => fn(...row.args), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(numeric ? "#NUM! " : "#VALUE! ") &&
-        (row.field === "-" || error.message.includes(`input ${row.field}:`)), row.label);
+      assert.throws(
+        () => fn(...row.args),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(numeric ? "#NUM! " : "#VALUE! ") &&
+          (row.field === "-" || error.message.includes(`input ${row.field}:`)),
+        row.label,
+      );
     }
   }
   assert.deepEqual([...replayed].sort(), Object.keys(bound).sort());
   const pending = [...unbound.values()].reduce((sum, count) => sum + count, 0);
-  t.diagnostic(`Excel replay: ${String(rows.length - pending)} f64 rows with equal bits or mapped errors`);
+  t.diagnostic(
+    `Excel replay: ${String(rows.length - pending)} f64 rows with equal bits or mapped errors`,
+  );
   t.diagnostic(`Unbound: ${String(pending)} rows; ${JSON.stringify(Object.fromEntries(unbound))}`);
 });
