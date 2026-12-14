@@ -12,3 +12,6 @@ Gate rerun uses writable lint caches. Built the wasm and native fixture results 
 All 31 Excel Node tests passed in 0.60 seconds: all 18 functions, five module error mappings, coverage guards, and 1560 f64 replay rows. Full gate rerun continues with writable caches.
 Focused Excel verification is green (1560 f64 replay lines); awaiting remaining full-gate language checks. No numeric fixtures, core code, dependencies, or gate configuration changed.
 Writable cache settings resolved the staticcheck failure; staticcheck and golangci-lint report zero issues. Go race tests passed while the full gate continues.
+Go race tests and benchmark smoke runs passed; gate is compiling cross-platform Go targets. No further source changes are needed based on focused checks.
+Go cross builds and standalone-module tests passed. Gate reached WebAssembly validation; focused Excel suite already passed against the same built wasm and native fixture producer.
+WebAssembly types and all 3119 f64/f32 replay rows passed. Gate stopped at npm pack because ~/.npm is read-only; adding npm_config_cache under target/ for the next full-gate run.
