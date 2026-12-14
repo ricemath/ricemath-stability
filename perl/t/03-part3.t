@@ -8,6 +8,9 @@ use FindBin                   qw($Bin);
 use autodie                   qw(open close);
 use Math::RiceMath::Stability ();
 
+sub needs_repository { return !defined $ENV{RICEMATH_STABILITY_RESULTS} && !-e "$Bin/../../.git"; }
+plan skip_all => 'repository results required' if needs_repository();
+
 my @names = qw(johnson_transition johnson_stress rankine_stress tangent_modulus
     tangent_modulus_stress ltb_moment ltb_length ltb_moment_monosymmetric
     plate_k_compression plate_k_biaxial plate_critical_stress plate_k_compression_clamped

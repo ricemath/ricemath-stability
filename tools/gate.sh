@@ -324,7 +324,8 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if command -v go >/dev/null 2>&1; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
@@ -463,6 +464,30 @@ cargo build --offline --locked $J --release -p ricemath-stability-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+PERL_NATIVE="$PWD/target/release/libricemath_stability_capi.so"
+case "$(uname -s)" in
+  Darwin) PERL_NATIVE="$PWD/target/release/libricemath_stability_capi.dylib" ;;
+  MINGW*|MSYS*|CYGWIN*) PERL_NATIVE="$PWD/target/release/ricemath_stability_capi.dll" ;;
+esac
+PERL_DIST_TMP=$(mktemp -d)
+PERL_UNPACK_TMP=$(mktemp -d)
+cp -R perl "$PERL_DIST_TMP/perl"
+(
+  cd "$PERL_DIST_TMP/perl"
+  perl Makefile.PL
+  make distcheck
+  make dist
+)
+tar -xzf "$PERL_DIST_TMP/perl/Math-RiceMath-Stability-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
+(
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Stability-v0.1.1"
+  unset RICEMATH_STABILITY_RESULTS
+  export RICEMATH_STABILITY_LIB="$PERL_NATIVE"
+  perl Makefile.PL
+  make test
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

@@ -2,11 +2,95 @@ package Math::RiceMath::Stability;
 use 5.020;
 use strict;
 use warnings;
-use Exporter qw(import);
-use Symbol   qw(qualify_to_ref);
+use Exporter       qw(import);
+use Symbol         qw(qualify_to_ref);
+use File::Basename ();
+use File::Spec;
 use Math::RiceMath::Stability::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+
+# Discovery is lazy: importing the module does not require a native library.
+sub library_names {
+    my ($platform) = @_;
+    return qw(ricemath_stability_capi.dll libricemath_stability_capi.dll)
+        if $platform eq 'MSWin32';
+    return ('libricemath_stability_capi.dylib') if $platform eq 'darwin';
+    return ('libricemath_stability_capi.so');
+}
+
+sub first_library {
+    my ( $names, $directories ) = @_;
+    for my $directory ( @{$directories} ) {
+        next if !defined $directory || ref $directory || !length $directory;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub alien_library {
+    my @paths;
+    my $loaded = eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs(); 1 };
+    return if !$loaded;
+    return ( grep { defined && !ref && -f } @paths )[0];
+}
+
+sub system_library {
+    my ($platform) = @_;
+    my @paths;
+    my $loaded = eval {
+        require FFI::CheckLib;
+        @paths = FFI::CheckLib::find_lib( lib => 'ricemath_stability_capi' );
+        1;
+    };
+    @paths = () if !$loaded;
+    my ($found) = grep { defined && !ref && -f } @paths;
+    return $found if defined $found;
+    my $variable
+        = $platform eq 'MSWin32' ? 'PATH'
+        : $platform eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                          'LD_LIBRARY_PATH';
+    my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @directories = split $separator, $ENV{$variable} // q{};
+    push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    return first_library( [ library_names($platform) ], \@directories );
+}
+
+sub library_missing {
+    my ($override) = @_;
+    my $names      = join q{, }, library_names($^O);
+    return Math::RiceMath::Stability::Error::LibraryNotFound->throw(
+        {   message => "Library not found: RICEMATH_STABILITY_LIB ($override); $names; "
+                . 'https://github.com/ricemath/ricemath-stability/releases'
+        }
+    );
+}
+
+sub library {
+    my $override = $ENV{RICEMATH_STABILITY_LIB};
+    if ( defined $override && length $override ) {
+        return $override if -f $override;
+        return library_missing($override);
+    }
+    my $alien = alien_library();
+    return $alien if defined $alien;
+    my @names  = library_names($^O);
+    my @shares = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Stability) ) }
+        grep { !ref } @INC;
+    my $share = first_library( \@names, \@shares );
+    return $share if defined $share;
+    my $system = system_library($^O);
+    return $system if defined $system;
+    my $root = File::Spec->rel2abs(
+        File::Spec->catdir( File::Basename::dirname(__FILE__), qw(.. .. .. ..) ) );
+    my $repo = first_library( \@names, [ File::Spec->catdir( $root, qw(target release) ) ] );
+    return $repo if defined $repo;
+    return library_missing('unset');
+}
+
 my @table = (
     [qw(euler_load rm_stability_euler_load e i l_eff)],
     [qw(stepped_column_factor rm_stability_stepped_column_factor e i1 l1 n1 i2 l2 n2)],
@@ -89,9 +173,15 @@ Math::RiceMath::Stability - Elastic stability through the RiceMath C library
 Unit-neutral elastic mechanics through FFI::Platypus. No default exports.
 Functions use double precision; C<_f32> twins round inputs and results to float.
 Use consistent units and radians. Names and argument order match the Rust API.
-Set C<RICEMATH_STABILITY_LIB> to select a library, otherwise the loader uses
-C<target/release/libricemath_stability_capi.so> under the repository root
-(C<.dylib> on macOS).
+Set C<RICEMATH_STABILITY_LIB> to select a native library file.
+A missing explicit path raises C<LibraryNotFound> immediately.
+Otherwise, search Alien::RiceMath, installed distribution share directories,
+FFI::CheckLib, platform library paths and standard library directories, in order.
+The last search checks C<target/release> under the repository root.
+Linux uses C<.so>. macOS uses C<.dylib>. Windows uses C<.dll>.
+Alien::RiceMath and FFI::CheckLib are optional.
+Get prebuilt C archives from
+L<https://github.com/ricemath/ricemath-stability/releases>.
 
 =head1 FUNCTIONS
 
@@ -189,7 +279,7 @@ C<k> and C<m>. Plate C<m> is the half-wave count in the selected precision.
 Failures throw L<Math::RiceMath::Stability::Error> subclasses. Each exception
 owns the C detail, including status, kind, kind_name, field, reason, position
 and numeric fields marked by the detail mask. Missing libraries throw
-C<Math::RiceMath::Stability::Error::LibraryNotFound> with both search locations.
+C<Math::RiceMath::Stability::Error::LibraryNotFound> with the platform filename and installation help.
 
 =head1 LICENSE
 
