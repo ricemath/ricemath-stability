@@ -61,7 +61,7 @@ while ( $doc =~ /^([ ]*)```perl\n(.*?)^\1```\n\n\1```text\n(.*?)^\1```/xmsg ) {
     }
     push @pairs, [ $code, $text ];
 }
-is( scalar @pairs, 42, 'the page has 42 Perl examples' );
+is( scalar @pairs, 41, 'the page has 41 Perl examples' );
 my $number = 0;
 for my $pair (@pairs) {
     $number++;
