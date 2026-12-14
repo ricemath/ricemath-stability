@@ -19,3 +19,4 @@ Full gate continues with both tool caches writable; no source changes or new imp
 Full gate continues with both tool caches writable; no source changes or new implementation issues. Awaiting completion of all configured checks.
 Full gate continues with both tool caches writable; no source changes or new implementation issues. Awaiting completion of all configured checks.
 Full gate continues with both tool caches writable; no source changes or new implementation issues. Awaiting completion of all configured checks.
+The gate passed Perl, MATLAB and XLL builds/lint, then Wine could not create its server directory under read-only /run/user/1000. Restarting with a private writable XDG_RUNTIME_DIR in /tmp, in addition to the writable caches.
