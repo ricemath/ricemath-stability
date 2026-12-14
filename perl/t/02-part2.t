@@ -97,7 +97,7 @@ open my $module, '<', File::Spec->catfile( $Bin, qw(.. lib Math RiceMath Stabili
 my $pod = do { local $/ = undef; <$module> };
 close $module;
 for my $name (@exports) {
-    like( $pod, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name POD" );
+    like( $pod, qr/^=head2[ ]\Q$name\E\s*$/xms, "$name POD" );
 }
 
 # Given the ABI record, when numeric flags are decoded, then only marked values exist.
