@@ -6,6 +6,10 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
+function decimal(value: string): number {
+  return Number(value.replace("inf", "Infinity"));
+}
+
 const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>> = functions;
 
 await test("all Euler, secant, alignment and requested beamcolumn functions are bound", (): void => {
@@ -60,14 +64,7 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
     assert.equal(fixture[0], name, row.label);
     assert.equal(seen.has(row.label), false, row.label);
     seen.add(row.label);
-    assert.deepEqual(
-      row.args.map(bits),
-      fixture[3]
-        ?.split(",")
-        .map((value) => Number(value.replace("inf", "Infinity")))
-        .map(bits),
-      row.label,
-    );
+    assert.deepEqual(row.args.map(bits), fixture[3]?.split(",").map(decimal).map(bits), row.label);
     const fn = bound[name];
     if (fn === undefined) {
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
