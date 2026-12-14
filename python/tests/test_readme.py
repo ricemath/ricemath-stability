@@ -96,9 +96,8 @@ def test_readme_each_function_has_a_full_section() -> None:
     verify(len(heads) == len(set(heads)), "a function has two sections")
     missing = {n for n in functions if n.startswith(("euler", "k_", "plate")) and n not in heads}
     verify(not missing, f"functions with no section: {missing}")
-    for name, body in re.findall(
-        r"^### `(\w+)`\n(.*?)(?=^### |\Z)", section, re.DOTALL | re.MULTILINE
-    ):
+    sections = re.findall(r"^### `(\w+)`\n(.*?)(?=^### |\Z)", section, re.DOTALL | re.MULTILINE)
+    for name, body in sections:
         verify(hasattr(rm, name), f"unknown function: {name}")
         verify(hasattr(rm, name + "_f32") and f"`{name}_f32`" in body, f"no _f32 form: {name}")
         for field in FIELDS:
