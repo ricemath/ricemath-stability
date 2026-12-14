@@ -5,3 +5,4 @@ Run the focused Excel checks and the declared project gate; record counts and li
 Wrote part 3 tests before implementation, covering two inputs per function and one numeric error per module; building wasm to demonstrate the missing bindings.
 Confirmed the new tests fail on missing bindings, including replay naming f64.deflectionAmplificationFixedUniformLoad. Added all 18 wrappers with Rust-doc units and domains; running formatted Node coverage now.
 All 30 Excel Node tests pass, replaying all 1,560 f64 result lines. Fixed a TypeScript inferred-array type and ESLint void-arrow style reported by focused static checks; the full gate is still running.
+Focused tsc (source and tests), strict ESLint and Prettier now pass. Replay requires all f64 members except call and exactly one matching custom-function ID; reviewing final scope while the full gate proceeds.
