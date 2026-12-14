@@ -48,6 +48,10 @@ impl core::error::Error for BatchError {}
 /// ```
 /// assert_eq!(ricemath_stability::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+///
+/// [`euler_load_batch`](crate::euler_load_batch)
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
@@ -80,6 +84,9 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # See also
+///
+/// [`euler_load`](crate::euler_load).
 pub fn euler_load_batch<T: Float>(
     e: &[T],
     i: &[T],
@@ -117,6 +124,9 @@ pub fn euler_load_batch<T: Float>(
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # See also
+///
+/// [`euler_stress`](crate::euler_stress).
 pub fn euler_stress_batch<T: Float>(
     e: &[T],
     slenderness: &[T],
@@ -151,6 +161,9 @@ pub fn euler_stress_batch<T: Float>(
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # See also
+///
+/// [`euler_slenderness`](crate::euler_slenderness).
 pub fn euler_slenderness_batch<T: Float>(
     e: &[T],
     stress: &[T],
