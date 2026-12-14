@@ -69,7 +69,7 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 ///
 /// # Usage
 ///
-/// Use it to find the critical load of many columns in one call. All slices have one length.
+/// Use it to find the critical load of many columns in one call.
 ///
 /// # Examples
 ///
@@ -83,8 +83,7 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`] when a slice length differs from the length of `e`. The error
-/// of a lane is in its element of `out`.
+/// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
 ///
 /// # See also
 ///
@@ -98,7 +97,7 @@ pub fn euler_load_batch<T: Float>(
     same(e.len(), i.len())?;
     same(e.len(), l_eff.len())?;
     same(e.len(), out.len())?;
-    kernel::run3(e, i, l_eff, out, crate::euler::euler_load::<T>);
+    kernel::run(out, |k| crate::euler::euler_load(e[k], i[k], l_eff[k]));
     Ok(())
 }
 
@@ -106,7 +105,7 @@ pub fn euler_load_batch<T: Float>(
 ///
 /// # Usage
 ///
-/// Use it to find the critical stress of many slendernesses in one call. All slices have one length.
+/// Use it to find the critical stress of many slendernesses in one call.
 ///
 /// # Examples
 ///
@@ -119,8 +118,7 @@ pub fn euler_load_batch<T: Float>(
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`] when a slice length differs from the length of `e`. The error
-/// of a lane is in its element of `out`.
+/// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
 ///
 /// # See also
 ///
@@ -132,7 +130,7 @@ pub fn euler_stress_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(e.len(), slenderness.len())?;
     same(e.len(), out.len())?;
-    kernel::run2(e, slenderness, out, crate::euler::euler_stress::<T>);
+    kernel::run(out, |k| crate::euler::euler_stress(e[k], slenderness[k]));
     Ok(())
 }
 
@@ -140,7 +138,7 @@ pub fn euler_stress_batch<T: Float>(
 ///
 /// # Usage
 ///
-/// Use it to find the slenderness of many target stresses in one call. All slices have one length.
+/// Use it to find the slenderness of many target stresses in one call.
 ///
 /// # Examples
 ///
@@ -153,8 +151,7 @@ pub fn euler_stress_batch<T: Float>(
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`] when a slice length differs from the length of `e`. The error
-/// of a lane is in its element of `out`.
+/// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
 ///
 /// # See also
 ///
@@ -166,6 +163,6 @@ pub fn euler_slenderness_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(e.len(), stress.len())?;
     same(e.len(), out.len())?;
-    kernel::run2(e, stress, out, crate::euler::euler_slenderness::<T>);
+    kernel::run(out, |k| crate::euler::euler_slenderness(e[k], stress[k]));
     Ok(())
 }
