@@ -56,11 +56,18 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
   for (const row of rows) {
     const name = module.functionNames[row.id];
     const fixture = source.get(row.label);
-    assert.ok(name && fixture, row.label);
+    assert.ok(name && fixture && !row.label.includes("_f32.tsv:"), row.label);
     assert.equal(fixture[0], name, row.label);
     assert.equal(seen.has(row.label), false, row.label);
     seen.add(row.label);
-    assert.deepEqual(row.args.map(bits), fixture[3]?.split(",").map(Number).map(bits), row.label);
+    assert.deepEqual(
+      row.args.map(bits),
+      fixture[3]
+        ?.split(",")
+        .map((value) => Number(value.replace("inf", "Infinity")))
+        .map(bits),
+      row.label,
+    );
     const fn = bound[name];
     if (fn === undefined) {
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
@@ -75,6 +82,7 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
       assert.equal(values.map(bits).join(","), row.expected, row.label);
     } else {
       assert.notEqual(fixture[5], "-", row.label);
+      assert.equal(row.expected, "-", row.label);
       const numeric = [STATUS.INVALID_INPUT, STATUS.NOT_FINITE, STATUS.NOT_CONVERGED].some(
         (kind) => kind === (row.status & 255),
       );

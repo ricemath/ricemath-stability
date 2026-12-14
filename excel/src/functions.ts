@@ -110,7 +110,7 @@ export function secant_yield_stress(
  * @param sigma Average stress P / A, finite and nonnegative, below Euler stress.
  * @param e Elastic modulus, same stress units as sigma, finite and positive.
  * @param slenderness L_eff / r, dimensionless, finite and positive.
- * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, finite with |ecc_a| <= ecc_b.
+ * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, dimensionless, finite with |ecc_a| <= ecc_b.
  * @param ecc_b Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.
  * @returns Maximum compressive stress, in the units of sigma.
  */
@@ -129,7 +129,7 @@ export function secant_max_stress_unequal(
  * @param yield_stress Yield stress, finite and positive.
  * @param e Elastic modulus, same stress units as yield_stress, finite and positive.
  * @param slenderness L_eff / r, dimensionless, finite and positive.
- * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, finite with |ecc_a| <= ecc_b.
+ * @param ecc_a Signed end A eccentricity ratio e_a c / r^2, dimensionless, finite with |ecc_a| <= ecc_b.
  * @param ecc_b Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.
  * @returns Average stress, in the units of yield_stress.
  */
