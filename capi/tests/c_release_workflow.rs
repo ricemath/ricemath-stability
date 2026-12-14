@@ -13,8 +13,10 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn workflow() -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
-        .unwrap()
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+    )
+    .unwrap()
 }
 
 fn valid_workflow(text: &str) -> bool {
@@ -24,20 +26,29 @@ fn valid_workflow(text: &str) -> bool {
     let Some((release_settings, release_steps)) = release.split_once("    steps:\n") else {
         return false;
     };
-    let actions: Vec<_> = text.lines().filter_map(|line| {
-        line.trim().trim_start_matches("- ").strip_prefix("uses: ")
-    }).collect();
-    let pinned = actions.len() == 4 && actions.iter().all(|action| {
-        let Some((_, reference)) = action.split_once('@') else { return false; };
-        let Some(sha) = reference.split_whitespace().next() else { return false; };
-        sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
-    });
+    let actions: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
+        .collect();
+    let pinned = actions.len() == 4
+        && actions.iter().all(|action| {
+            let Some((_, reference)) = action.split_once('@') else {
+                return false;
+            };
+            let Some(sha) = reference.split_whitespace().next() else {
+                return false;
+            };
+            sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+        });
     pinned
         && build.contains("  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:")
         && build.contains("permissions:\n  contents: read\n")
         && build.contains("fail-fast: false")
         && TARGETS.iter().all(|target| build.contains(target))
-        && release_settings.lines().filter(|line| line.trim_start().starts_with("if:")).eq([RELEASE_GUARD])
+        && release_settings
+            .lines()
+            .filter(|line| line.trim_start().starts_with("if:"))
+            .eq([RELEASE_GUARD])
         && release_settings.contains("    needs: build\n")
         && release_settings.contains("    permissions:\n      contents: write\n")
         && release_steps.contains("sha256sum ricemath-stability-capi-* > SHA256SUMS.txt")
@@ -82,7 +93,10 @@ fn c_archive_documentation_has_downloads_targets_and_verification() {
         "sha256sum -c SHA256SUMS.txt",
         ".zip",
         ".tar.gz",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "missing {required}");
     }
 }
