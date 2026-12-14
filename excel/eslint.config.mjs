@@ -25,7 +25,7 @@ const program = ts.createProgram([...files, ...parsed.fileNames], {
 });
 
 export default tseslint.config({
-  files: ["src/**/*.ts", "tests/**/*.ts"],
+  files: ["**/*.ts"],
   extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
   languageOptions: { parser: tseslint.parser, parserOptions: { programs: [program] } },
   rules: {
