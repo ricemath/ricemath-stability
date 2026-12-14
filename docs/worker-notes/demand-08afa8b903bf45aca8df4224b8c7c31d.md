@@ -8,3 +8,4 @@ Pages generated; example tests pass (wasm/tests/readme.mjs, capi/tests/page_exam
 - 2026-12-14T09:24:20Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-08afa8b903bf45aca8df4224b8c7c31d.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T09:25:20Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-08afa8b903bf45aca8df4224b8c7c31d.md, wasm/js/README.md, wasm/tests/readme.mjs.
 - 2026-12-14T09:26:21Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-08afa8b903bf45aca8df4224b8c7c31d.md, wasm/js/README.md, wasm/tests/readme.mjs.
+Gate green. Done. Note: 19 functions without plain words in functions.md stay in a table only.
