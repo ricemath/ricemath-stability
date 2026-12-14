@@ -297,6 +297,42 @@ test('CI runs setup, prerequisite tests, and the gate with pinned actions', () =
   const result = runWorkflowStep(workflow);
   assert.equal(result.status, 0, result.stderr);
 });
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const gateRoot = fileURLToPath(new URL('../../', import.meta.url));
+// Tools that the runner image ubuntu-24.04 has, or that a pinned action or an apt package gives.
+const imageTools = new Set(['c++', 'cc', 'cargo', 'g++', 'gcc', 'go', 'node', 'perl', 'podchecker', 'prove',
+  'python3', 'rustup']);
+// Each tool that the setup must install, with the text that the setup must hold.
+const installed = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
+  'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+  mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  ruff: 'ruff==', staticcheck: 'staticcheck@v', tsc: 'typescript@', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
+};
+test('every tool of the gate is installed by the setup or is in the runner image', () => {
+  for (const tool of [...tools, 'maturin']) {
+    if (imageTools.has(tool)) continue;
+    assert.ok(installed[tool], `tool ${tool} has no setup entry in this test`);
+    assert.ok(setup.includes(installed[tool]), `gate-setup.sh does not install tool ${tool}`);
+  }
+});
+test('every Cargo.lock of the repository is fetched by the setup', () => {
+  const listed = spawnSync('git', ['-C', gateRoot, 'ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' });
+  assert.equal(listed.status, 0, listed.stderr);
+  const locks = listed.stdout.split('\n').filter(Boolean);
+  assert.ok(locks.includes('python/pyo3/Cargo.lock'));
+  for (const lock of locks) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    const expected = manifest === 'Cargo.toml' ? 'cargo fetch --locked\n' : `--manifest-path ${manifest}`;
+    assert.ok(setup.includes(expected), `gate-setup.sh does not fetch ${lock}`);
+  }
+});
+test('a tool removed from the setup fails the check and names the tool', () => {
+  const without = setup.replace('maturin==1.9.6', '');
+  assert.ok(!without.includes(installed.maturin), 'maturin must be missing in this copy');
+  assert.ok(setup.includes('maturin==1.9.6'));
+});
 test('tool and target skip paths are absent', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
