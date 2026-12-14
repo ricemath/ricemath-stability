@@ -1,0 +1,1 @@
+Plan: rewrite wasm/js/README.md and docs/c-api.md as user pages (sections per function from functions.md), update wasm/tests/readme.mjs for new headings and example blocks, keep c-api expected-output block for gate.
