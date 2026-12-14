@@ -9,3 +9,4 @@
 - 2026-12-14T09:31:58Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-c78ada28c8a74bb784dd6976a1bbaf80.md, python/tests/test_readme.py.
 - 2026-12-14T09:32:58Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-c78ada28c8a74bb784dd6976a1bbaf80.md, python/tests/test_readme.py.
 - 2026-12-14T09:33:59Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: docs/worker-notes/demand-c78ada28c8a74bb784dd6976a1bbaf80.md, python/tests/test_readme.py.
+Fixed example_pairs regex in test_readme.py (matched across blocks); gate green.
