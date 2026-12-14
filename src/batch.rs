@@ -38,6 +38,20 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the kernel in use: `"scalar"`.
+///
+/// # Usage
+///
+/// Use it to see which code runs the batch functions.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_stability::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`euler_load_batch`]
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
@@ -53,6 +67,12 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 
 /// [`euler_load`](crate::euler_load) for each lane.
 ///
+/// # Usage
+///
+/// Use it to find the critical load of many columns in one call. All slices have one length.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_stability::{euler_load, euler_load_batch};
 /// let mut out = [Ok(0.0_f64); 2];
@@ -62,8 +82,13 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 /// ```
 ///
 /// # Errors
+///
 /// [`BatchError::LengthMismatch`] when a slice length differs from the length of `e`. The error
 /// of a lane is in its element of `out`.
+///
+/// # See also
+///
+/// [`euler_load`], the single call.
 pub fn euler_load_batch<T: Float>(
     e: &[T],
     i: &[T],
@@ -79,6 +104,12 @@ pub fn euler_load_batch<T: Float>(
 
 /// [`euler_stress`](crate::euler_stress) for each lane.
 ///
+/// # Usage
+///
+/// Use it to find the critical stress of many slendernesses in one call. All slices have one length.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_stability::{euler_stress, euler_stress_batch};
 /// let mut out = [Ok(0.0_f64); 1];
@@ -87,8 +118,13 @@ pub fn euler_load_batch<T: Float>(
 /// ```
 ///
 /// # Errors
+///
 /// [`BatchError::LengthMismatch`] when a slice length differs from the length of `e`. The error
 /// of a lane is in its element of `out`.
+///
+/// # See also
+///
+/// [`euler_stress`], the single call.
 pub fn euler_stress_batch<T: Float>(
     e: &[T],
     slenderness: &[T],
@@ -102,6 +138,12 @@ pub fn euler_stress_batch<T: Float>(
 
 /// [`euler_slenderness`](crate::euler_slenderness) for each lane.
 ///
+/// # Usage
+///
+/// Use it to find the slenderness of many target stresses in one call. All slices have one length.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_stability::{euler_slenderness, euler_slenderness_batch};
 /// let mut out = [Ok(0.0_f64); 1];
@@ -110,8 +152,13 @@ pub fn euler_stress_batch<T: Float>(
 /// ```
 ///
 /// # Errors
+///
 /// [`BatchError::LengthMismatch`] when a slice length differs from the length of `e`. The error
 /// of a lane is in its element of `out`.
+///
+/// # See also
+///
+/// [`euler_slenderness`], the single call.
 pub fn euler_slenderness_batch<T: Float>(
     e: &[T],
     stress: &[T],
