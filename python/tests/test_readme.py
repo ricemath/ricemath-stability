@@ -36,9 +36,9 @@ def readme() -> str:
 def example_pairs(text: str) -> list[tuple[str, str]]:
     """Return each python block with the text block that follows it."""
     pairs = re.findall(
-        r"^```python\n(.*?)^```\n\nOutput:\n\n```text\n(.*?)^```\n",
+        r"^```python\n((?:(?!```).*\n)*)```\n\nOutput:\n\n```text\n((?:(?!```).*\n)*)```\n",
         text,
-        re.DOTALL | re.MULTILINE,
+        re.MULTILINE,
     )
     verify(pairs, "no python block with an output block in the readme")
     return pairs
