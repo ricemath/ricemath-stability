@@ -18,12 +18,18 @@ is
    begin
       case E.Kind is
          when Invalid_Input =>
-            return "invalid input " & E.Name (1 .. E.Name_Length) & ": "
+            return
+              "invalid input "
+              & E.Name (1 .. E.Name_Length)
+              & ": "
               & E.Reason (1 .. E.Reason_Length);
-         when Not_Finite =>
+
+         when Not_Finite    =>
             return "the result is not finite in the type";
+
          when Not_Converged =>
-            return "no convergence after "
+            return
+              "no convergence after "
               & Ada.Strings.Fixed.Trim
                   (Interfaces.Unsigned_32'Image (E.Steps), Ada.Strings.Left)
               & " steps";

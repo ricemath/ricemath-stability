@@ -1,6 +1,7 @@
 with Interfaces;
 
 --  The crate root: the version and the error value type.
+
 package Ricemath_Stability
   with SPARK_Mode => On
 is
@@ -23,15 +24,17 @@ is
             Reason_Length : Text_Length := 0;
             Name          : String (1 .. Max_Text) := [others => ' '];
             Reason        : String (1 .. Max_Text) := [others => ' '];
+
          when Not_Finite =>
             null;
+
          when Not_Converged =>
             Steps : Interfaces.Unsigned_32 := 0;
       end case;
    end record;
 
    function Invalid (Name, Reason : String) return Error
-     with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+   with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
 
    function Not_Finite_Error return Error
    is (Kind => Not_Finite);
