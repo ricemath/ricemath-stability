@@ -10,7 +10,7 @@ use ricemath_stability::{
 
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) -> bool {
     match (a, b) {
-        (Ok(x), Ok(y)) => x.to_bits() == y.to_bits(),
+        (Ok(x), Ok(y)) => x.to_f64().to_bits() == y.to_f64().to_bits(),
         (x, y) => x == y,
     }
 }
@@ -47,7 +47,7 @@ fn fixture_rows_match_scalar() {
 }
 
 fn check<T: Float>(n: usize) {
-    let mk = |k: usize, s: f64| T::from_f64(1.0 + (k % 17) as f64 * s);
+    let mk = |k: usize, s: f64| T::from_f64(1.0 + f64::from(u8::try_from(k % 17).unwrap_or(0)) * s);
     let mut e: Vec<T> = (0..n).map(|k| mk(k, 1000.0)).collect();
     let i: Vec<T> = (0..n).map(|k| mk(k, 3.0)).collect();
     let mut l: Vec<T> = (0..n).map(|k| mk(k, 0.5)).collect();
@@ -84,9 +84,18 @@ fn lane_counts() {
 fn length_errors_write_nothing() {
     let mark = Err(Error::NotFinite);
     let mut out = [mark; 3];
-    let bad = Err(BatchError::LengthMismatch { expected: 3, found: 2 });
-    assert_eq!(euler_load_batch(&[1.0; 3], &[1.0; 3], &[1.0; 2], &mut out), bad);
-    assert_eq!(euler_load_batch(&[1.0; 3], &[1.0; 2], &[1.0; 3], &mut out), bad);
+    let bad = Err(BatchError::LengthMismatch {
+        expected: 3,
+        found: 2,
+    });
+    assert_eq!(
+        euler_load_batch(&[1.0; 3], &[1.0; 3], &[1.0; 2], &mut out),
+        bad
+    );
+    assert_eq!(
+        euler_load_batch(&[1.0; 3], &[1.0; 2], &[1.0; 3], &mut out),
+        bad
+    );
     assert_eq!(euler_stress_batch(&[1.0; 3], &[1.0; 2], &mut out), bad);
     assert_eq!(euler_slenderness_batch(&[1.0; 3], &[1.0; 2], &mut out), bad);
     assert!(euler_stress_batch(&[1.0_f64; 3], &[1.0; 3], &mut out[..2]).is_err());

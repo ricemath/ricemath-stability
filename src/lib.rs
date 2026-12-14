@@ -62,6 +62,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+mod batch;
 mod error;
 mod float;
 mod solve;
@@ -76,6 +77,9 @@ pub mod ltb;
 pub mod plate;
 pub mod torsional;
 
+pub use batch::{
+    BatchError, batch_kernel, euler_load_batch, euler_slenderness_batch, euler_stress_batch,
+};
 pub use error::Error;
 pub use float::Float;
 
