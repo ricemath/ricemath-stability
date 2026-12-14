@@ -51,7 +51,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # See also
 ///
-/// [`euler_load_batch`]
+/// [`euler_load_batch`](crate::euler_load_batch)
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
@@ -88,7 +88,7 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 ///
 /// # See also
 ///
-/// [`euler_load`], the single call.
+/// [`euler_load`](crate::euler_load), the single call.
 pub fn euler_load_batch<T: Float>(
     e: &[T],
     i: &[T],
@@ -124,7 +124,7 @@ pub fn euler_load_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`euler_stress`], the single call.
+/// [`euler_stress`](crate::euler_stress), the single call.
 pub fn euler_stress_batch<T: Float>(
     e: &[T],
     slenderness: &[T],
@@ -158,7 +158,7 @@ pub fn euler_stress_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`euler_slenderness`], the single call.
+/// [`euler_slenderness`](crate::euler_slenderness), the single call.
 pub fn euler_slenderness_batch<T: Float>(
     e: &[T],
     stress: &[T],
