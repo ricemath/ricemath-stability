@@ -4,11 +4,29 @@
 
 ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong. A thin ruler that you push on its ends does this. Engineers who design columns, beams, steel frames and thin plates need these numbers. So do students and people who write tools for them. You give the library sizes, material values and loads, and it gives back a force, a stress or a length. For example, you give the stiffness of a steel column and its length, and `euler_load` tells you the force at which the column starts to bend sideways. The library has no design rules and no safety factors: it gives the pure physical values.
 
-The Perl module is `Math::RiceMath::Stability`, version 0.1.1. It is not on CPAN. It calls the C library of this repository through FFI::Platypus. It has every function, for double and single precision.
+The Perl module is `Math::RiceMath::Stability`, version 0.1.1. It is on CPAN. It calls the C library of this repository through FFI::Platypus. It has every function, for double and single precision.
 
 ## Install
 
-The module is not in a package registry. Build it from a checkout:
+### Install from CPAN
+
+The module is on CPAN as `Math::RiceMath::Stability`. The module needs the C library. Get the library first:
+
+1. Download the prebuilt C library from the [GitHub releases page](https://github.com/ricemath/ricemath-stability/releases). Choose the file for your system.
+2. Set `RICEMATH_STABILITY_LIB` to the absolute path of the library. Or install the library in a system library path.
+
+Then install the module:
+
+```sh
+cpanm Math::RiceMath::Stability
+```
+
+- The module page is on [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Stability).
+- Use Perl 5.20 or later.
+
+### Build from a checkout
+
+Build the module from a checkout when you want the source:
 
 - Use Perl 5.20 or later.
 - Install FFI::Platypus 2.00 or later with your usual Perl package manager.
