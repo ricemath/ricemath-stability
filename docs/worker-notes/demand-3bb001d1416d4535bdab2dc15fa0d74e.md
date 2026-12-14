@@ -22,3 +22,4 @@ Python binding compilation and package tests passed (171 passed, 2 skipped); the
 Local Python wheel replay and independent fresh-oracle checks passed across C, Python, wasm, Go, and cgo. Gate passed Perl syntax/lint/format and is running Perl tests.
 Perl repository tests (10693) and standalone distribution tests passed. MATLAB generation/style/lint checks passed; gate is building/testing the MEX gateway and then the XLL.
 MATLAB replay passed with zero differences for its bound functions. Windows static library and XLL cross-build passed; XLL lint/harness and final Excel gate steps remain.
+XLL lint passed, but Wine failed to create its server directory under read-only /run/user/1000. Testing Wine with XDG_RUNTIME_DIR under target/ before the final full-gate rerun.
