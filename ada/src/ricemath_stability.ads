@@ -2,7 +2,7 @@ with Interfaces;
 
 --  The crate root: the version and the error value type.
 package Ricemath_Stability
-  with SPARK_Mode => On, Pure
+  with SPARK_Mode => On
 is
 
    Version : constant String := "0.1.1";
@@ -21,8 +21,8 @@ is
          when Invalid_Input =>
             Name_Length   : Text_Length := 0;
             Reason_Length : Text_Length := 0;
-            Name          : String (1 .. Max_Text) := (others => ' ');
-            Reason        : String (1 .. Max_Text) := (others => ' ');
+            Name          : String (1 .. Max_Text) := [others => ' '];
+            Reason        : String (1 .. Max_Text) := [others => ' '];
          when Not_Finite =>
             null;
          when Not_Converged =>
