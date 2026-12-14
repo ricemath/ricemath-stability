@@ -20,7 +20,9 @@ function requireBinding(member: string, available: typeof bound): void {
 }
 
 await test("a missing custom function fails and names the wrapper member", (): void => {
-  assert.throws(() => requireBinding("johnsonTransition", {}), /f64\.johnsonTransition/);
+  assert.throws(() => {
+    requireBinding("johnsonTransition", {});
+  }, /f64\.johnsonTransition/);
 });
 
 await test("bit decoding preserves signed zero and treats dash as no values", (): void => {

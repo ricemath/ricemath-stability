@@ -55,7 +55,7 @@ for (const name of names) {
       const expected = wrapper(...args);
       const actual = fn(...args);
       if (Array.isArray(expected)) assert.equal(Array.isArray(actual) && actual.length, 1);
-      const values = Array.isArray(actual) ? actual.flat() : [actual];
+      const values: number[] = Array.isArray(actual) ? actual.flat() : [actual];
       assert.deepEqual(
         values.map(bits),
         (typeof expected === "number" ? [expected] : expected).map(bits),
