@@ -25,6 +25,9 @@ my ($executable) = grep { -f $_ && -x _ }
 $executable = $make if File::Spec->file_name_is_absolute($make) && -x $make;
 plan skip_all => 'make is not installed' if !defined $executable;
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $Bin, qw(.. .. .git) );
+
 my $dist      = File::Spec->rel2abs( File::Spec->catdir( $Bin, '..' ) );
 my $temporary = tempdir( CLEANUP => 1, TMPDIR => 1 );
 my $copy      = File::Spec->catdir( $temporary, 'perl' );
@@ -65,7 +68,7 @@ unlike( $check, qr/(?:Not\ in\ MANIFEST|No\ such\ file)/xms, 'distcheck reports 
 command( $executable, 'dist' );
 
 # Given the tarball, when read, then it includes the checked example and both tests.
-my @archives = glob 'Math-RiceMath-Stability-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Stability-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was built' );
 my $archive = Archive::Tar->new;
 ok( $archive->read( $archives[0], 1 ), 'distribution tarball can be read' );

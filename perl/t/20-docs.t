@@ -19,6 +19,9 @@ sub contents {
     return $text;
 }
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $Bin, qw(.. .. .git) );
+
 my $dist   = File::Spec->rel2abs( File::Spec->catdir( $Bin, '..' ) );
 my $root   = File::Spec->catdir( $dist, '..' );
 my $doc    = contents( File::Spec->catfile( $root, 'docs', 'perl.md' ) );

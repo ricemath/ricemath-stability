@@ -14,20 +14,9 @@ record_layout_1(
 
 package Math::RiceMath::Stability::FFI;
 use FFI::Platypus 2.00;
-use File::Basename qw(dirname);
-use File::Spec;
 use Math::RiceMath::Stability::Error;
 
-sub library {
-    my $root   = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), qw(.. .. .. .. ..) ) );
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_stability_capi.$suffix" );
-    my $path = $ENV{RICEMATH_STABILITY_LIB} // $default;
-    return $path if -f $path;
-    return Math::RiceMath::Stability::Error::LibraryNotFound->throw(
-        { message => "Library not found: RICEMATH_STABILITY_LIB ($path); default ($default)" } );
-}
+sub library { return Math::RiceMath::Stability::_library(); }
 
 sub ffi {
     state $ffi = do {
@@ -90,7 +79,7 @@ Math::RiceMath::Stability::FFI - Internal RiceMath loader and C detail record
 
 =head1 DESCRIPTION
 
-Uses RICEMATH_STABILITY_LIB when set, otherwise the repository release library.
+Uses the lazy native library discovery in Math::RiceMath::Stability.
 Each call owns its detail record. Pair results use the header's two output pointers.
 
 =cut
