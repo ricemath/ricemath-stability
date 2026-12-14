@@ -241,17 +241,7 @@ slenderness = 198.69
 pub fn euler_load_batch<T: Float>(e: &[T], i: &[T], l_eff: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 ```
 
-- **Inputs:** `e`, `i` and `l_eff`: slices of the same length as `out`. The slice `out` takes one result for each lane.
-- **Result:** `()`. Each element of `out` is the result or the error of the single call.
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
-- **Example:**
-
-```rust,ignore
-let mut out = [Ok(0.0_f64); 1];
-euler_load_batch(&[2e5], &[100.0], &mut out)?;
-```
-
-- **Method:** The same formula as `euler_load`, in blocks of 64 lanes.
 
 ### `euler_stress_batch`
 
@@ -262,17 +252,7 @@ euler_load_batch(&[2e5], &[100.0], &mut out)?;
 pub fn euler_stress_batch<T: Float>(e: &[T], slenderness: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 ```
 
-- **Inputs:** `e` and `slenderness`: slices of the same length as `out`. The slice `out` takes one result for each lane.
-- **Result:** `()`. Each element of `out` is the result or the error of the single call.
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
-- **Example:**
-
-```rust,ignore
-let mut out = [Ok(0.0_f64); 1];
-euler_stress_batch(&[2e5], &[100.0], &mut out)?;
-```
-
-- **Method:** The same formula as `euler_stress`, in blocks of 64 lanes.
 
 ### `euler_slenderness_batch`
 
@@ -283,17 +263,7 @@ euler_stress_batch(&[2e5], &[100.0], &mut out)?;
 pub fn euler_slenderness_batch<T: Float>(e: &[T], stress: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
 ```
 
-- **Inputs:** `e` and `stress`: slices of the same length as `out`. The slice `out` takes one result for each lane.
-- **Result:** `()`. Each element of `out` is the result or the error of the single call.
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
-- **Example:**
-
-```rust,ignore
-let mut out = [Ok(0.0_f64); 1];
-euler_slenderness_batch(&[2e5], &[100.0], &mut out)?;
-```
-
-- **Method:** The same formula as `euler_slenderness`, in blocks of 64 lanes.
 
 ### `batch_kernel`
 
@@ -304,16 +274,7 @@ euler_slenderness_batch(&[2e5], &[100.0], &mut out)?;
 pub fn batch_kernel() -> &'static str
 ```
 
-- **Inputs:** None.
-- **Result:** The name of the kernel, as text.
 - **Errors:** None.
-- **Example:**
-
-```rust,ignore
-assert_eq!(batch_kernel(), "scalar");
-```
-
-- **Method:** Returns a fixed name.
 
 ### `secant_max_stress`
 
