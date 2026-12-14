@@ -6,7 +6,7 @@ use warnings;
 
 use Test2::V0;
 use File::Spec;
-use File::Temp ();
+use File::Temp                ();
 use FindBin                   qw($Bin);
 use autodie                   qw(open close);
 use Math::RiceMath::Stability ();
