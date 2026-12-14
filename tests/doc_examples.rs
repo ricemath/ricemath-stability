@@ -13,7 +13,7 @@ fn replay_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     )?])
 }
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUTPUT: RefCell<String> = const { RefCell::new(String::new()) };
