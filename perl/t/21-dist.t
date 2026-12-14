@@ -8,6 +8,8 @@ use Carp qw(croak);
 use Test2::V0;
 use Archive::Tar;
 use Config;
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -65,6 +67,26 @@ chdir $copy;
 command( $^X, 'Makefile.PL' );
 my $check = command( $executable, 'distcheck' );
 unlike( $check, qr/(?:Not\ in\ MANIFEST|No\ such\ file)/xms, 'distcheck reports no missing files' );
+command( $executable, 'distmeta' );
+my $metadata  = CPAN::Meta->load_file('Math-RiceMath-Stability-v0.1.1/META.json');
+my $data      = $metadata->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'META.json validates against meta-spec 2' )
+    or diag join q{; }, $validator->errors;
+is( $data->{'meta-spec'}{version}, 2,                                     'metadata version 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-stability/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-stability.git',
+            web  => 'https://github.com/ricemath/ricemath-stability',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-stability/issues' },
+    },
+    'project resources'
+);
 command( $executable, 'dist' );
 
 # Given the tarball, when read, then it includes the checked example and both tests.
@@ -73,7 +95,9 @@ is( scalar @archives, 1, 'one distribution tarball was built' );
 my $archive = Archive::Tar->new;
 ok( $archive->read( $archives[0], 1 ), 'distribution tarball can be read' );
 my @files = $archive->list_files;
-for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+for my $required (
+    qw(Changes LICENSE README.md examples/example.pl t/01-smoke.t t/20-docs.t t/21-dist.t))
+{
     ok( scalar( grep {m{ /\Q$required\E\z }xms} @files ), "$required is in the tarball" );
 }
 chdir $original;
