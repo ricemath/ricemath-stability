@@ -6,11 +6,14 @@ use crate::float::Float;
 /// The most lanes of one chunk.
 pub(crate) const LANES: usize = 64;
 
-/// Writes `f(k)` to `out[k]` for each lane. The caller has checked the lengths.
-pub(crate) fn run<T: Float>(out: &mut [Result<T, Error>], f: impl Fn(usize) -> Result<T, Error>) {
-    for (c, chunk) in out.chunks_mut(LANES).enumerate() {
-        for (j, o) in chunk.iter_mut().enumerate() {
-            *o = f(c * LANES + j);
+/// Writes the results of the lanes to `out`. The caller has checked the lengths.
+pub(crate) fn run<T: Float>(
+    out: &mut [Result<T, Error>],
+    mut lanes: impl Iterator<Item = Result<T, Error>>,
+) {
+    for chunk in out.chunks_mut(LANES) {
+        for (o, r) in chunk.iter_mut().zip(lanes.by_ref()) {
+            *o = r;
         }
     }
 }

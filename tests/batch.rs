@@ -58,17 +58,23 @@ fn check<T: Float>(n: usize) {
     }
     let mut out = vec![Ok(T::ZERO); n];
     euler_load_batch(&e, &i, &l, &mut out).unwrap();
-    for k in 0..n {
-        assert!(same(out[k], euler_load(e[k], i[k], l[k])));
-    }
+    assert!(
+        out.iter()
+            .enumerate()
+            .all(|(k, r)| same(*r, euler_load(e[k], i[k], l[k])))
+    );
     euler_stress_batch(&e, &l, &mut out).unwrap();
-    for k in 0..n {
-        assert!(same(out[k], euler_stress(e[k], l[k])));
-    }
+    assert!(
+        out.iter()
+            .enumerate()
+            .all(|(k, r)| same(*r, euler_stress(e[k], l[k])))
+    );
     euler_slenderness_batch(&e, &i, &mut out).unwrap();
-    for k in 0..n {
-        assert!(same(out[k], euler_slenderness(e[k], i[k])));
-    }
+    assert!(
+        out.iter()
+            .enumerate()
+            .all(|(k, r)| same(*r, euler_slenderness(e[k], i[k])))
+    );
 }
 
 #[test]

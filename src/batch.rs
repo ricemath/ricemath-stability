@@ -97,7 +97,13 @@ pub fn euler_load_batch<T: Float>(
     same(e.len(), i.len())?;
     same(e.len(), l_eff.len())?;
     same(e.len(), out.len())?;
-    kernel::run(out, |k| crate::euler::euler_load(e[k], i[k], l_eff[k]));
+    kernel::run(
+        out,
+        e.iter()
+            .zip(i)
+            .zip(l_eff)
+            .map(|((&a, &b), &c)| crate::euler::euler_load(a, b, c)),
+    );
     Ok(())
 }
 
@@ -130,7 +136,12 @@ pub fn euler_stress_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(e.len(), slenderness.len())?;
     same(e.len(), out.len())?;
-    kernel::run(out, |k| crate::euler::euler_stress(e[k], slenderness[k]));
+    kernel::run(
+        out,
+        e.iter()
+            .zip(slenderness)
+            .map(|(&a, &b)| crate::euler::euler_stress(a, b)),
+    );
     Ok(())
 }
 
@@ -163,6 +174,11 @@ pub fn euler_slenderness_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(e.len(), stress.len())?;
     same(e.len(), out.len())?;
-    kernel::run(out, |k| crate::euler::euler_slenderness(e[k], stress[k]));
+    kernel::run(
+        out,
+        e.iter()
+            .zip(stress)
+            .map(|(&a, &b)| crate::euler::euler_slenderness(a, b)),
+    );
     Ok(())
 }
