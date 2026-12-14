@@ -50,11 +50,13 @@ for my $module ( sort @modules ) {
 }
 
 # Given the main module, when its POD is read, then the 13 head1 sections are in order.
-my $source   = slurp($main);
+my ( undef, $source ) = split /^__END__\n/xms, slurp($main), 2;
+ok( defined $source, 'the module has a POD document after __END__' );
 my @expected = (
-    'NAME',                       'VERSION',    'SYNOPSIS',   'DESCRIPTION', 'INSTALLATION',
-    'EXPORTS',                    'FUNCTIONS',  'ERRORS',     'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',                   'SUPPORT',    'AUTHOR',     'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = $source =~ /^=head1[ ](.+?)\s*$/xmsg;
 is( \@found, \@expected, 'the 13 required head1 sections exist in order' );
@@ -88,21 +90,36 @@ for my $line ( split /\n/xms, $synopsis ) {
 my $code = join "\n", @code, q{};
 like( $code, qr/use[ ]Math::RiceMath::Stability/xms, 'the SYNOPSIS code uses the module' );
 like( $code, qr/\bprintf?\b/xms,                     'the SYNOPSIS code prints a result' );
-unlike( $code, qr/print\s*\(?\s*\$(?:Math::RiceMath::Stability::)?VERSION/xms,
-    'the SYNOPSIS code does not only print VERSION' );
+unlike(
+    $code,
+    qr/print\s*\(?\s*\$(?:Math::RiceMath::Stability::)?VERSION/xms,
+    'the SYNOPSIS code does not only print VERSION'
+);
 
-my ( $status, $probe ) = run_perl( '-MMath::RiceMath::Stability', '-e',
-    'Math::RiceMath::Stability::library(); print "ok\n";' );
+my $available       = eval { Math::RiceMath::Stability::library(); 1 };
+my $discovery_error = $@;
+my $missing
+    = !$available
+    && ref $discovery_error
+    && $discovery_error->isa('Math::RiceMath::Stability::Error::LibraryNotFound');
+my $explicit = defined $ENV{RICEMATH_STABILITY_LIB} && length $ENV{RICEMATH_STABILITY_LIB};
+ok( $available || ( $missing && !$explicit ),
+    'library discovery succeeds unless no native library is installed' );
 SKIP: {
-    skip 'no native library is present', 2 if $status != 0 || $probe !~ /ok/xms;
+    skip 'no native library is present', 3 if $missing && !$explicit;
     my $directory = tempdir( CLEANUP => 1, TMPDIR => 1 );
     my $script    = File::Spec->catfile( $directory, 'synopsis.pl' );
     open my $handle, '>', $script or croak "Cannot write $script: $!";
     print {$handle} $code or croak "Cannot print: $!";
-    close $handle or croak "Cannot close $script: $!";
+    close $handle         or croak "Cannot close $script: $!";
     my ( $exit, $output ) = run_perl($script);
     is( $exit, 0, 'the SYNOPSIS code exits 0' );
     like( $output, qr/\S/xms, 'the SYNOPSIS code prints non-empty output' );
+    my ($expected_output) = $synopsis =~ /This program prints these lines:\n\n(.*)/xms;
+    $expected_output //= q{};
+    $expected_output =~ s/^[ ]{4}//xmsg;
+    $expected_output =~ s/\s*\z/\n/xms;
+    is( $output, $expected_output, 'the SYNOPSIS output matches its documented results' );
 }
 
 # Given Changes, when it is read, then it names the current version.
