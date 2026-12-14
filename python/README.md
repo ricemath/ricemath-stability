@@ -1509,6 +1509,10 @@ Near critical loads, a small change of an input can change the result a lot.
 The report is evidence for the tested cases. It is not a guarantee for all inputs.
 The package gives the same result bits as the Rust library that it calls.
 
+The batch functions are in the Rust library only.
+
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md) has all details.

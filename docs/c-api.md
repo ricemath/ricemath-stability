@@ -931,6 +931,10 @@ The report is evidence for the tested cases. It is not a guarantee for all input
 The C results have the same bits as the Rust results in the same precision.
 The full report is [docs/validation-report.json](https://github.com/ricemath/ricemath-stability/blob/main/docs/validation-report.json).
 
+The batch functions are in the Rust library only.
+
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

@@ -77,6 +77,58 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 ## Column stress with load offset or yielding
 
+### euler_load_batch
+
+**In plain words:** Runs `euler_load` on each lane of three slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+
+**Inputs:**
+- `e`, `i` and `l_eff`: slices of the same length as `out`.
+
+**Result:** One result in `out` for each lane. A lane with a bad input holds the error of the single call.
+
+**It fails when:** A slice has a length that differs from the others. Nothing is written then.
+
+**Method:** The same formula as the single call, in blocks of 64 lanes.
+
+### euler_stress_batch
+
+**In plain words:** Runs `euler_stress` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+
+**Inputs:**
+- `e` and `slenderness`: slices of the same length as `out`.
+
+**Result:** One result in `out` for each lane. A lane with a bad input holds the error of the single call.
+
+**It fails when:** A slice has a length that differs from the others. Nothing is written then.
+
+**Method:** The same formula as the single call, in blocks of 64 lanes.
+
+### euler_slenderness_batch
+
+**In plain words:** Runs `euler_slenderness` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+
+**Inputs:**
+- `e` and `stress`: slices of the same length as `out`.
+
+**Result:** One result in `out` for each lane. A lane with a bad input holds the error of the single call.
+
+**It fails when:** A slice has a length that differs from the others. Nothing is written then.
+
+**Method:** The same formula as the single call, in blocks of 64 lanes.
+
+### batch_kernel
+
+**In plain words:** Tells you the name of the code that runs the batch functions. Today it is `scalar`.
+
+**Inputs:**
+- None.
+
+**Result:** The name of the kernel, as text.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns a fixed name.
+
 ### secant_max_stress
 
 **In plain words:** Tells you the largest stress in a column when the load does not push exactly on the centre line. Use it to see how much a small offset adds to the stress.
