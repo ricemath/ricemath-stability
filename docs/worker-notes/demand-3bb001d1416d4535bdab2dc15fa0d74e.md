@@ -17,3 +17,4 @@ Go cross builds and standalone-module tests passed. Gate reached WebAssembly val
 WebAssembly types and all 3119 f64/f32 replay rows passed. Gate stopped at npm pack because ~/.npm is read-only; adding npm_config_cache under target/ for the next full-gate run.
 Full gate rerun now uses writable staticcheck, golangci-lint, and npm caches. Source and tests are complete; waiting for the full integration checks to finish.
 Third gate run passed Rust, C, Go, and WebAssembly again and reached npm package verification with a writable npm cache. Full Excel tests remain green at 1560 f64 rows.
+npm package verification passed with the writable cache. Gate is compiling the Python binding; Excel changes total 399 added/deleted lines against the dependency head, within the 400-line limit.
