@@ -15,3 +15,4 @@ Writable cache settings resolved the staticcheck failure; staticcheck and golang
 Go race tests and benchmark smoke runs passed; gate is compiling cross-platform Go targets. No further source changes are needed based on focused checks.
 Go cross builds and standalone-module tests passed. Gate reached WebAssembly validation; focused Excel suite already passed against the same built wasm and native fixture producer.
 WebAssembly types and all 3119 f64/f32 replay rows passed. Gate stopped at npm pack because ~/.npm is read-only; adding npm_config_cache under target/ for the next full-gate run.
+Full gate rerun now uses writable staticcheck, golangci-lint, and npm caches. Source and tests are complete; waiting for the full integration checks to finish.
