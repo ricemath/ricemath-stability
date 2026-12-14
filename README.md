@@ -57,7 +57,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+load = 219324.5 N
 ```
 
 This program gives an input that is not valid (a length below 0). The function returns an error, not a wrong number.
@@ -74,7 +74,7 @@ fn main() {
 ```
 
 ```text
-TBD
+error: invalid input l_eff: must be finite and greater than 0
 ```
 
 Use one consistent unit system. With N and mm, stress is N/mm² (MPa), load is N and moment is N·mm.
@@ -154,7 +154,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+critical load = 219324.5 N
 ```
 
 - **Method:** Euler's elastic buckling formula: pi squared times stiffness over effective length squared.
@@ -190,7 +190,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+critical stress = 197.39 N/mm²
 ```
 
 - **Method:** Euler stress: pi squared times `e` over slenderness squared.
@@ -226,7 +226,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+slenderness = 198.69
 ```
 
 - **Method:** Solves the Euler stress formula for the slenderness.
@@ -264,7 +264,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+largest stress = 145.72 N/mm²
 ```
 
 - **Method:** The secant formula of a column with pinned ends and an offset load.
@@ -302,7 +302,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+stress at first yield = 138.94 N/mm²
 ```
 
 - **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
@@ -338,7 +338,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+transition slenderness = 125.66
 ```
 
 - **Method:** Makes the parabola and the Euler curve meet with the same slope, and gives the slenderness at that point.
@@ -375,7 +375,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+failure stress = 221.50 N/mm²
 ```
 
 - **Method:** J. B. Johnson's parabola below the transition slenderness, and the Euler stress above it.
@@ -412,7 +412,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+failure stress = 110.30 N/mm²
 ```
 
 - **Method:** The Rankine-Gordon formula: the reverse of the sum of the reverse yield stress and the reverse Euler stress.
@@ -448,7 +448,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-TBD
+K = 0.7743
 ```
 
 - **Method:** Solves the alignment chart equation of Julian and Lawrence for a frame that cannot sway, by a root search. `G` is `sum(E I / L)` of the columns divided by that of the beams at each end.
