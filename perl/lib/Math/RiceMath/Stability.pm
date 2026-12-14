@@ -11,7 +11,7 @@ our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 
 # Discovery is lazy: importing the module does not require a native library.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_stability_capi.dll libricemath_stability_capi.dll)
         if $platform eq 'MSWin32';
@@ -19,7 +19,7 @@ sub _library_names {
     return ('libricemath_stability_capi.so');
 }
 
-sub _first_library {
+sub first_library {
     my ( $names, $directories ) = @_;
     for my $directory ( @{$directories} ) {
         next if !defined $directory || ref $directory || !length $directory;
@@ -31,20 +31,22 @@ sub _first_library {
     return;
 }
 
-sub _alien_library {
+sub alien_library {
     my @paths;
-    eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs(); 1 };
+    my $loaded = eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs(); 1 };
+    return if !$loaded;
     return ( grep { defined && !ref && -f } @paths )[0];
 }
 
-sub _system_library {
+sub system_library {
     my ($platform) = @_;
     my @paths;
-    eval {
+    my $loaded = eval {
         require FFI::CheckLib;
         @paths = FFI::CheckLib::find_lib( lib => 'ricemath_stability_capi' );
         1;
     };
+    @paths = () if !$loaded;
     my ($found) = grep { defined && !ref && -f } @paths;
     return $found if defined $found;
     my $variable
@@ -54,12 +56,12 @@ sub _system_library {
     my $separator   = $platform eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = split $separator, $ENV{$variable} // q{};
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-    return _first_library( [ _library_names($platform) ], \@directories );
+    return first_library( [ library_names($platform) ], \@directories );
 }
 
-sub _library_missing {
+sub library_missing {
     my ($override) = @_;
-    my $names      = join q{, }, _library_names($^O);
+    my $names      = join q{, }, library_names($^O);
     return Math::RiceMath::Stability::Error::LibraryNotFound->throw(
         {   message => "Library not found: RICEMATH_STABILITY_LIB ($override); $names; "
                 . 'https://github.com/ricemath/ricemath-stability/releases'
@@ -67,26 +69,26 @@ sub _library_missing {
     );
 }
 
-sub _library {
+sub library {
     my $override = $ENV{RICEMATH_STABILITY_LIB};
     if ( defined $override && length $override ) {
         return $override if -f $override;
-        return _library_missing($override);
+        return library_missing($override);
     }
-    my $alien = _alien_library();
+    my $alien = alien_library();
     return $alien if defined $alien;
-    my @names  = _library_names($^O);
+    my @names  = library_names($^O);
     my @shares = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Stability) ) }
         grep { !ref } @INC;
-    my $share = _first_library( \@names, \@shares );
+    my $share = first_library( \@names, \@shares );
     return $share if defined $share;
-    my $system = _system_library($^O);
+    my $system = system_library($^O);
     return $system if defined $system;
     my $root = File::Spec->rel2abs(
         File::Spec->catdir( File::Basename::dirname(__FILE__), qw(.. .. .. ..) ) );
-    my $repo = _first_library( \@names, [ File::Spec->catdir( $root, qw(target release) ) ] );
+    my $repo = first_library( \@names, [ File::Spec->catdir( $root, qw(target release) ) ] );
     return $repo if defined $repo;
-    return _library_missing('unset');
+    return library_missing('unset');
 }
 
 my @table = (

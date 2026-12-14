@@ -16,7 +16,7 @@ package Math::RiceMath::Stability::FFI;
 use FFI::Platypus 2.00;
 use Math::RiceMath::Stability::Error;
 
-sub library { return Math::RiceMath::Stability::_library(); }
+sub library { return Math::RiceMath::Stability::library(); }
 
 sub ffi {
     state $ffi = do {

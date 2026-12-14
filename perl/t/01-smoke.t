@@ -20,7 +20,7 @@ for my $case (
     [ linux   => ['libricemath_stability_capi.so'] ],
     )
 {
-    is( [ Math::RiceMath::Stability::_library_names( $case->[0] ) ],
+    is( [ Math::RiceMath::Stability::library_names( $case->[0] ) ],
         $case->[1], "$case->[0] filenames" );
 }
 
