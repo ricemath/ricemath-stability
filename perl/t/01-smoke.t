@@ -110,7 +110,7 @@ subtest 'optional providers and system paths' => sub {
         my $alternate = touch( File::Spec->catfile( $temporary, $names[-1] ) );
         local $ENV{$variable} = $temporary;
         is( Math::RiceMath::Stability::system_library($platform),
-            $last, "$platform environment scan" );
+            $alternate, "$platform environment scan" );
         my $first = touch( File::Spec->catfile( $temporary, $names[0] ) );
         is( Math::RiceMath::Stability::system_library($platform),
             $first, "$platform filename precedence" );
