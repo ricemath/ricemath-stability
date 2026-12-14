@@ -119,10 +119,10 @@ jobs:
           @"
           @echo off
           call "$vs\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cl /nologo /std:c11 /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.dll.lib" /Fe:smoke-shared.exe || exit /b 1
+          cl /nologo /std:c11 /MD /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.dll.lib" /Fe:smoke-shared.exe || exit /b 1
           copy "$package\lib\ricemath_stability_capi.dll" . || exit /b 1
           smoke-shared.exe || exit /b 1
-          cl /nologo /std:c11 /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.lib" /Fe:smoke-static.exe /link ws2_32.lib userenv.lib bcrypt.lib ntdll.lib advapi32.lib || exit /b 1
+          cl /nologo /std:c11 /MD /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.lib" /Fe:smoke-static.exe /link ws2_32.lib userenv.lib bcrypt.lib ntdll.lib advapi32.lib || exit /b 1
           smoke-static.exe || exit /b 1
           "@ | Set-Content smoke-windows.cmd
           & cmd /c smoke-windows.cmd
