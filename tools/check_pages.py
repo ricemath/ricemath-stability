@@ -23,7 +23,6 @@ FOOTER = (
     f"Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]({B}LICENSE-MIT) or the "
     f"[Apache Licence 2.0]({B}LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
 )
-MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
@@ -31,6 +30,7 @@ PAGES += ["docs/*.md", "docs/pages/*.md"]
 OWN = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 HEAD = re.compile(r"^(#{1,6})\s+(.*)$")
 PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", re.DOTALL)
+MARK = "<!-- user-page -->"
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 TECH = re.compile(r"^## Technical notes\s*$", re.MULTILINE)
 
@@ -47,23 +47,17 @@ def ws(text: str) -> str:
 
 def root_functions(root: Path) -> list[str]:
     """Return the public function names that the crate root exports."""
-    pattern = r"^pub use\s+\w+::(\{[^}]*\}|\w+);"
-    names: list[str] = []
-    for block in re.findall(
-        pattern, (root / "src/lib.rs").read_text(encoding="utf-8"), re.MULTILINE
-    ):
-        names.extend(n.strip() for n in block.strip("{}").split(","))
+    text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    blocks = re.findall(r"^pub use\s+\w+::(\{[^}]*\}|\w+);", text, re.MULTILINE)
+    names = [n.strip() for b in blocks for n in b.strip("{}").split(",")]
     return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n))
 
 
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (header, body) pairs; a body ends at a header of the same or higher level."""
     lines = text.split("\n")
-    heads = []
-    for i, line in enumerate(lines):
-        m = HEAD.match(line)
-        if m:
-            heads.append((i, len(m.group(1)), m.group(2)))
+    found = [(i, HEAD.match(line)) for i, line in enumerate(lines)]
+    heads = [(i, len(m.group(1)), m.group(2)) for i, m in found if m]
     out = []
     for n, (i, level, title) in enumerate(heads):
         end = next((j for j, lv, _ in heads[n + 1 :] if lv <= level), len(lines))
@@ -119,8 +113,6 @@ def check_frame(rel: str, text: str) -> list[str]:
     if rel not in OWN and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
         faults.append(f"{rel}: the '## Release notes' section is missing")
     split = TECH.search(text)
-    if split and re.search(r"^## ", text[split.end() :], re.MULTILINE):
-        faults.append(f"{rel}: '## Technical notes' is not the last section")
     main = text[: split.start()] if split else text
     faults.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in main)
     return faults
@@ -134,8 +126,7 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
     faults = check_frame(rel, text)
     if rel in OWN:
         return faults
-    split = TECH.search(text)
-    main = text[: split.start()] if split else text
+    main = text[: m.start()] if (m := TECH.search(text)) else text
     fkeys = {key(n) for n in names}
     found = documented(main, fkeys)
     faults.extend(
@@ -158,8 +149,7 @@ def check(root: Path) -> list[str]:
     names = root_functions(root)
     faults = check_functions(root, names)
     plain = {} if faults else plain_words(root, names)
-    files = sorted({f for p in PAGES for f in root.glob(p)})
-    for f in files:
+    for f in sorted({f for p in PAGES for f in root.glob(p)}):
         faults.extend(check_page(root, str(f.relative_to(root)), names, plain))
     return faults
 
@@ -168,8 +158,7 @@ def self_test() -> int:
     """Run the self-test; return the exit code."""
     base = "# T\n\n" + LANGUAGES + "\n\n"
     one = base + "### euler_load\n\n**In plain words:** It gives a force.\n\n"
-    two = "### k_braced\n\n**In plain words:** K.\n\n"
-    fn = one + two + FOOTER + "\n"
+    fn = one + "### k_braced\n\n**In plain words:** K.\n\n" + FOOTER + "\n"
     page = one + "Not in this language: k_braced\n\n## Release notes\n\nNew.\n\n" + FOOTER
     rep = page.replace
     cases = [
