@@ -1,197 +1,208 @@
-#!/usr/bin/env python3
-"""Check the user pages of ricemath-stability (standard library only).
+"""Check the user pages of ricemath-stability: python3 -I tools/check_pages.py [--self-test]."""
 
-Usage: python3 -I tools/check_pages.py [--self-test]
-"""
-import glob
-import os
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-stability/blob/main/"
 U = B + "docs/pages/under-construction.md#"
 LANGUAGES = (
-    "**Languages:** [Rust](" + B + "README.md) | [Go](" + B + "go/README.md) | [Python](" + B + "python/README.md)"
-    " | [JavaScript and TypeScript](" + B + "wasm/js/README.md) | [C](" + B + "docs/c-api.md)"
-    " | [R (under construction)](" + U + "r) | [Perl](" + B + "docs/perl.md)"
-    " | [Java (under construction)](" + U + "java) | [Ada (under construction)](" + U + "ada)"
-    " | [Kotlin (under construction)](" + U + "kotlin) | [Fortran (under construction)](" + U + "fortran)"
-    " | [MATLAB and Octave](" + B + "docs/matlab.md) | [C# and .NET (under construction)](" + U + "csharp)"
-    " | [Excel](" + B + "docs/excel-xll.md) | [PHP (under construction)](" + U + "php)"
-    " | [Swift (under construction)](" + U + "swift) | [Visual Basic (under construction)](" + U + "vb)"
+    f"**Languages:** [Rust]({B}README.md) | [Go]({B}go/README.md) | [Python]({B}python/README.md)"
+    f" | [JavaScript and TypeScript]({B}wasm/js/README.md) | [C]({B}docs/c-api.md)"
+    f" | [R (under construction)]({U}r) | [Perl]({B}docs/perl.md)"
+    f" | [Java (under construction)]({U}java) | [Ada (under construction)]({U}ada)"
+    f" | [Kotlin (under construction)]({U}kotlin) | [Fortran (under construction)]({U}fortran)"
+    f" | [MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET (under construction)]({U}csharp)"
+    f" | [Excel]({B}docs/excel-xll.md) | [PHP (under construction)]({U}php)"
+    f" | [Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb)"
 )
 FOOTER = (
-    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + B + "LICENSE-MIT) or the "
-    "[Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    f"Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]({B}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({B}LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O", "route X",
-          "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md", "docs/pages/*.md"]
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
+BANNED += ["route O", "route X", "not yet published", "names no overlap"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES += ["docs/*.md", "docs/pages/*.md"]
+OWN = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 HEAD = re.compile(r"^(#{1,6})\s+(.*)$")
-PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", re.S)
+PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", re.DOTALL)
+IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
+TECH = re.compile(r"^## Technical notes\s*$", re.MULTILINE)
 
 
-def key(name):
+def key(name: str) -> str:
+    """Return a name without case and without underscores."""
     return name.replace("_", "").lower()
 
 
-def ws(text):
+def ws(text: str) -> str:
+    """Return text with one space between words."""
     return " ".join(text.split())
 
 
-def root_functions(root):
-    text = open(os.path.join(root, "src/lib.rs"), encoding="utf-8").read()
-    names = []
-    for block in re.findall(r"^pub use\s+\w+::(\{[^}]*\}|\w+);", text, re.M):
-        names += [n.strip() for n in block.strip("{}").split(",")]
+def root_functions(root: Path) -> list[str]:
+    """Return the public function names that the crate root exports."""
+    pattern = r"^pub use\s+\w+::(\{[^}]*\}|\w+);"
+    names: list[str] = []
+    for block in re.findall(
+        pattern, (root / "src/lib.rs").read_text(encoding="utf-8"), re.MULTILINE
+    ):
+        names.extend(n.strip() for n in block.strip("{}").split(","))
     return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n))
 
 
-def sections(text):
-    """Return (header text, section text) for each header; a section ends at a header of the same or higher level."""
+def sections(text: str) -> list[tuple[str, str]]:
+    """Return (header, body) pairs; a body ends at a header of the same or higher level."""
     lines = text.split("\n")
-    heads = [(i, len(m.group(1)), m.group(2)) for i, ln in enumerate(lines) if (m := HEAD.match(ln))]
+    heads = []
+    for i, line in enumerate(lines):
+        m = HEAD.match(line)
+        if m:
+            heads.append((i, len(m.group(1)), m.group(2)))
     out = []
     for n, (i, level, title) in enumerate(heads):
-        end = len(lines)
-        for j, lv, _ in heads[n + 1:]:
-            if lv <= level:
-                end = j
-                break
-        out.append((title, "\n".join(lines[i + 1:end])))
+        end = next((j for j, lv, _ in heads[n + 1 :] if lv <= level), len(lines))
+        out.append((title, "\n".join(lines[i + 1 : end])))
     return out
 
 
-def documented(text, fkeys):
-    """Map function key to the section text that a header names."""
-    found = {}
+def strip_new(k: str, fkeys: set[str]) -> str:
+    """Remove a New prefix (Go) when the rest is a function."""
+    return k[3:] if k.startswith("new") and k[3:] in fkeys else k
+
+
+def documented(text: str, fkeys: set[str]) -> dict[str, str]:
+    """Map a function key to the section text that a header names."""
+    found: dict[str, str] = {}
     for title, body in sections(text):
-        for word in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", title):
-            k = key(word)
-            k = k[3:] if k.startswith("new") and k[3:] in fkeys else k
+        for word in re.findall(IDENT, title):
+            k = strip_new(key(word), fkeys)
             if k in fkeys and k not in found:
                 found[k] = body
     return found
 
 
-def plain_words(root, names):
-    text = open(os.path.join(root, "docs/pages/functions.md"), encoding="utf-8").read()
-    found = documented(text, {key(n) for n in names})
+def plain_words(root: Path, names: list[str]) -> dict[str, str]:
+    """Map a function key to its plain words paragraph in functions.md."""
+    found = documented((root / OWN[0]).read_text(encoding="utf-8"), {key(n) for n in names})
     hits = {k: PLAIN.search(body) for k, body in found.items()}
     return {k: ws(m.group(1)) for k, m in hits.items() if m and m.group(1).strip()}
 
 
-def check_functions(root, names):
-    faults = []
-    path = os.path.join(root, "docs/pages/functions.md")
-    if not os.path.exists(path):
-        return ["docs/pages/functions.md: the file is missing"]
-    text = open(path, encoding="utf-8").read()
-    heads = {ws(t.strip("` ")) for t, _ in sections(text)}
+def check_functions(root: Path, names: list[str]) -> list[str]:
+    """Check that functions.md has a header and plain words for each function."""
+    if not (root / OWN[0]).exists():
+        return [f"{OWN[0]}: the file is missing"]
+    heads = {ws(t.strip("` ")) for t, _ in sections((root / OWN[0]).read_text(encoding="utf-8"))}
     plain = plain_words(root, names)
+    faults = []
     for n in names:
         if n not in heads:
-            faults.append("docs/pages/functions.md: no '### %s' header" % n)
+            faults.append(f"{OWN[0]}: no '### {n}' header")
         elif key(n) not in plain:
-            faults.append("docs/pages/functions.md: no 'In plain words' paragraph for %s" % n)
+            faults.append(f"{OWN[0]}: no 'In plain words' paragraph for {n}")
     return faults
 
 
-def check_page(root, rel, names, plain):
-    text = open(os.path.join(root, rel), encoding="utf-8").read()
-    if MARK not in text:
-        return []
+def check_frame(rel: str, text: str) -> list[str]:
+    """Check the Languages line, footer, release notes and banned text of a page."""
     faults = []
     if LANGUAGES not in text:
-        faults.append("%s: the Languages line is missing or changed" % rel)
+        faults.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
-        faults.append("%s: the footer text is missing or changed" % rel)
-    own = os.path.basename(rel) in ("functions.md", "under-construction.md") and rel.startswith("docs/pages/")
-    if not own and not re.search(r"^## Release notes\s*$", text, re.M):
-        faults.append("%s: the '## Release notes' section is missing" % rel)
-    split = re.search(r"^## Technical notes\s*$", text, re.M)
-    main = text[:split.start()] if split else text
-    if split and re.search(r"^## ", text[split.end():], re.M):
-        faults.append("%s: '## Technical notes' is not the last section" % rel)
-    for word in BANNED:
-        if word in main:
-            faults.append("%s: banned text '%s'" % (rel, word))
-    if own:
+        faults.append(f"{rel}: the footer text is missing or changed")
+    if rel not in OWN and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
+        faults.append(f"{rel}: the '## Release notes' section is missing")
+    split = TECH.search(text)
+    if split and re.search(r"^## ", text[split.end() :], re.MULTILINE):
+        faults.append(f"{rel}: '## Technical notes' is not the last section")
+    main = text[: split.start()] if split else text
+    faults.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in main)
+    return faults
+
+
+def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) -> list[str]:
+    """Check one page that has the user-page line."""
+    text = (root / rel).read_text(encoding="utf-8")
+    if MARK not in text:
+        return []
+    faults = check_frame(rel, text)
+    if rel in OWN:
         return faults
+    split = TECH.search(text)
+    main = text[: split.start()] if split else text
     fkeys = {key(n) for n in names}
     found = documented(main, fkeys)
-    for k, body in found.items():
-        if k in plain and plain[k] not in ws(body):
-            faults.append("%s: the 'In plain words' paragraph of %s differs from functions.md" % (rel, k))
-    words = " ".join(re.findall(r"^Not in this language:\s*(.*)$", main, re.M))
-    left = {k[3:] if k.startswith("new") and k[3:] in fkeys else k
-            for k in map(key, re.findall(r"[A-Za-z_][A-Za-z0-9_]*", words))}
-    for n in names:
-        if key(n) not in found and key(n) not in left:
-            faults.append("%s: function %s has no section and no 'Not in this language' line" % (rel, n))
+    faults.extend(
+        f"{rel}: the 'In plain words' paragraph of {k} differs from functions.md"
+        for k, body in found.items()
+        if k in plain and plain[k] not in ws(body)
+    )
+    words = " ".join(re.findall(r"^Not in this language:\s*(.*)$", main, re.MULTILINE))
+    left = {strip_new(key(w), fkeys) for w in re.findall(IDENT, words)}
+    faults.extend(
+        f"{rel}: function {n} has no section and no 'Not in this language' line"
+        for n in names
+        if key(n) not in found and key(n) not in left
+    )
     return faults
 
 
-def check(root):
+def check(root: Path) -> list[str]:
+    """Return the faults of all pages below the root."""
     names = root_functions(root)
     faults = check_functions(root, names)
-    plain = plain_words(root, names) if not faults else {}
-    files = sorted({f for p in PAGES for f in glob.glob(os.path.join(root, p))})
+    plain = {} if faults else plain_words(root, names)
+    files = sorted({f for p in PAGES for f in root.glob(p)})
     for f in files:
-        faults += check_page(root, os.path.relpath(f, root), names, plain)
+        faults.extend(check_page(root, str(f.relative_to(root)), names, plain))
     return faults
 
 
-def self_test():
-    def build(tmp, fn_text=None, page_text=None):
-        def put(rel, text):
-            os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
-            open(os.path.join(tmp, rel), "w", encoding="utf-8").write(text)
-        put("src/lib.rs", "pub use error::Error;\npub use euler::{euler_load, k_braced};\n")
-        base = "# T\n\n" + LANGUAGES + "\n\n"
-        fn = fn_text or (base + "### euler_load\n\n**In plain words:** It gives a force.\n\n### k_braced\n\n"
-                         "**In plain words:** It gives K.\n\n" + FOOTER + "\n")
-        put("docs/pages/functions.md", fn)
-        page = page_text or (base + "### EulerLoad\n\n**In plain words:** It gives a\nforce.\n\nNot in this language: k_braced\n\n"
-                             "## Release notes\n\nNew.\n\n" + FOOTER + "\n\n## Technical notes\n\nfixture\n")
-        put("python/README.md", page)
-
-    cases = []
-    with tempfile.TemporaryDirectory() as tmp:
-        build(tmp)
-        cases.append(("good pages pass", check(tmp) == []))
+def self_test() -> int:
+    """Run the self-test; return the exit code."""
     base = "# T\n\n" + LANGUAGES + "\n\n"
-    page = base + "### euler_load\n\n**In plain words:** It gives a force.\n\nNot in this language: k_braced\n\n## Release notes\n\nNew.\n\n" + FOOTER + "\n"
-    variants = {
-        "missing function section": dict(fn_text=base + "### euler_load\n\n**In plain words:** It gives a force.\n\n" + FOOTER + "\n"),
-        "no plain words paragraph": dict(fn_text=base + "### euler_load\n\nText.\n\n### k_braced\n\n**In plain words:** K.\n\n" + FOOTER + "\n"),
-        "changed plain words": dict(page_text=page.replace("It gives a force.", "It gives a push.")),
-        "missing footer": dict(page_text=page.replace(FOOTER, MARK)),
-        "banned text": dict(page_text=page.replace("New.", "See PLAN.md.")),
-        "missing languages line": dict(page_text=page.replace(LANGUAGES, "")),
-        "missing release notes": dict(page_text=page.replace("## Release notes", "## News")),
-        "function left out": dict(page_text=page.replace("Not in this language: k_braced", "")),
-    }
-    for name, kw in variants.items():
+    one = base + "### euler_load\n\n**In plain words:** It gives a force.\n\n"
+    two = "### k_braced\n\n**In plain words:** K.\n\n"
+    fn = one + two + FOOTER + "\n"
+    page = one + "Not in this language: k_braced\n\n## Release notes\n\nNew.\n\n" + FOOTER
+    rep = page.replace
+    cases = [
+        ("good pages pass", fn, page, False),
+        ("missing function section", one + FOOTER, page, True),
+        ("no plain words paragraph", fn.replace("It gives a force.", ""), page, True),
+        ("changed plain words", fn, rep("a force.", "a push."), True),
+        ("missing footer", fn, rep(FOOTER, MARK), True),
+        ("banned text", fn, rep("New.", "See PLAN.md."), True),
+        ("missing languages line", fn, rep(LANGUAGES, ""), True),
+        ("missing release notes", fn, rep("## Release notes", "## News"), True),
+        ("function left out", fn, rep("Not in this language: k_braced", ""), True),
+    ]
+    code = 0
+    for name, fn_text, page_text, fails in cases:
         with tempfile.TemporaryDirectory() as tmp:
-            build(tmp, **kw)
-            cases.append((name + " fails", bool(check(tmp))))
-    with tempfile.TemporaryDirectory() as tmp:
-        build(tmp, page_text=page)
-        cases.append(("plain page passes", check(tmp) == []))
-    for name, ok in cases:
-        print("self-test %s: %s" % ("ok" if ok else "FAIL", name))
-    return 0 if all(ok for _, ok in cases) else 1
+            root = Path(tmp)
+            lib = "pub use euler::{euler_load, k_braced};\n"
+            files = {"src/lib.rs": lib, OWN[0]: fn_text, "python/README.md": page_text}
+            for rel, text in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
+            ok = bool(check(root)) == fails
+        print(f"self-test {'ok' if ok else 'FAIL'}: {name}")
+        code |= not ok
+    return code
 
 
-def main():
+def main() -> int:
+    """Run the check on this repository, or the self-test."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    faults = check(root)
+    faults = check(Path(__file__).resolve().parent.parent)
     print("\n".join("check_pages: " + f for f in faults) or "check_pages: ok")
     return 1 if faults else 0
 
