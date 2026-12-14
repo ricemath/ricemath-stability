@@ -1364,6 +1364,10 @@ The library checks its results against an independent reference. The reference i
 - The report is evidence for the tested cases. It is not a promise for every input.
 - The Perl module calls the C library. The C library calls the Rust core in the chosen precision. The Perl module has no formulas of its own.
 
+The batch functions are in the Rust library only.
+
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

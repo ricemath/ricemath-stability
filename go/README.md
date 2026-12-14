@@ -1451,6 +1451,10 @@ The library checks its results against an independent reference. The reference i
 - The report is evidence for the tested cases. It is not a promise for every input.
 - The Go tests hold every result inside the bound of its row. A Go result can differ from the Rust result in the last bits, because Go `math` does not use the same routines as Rust.
 
+The batch functions are in the Rust library only.
+
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

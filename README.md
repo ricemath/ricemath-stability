@@ -232,6 +232,50 @@ slenderness = 198.69
 
 - **Method:** Solves the Euler stress formula for the slenderness.
 
+### `euler_load_batch`
+
+- **In plain words:** Runs `euler_load` on each lane of three slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+- **Call:**
+
+```rust,ignore
+pub fn euler_load_batch<T: Float>(e: &[T], i: &[T], l_eff: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
+
+### `euler_stress_batch`
+
+- **In plain words:** Runs `euler_stress` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+- **Call:**
+
+```rust,ignore
+pub fn euler_stress_batch<T: Float>(e: &[T], slenderness: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
+
+### `euler_slenderness_batch`
+
+- **In plain words:** Runs `euler_slenderness` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+- **Call:**
+
+```rust,ignore
+pub fn euler_slenderness_batch<T: Float>(e: &[T], stress: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+- **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
+
+### `batch_kernel`
+
+- **In plain words:** Tells you the name of the code that runs the batch functions. Today it is `scalar`.
+- **Call:**
+
+```rust,ignore
+pub fn batch_kernel() -> &'static str
+```
+
+- **Errors:** None.
+
 ### `secant_max_stress`
 
 - **In plain words:** Tells you the largest stress in a column when the load does not push exactly on the centre line. Use it to see how much a small offset adds to the stress.
