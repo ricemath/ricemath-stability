@@ -11,18 +11,30 @@ function decimal(value: string): number {
 }
 
 const bound: Readonly<Record<string, (...args: number[]) => number | number[][]>> = functions;
+const doc = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
 
-function requireBinding(member: string, available: typeof bound): void {
+function requireBinding(member: string, available: typeof bound, documentation = doc): void {
   const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
   assert.equal(typeof available[name], "function", `missing custom function for f64.${member}`);
-  const doc = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
-  assert.equal(doc.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, member);
+  assert.equal(
+    documentation.split(`@customfunction ${name.toUpperCase()}\n`).length - 1,
+    1,
+    `expected one custom function ID for f64.${member}`,
+  );
 }
 
 await test("a missing custom function fails and names the wrapper member", (): void => {
   assert.throws(() => {
     requireBinding("johnsonTransition", {});
   }, /f64\.johnsonTransition/);
+});
+
+await test("a missing or duplicate custom function ID fails and names the member", (): void => {
+  for (const documentation of ["", "@customfunction JOHNSON_TRANSITION\n".repeat(2)]) {
+    assert.throws(() => {
+      requireBinding("johnsonTransition", bound, documentation);
+    }, /f64\.johnsonTransition/);
+  }
 });
 
 await test("bit decoding preserves signed zero and treats dash as no values", (): void => {
