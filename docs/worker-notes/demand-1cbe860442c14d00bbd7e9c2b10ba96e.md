@@ -12,3 +12,4 @@ The first full gate stopped at Go staticcheck because its default cache is read-
 Continuing the full gate with writable tool caches; the Excel implementation and focused validation are complete. Waiting for the remaining repository checks before handoff.
 Continuing the full gate with writable tool caches; the Excel implementation and focused validation are complete. Waiting for the remaining repository checks before handoff.
 Continuing the full gate with writable tool caches; the Excel implementation and focused validation are complete. Waiting for the remaining repository checks before handoff.
+The writable XDG cache fixed staticcheck and Go checks passed. The gate then found npm's separate default cache read-only during local package testing; redirecting npm_config_cache under target as well and rerunning the same gate.
