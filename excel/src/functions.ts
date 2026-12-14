@@ -203,7 +203,6 @@ export function stability_functions(p: number): number[][] {
 export function amplification_uniform_load(p: number): number {
   return call(() => engine().f64.amplificationUniformLoad(p));
 }
-
 /** Moment amplification of a pinned member under a mid-span point load.
  * @customfunction AMPLIFICATION_POINT_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
@@ -212,7 +211,6 @@ export function amplification_uniform_load(p: number): number {
 export function amplification_point_load(p: number): number {
   return call(() => engine().f64.amplificationPointLoad(p));
 }
-
 /** Moment amplification of a pinned member loaded by end moments.
  * @customfunction AMPLIFICATION_END_MOMENTS
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
@@ -222,7 +220,6 @@ export function amplification_point_load(p: number): number {
 export function amplification_end_moments(p: number, beta: number): number {
   return call(() => engine().f64.amplificationEndMoments(p, beta));
 }
-
 /** Fixed-end moment amplification under uniform transverse load.
  * @customfunction AMPLIFICATION_FIXED_UNIFORM_END
  * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
@@ -231,7 +228,6 @@ export function amplification_end_moments(p: number, beta: number): number {
 export function amplification_fixed_uniform_end(p: number): number {
   return call(() => engine().f64.amplificationFixedUniformEnd(p));
 }
-
 /** Fixed-end member mid-span moment amplification under uniform load.
  * @customfunction AMPLIFICATION_FIXED_UNIFORM_MID
  * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
@@ -240,7 +236,6 @@ export function amplification_fixed_uniform_end(p: number): number {
 export function amplification_fixed_uniform_mid(p: number): number {
   return call(() => engine().f64.amplificationFixedUniformMid(p));
 }
-
 /** Fixed-end member moment amplification under a central point load.
  * @customfunction AMPLIFICATION_FIXED_POINT_LOAD
  * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
@@ -249,7 +244,6 @@ export function amplification_fixed_uniform_mid(p: number): number {
 export function amplification_fixed_point_load(p: number): number {
   return call(() => engine().f64.amplificationFixedPointLoad(p));
 }
-
 /** Pinned member mid-span deflection amplification under uniform load.
  * @customfunction DEFLECTION_AMPLIFICATION_UNIFORM_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
@@ -258,7 +252,6 @@ export function amplification_fixed_point_load(p: number): number {
 export function deflection_amplification_uniform_load(p: number): number {
   return call(() => engine().f64.deflectionAmplificationUniformLoad(p));
 }
-
 /** Pinned member mid-span deflection amplification under a point load.
  * @customfunction DEFLECTION_AMPLIFICATION_POINT_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
