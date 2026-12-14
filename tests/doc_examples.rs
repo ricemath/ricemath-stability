@@ -43,7 +43,7 @@ macro_rules! println {
 mod ex_quick_start_result {
     use ricemath_stability::{Error, euler_load};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let load = euler_load(200_000.0_f64, 1.0e6, 3000.0)?;
         println!("load = {load:.1} N");
         Ok(())
@@ -53,7 +53,7 @@ mod ex_quick_start_result {
 mod ex_quick_start_error {
     use ricemath_stability::euler_load;
 
-    pub fn main() {
+    pub(crate) fn main() {
         match euler_load(200_000.0_f64, 1.0e6, -3000.0) {
             Ok(load) => println!("load = {load:.1} N"),
             Err(error) => println!("error: {error}"),
@@ -64,7 +64,7 @@ mod ex_quick_start_error {
 mod ex_euler_load {
     use ricemath_stability::{Error, euler_load};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let load = euler_load(200_000.0_f64, 1.0e6, 3000.0)?;
         println!("critical load = {load:.1} N");
         Ok(())
@@ -74,7 +74,7 @@ mod ex_euler_load {
 mod ex_euler_stress {
     use ricemath_stability::{Error, euler_stress};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let stress = euler_stress(200_000.0_f64, 100.0)?;
         println!("critical stress = {stress:.2} N/mm²");
         Ok(())
@@ -84,7 +84,7 @@ mod ex_euler_stress {
 mod ex_euler_slenderness {
     use ricemath_stability::{Error, euler_slenderness};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let slenderness = euler_slenderness(200_000.0_f64, 50.0)?;
         println!("slenderness = {slenderness:.2}");
         Ok(())
@@ -94,7 +94,7 @@ mod ex_euler_slenderness {
 mod ex_secant_max_stress {
     use ricemath_stability::{Error, secant_max_stress};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let stress = secant_max_stress(100.0_f64, 200_000.0, 100.0, 0.2)?;
         println!("largest stress = {stress:.2} N/mm²");
         Ok(())
@@ -104,7 +104,7 @@ mod ex_secant_max_stress {
 mod ex_secant_yield_stress {
     use ricemath_stability::{Error, secant_yield_stress};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let stress = secant_yield_stress(250.0_f64, 200_000.0, 100.0, 0.2)?;
         println!("stress at first yield = {stress:.2} N/mm²");
         Ok(())
@@ -114,7 +114,7 @@ mod ex_secant_yield_stress {
 mod ex_johnson_transition {
     use ricemath_stability::{Error, johnson_transition};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let transition = johnson_transition(250.0_f64, 200_000.0)?;
         println!("transition slenderness = {transition:.2}");
         Ok(())
@@ -124,7 +124,7 @@ mod ex_johnson_transition {
 mod ex_johnson_stress {
     use ricemath_stability::{Error, johnson_stress};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let stress = johnson_stress(250.0_f64, 200_000.0, 60.0)?;
         println!("failure stress = {stress:.2} N/mm²");
         Ok(())
@@ -134,7 +134,7 @@ mod ex_johnson_stress {
 mod ex_rankine_stress {
     use ricemath_stability::{Error, rankine_stress};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let stress = rankine_stress(250.0_f64, 200_000.0, 100.0)?;
         println!("failure stress = {stress:.2} N/mm²");
         Ok(())
@@ -144,7 +144,7 @@ mod ex_rankine_stress {
 mod ex_k_braced {
     use ricemath_stability::{Error, k_braced};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let k = k_braced(1.0_f64, 1.0)?;
         println!("K = {k:.4}");
         Ok(())
@@ -154,7 +154,7 @@ mod ex_k_braced {
 mod ex_k_sway {
     use ricemath_stability::{Error, k_sway};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let k = k_sway(1.0_f64, 1.0)?;
         println!("K = {k:.4}");
         Ok(())
@@ -164,7 +164,7 @@ mod ex_k_sway {
 mod ex_torsional_load {
     use ricemath_stability::{Error, torsional_load};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let load = torsional_load(200_000.0_f64, 77_000.0, 2.0e5, 5.0e9, 3000.0, 60.0)?;
         println!("torsional load = {load:.1} N");
         Ok(())
@@ -174,7 +174,7 @@ mod ex_torsional_load {
 mod ex_flexural_torsional_symmetric {
     use ricemath_stability::{Error, flexural_torsional_symmetric};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let load = flexural_torsional_symmetric(1.0e6_f64, 1.5e6, 0.8)?;
         println!("coupled load = {load:.1} N");
         Ok(())
@@ -184,7 +184,7 @@ mod ex_flexural_torsional_symmetric {
 mod ex_flexural_torsional_load {
     use ricemath_stability::{Error, flexural_torsional_load};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let load = flexural_torsional_load(1.0e6_f64, 1.2e6, 1.5e6, 20.0, 30.0, 80.0)?;
         println!("coupled load = {load:.1} N");
         Ok(())
@@ -194,7 +194,7 @@ mod ex_flexural_torsional_load {
 mod ex_ltb_moment {
     use ricemath_stability::{Error, ltb_moment};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let moment = ltb_moment(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 4000.0, 1.0, 1.0)?;
         println!("critical moment = {moment:.1} N·mm");
         Ok(())
@@ -204,7 +204,7 @@ mod ex_ltb_moment {
 mod ex_ltb_length {
     use ricemath_stability::{Error, ltb_length};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let span = ltb_length(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 2.0e8)?;
         println!("span = {span:.1} mm");
         Ok(())
@@ -214,7 +214,7 @@ mod ex_ltb_length {
 mod ex_plate_k_compression {
     use ricemath_stability::{Error, plate_k_compression};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let [k, m] = plate_k_compression(2.5_f64)?;
         println!("k = {k:.4}, half waves = {m}");
         Ok(())
@@ -224,7 +224,7 @@ mod ex_plate_k_compression {
 mod ex_plate_k_biaxial {
     use ricemath_stability::{Error, plate_k_biaxial};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let [k, m] = plate_k_biaxial(2.5_f64, 0.5)?;
         println!("k = {k:.4}, half waves = {m}");
         Ok(())
@@ -234,7 +234,7 @@ mod ex_plate_k_biaxial {
 mod ex_plate_critical_stress {
     use ricemath_stability::{Error, plate_critical_stress};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let stress = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 10.0, 400.0)?;
         println!("critical stress = {stress:.2} N/mm²");
         Ok(())
@@ -244,7 +244,7 @@ mod ex_plate_critical_stress {
 mod ex_amplification_uniform_load {
     use ricemath_stability::{Error, amplification_uniform_load};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let factor = amplification_uniform_load(0.3_f64)?;
         println!("amplification = {factor:.4}");
         Ok(())
@@ -254,7 +254,7 @@ mod ex_amplification_uniform_load {
 mod ex_amplification_point_load {
     use ricemath_stability::{Error, amplification_point_load};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let factor = amplification_point_load(0.3_f64)?;
         println!("amplification = {factor:.4}");
         Ok(())
@@ -264,7 +264,7 @@ mod ex_amplification_point_load {
 mod ex_amplification_end_moments {
     use ricemath_stability::{Error, amplification_end_moments};
 
-    pub fn main() -> Result<(), Error> {
+    pub(crate) fn main() -> Result<(), Error> {
         let factor = amplification_end_moments(0.3_f64, 0.5)?;
         println!("amplification = {factor:.4}");
         Ok(())
@@ -310,9 +310,11 @@ fn module_copy(name: &str) -> Option<String> {
     let source = include_str!("doc_examples.rs");
     let (_, tail) = source.split_once(&format!("\nmod ex_{name} {{\n"))?;
     let (body, _) = tail.split_once("\n}\n")?;
+    // The copy has `pub(crate)` so that the test can call it; the README shows a plain `fn main`.
     let lines: Vec<_> = body
         .lines()
         .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .map(|line| line.replacen("pub(crate) fn main", "fn main", 1))
         .collect();
     Some(lines.join("\n"))
 }
@@ -378,38 +380,24 @@ fn readme_index_covers_root_functions() -> Result<(), Box<dyn core::error::Error
 }
 
 #[test]
-fn readme_sections_and_example_match() -> Result<(), Box<dyn core::error::Error>> {
-    // Given the README, when read in order, then its sections and runnable block are present.
+fn readme_sections_come_in_order() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README, when read in order, then its sections are present in the planned order.
     let readme = include_str!("../README.md");
     let mut remainder = readme;
     for heading in [
-        "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose a float type",
-        "## Check accuracy and validation",
-        "## Citations and licence",
+        "\n## Install\n",
+        "\n## Quick start\n",
+        "\n## Functions\n",
+        "\n## Errors\n",
+        "\n## Number types\n",
+        "\n## Accuracy\n",
+        "\n## Sources\n",
+        "\n## Release notes\n",
+        "\n## Help\n",
+        "<!-- user-page -->",
     ] {
         let (_, tail) = remainder.split_once(heading).ok_or(heading)?;
         remainder = tail;
-    }
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let (body, _) = block.split_once("```").ok_or("unclosed block")?;
-        assert_eq!(body.lines().count(), 10);
-        let test_source = include_str!("doc_examples.rs");
-        let (_, test_body) = test_source
-            .split_once("fn readme_quick_start_block_1() -> Result<(), Error> {\n")
-            .ok_or("missing example test")?;
-        let (test_body, _) = test_body.split_once("\n}").ok_or("unclosed test")?;
-        let copied_body = test_body
-            .lines()
-            .map(|line| line.strip_prefix("    ").unwrap_or(line))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert_eq!(body.trim_end(), copied_body);
     }
     Ok(())
 }
