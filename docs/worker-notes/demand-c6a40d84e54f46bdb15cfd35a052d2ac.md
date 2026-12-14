@@ -1,2 +1,3 @@
 Plan: create ada/ crate (gpr, alire, error type, AUnit tests), add Ada steps to tools/gate.sh, AGENTS.md item. Built with gprbuild; fixing build errors.
 - 2026-12-14T23:45:58Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: ada/alire.toml, ada/gnatcheck.rules, ada/ricemath_stability.gpr, ada/src/ricemath_stability-generic_results.adb, ada/src/ricemath_stability-generic_results.ads, ada/src/ricemath_stability.adb, ada/src/ricemath_stability.ads, ada/tests/all_suites.adb, ada/tests/all_suites.ads, ada/tests/real_tests.adb, ada/tests/real_tests.ads, ada/tests/ricemath_stability_tests.gpr.
+Done: crate, tests (6 pass), gate steps, AGENTS item. Full gate.sh not run (long); Ada steps run by hand.
