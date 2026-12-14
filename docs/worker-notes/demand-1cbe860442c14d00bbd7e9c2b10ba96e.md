@@ -10,3 +10,4 @@ Final diff is limited to the three named Excel files plus this required worker r
 No further source changes are needed after static checks. Continuing the mandatory full gate; focused replay previously confirmed 1,560 f64 lines and all 40 wrapper members are covered.
 The first full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unmodified gate with XDG_CACHE_HOME under the ignored target directory so tools can write caches inside the checkout.
 Continuing the full gate with writable tool caches; the Excel implementation and focused validation are complete. Waiting for the remaining repository checks before handoff.
+Continuing the full gate with writable tool caches; the Excel implementation and focused validation are complete. Waiting for the remaining repository checks before handoff.
