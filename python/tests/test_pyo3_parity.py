@@ -134,7 +134,7 @@ def backend(tmp_path: pathlib.Path, *, with_pyo3: bool) -> str:
     """Return BACKEND of a copy of the package, with or without the pyo3 module."""
     folder = tmp_path / ("with" if with_pyo3 else "without")
     shutil.copytree(
-        PACKAGE, folder / "pyrmathstability", ignore=shutil.ignore_patterns("__pycache__")
+        PACKAGE, folder / "pyrmathstability", ignore=shutil.ignore_patterns("__pycache__"),
     )
     env = dict(os.environ, PYTHONPATH=str(folder), PYTHONDONTWRITEBYTECODE="1")
     if with_pyo3:
