@@ -2223,7 +2223,8 @@ The C layer gave an error kind that the module does not know.
 
 =item C<LibraryNotFound>
 
-The shared library is missing. The message names both places that were tried.
+The shared library is missing. The message names C<RICEMATH_STABILITY_LIB>,
+the library filenames for the platform, and the releases page.
 
 =back
 
