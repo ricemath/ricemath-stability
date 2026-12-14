@@ -32,6 +32,47 @@ LD_LIBRARY_PATH=target/release ./prog
 - Import line: `#include "ricemath_stability.h"`.
 - The platforms are Linux (shown here) and other systems that Rust and a C99 compiler support.
 
+## Prebuilt archives
+
+Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-stability/releases).
+The file name is `ricemath-stability-capi-<version>-<target>.tar.gz`.
+On Windows, the file name is `ricemath-stability-capi-<version>-<target>.zip`.
+
+| Target | System | Archive |
+| --- | --- | --- |
+| `x86_64-unknown-linux-gnu` | Linux, x86-64 | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64 | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+Each archive has one folder named `ricemath-stability-capi-<version>-<target>`.
+It contains `include/ricemath_stability.h` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+Linux has `.so` and `.a` libraries.
+macOS has `.dylib` and `.a` libraries.
+Windows has a `.dll`, its `.dll.lib` import library, and a `.lib` static library.
+The Linux builds use Ubuntu 24.04 with glibc.
+Use a system with compatible system libraries.
+Use the MSVC tools for the Windows libraries.
+
+Download all five archives and `SHA256SUMS.txt` from the same release.
+Put the files in one directory.
+Run this command in that directory before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Check that each file has an `OK` result.
+Then extract the archive for your target.
+Use its `include/` and `lib/` paths when you compile and link your program.
+
+The workflow builds archives on `v*` and `c-v*` tag pushes.
+The tag version must match the C crate and core crate versions.
+A manual workflow run builds test artifacts only.
+It does not create or update a release.
+
 ## Quick start
 
 This program gets a result. Build it as the commands above show.
