@@ -61,9 +61,11 @@ package body Real_Tests is
 
    overriding procedure Register_Tests (T : in out Test) is
    begin
-      Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine
+        (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Text'Unrestricted_Access, "Error texts");
-      Register_Routine (T, Test_Check_Finite'Unrestricted_Access, "Check_Finite");
+      Register_Routine
+        (T, Test_Check_Finite'Unrestricted_Access, "Check_Finite");
    end Register_Tests;
 
    overriding function Name (T : Test) return AUnit.Message_String is

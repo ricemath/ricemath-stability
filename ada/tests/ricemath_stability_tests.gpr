@@ -12,6 +12,6 @@ project Ricemath_Stability_Tests is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-gnaty", "-ffp-contract=off", "-O1");
+         "-gnaty", "-gnaty-s", "-ffp-contract=off", "-O1");
    end Compiler;
 end Ricemath_Stability_Tests;
