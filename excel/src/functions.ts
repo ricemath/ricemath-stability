@@ -70,7 +70,6 @@ export function euler_stress(e: number, slenderness: number): number {
 export function euler_slenderness(e: number, stress: number): number {
   return call(() => engine().f64.eulerSlenderness(e, stress));
 }
-
 /** Largest compressive stress of an eccentrically loaded pinned column.
  * @customfunction SECANT_MAX_STRESS
  * @param sigma Average stress P / A, finite and nonnegative, below Euler stress.
@@ -87,7 +86,6 @@ export function secant_max_stress(
 ): number {
   return call(() => engine().f64.secantMaxStress(sigma, e, slenderness, ecc));
 }
-
 /** Average stress that first reaches the supplied yield stress.
  * @customfunction SECANT_YIELD_STRESS
  * @param yield_stress Yield stress, finite and positive.
@@ -104,7 +102,6 @@ export function secant_yield_stress(
 ): number {
   return call(() => engine().f64.secantYieldStress(yield_stress, e, slenderness, ecc));
 }
-
 /** Largest compressive stress with unequal signed end eccentricities.
  * @customfunction SECANT_MAX_STRESS_UNEQUAL
  * @param sigma Average stress P / A, finite and nonnegative, below Euler stress.
@@ -123,7 +120,6 @@ export function secant_max_stress_unequal(
 ): number {
   return call(() => engine().f64.secantMaxStressUnequal(sigma, e, slenderness, ecc_a, ecc_b));
 }
-
 /** Average stress at first yield with unequal signed end eccentricities.
  * @customfunction SECANT_YIELD_STRESS_UNEQUAL
  * @param yield_stress Yield stress, finite and positive.
@@ -144,7 +140,6 @@ export function secant_yield_stress_unequal(
     engine().f64.secantYieldStressUnequal(yield_stress, e, slenderness, ecc_a, ecc_b),
   );
 }
-
 /** Effective length factor of a braced frame column.
  * @customfunction K_BRACED
  * @param ga End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.
@@ -154,7 +149,6 @@ export function secant_yield_stress_unequal(
 export function k_braced(ga: number, gb: number): number {
   return call(() => engine().f64.kBraced(ga, gb));
 }
-
 /** Effective length factor of a sway frame column.
  * @customfunction K_SWAY
  * @param ga End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.
@@ -164,7 +158,6 @@ export function k_braced(ga: number, gb: number): number {
 export function k_sway(ga: number, gb: number): number {
   return call(() => engine().f64.kSway(ga, gb));
 }
-
 /** End restraint for a target braced effective length factor.
  * @customfunction G_FOR_K_BRACED
  * @param k Target effective length factor, dimensionless, finite in (1/2, 1), giving positive G.
@@ -174,7 +167,6 @@ export function k_sway(ga: number, gb: number): number {
 export function g_for_k_braced(k: number, gb: number): number {
   return call(() => engine().f64.gForKBraced(k, gb));
 }
-
 /** End restraint for a target sway effective length factor.
  * @customfunction G_FOR_K_SWAY
  * @param k Target effective length factor, dimensionless, finite above 1, giving positive G.
@@ -184,7 +176,6 @@ export function g_for_k_braced(k: number, gb: number): number {
 export function g_for_k_sway(k: number, gb: number): number {
   return call(() => engine().f64.gForKSway(k, gb));
 }
-
 /** Stability coefficients of a compressed member.
  * @customfunction STABILITY_FUNCTIONS
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 4).
@@ -194,7 +185,6 @@ export function stability_functions(p: number): number[][] {
   const [s, sc] = call(() => engine().f64.stabilityFunctions(p));
   return [[s, sc]];
 }
-
 /** Moment amplification of a pinned member under uniform transverse load.
  * @customfunction AMPLIFICATION_UNIFORM_LOAD
  * @param p Load ratio P / P_e, dimensionless, finite in [0, 1).
