@@ -54,7 +54,10 @@ for my $name (@Math::RiceMath::Stability::EXPORT_OK) {
 
 # Given the page, when its Perl examples are read, then each one prints the text block after it.
 my @pairs;
-while ( $doc =~ /^([ ]*)```perl\n((?:(?!\1```)[^\n]*\n)*)\1```\n\n\1```text\n(.*?)^\1```/xmsg ) {
+my $open_code = qr/^([ ]*)```perl\n/xms;
+my $code_body = qr/((?:(?!\1```)[^\n]*\n)*)\1```\n\n/xms;
+my $text_body = qr/\1```text\n(.*?)^\1```/xms;
+while ( $doc =~ /$open_code$code_body$text_body/xmsg ) {
     my ( $indent, $code, $text ) = ( $1, $2, $3 );
     for my $part ( $code, $text ) {
         $part =~ s/^\Q$indent\E//xmsg;
