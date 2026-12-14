@@ -1,17 +1,18 @@
-# MATLAB and Octave
+# ricemath.stability, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
 
-The `ricemath.stability` functions call the static C library through one MEX
-gateway. They are not published, including on File Exchange. The package gives
-elastic mechanics values, with consistent units and angles in radians. See the
-[function index](../README.md#find-a-function) for input domains and the
-[C API](c-api.md) for status codes and error details.
+ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong. A thin ruler that you push on its ends does this. Engineers who design columns, beams, steel frames and thin plates need these numbers. So do students and people who write tools for them. You give the library sizes, material values and loads, and it gives back a force, a stress or a length. For example, you give the stiffness of a steel column and its length, and `euler_load` tells you the force at which the column starts to bend sideways. The library has no design rules and no safety factors: it gives the pure physical values.
 
-The initial binding covers the 21 calculations listed below and `version`.
-Later C exports are not yet bound; the fixture replay reports those gaps.
+This page is about the package `ricemath.stability` for MATLAB and Octave. It calls the C library through one MEX gateway (a MEX file is a compiled function that MATLAB or Octave can call). Angles are in radians. The package gives elastic mechanics values, not design strengths.
 
-## Build with Octave
+## Install
+
+The package is in no registry, not even File Exchange. Build it from a checkout of the repository. Use Octave 8 or later, or MATLAB with a supported C compiler. The build commands below are for Linux. For other systems, use the library and linker options of that system. The tests run only in Octave. No MATLAB licence is available to the tests.
+
+What differs: Octave builds the MEX with `mkoctfile` and can install a package archive with `pkg install`. MATLAB builds the MEX with `mex` and uses `addpath`. The archive built for Octave only works for one machine type and one Octave version. Build it again on each machine.
+
+### Octave
 
 Use Octave 8 or later, `mkoctfile`, Cargo and Python 3. Run these commands from
 the repository root. These are the gate's static-library and MEX build commands
@@ -52,7 +53,7 @@ ricemath-stability` removes it. The package test redirects both the prefix and
 package list to a temporary folder in an isolated Octave process and removes
 that folder with `onCleanup`.
 
-## Build with MATLAB
+### MATLAB
 
 Build the static C library as above. On Linux, in MATLAB from the repository root:
 
@@ -67,113 +68,13 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
 
 Use a MATLAB-supported C compiler and the platform's library/linker options
 on other systems. The gate does not run MATLAB: no MATLAB licence is available.
-Under owner decision D54, `checkcode` and execution in licensed MATLAB are owner
-steps. Octave's `%!test` blocks are run by Octave, not by MATLAB.
+Octave's `%!test` blocks are run by Octave, not by MATLAB.
 
-## API
+The import line: after `addpath` (or `pkg load ricemath-stability`), call a function with its full name, for example `ricemath.stability.euler_load(200000, 1e6, 3000)`. No `import` is needed.
 
-Use `result = ricemath.stability.function(arguments)` for the throwing form, or
-`[result, err] = ricemath.stability.function(arguments)` for the returned-error
-form. On success `err` is `[]`. On a C error, `result` is `[]`, including for an
-array with one failing element; partial values are not returned. `version()`
-returns the C version string and has only one output.
+## Quick start
 
-Inputs are full real `double` or `single` arrays, with singleton expansion.
-All-double inputs select the C double function. Any single input selects the
-`_f32` C function and casts every input to single. Results retain that precision
-and the expanded shape. Each scalar calculation returns a numeric array;
-plate coefficient calls return a scalar struct whose `out_k` and `out_m` fields
-are arrays of that shape. `out_m` is floating point, including in single precision.
-
-The table lists each C double export; append `_f32` to select its C float peer.
-MATLAB/Octave uses the same public name for both precisions.
-
-| C export | MATLAB/Octave call (arguments in order) | Result fields |
-|---|---|---|
-| `rm_stability_amplification_end_moments` | `ricemath.stability.amplification_end_moments(p, beta)` | Numeric result |
-| `rm_stability_amplification_point_load` | `ricemath.stability.amplification_point_load(p)` | Numeric result |
-| `rm_stability_amplification_uniform_load` | `ricemath.stability.amplification_uniform_load(p)` | Numeric result |
-| `rm_stability_euler_load` | `ricemath.stability.euler_load(e, i, l_eff)` | Numeric result |
-| `rm_stability_euler_slenderness` | `ricemath.stability.euler_slenderness(e, stress)` | Numeric result |
-| `rm_stability_euler_stress` | `ricemath.stability.euler_stress(e, slenderness)` | Numeric result |
-| `rm_stability_flexural_torsional_load` | `ricemath.stability.flexural_torsional_load(px, py, pz, x0, y0, r0)` | Numeric result |
-| `rm_stability_flexural_torsional_symmetric` | `ricemath.stability.flexural_torsional_symmetric(py, pz, h)` | Numeric result |
-| `rm_stability_johnson_stress` | `ricemath.stability.johnson_stress(yield_stress, e, slenderness)` | Numeric result |
-| `rm_stability_johnson_transition` | `ricemath.stability.johnson_transition(yield_stress, e)` | Numeric result |
-| `rm_stability_k_braced` | `ricemath.stability.k_braced(ga, gb)` | Numeric result |
-| `rm_stability_k_sway` | `ricemath.stability.k_sway(ga, gb)` | Numeric result |
-| `rm_stability_ltb_length` | `ricemath.stability.ltb_length(e, g, iy, j, cw, m)` | Numeric result |
-| `rm_stability_ltb_moment` | `ricemath.stability.ltb_moment(e, g, iy, j, cw, l, k, kw)` | Numeric result |
-| `rm_stability_plate_critical_stress` | `ricemath.stability.plate_critical_stress(k, e, nu, t, b)` | Numeric result |
-| `rm_stability_plate_k_biaxial` | `ricemath.stability.plate_k_biaxial(alpha, phi)` | `out_k`, `out_m` |
-| `rm_stability_plate_k_compression` | `ricemath.stability.plate_k_compression(alpha)` | `out_k`, `out_m` |
-| `rm_stability_rankine_stress` | `ricemath.stability.rankine_stress(yield_stress, e, slenderness)` | Numeric result |
-| `rm_stability_secant_max_stress` | `ricemath.stability.secant_max_stress(sigma, e, slenderness, ecc)` | Numeric result |
-| `rm_stability_secant_yield_stress` | `ricemath.stability.secant_yield_stress(yield_stress, e, slenderness, ecc)` | Numeric result |
-| `rm_stability_torsional_load` | `ricemath.stability.torsional_load(e, g, j, cw, l_z, r0)` | Numeric result |
-| `rm_stability_version` | `ricemath.stability.version()` | Version string |
-
-Errors thrown by the calculation form have identifiers
-`ricemath:stability:invalid_input`, `ricemath:stability:not_finite`,
-`ricemath:stability:not_converged`, `ricemath:stability:null_pointer`,
-`ricemath:stability:panic` or `ricemath:stability:unknown_error`.
-The returned `err` struct includes `status` (the complete C code), `kind_name`
-and `message`. It includes nonempty `field` and `reason` strings and the optional
-`expected`, `found`, `index`, `expected_value` and `found_value` numeric fields
-only when marked by the C detail mask. A root-search failure's `found` is the
-step count. Error text is the Rust core's Display text for the three core kinds.
-See [C error details](c-api.md#error-details) for the mask and argument positions.
-
-Input type and shape validation occurs before the C call. Invalid types throw
-`ricemath:stability:invalid_input` even in the two-output form; incompatible
-shapes raise an array-expansion error. These validation errors do not produce
-an `err` struct. Calls keep no shared last-error state.
-
-## Bits
-
-The gateway calls the Rust core through C without reimplementing a formula.
-Double results have the native f64 bits; single results have the native f32 bits.
-Selecting single rounds all inputs first. The core uses `libm` for transcendental
-operations. The replay checks result bits (including signed zero), status codes
-and core input field names against native Rust fixture results in both precisions.
-The error tests also check the returned fields and messages against the throwing
-form. This is equality with the native core in the selected precision, not
-between single and double computations.
-
-## Lint and tests
-
-Run the declared gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-It checks generated files with `python3 -I tools/matlab/gen_mex.py --check`, runs
-`mh_style matlab/`, `mh_lint matlab/` and `mh_metric --ci matlab/` when installed,
-and checks the gateway with the C lint tools. Generated wrappers are excluded
-from miss_hit by their generated configuration. Exception syntax is
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` for metrics and
-`% mh:ignore_style -- <reason>` for style, on the smallest relevant item.
-No new exception is needed for this row.
-
-The Octave step builds the MEX, produces native reference results, and runs all
-`matlab/tests/test_*.m` files through `matlab/tests/run_tests.m`:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-stability-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_STABILITY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
-`test_docs.m` compares the script and captured output with the blocks below,
-reports a differing output line, and checks every function in `--list`.
-`test_pkg.m` builds, installs, loads, calls and uninstalls the package without
-repository binding paths in the child process. The Octave tests must finish in
-under one minute. Missing optional tools are reported as `SKIPPED` by the gate;
-a successful gate ends with `GATE GREEN`.
-
-## Example
-
-[`matlab/examples/example.m`](../matlab/examples/example.m) uses N and mm,
+[`matlab/examples/example.m`](https://github.com/ricemath/ricemath-stability/blob/main/matlab/examples/example.m) uses N and mm,
 prints five calls from four modules with `%.12g`, and returns one error with
 the two-output form. With the paths above, run
 `eval(fileread('matlab/examples/example.m'))` from the repository root.
@@ -204,3 +105,817 @@ k_sway: 1.31727510263
 euler_load_single: 219324.578125
 error: status=257 kind=invalid_input field=e
 ```
+
+## Functions
+
+Use `result = ricemath.stability.function(arguments)` to get an error when an input is wrong. Use `[result, err] = ricemath.stability.function(arguments)` to get the error as a value. On success `err` is `[]`. On an error, `result` is `[]`. One bad element makes the whole result `[]`. Use one set of units for all inputs. Examples use N and mm.
+
+Input class and size: each input is a full real `double` or `single` array. Arrays of different sizes expand if each size is 1 or equal, as in MATLAB arithmetic. The result has the expanded size. Other classes, such as integers, complex numbers and sparse arrays, give the error `ricemath:stability:invalid_input`.
+
+- [`ricemath.stability.amplification_end_moments`](#amplification_end_moments)
+- [`ricemath.stability.amplification_point_load`](#amplification_point_load)
+- [`ricemath.stability.amplification_uniform_load`](#amplification_uniform_load)
+- [`ricemath.stability.euler_load`](#euler_load)
+- [`ricemath.stability.euler_slenderness`](#euler_slenderness)
+- [`ricemath.stability.euler_stress`](#euler_stress)
+- [`ricemath.stability.flexural_torsional_load`](#flexural_torsional_load)
+- [`ricemath.stability.flexural_torsional_symmetric`](#flexural_torsional_symmetric)
+- [`ricemath.stability.johnson_stress`](#johnson_stress)
+- [`ricemath.stability.johnson_transition`](#johnson_transition)
+- [`ricemath.stability.k_braced`](#k_braced)
+- [`ricemath.stability.k_sway`](#k_sway)
+- [`ricemath.stability.ltb_length`](#ltb_length)
+- [`ricemath.stability.ltb_moment`](#ltb_moment)
+- [`ricemath.stability.plate_critical_stress`](#plate_critical_stress)
+- [`ricemath.stability.plate_k_biaxial`](#plate_k_biaxial)
+- [`ricemath.stability.plate_k_compression`](#plate_k_compression)
+- [`ricemath.stability.rankine_stress`](#rankine_stress)
+- [`ricemath.stability.secant_max_stress`](#secant_max_stress)
+- [`ricemath.stability.secant_yield_stress`](#secant_yield_stress)
+- [`ricemath.stability.torsional_load`](#torsional_load)
+- [`ricemath.stability.version`](#version)
+
+### `amplification_end_moments`
+
+- **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when moments act at the two ends.
+- **Call:** `result = ricemath.stability.amplification_end_moments(p, beta)` or `[result, err] = ricemath.stability.amplification_end_moments(p, beta)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | none | compression force over the Euler force | Finite, 0 or more, and below 1 |
+| `beta` | real `double` or `single` array | none | ratio of the two end moments | Finite, from -1 to 1 |
+
+- **Result:** The factor by which the bending grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 1 or more, or is not finite. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.amplification_end_moments(0.5, 0.5));
+```
+
+Printed result:
+
+```text
+1.71201758361
+```
+
+- **Method:** A closed formula from the beam-column equation for pinned ends.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+### `amplification_point_load`
+
+- **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when one sideways load acts at mid-span.
+- **Call:** `result = ricemath.stability.amplification_point_load(p)` or `[result, err] = ricemath.stability.amplification_point_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | none | compression force over the Euler force | Finite, 0 or more, and below 1 |
+
+- **Result:** The factor by which the bending grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 1 or more, or is not finite. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.amplification_point_load(0.5));
+```
+
+Printed result:
+
+```text
+1.81682812714
+```
+
+- **Method:** A closed formula from the beam-column equation for pinned ends.
+
+### `amplification_uniform_load`
+
+- **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when the sideways load is spread along the column.
+- **Call:** `result = ricemath.stability.amplification_uniform_load(p)` or `[result, err] = ricemath.stability.amplification_uniform_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | none | compression force over the Euler force of the column | Finite, 0 or more, and below 1 |
+
+- **Result:** The factor by which the bending grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 1 or more, or is not finite. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.amplification_uniform_load(0.5));
+```
+
+Printed result:
+
+```text
+2.02994462912
+```
+
+- **Method:** A closed formula from the beam-column equation for pinned ends.
+
+### `euler_load`
+
+- **In plain words:** Tells you the force at which a long, thin, straight column starts to bend sideways. You need it when you check that a column is not too slim for its load.
+- **Call:** `result = ricemath.stability.euler_load(e, i, l_eff)` or `[result, err] = ricemath.stability.euler_load(e, i, l_eff)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | for example Pa | elastic modulus of the material, a stress | Finite, above 0 |
+| `i` | real `double` or `single` array | length to the power 4 | second moment of area of the cross-section | Finite, above 0 |
+| `l_eff` | real `double` or `single` array | length | effective length of the column | Finite, above 0 |
+
+- **Result:** The critical force, in the force unit that fits `e` and the lengths. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `e`, `i` or `l_eff` is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.euler_load(200000, 1000000, 3000));
+```
+
+Printed result:
+
+```text
+219324.542246
+```
+
+- **Method:** Euler's elastic buckling formula: pi squared times stiffness over effective length squared.
+
+### `euler_slenderness`
+
+- **In plain words:** Tells you how slim a column may be before a given stress makes it bend sideways. It is the reverse of `euler_stress`.
+- **Call:** `result = ricemath.stability.euler_slenderness(e, stress)` or `[result, err] = ricemath.stability.euler_slenderness(e, stress)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0 |
+| `stress` | real `double` or `single` array | same unit system as the other inputs | target stress, same unit as `e` | Finite, above 0 |
+
+- **Result:** The slenderness (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `e` or `stress` is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.euler_slenderness(200000, 138.94493504));
+```
+
+Printed result:
+
+```text
+119.191012904
+```
+
+- **Method:** Solves the Euler stress formula for the slenderness.
+
+### `euler_stress`
+
+- **In plain words:** Tells you the stress at which a column of a given slenderness starts to bend sideways. Use it when you know the slenderness and not the section.
+- **Call:** `result = ricemath.stability.euler_stress(e, slenderness)` or `[result, err] = ricemath.stability.euler_stress(e, slenderness)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0 |
+| `slenderness` | real `double` or `single` array | none | effective length divided by radius of gyration | Finite, above 0 |
+
+- **Result:** The critical stress, in the unit of `e`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `e` or `slenderness` is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.euler_stress(200000, 100));
+```
+
+Printed result:
+
+```text
+197.392088022
+```
+
+- **Method:** Euler stress: pi squared times `e` over slenderness squared.
+
+### `flexural_torsional_load`
+
+- **In plain words:** Tells you the buckling force of a column that bends and twists together, when the section has no line of symmetry.
+- **Call:** `result = ricemath.stability.flexural_torsional_load(px, py, pz, x0, y0, r0)` or `[result, err] = ricemath.stability.flexural_torsional_load(px, py, pz, x0, y0, r0)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `px` | real `double` or `single` array | force | Euler force about the first axis | Finite, above 0 |
+| `py` | real `double` or `single` array | force | Euler force about the second axis | Finite, above 0 |
+| `pz` | real `double` or `single` array | force | force for pure twisting | Finite, above 0 |
+| `x0` | real `double` or `single` array | length | shear centre offset in the first direction | Finite; it may be negative |
+| `y0` | real `double` or `single` array | length | shear centre offset in the second direction | Finite; it may be negative |
+| `r0` | real `double` or `single` array | length | polar radius about the shear centre. Finite, above 0 | Its square must be above `x0` squared plus `y0` squared |
+
+- **Result:** The smallest force at which bending and twisting buckle together. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: A force or `r0` is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.flexural_torsional_load(600000, 500000, 300000, 20, 10, 80));
+```
+
+Printed result:
+
+```text
+279279.046604
+```
+
+- **Method:** Finds the lowest root of the coupled cubic equation by a root search.
+
+### `flexural_torsional_symmetric`
+
+- **In plain words:** Tells you the buckling force of a column that bends and twists together, when the section has one line of symmetry.
+- **Call:** `result = ricemath.stability.flexural_torsional_symmetric(py, pz, h)` or `[result, err] = ricemath.stability.flexural_torsional_symmetric(py, pz, h)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `py` | real `double` or `single` array | force | Euler force for bending | Finite, above 0 |
+| `pz` | real `double` or `single` array | force | force for pure twisting | Finite, above 0 |
+| `h` | real `double` or `single` array | none | shape factor | Above 0 and at most 1 |
+
+- **Result:** The smaller force at which bending and twisting buckle together. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `py`, `pz` or `h` is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.flexural_torsional_symmetric(500000, 300000, 0.8));
+```
+
+Printed result:
+
+```text
+250000
+```
+
+- **Method:** Solves a quadratic equation and takes the smaller root.
+
+### `johnson_stress`
+
+- **In plain words:** Tells you the failure stress of a column of a given slenderness, for short and long columns with one rule. Use it when a column may yield before it bends.
+- **Call:** `result = ricemath.stability.johnson_stress(yield_stress, e, slenderness)` or `[result, err] = ricemath.stability.johnson_stress(yield_stress, e, slenderness)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | real `double` or `single` array | stress | yield stress | Finite, above 0 |
+| `e` | real `double` or `single` array | same unit system as the other inputs | elastic modulus, same unit | Finite, above 0 |
+| `slenderness` | real `double` or `single` array | same unit system as the other inputs | no unit | Finite, 0 or more |
+
+- **Result:** The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `yield_stress` or `e` is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.johnson_stress(250, 200000, 60));
+```
+
+Printed result:
+
+```text
+221.503417101
+```
+
+- **Method:** A parabola below the transition slenderness, and the Euler stress above it.
+
+### `johnson_transition`
+
+- **In plain words:** Tells you the slenderness where two column rules meet. Below it the column fails by yielding. Above it the column bends sideways.
+- **Call:** `result = ricemath.stability.johnson_transition(yield_stress, e)` or `[result, err] = ricemath.stability.johnson_transition(yield_stress, e)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | real `double` or `single` array | stress | yield stress | Finite, above 0 |
+| `e` | real `double` or `single` array | same unit system as the other inputs | elastic modulus, same unit | Finite, above 0 |
+
+- **Result:** The transition slenderness (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `yield_stress` or `e` is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.johnson_transition(250, 200000));
+```
+
+Printed result:
+
+```text
+125.663706144
+```
+
+- **Method:** Makes the parabola and the Euler curve meet with the same slope, and gives the slenderness at that point.
+
+### `k_braced`
+
+- **In plain words:** Tells you how long a column behaves, as a share of its real length, when the frame cannot sway. Use the answer with `euler_load`.
+- **Call:** `result = ricemath.stability.k_braced(ga, gb)` or `[result, err] = ricemath.stability.k_braced(ga, gb)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ga` | real `double` or `single` array | none | stiffness ratio at one end, the sum of column stiffness over the sum of beam stiffness. Finite, above 0 | Tested from 0.000001 to 1000000 |
+| `gb` | real `double` or `single` array | same unit system as the other inputs | same ratio at the other end | Finite, above 0 |
+
+- **Result:** The effective length factor K (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `ga` or `gb` is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.k_braced(1, 1));
+```
+
+Printed result:
+
+```text
+0.774265068648
+```
+
+- **Method:** Solves the alignment chart equation for a frame that cannot sway, by a root search.
+
+### `k_sway`
+
+- **In plain words:** Tells you how long a column behaves, as a share of its real length, when the frame can sway. The answer is more than 1.
+- **Call:** `result = ricemath.stability.k_sway(ga, gb)` or `[result, err] = ricemath.stability.k_sway(ga, gb)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ga` | real `double` or `single` array | none | stiffness ratio at one end. Finite, above 0 | Tested from 0.000001 to 1000000 |
+| `gb` | real `double` or `single` array | same unit system as the other inputs | same ratio at the other end | Finite, above 0 |
+
+- **Result:** The effective length factor K (no unit), above 1. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `ga` or `gb` is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.k_sway(1, 1));
+```
+
+Printed result:
+
+```text
+1.31727510263
+```
+
+- **Method:** Solves the alignment chart equation for a frame that can sway, by a root search.
+
+### `ltb_length`
+
+- **In plain words:** Tells you how long a beam may span between side supports before a given moment makes it fall sideways. It is the reverse of `ltb_moment` with both factors at 1.
+- **Call:** `result = ricemath.stability.ltb_length(e, g, iy, j, cw, m)` or `[result, err] = ricemath.stability.ltb_length(e, g, iy, j, cw, m)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0 |
+| `g` | real `double` or `single` array | stress | shear modulus | Finite, above 0 |
+| `iy` | real `double` or `single` array | length to the power 4 | weak axis second moment of area | Finite, above 0 |
+| `j` | real `double` or `single` array | length to the power 4 | torsion constant | Finite, above 0 |
+| `cw` | real `double` or `single` array | length to the power 6 | warping constant | Finite, 0 or more |
+| `m` | real `double` or `single` array | force times length | target moment | Finite, above 0 |
+
+- **Result:** The span (length). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `cw` is below 0. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.ltb_length(200000, 77000, 5000000, 200000, 50000000000, 100000000));
+```
+
+Printed result:
+
+```text
+4478.39671538
+```
+
+- **Method:** Solves the critical moment formula for the span.
+
+### `ltb_moment`
+
+- **In plain words:** Tells you the bending moment at which a deep, narrow beam twists and falls sideways. You need it when a beam has no side support along its span.
+- **Call:** `result = ricemath.stability.ltb_moment(e, g, iy, j, cw, l, k, kw)` or `[result, err] = ricemath.stability.ltb_moment(e, g, iy, j, cw, l, k, kw)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0 |
+| `g` | real `double` or `single` array | stress | shear modulus | Finite, above 0 |
+| `iy` | real `double` or `single` array | length to the power 4 | second moment of area about the weak axis | Finite, above 0 |
+| `j` | real `double` or `single` array | length to the power 4 | torsion constant | Finite, above 0 |
+| `cw` | real `double` or `single` array | length to the power 6 | warping constant | Finite, 0 or more |
+| `l` | real `double` or `single` array | length | span between side supports | Finite, above 0 |
+| `k` | real `double` or `single` array | none | effective length factor for sideways bending | Finite, above 0 |
+| `kw` | real `double` or `single` array | none | effective length factor for warping | Finite, above 0 |
+
+- **Result:** The critical moment (force times length). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `cw` is below 0. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.ltb_moment(200000, 77000, 5000000, 200000, 50000000000, 4000, 1, 1));
+```
+
+Printed result:
+
+```text
+115345294.029
+```
+
+- **Method:** The elastic formula for a beam with equal end moments, with one term for twisting and one for warping.
+
+### `plate_critical_stress`
+
+- **In plain words:** Tells you the stress at which a flat plate starts to buckle, when you know its coefficient, material, thickness and width.
+- **Call:** `result = ricemath.stability.plate_critical_stress(k, e, nu, t, b)` or `[result, err] = ricemath.stability.plate_critical_stress(k, e, nu, t, b)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | real `double` or `single` array | none | buckling coefficient | Finite, above 0 |
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0 |
+| `nu` | real `double` or `single` array | none | Poisson's ratio of the material, how much it gets thinner when you stretch it | Finite, above -1 and at most 0.5 |
+| `t` | real `double` or `single` array | length | plate thickness | Finite, above 0 |
+| `b` | real `double` or `single` array | length, same unit as `t` | plate width | Finite, above 0 |
+
+- **Result:** The critical stress, in the unit of `e`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `k`, `e`, `t` or `b` is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.plate_critical_stress(4, 200000, 0.3, 10, 500));
+```
+
+Printed result:
+
+```text
+289.219176589
+```
+
+- **Method:** The classic plate buckling formula: `k` times a stiffness term times thickness over width, squared.
+
+### `plate_k_biaxial`
+
+- **In plain words:** Tells you the buckling coefficient of a flat plate that is pushed along its length and also pushed or pulled across its width.
+- **Call:** `s = ricemath.stability.plate_k_biaxial(alpha, phi)` or `[s, err] = ricemath.stability.plate_k_biaxial(alpha, phi)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | real `double` or `single` array | none | length over width. Finite, above 0 | Tested from 0.1 to 1000000 |
+| `phi` | real `double` or `single` array | none | cross stress over length stress. Finite, at most 2 | A negative value means a pull |
+
+- **Result:** Two numbers: the coefficient `k`, and the number of half waves `m` (as a float). In MATLAB and Octave the result is a scalar struct. Field `out_k` is `k`. Field `out_m` is `m` as a floating point number. Each field has the size of the expanded inputs.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `alpha` is 0 or less. Correct the input.
+
+- **Example:**
+
+```matlab
+r = ricemath.stability.plate_k_biaxial(2, 0.5); fprintf('%.12g %.12g\n', r.out_k, r.out_m);
+```
+
+Printed result:
+
+```text
+2.08333333333 1
+```
+
+- **Method:** Takes the lowest coefficient over the whole numbers of half waves, with the cross stress added.
+
+### `plate_k_compression`
+
+- **In plain words:** Tells you the buckling coefficient of a flat rectangular plate that is pushed along its length. Use it before `plate_critical_stress`.
+- **Call:** `s = ricemath.stability.plate_k_compression(alpha)` or `[s, err] = ricemath.stability.plate_k_compression(alpha)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | real `double` or `single` array | none | length over width of the plate. Finite, above 0 | Tested from 0.1 to 1000000 |
+
+- **Result:** Two numbers: the coefficient `k` (no unit), and the number of half waves `m` of the buckled shape (as a float). In MATLAB and Octave the result is a scalar struct. Field `out_k` is `k`. Field `out_m` is `m` as a floating point number. Each field has the size of the expanded inputs.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `alpha` is not finite or is 0 or less. Correct the input.
+
+- **Example:**
+
+```matlab
+r = ricemath.stability.plate_k_compression(2.4); fprintf('%.12g %.12g\n', r.out_k, r.out_m);
+```
+
+Printed result:
+
+```text
+4.13444444444 2
+```
+
+- **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
+
+### `rankine_stress`
+
+- **In plain words:** Tells you the failure stress of a column by a second rule. This rule blends yielding and sideways bending in one smooth curve.
+- **Call:** `result = ricemath.stability.rankine_stress(yield_stress, e, slenderness)` or `[result, err] = ricemath.stability.rankine_stress(yield_stress, e, slenderness)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | real `double` or `single` array | stress | yield stress | Finite, above 0 |
+| `e` | real `double` or `single` array | same unit system as the other inputs | elastic modulus, same unit | Finite, above 0 |
+| `slenderness` | real `double` or `single` array | same unit system as the other inputs | no unit | Finite, 0 or more |
+
+- **Result:** The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `yield_stress` or `e` is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.rankine_stress(250, 200000, 100));
+```
+
+Printed result:
+
+```text
+110.301508066
+```
+
+- **Method:** Combines the yield stress and the Euler stress as the reverse of the sum of their reverses.
+
+### `secant_max_stress`
+
+- **In plain words:** Tells you the largest stress in a column when the load does not push exactly on the centre line. Use it to see how much a small offset adds to the stress.
+- **Call:** `result = ricemath.stability.secant_max_stress(sigma, e, slenderness, ecc)` or `[result, err] = ricemath.stability.secant_max_stress(sigma, e, slenderness, ecc)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | real `double` or `single` array | stress | average stress, force over area | Finite, 0 or more, and below the Euler stress of the column |
+| `e` | real `double` or `single` array | same unit system as the other inputs | elastic modulus, same unit | Finite, above 0 |
+| `slenderness` | real `double` or `single` array | none | effective length over radius of gyration | Finite, above 0 |
+| `ecc` | real `double` or `single` array | none | offset ratio, offset times distance to the edge over radius of gyration squared | Finite, 0 or more |
+
+- **Result:** The largest stress, in the unit of `sigma`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `sigma` is below 0, or is at or above the Euler stress. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.secant_max_stress(138.94493504, 200000, 100, 0.2));
+```
+
+Printed result:
+
+```text
+249.999999999
+```
+
+- **Method:** The secant formula of a column with pinned ends and an offset load.
+
+### `secant_yield_stress`
+
+- **In plain words:** Tells you the average stress at which an offset column first starts to yield (the material starts to deform for good). It is the reverse of `secant_max_stress`.
+- **Call:** `result = ricemath.stability.secant_yield_stress(yield_stress, e, slenderness, ecc)` or `[result, err] = ricemath.stability.secant_yield_stress(yield_stress, e, slenderness, ecc)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | real `double` or `single` array | stress | yield stress of the material | Finite, above 0 |
+| `e` | real `double` or `single` array | same unit system as the other inputs | elastic modulus, same unit | Finite, above 0 |
+| `slenderness` | real `double` or `single` array | same unit system as the other inputs | no unit | Finite, above 0 |
+| `ecc` | real `double` or `single` array | none | offset ratio, as for `secant_max_stress` | Finite, above 0 |
+
+- **Result:** The average stress at first yield, in the unit of `yield_stress`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: An input is not finite or is 0 or less. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.secant_yield_stress(250, 200000, 100, 0.2));
+```
+
+Printed result:
+
+```text
+138.94493504
+```
+
+- **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
+
+### `torsional_load`
+
+- **In plain words:** Tells you the force at which a thin open section, such as an angle or a channel, starts to twist along its length.
+- **Call:** `result = ricemath.stability.torsional_load(e, g, j, cw, l_z, r0)` or `[result, err] = ricemath.stability.torsional_load(e, g, j, cw, l_z, r0)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0 |
+| `g` | real `double` or `single` array | stress | shear modulus | Finite, above 0 |
+| `j` | real `double` or `single` array | length to the power 4 | torsion constant | Finite, above 0 |
+| `cw` | real `double` or `single` array | length to the power 6 | warping constant | Finite, 0 or more |
+| `l_z` | real `double` or `single` array | length | effective length for twisting | Finite, above 0 |
+| `r0` | real `double` or `single` array | length | polar radius of gyration about the shear centre | Finite, above 0 |
+
+- **Result:** The force at which twisting starts. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `cw` is below 0. Correct the input.
+- `ricemath:stability:not_finite`: the result is too large for the number type. Use smaller inputs or double precision.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.torsional_load(200000, 77000, 100000, 1000000000, 3000, 60));
+```
+
+Printed result:
+
+```text
+2199812.37285
+```
+
+- **Method:** Adds the twist stiffness of the section and its warping stiffness, then divides by the polar radius squared.
+
+### `version`
+
+- **Call:** `v = ricemath.stability.version()`. It has one output.
+- **Inputs:** none.
+- **Result:** a character vector with the version of the C library, for example `0.1.1`.
+- **Errors:** none that you can correct.
+- **Method:** it returns the version string of the C library.
+
+## Errors
+
+An error from a calculation has one of these identifiers:
+
+- `ricemath:stability:invalid_input`: an input is not finite or is outside its limits.
+- `ricemath:stability:not_finite`: the result is too large for the number type.
+- `ricemath:stability:not_converged`: a root search did not end.
+- `ricemath:stability:null_pointer`, `ricemath:stability:panic` and `ricemath:stability:unknown_error`: faults inside the library. They should not happen. Report them.
+
+To catch an error:
+
+```matlab
+try
+    ricemath.stability.euler_load(-1, 1, 1);
+catch caught
+    disp(caught.identifier)
+end
+```
+
+The two-output form returns the error as a struct `err`. It has the fields `status` (the number of the C error code), `kind_name`, `message`, `field` and `reason`. It can also have `expected`, `found`, `index`, `expected_value` and `found_value`. A wrong class or an input size that cannot expand throws an error even in the two-output form. In that case, there is no `err` struct. Calls keep no error state between them. For the C codes, see [the C error details](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md#error-details).
+
+## Number types
+
+- `double` inputs give a `double` result.
+- If any input is `single`, all inputs are made `single`, and the result is `single`.
+- Both give the same bits as the Rust core for that number type. A `single` result is not a rounded `double` result.
+
+## Accuracy
+
+The tests compared each function with an independent calculation (mpmath at 60 digits, and numpy and scipy). The [validation report](https://github.com/ricemath/ricemath-stability/blob/main/docs/validation-report.json) lists, for each function and number type, the number of rows tested and the largest error (`worst`) that was found. The wrapper gives the same result bits as the Rust core for the same number type. The report is evidence for the tested cases. It is not a promise for every input. Near a critical load a small input change can cause a large change in the result.
+
+## Release notes
+
+Newest first. Only changes that a MATLAB and Octave user can see are listed.
+
+- **Unreleased:** MATLAB and Octave wrapper around the C library, with all 21 functions. Build it from a checkout. It is in no package registry.
+- **0.1.1 and 0.1.0 (2026-12-08):** no MATLAB and Octave package. These releases hold the Rust crate, which the C library wraps. The 21 functions were in the first release.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).
+
+## Help
+
+To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-stability/issues).
+
+## Technical notes
+
+### Bits
+
+The gateway calls the Rust core through C without reimplementing a formula.
+Double results have the native f64 bits; single results have the native f32 bits.
+Selecting single rounds all inputs first. The core uses `libm` for transcendental
+operations. The replay checks result bits (including signed zero), status codes
+and core input field names against native Rust fixture results in both precisions.
+The error tests also check the returned fields and messages against the throwing
+form. This is equality with the native core in the selected precision, not
+between single and double computations.
+
+### Lint and tests
+
+Run the declared gate from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+It checks generated files with `python3 -I tools/matlab/gen_mex.py --check`, runs
+`mh_style matlab/`, `mh_lint matlab/` and `mh_metric --ci matlab/` when installed,
+and checks the gateway with the C lint tools. Generated wrappers are excluded
+from miss_hit by their generated configuration. Exception syntax is
+`%| pragma Justify(mh_metric, "<metric>", "<reason>");` for metrics and
+`% mh:ignore_style -- <reason>` for style, on the smallest relevant item.
+No new exception is needed for this row.
+
+The Octave step builds the MEX, produces native reference results, and runs all
+`matlab/tests/test_*.m` files through `matlab/tests/run_tests.m`:
+
+```sh
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-stability-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_STABILITY_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+```
+
+`test_docs.m` compares the script and captured output with the blocks below,
+reports a differing output line, and checks every function in `--list`.
+`test_pkg.m` builds, installs, loads, calls and uninstalls the package without
+repository binding paths in the child process. The Octave tests must finish in
+under one minute. Missing optional tools are reported as `SKIPPED` by the gate;
+a successful gate ends with `GATE GREEN`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
