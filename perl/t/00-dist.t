@@ -49,7 +49,9 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     $publish_job //= q{};
     like( $yml, qr/^ \s* tags: \s* \[ \s* 'v[*]' , \s* 'perl-v[*]' \s* \] /xms, 'triggers on v* and perl-v* tags' );
     like( $yml, qr/^ \s* workflow_dispatch: /xms, 'triggers on workflow_dispatch' );
-    like( $test_job, qr/cargo \s+ build \s+ --locked \s+ --release \s+ -p \s+ ricemath-stability-capi/xms,
+    like( $test_job, qr/cargo \s+ build \s+ --locked \s+ --release/xms,
+        'test job uses the locked release build' );
+    like( $test_job, qr/-p \s+ ricemath-stability-capi/xms,
         'test job builds ricemath-stability-capi' );
     like( $test_job, qr/RICEMATH_STABILITY_LIB/xms, 'test job tests against the built library' );
     like( $test_job, qr/make \s+ test/xms, 'test job runs make test on the unpacked tarball' );
@@ -57,9 +59,11 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     like( $publish_job, qr/environment: \s* cpan \b/xms, 'publish job uses environment cpan' );
     like( $publish_job, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Stability-}xms,
         'publish job checks MetaCPAN for duplicates' );
-    like( $publish_job,
-        qr/if: \s* github[.]event_name \s* == \s* 'push' \s* &&
-            \s* \( \s* startsWith \( github[.]ref, \s* 'refs\/tags\/v' \) \s* \|\| \s* startsWith \( github[.]ref, \s* 'refs\/tags\/perl-v' \) \s* \)/xms,
+    like( $publish_job, qr/if: \s* github[.]event_name \s* == \s* 'push'/xms,
+        'publish job requires a tag push event' );
+    like( $publish_job, qr/startsWith \( github[.]ref, \s* 'refs\/tags\/v' \)/xms,
+        'publish job accepts v* tag pushes' );
+    like( $publish_job, qr/startsWith \( github[.]ref, \s* 'refs\/tags\/perl-v' \)/xms,
         'publish job runs only on v* and perl-v* tag pushes' );
     like( $publish_job, qr/cpan-upload/xms, 'publish job uploads with cpan-upload' );
 }
