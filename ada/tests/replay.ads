@@ -1,3 +1,4 @@
+with AUnit.Test_Cases;
 with Fixture_Reader;
 with Ricemath_Stability;
 
@@ -43,4 +44,14 @@ is
            not null access function (R : Fixture_Reader.Row) return Result)
          return Report;
    end For_Real;
+   generic
+      type Real is digits <>;
+   package Real_Tests is
+      type Test is new AUnit.Test_Cases.Test_Case with null record;
+      overriding
+      procedure Register_Tests (T : in out Test);
+      overriding
+      function Name (T : Test) return AUnit.Message_String;
+   end Real_Tests;
+
 end Replay;
