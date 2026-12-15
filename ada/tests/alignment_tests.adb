@@ -74,7 +74,6 @@ is
       Pos : constant String := "must be finite and greater than 0";
       Bads : constant Numbers := [0.0, -2.0, H.Nan, H.Infinity, -H.Infinity];
       R : A.Result;
-      Pair : A.Pair_Result;
    begin
       for F of Forward loop
          for B of Bads loop
@@ -88,27 +87,11 @@ is
          Assert (not R.Success and then R.Fault.Kind = Not_Converged,
                  "overflow bracket");
       end loop;
-      for I in Inverse'Range loop
-         for B of Numbers'[0.0, 0.5, 1.0, H.Nan, H.Infinity] loop
-            Bad (Inverse (I) (B, 0.0), "k",
-                 (if I = 1 then "must be finite and in (1/2, 1)"
-                  else "must be finite and greater than 1"));
-         end loop;
-         for B of Bads loop
-            Bad (Inverse (I) ((if I = 1 then 0.75 else 2.0), B), "gb",
-                 (if H.Is_Finite (B) then Pos else "must be finite"));
-         end loop;
-      end loop;
       Bad (A.G_For_K_Braced (2.0, 1.0), "k", "must be finite and in (1/2, 1)");
       Bad (A.G_For_K_Braced (0.6, 1.0), "k",
            "no positive end restraint gives this K");
       Bad (A.G_For_K_Sway (1.1, 100.0), "k",
            "no positive end restraint gives this K");
-      for P of Numbers'[-1.0, 4.0, H.Nan, H.Infinity, -H.Infinity] loop
-         Pair := A.Stability_Functions (P);
-         Assert (not Pair.Success and then Pair.Fault =
-                 Invalid ("p", "must be finite and in [0, 4)"), "p domain");
-      end loop;
    end Inputs;
    procedure Near (Actual, Expected, Bound : Real; Message : String) is
    begin

@@ -7,30 +7,25 @@ package body Ricemath_Stability.Alignment
 is
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    function Finite (V : Real) return Result
    is (if H.Is_Finite (V) then (True, V) else (False, Not_Finite_Error));
-
    function Bad (Name, Reason : String) return Result
    is (False, Invalid (Name, Reason));
-
    function Positive (Name : String; V : Real) return Result
    is (if not H.Is_Finite (V)
        then Bad (Name, "must be finite")
        elsif V > 0.0
        then (True, V)
        else Bad (Name, "must be finite and greater than 0"));
-
+   function Ends (Ga, Gb : Real) return Result;
    function Ends (Ga, Gb : Real) return Result is
       R : constant Result := Positive ("ga", Ga);
    begin
       return (if R.Success then Positive ("gb", Gb) else R);
    end Ends;
-
    function Bisect
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result;
-
    --  Rust bisection: exact endpoint, then bracket, then adjacent floats.
    function Bisect
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
@@ -70,8 +65,8 @@ is
       end loop;
       return (False, Not_Converged_Error (2200));
    end Bisect;
-
    --  Shared validation and search; each branch keeps the Rust operations.
+   function Factor (Ga, Gb : Real; Braced : Boolean) return Result;
    function Factor (Ga, Gb : Real; Braced : Boolean) return Result is
       R    : Result := Ends (Ga, Gb);
       A, B : Real;
@@ -108,17 +103,15 @@ is
            (if Braced then 2.0 * H.Pi else H.Pi));
       return (if R.Success then Finite (H.Pi / R.Value) else R);
    end Factor;
-
    function K_Braced (Ga, Gb : Real) return Result
    is (Factor (Ga, Gb, True));
    function K_Sway (Ga, Gb : Real) return Result
    is (Factor (Ga, Gb, False));
-
    function Positive_K (Ga : Real) return Result
    is (if H.Is_Finite (Ga) and then Ga > 0.0
        then (True, Ga)
        else Bad ("k", "no positive end restraint gives this K"));
-
+   function Restraint (K, Gb : Real; Braced : Boolean) return Result;
    function Restraint (K, Gb : Real; Braced : Boolean) return Result is
       R                       : Result;
       X, CT, One_CT, Num, Den : Real;
@@ -149,13 +142,12 @@ is
       end if;
       return Positive_K (Num / Den);
    end Restraint;
-
    function G_For_K_Braced (K, Gb : Real) return Result
    is (Restraint (K, Gb, True));
    function G_For_K_Sway (K, Gb : Real) return Result
    is (Restraint (K, Gb, False));
-
    --  Stable f(v)=sin(v)-v*cos(v) or g(v)=v-sin(v), sharing the series.
+   function Fun (V : Real; Is_F : Boolean) return Real;
    function Fun (V : Real; Is_F : Boolean) return Real is
       V2     : constant Real := V * V;
       Term   : Real := V * V2 / 6.0;
@@ -177,7 +169,6 @@ is
       end loop;
       return Sum;
    end Fun;
-
    function Stability_Functions (P : Real) return Pair_Result is
       W, Half_W, Den : Real;
       S, SC          : Result;
