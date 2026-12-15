@@ -27,3 +27,4 @@ The final environment-adjusted gate rerun has passed Rust and C again; waiting f
 The rerun passed Go, wasm replay, npm documentation, and Python lint again. Python binding tests are finishing before packaging and the remaining platform checks.
 Python tests, installed-wheel replay, and fresh cross-language oracle checks passed again. The full gate is completing Perl and MATLAB checks before the Wine retry.
 The rerun passed Python packaging, fresh oracle replay, Perl, and MATLAB again. Windows lint is finishing before the Wine harness uses the writable runtime directory.
+Final: release workflow and token-placement regressions are complete; all 78 prerequisite tests pass. Full gate remains blocked by Wine attempting to create its server directory under read-only /run/user/1000 despite XDG_RUNTIME_DIR; no GATE GREEN was obtained. XLL Wine harness and later Ada/Excel gate steps remain unverified here. No publishing, tagging, pushing, or gate changes were made.
