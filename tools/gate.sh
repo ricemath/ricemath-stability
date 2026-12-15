@@ -258,11 +258,34 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "cargo test --features simd (AVX2 kernels, bits equal to the scalar kernels)"
+step "cargo test --features simd (SIMD kernels, bits equal to the scalar kernels)"
 cargo test --offline --locked $J --features simd --test batch --lib
 
 step "cargo clippy --features simd -D warnings"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 NEON: clippy and batch tests"
+ARM64_TARGET=aarch64-unknown-linux-gnu
+ARM64_INSTALLED=$(rustup target list --installed)
+case " $ARM64_INSTALLED " in
+  *"$ARM64_TARGET"*)
+    cargo clippy --offline --locked $J --target "$ARM64_TARGET" --all-targets --features simd -- -D warnings
+    cargo clippy --offline --locked $J --target "$ARM64_TARGET" --lib --no-default-features --features simd -- -D warnings
+    if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=qemu-aarch64 \
+      RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static" \
+        cargo test --offline --locked $J --target "$ARM64_TARGET" --features simd --test batch -- --test-threads=1
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=qemu-aarch64 \
+      RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static" \
+        cargo test --offline --locked $J --target "$ARM64_TARGET" --no-default-features --features simd --test batch -- --test-threads=1
+    else
+      echo "SKIPPED: ARM64 NEON batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc"
+    fi
+    ;;
+  *) echo "SKIPPED: ARM64 NEON clippy and batch tests need $ARM64_TARGET" ;;
+esac
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features

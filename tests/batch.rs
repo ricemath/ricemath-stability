@@ -15,26 +15,26 @@ fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) -> bool {
     }
 }
 
-/// One fixture row as a one-lane batch, compared with the scalar function.
+/// Each fixture fills vectors and a tail, compared with the scalar function.
 fn rows<T: Float>(c: &Case, name: &str) -> Result<Vec<T>, Error> {
-    let mut out = [Ok(T::ZERO)];
+    let mut out = [Ok(T::ZERO); 9];
     let (a, b): (T, T) = (c.arg(0), c.arg(1));
     let scalar = match name {
         "euler_stress" => {
-            euler_stress_batch(&[a], &[b], &mut out).unwrap();
+            euler_stress_batch(&[a; 9], &[b; 9], &mut out).unwrap();
             euler_stress(a, b)
         }
         "euler_slenderness" => {
-            euler_slenderness_batch(&[a], &[b], &mut out).unwrap();
+            euler_slenderness_batch(&[a; 9], &[b; 9], &mut out).unwrap();
             euler_slenderness(a, b)
         }
         _ => {
             let l: T = c.arg(2);
-            euler_load_batch(&[a], &[b], &[l], &mut out).unwrap();
+            euler_load_batch(&[a; 9], &[b; 9], &[l; 9], &mut out).unwrap();
             euler_load(a, b, l)
         }
     };
-    assert!(same(out[0], scalar));
+    assert!(out.iter().all(|&r| same(r, scalar)));
     Ok(vec![scalar?])
 }
 
@@ -70,7 +70,7 @@ fn check<T: Float>(n: usize) {
 
 #[test]
 fn lane_counts() {
-    for n in [0, 1, 3, 63, 64, 65, 200] {
+    for n in [0, 1, 2, 3, 4, 5, 63, 64, 65, 200] {
         check::<f64>(n);
         check::<f32>(n);
     }
@@ -89,11 +89,48 @@ fn both_kernels_equal_bits() {
         check::<f64>(n);
         check::<f32>(n);
     }
+    extremes::<f64>();
+    extremes::<f32>();
     batch_force_scalar(false);
     assert_eq!(batch_kernel(), fast);
     for n in [0, 1, 5, 9, 64, 67, 130] {
         check::<f64>(n);
         check::<f32>(n);
+    }
+    extremes::<f64>();
+    extremes::<f32>();
+}
+
+fn extremes<T: Float>() {
+    let values = [
+        T::ZERO,
+        -T::ZERO,
+        -T::ONE,
+        T::NAN,
+        T::INFINITY,
+        T::MAX,
+        T::MIN_POSITIVE,
+        T::MIN_POSITIVE * T::EPSILON,
+        T::ONE,
+        T::TWO,
+        T::PI,
+        T::from_f64(1e-15),
+        T::from_f64(1e15),
+    ];
+    for &a in &values {
+        for &b in &values {
+            let e = [a; 9];
+            let i = [b; 9];
+            let mut out = [Ok(T::ZERO); 9];
+            for &c in &values {
+                euler_load_batch(&e, &i, &[c; 9], &mut out).unwrap();
+                assert!(out.iter().all(|&r| same(r, euler_load(a, b, c))));
+            }
+            euler_stress_batch(&e, &i, &mut out).unwrap();
+            assert!(out.iter().all(|&r| same(r, euler_stress(a, b))));
+            euler_slenderness_batch(&e, &i, &mut out).unwrap();
+            assert!(out.iter().all(|&r| same(r, euler_slenderness(a, b))));
+        }
     }
 }
 
