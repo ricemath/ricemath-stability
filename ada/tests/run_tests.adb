@@ -55,6 +55,7 @@ procedure Run_Tests is
       is
          pragma Unreferenced (T);
       begin
+         Assert (Real'Digits >= 6, "the float type has too few digits");
          Assert (Display (Invalid ("e", "must be finite"))
                  = "invalid input e: must be finite", "invalid input text");
          Assert (Display (Invalid ("", "")) = "invalid input : ",

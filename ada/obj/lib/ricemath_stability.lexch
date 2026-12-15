@@ -1,0 +1,49 @@
+[QUIET]
+[OBJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-126041-22b3fcd883114136b40ea8db12f8f46c/demand-c6a40d84e54f46bdb15cfd35a052d2ac-20261214-174113/work/ada/obj/lib/ricemath_stability.o
+[LIBRARY NAME]
+ricemath_stability
+[LIBRARY DIRECTORY]
+/home/kevin/.cache/skybuild-keeper-runs/run-126041-22b3fcd883114136b40ea8db12f8f46c/demand-c6a40d84e54f46bdb15cfd35a052d2ac-20261214-174113/work/ada/obj/libdir/
+[PROJECT DIRECTORY]
+/home/kevin/.cache/skybuild-keeper-runs/run-126041-22b3fcd883114136b40ea8db12f8f46c/demand-c6a40d84e54f46bdb15cfd35a052d2ac-20261214-174113/work/ada/
+[OBJECT DIRECTORY]
+/home/kevin/.cache/skybuild-keeper-runs/run-126041-22b3fcd883114136b40ea8db12f8f46c/demand-c6a40d84e54f46bdb15cfd35a052d2ac-20261214-174113/work/ada/obj/lib/
+[COMPILERS]
+ada
+/usr/bin/gcc-14
+[COMPILER LEADING SWITCHES]
+language=ada
+-c
+-x
+ada
+-gnatA
+[COMPILER TRAILING SWITCHES]
+[PARTIAL LINKER]
+/usr/bin/gcc-14
+-nostdlib
+-no-pie
+-Wl,-r
+-o
+[STATIC]
+[ARCHIVE BUILDER]
+/usr/bin/ar
+cr
+[ARCHIVE BUILDER APPEND OPTION]
+q
+[ARCHIVE SUFFIX]
+.a
+[ARCHIVE INDEXER]
+/usr/bin/ranlib
+[RUNTIME LIBRARY DIR]
+ada
+/usr/lib/gcc/x86_64-linux-gnu/14//adalib
+[DEPENDENCY FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-126041-22b3fcd883114136b40ea8db12f8f46c/demand-c6a40d84e54f46bdb15cfd35a052d2ac-20261214-174113/work/ada/obj/lib/ricemath_stability.ali
+[TOOLCHAIN VERSION]
+ada
+GNAT 14
+[MAX COMMAND LINE LENGTH]
+ 8192
+[RESPONSE FILE FORMAT]
+GCC_GNU

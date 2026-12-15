@@ -1,0 +1,104 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_stability%b	ricemath_stability.adb	a4d51694 NE OO PK
+W ada%s			ada.ads			ada.ali
+W ada.strings%s		a-string.ads		a-string.ali
+W ada.strings.fixed%s	a-strfix.adb		a-strfix.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.img_uns%s	s-imguns.ads		s-imguns.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.unsigned_types%s  s-unstyp.ads		s-unstyp.ali
+
+U ricemath_stability%s	ricemath_stability.ads	dac88377 EE NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strfix.ads		20250523110204 100e0a05 ada.strings.fixed%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_stability.ads  20261214234734 4bd97ab6 ricemath_stability%s
+D ricemath_stability.adb  20261214234734 ff026627 ricemath_stability%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imguns.ads		20250523110204 c4e23690 system.img_uns%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [invalid ricemath_stability 36 13 none]
+G c Z s s [not_finite_error ricemath_stability 39 13 none]
+G c Z s s [not_converged_error ricemath_stability 42 13 none]
+G c Z s b [display ricemath_stability 46 13 none]
+G c Z s s [errorIP ricemath_stability 20 9 none]
+X 1 ada.ads
+16K9*Ada 20e8 12|1r6 33r17 34r60
+X 5 a-string.ads
+16K13*Strings 35e16 12|1r10 33r21 34r64
+33n24*Left{33E9} 12|34r72
+X 6 a-strfix.ads
+49K21*Fixed 1386e22 12|1w18 33r29
+1129V13*Trim{string} 12|33s35
+X 10 interfac.ads
+38K9*Interfaces 233e15 11|1w6 32r21 42r42 12|34r20
+81M9*Unsigned_32 11|32r32 42r53 12|34r31
+X 11 ricemath_stability.ads
+5K9*Ricemath_Stability 48l5 48e23 12|3b14 39l5 39t23
+9a4*Version{string}
+12N4*Max_Text 17r46 25r42 26r42 37r31 37r66
+15E9*Status_Kind 15e66 20r23
+15n25*Invalid_Input{15E9} 22r15 12|8r23 20r15
+15n40*Not_Finite{15E9} 20r38 28r15 40r16 12|27r15
+15n52*Not_Converged{15E9} 31r15 43r16 12|30r15
+17I12*Text_Length{natural} 23r29 24r29
+20R9*Error 20d16 34e14 36r52 39r37 42r73 46r26 12|7r52 8r16 17r26
+20e16*Kind{15E9} 21r12 40m8 43m8 12|19r14
+23i13*Name_Length{17I12} 12|10m14 23r32
+24i13*Reason_Length{17I12} 12|11m14 25r34
+25a13*Name{string} 12|12m14 23r19
+26a13*Reason{string} 12|13m14 25r19
+32m13*Steps{10|81M9} 43m31 12|34r52
+36V13*Invalid{20R9} 36>22 36>28 12|7b13 15l8 15t15
+36a22 Name{string} 37r16 12|7b22 10r29 12r25 12r41
+36a28 Reason{string} 37r49 12|7b28 11r31 13r27 13r45
+39V13*Not_Finite_Error{20R9}
+42V13*Not_Converged_Error{20R9} 42>34
+42m34 Steps{10|81M9} 43r40
+46V13*Display{string} 46>22 12|17b13 37l8 37t15
+46r22 E{20R9} 12|17b22 19r12 23r17 23r30 25r17 25r32 34r50
+X 12 ricemath_stability.adb
+8r7 Result{11|20R9} 10m7 11m7 12m7 13m7 14r14
+
