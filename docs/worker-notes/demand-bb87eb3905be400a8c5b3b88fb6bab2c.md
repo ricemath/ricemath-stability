@@ -20,3 +20,6 @@ Go and WebAssembly checks passed. Gate then hit the read-only npm cache; rerunni
 Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
 Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
 Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
+Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
+Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
+- 2026-12-15T10:31:34Z launcher: no commit for 60 s; 799 s elapsed. Files changed so far: ada/src/ricemath_stability-johnson.adb, ada/src/ricemath_stability-johnson.ads, ada/src/ricemath_stability-ltb.adb, ada/tests/johnson_tests.adb, docs/worker-notes/demand-bb87eb3905be400a8c5b3b88fb6bab2c.md.
