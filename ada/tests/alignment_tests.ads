@@ -1,5 +1,6 @@
 with AUnit.Test_Cases;
 --  Fixture replay and Rust alignment properties in each precision.
+
 generic
    type Real is digits <>;
 package Alignment_Tests with
