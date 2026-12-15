@@ -65,6 +65,23 @@ pub fn batch_kernel() -> &'static str {
 /// Forces the scalar kernel (`true`) or lets the processor decide (`false`). A hook for tests.
 ///
 /// Without the feature `simd` it has no effect.
+///
+/// # Usage
+///
+/// Use it to compare the scalar and processor-selected batch kernels in tests.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::{batch_force_scalar, batch_kernel};
+/// batch_force_scalar(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// batch_force_scalar(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`]
 #[doc(hidden)]
 pub fn batch_force_scalar(on: bool) {
     crate::simd::force_scalar(on);
