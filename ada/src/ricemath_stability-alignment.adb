@@ -136,7 +136,6 @@ is
    is (Restraint (K, Gb, True));
    function G_For_K_Sway (K, Gb : Real) return Result
    is (Restraint (K, Gb, False));
-   --  Stable f(v)=sin(v)-v*cos(v) or g(v)=v-sin(v), sharing the series.
    function Fun (V : Real; Is_F : Boolean) return Real;
    function Fun (V : Real; Is_F : Boolean) return Real is
       V2     : constant Real := V * V;

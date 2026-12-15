@@ -46,7 +46,6 @@ is
       return (if V.Success then (True, 1, [1 => V.Value, others => 0.0])
               else (False, 0, V.Fault));
    end Evaluate;
-   --  Given every fixture row, when replayed, then O, X and errors pass.
    procedure Rows (Path, Name : String; Count, Errors : Natural) is
       Table : constant Fixture_Reader.Table :=
         Fixture_Reader.Read_File (Path & Suffix);
@@ -62,7 +61,6 @@ is
       Assert (not R.Success and then R.Fault = Invalid (Name, Reason),
               "input " & Name & ": " & Reason);
    end Bad;
-   --  Given invalid inputs, when called, then the first input and text agree.
    procedure Inputs is
       R : A.Result;
    begin
@@ -78,7 +76,6 @@ is
    begin
       Assert (abs (Actual - Expected) <= Bound, Message);
    end Near;
-   --  Given swapped ends, rising G and feasible K, then properties hold.
    procedure Properties is
       Previous, K, Ga : Real;
       Ks : constant array (1 .. 2) of Numbers (1 .. 4) :=
