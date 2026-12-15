@@ -10,3 +10,4 @@ Cargo test is still compiling without new diagnostics; keeping the required gate
 The gate remains at the Rust test build with no reported failure; all release-workflow regression checks have passed. Continuing to wait for the complete gate result.
 The standard Rust test suite and all 86 doctests passed. The gate has moved on to the SIMD test build.
 SIMD tests and SIMD Clippy passed; the gate is now building tests without default features for no_std coverage.
+The no_std test build is still compiling without diagnostics; waiting for the configured gate rather than changing unrelated files.
