@@ -4,6 +4,7 @@ use AUnit.Test_Cases.Registration;
 with Ada.Text_IO;
 with Euler_Tests;
 with Secant_Tests;
+with Alignment_Tests;
 with Ricemath_Stability.Float_Helpers;
 
 package body Replay
@@ -124,6 +125,7 @@ is
    package body Real_Tests is
       package Test_Euler is new Euler_Tests (Real);
       package Test_Secant is new Secant_Tests (Real);
+      package Test_Alignment is new Alignment_Tests (Real);
       use Ricemath_Stability;
 
       procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
