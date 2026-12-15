@@ -165,6 +165,13 @@ is
          Assert (H.Is_Nan (H.Max (2.0, H.Nan)), "max NaN second");
          Assert (H.Abs_Value (-2.0) = 2.0, "absolute value");
          Assert (H.From_F64 (H.To_F64 (1.5)) = 1.5, "conversion");
+         Assert (H.Is_Nan (H.From_F64 (H.To_F64 (H.Nan))), "NaN conversion");
+         Assert (not H.Is_Finite (H.From_F64 (H.To_F64 (H.Infinity))),
+                 "infinity conversion");
+         if Real'Machine_Mantissa = 24 then
+            Assert (not H.Is_Finite (H.From_F64 (Long_Float'Last)),
+                    "narrowing overflow gives infinity");
+         end if;
          Assert (H.From_U32 (4_294_967_295) > 4.0E9, "unsigned conversion");
          Assert (H.Pi = Expected_Pi, "pi rounds");
       end Test_Float_Helpers;
