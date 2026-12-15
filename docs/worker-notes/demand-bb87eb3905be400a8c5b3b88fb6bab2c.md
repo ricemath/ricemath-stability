@@ -16,3 +16,4 @@ Full gate passed Rust/no_std/C checks, then staticcheck failed because its defau
 Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
 Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
 Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
+Go and WebAssembly checks passed. Gate then hit the read-only npm cache; rerunning with both XDG_CACHE_HOME and npm_config_cache under target.
