@@ -2,6 +2,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Test_Cases;
 use AUnit.Test_Cases.Registration;
 with Ada.Text_IO;
+with Euler_Tests;
 with Ricemath_Stability.Float_Helpers;
 
 package body Replay
@@ -120,6 +121,7 @@ is
       end Run;
    end For_Real;
    package body Real_Tests is
+      package Test_Euler is new Euler_Tests (Real);
       use Ricemath_Stability;
 
       procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -425,6 +427,10 @@ is
       overriding
       procedure Register_Tests (T : in out Test) is
       begin
+         Register_Routine
+           (T,
+            Test_Euler.Run'Unrestricted_Access,
+            "Euler fixtures and properties");
          Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
          Register_Routine
