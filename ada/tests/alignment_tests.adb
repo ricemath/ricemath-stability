@@ -3,7 +3,6 @@ with Fixture_Reader;
 with Replay;
 with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Alignment;
-
 package body Alignment_Tests
   with SPARK_Mode => Off  --  Tests compare IEEE floating-point values.
 is
@@ -12,10 +11,10 @@ is
    package Runner is new Replay.For_Real (Real);
    use Ricemath_Stability;
    use type A.Values;
-   Suffix  : constant String :=
+   Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    --  Rust uses 1e-9 for f64 round trips. For f32 use 16 eps relative.
-   Tol     : constant Real :=
+   Tol : constant Real :=
      (if Real'Machine_Mantissa = 24 then 16.0 * Real'Epsilon else 1.0E-9);
    type Numbers is array (Positive range <>) of Real;
    type Call is access function (X, Y : Real) return A.Result;
@@ -23,23 +22,18 @@ is
    Forward : constant Calls := [A.K_Braced'Access, A.K_Sway'Access];
    Inverse : constant Calls :=
      [A.G_For_K_Braced'Access, A.G_For_K_Sway'Access];
-
    function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
-      X    : constant Real := Real (R.Args (1));
-      Y    : constant Real := Real (R.Args (2));
+      X : constant Real := Real (R.Args (1));
+      Y : constant Real := Real (R.Args (2));
       Name : constant String := Fixture_Reader.Name_Of (R);
-      V    : A.Result;
+      V : A.Result;
       Pair : A.Pair_Result;
    begin
       if Name = "stability_functions" then
          Pair := A.Stability_Functions (X);
-         return
-           (if Pair.Success
-            then
-              (True,
-               2,
-               [1 => Pair.Value (1), 2 => Pair.Value (2), others => 0.0])
-            else (False, 0, Pair.Fault));
+         return (if Pair.Success then
+           (True, 2, [Pair.Value (1), Pair.Value (2), others => 0.0])
+           else (False, 0, Pair.Fault));
       elsif Name = "k_braced" then
          V := A.K_Braced (X, Y);
       elsif Name = "k_sway" then
@@ -49,15 +43,12 @@ is
       else
          V := A.G_For_K_Sway (X, Y);
       end if;
-      return
-        (if V.Success
-         then (True, 1, [1 => V.Value, others => 0.0])
-         else (False, 0, V.Fault));
+      return (if V.Success then (True, 1, [1 => V.Value, others => 0.0])
+              else (False, 0, V.Fault));
    end Evaluate;
-
    --  Given every fixture row, when replayed, then O, X and errors pass.
    procedure Rows (Path, Name : String; Count, Errors : Natural) is
-      Table  : constant Fixture_Reader.Table :=
+      Table : constant Fixture_Reader.Table :=
         Fixture_Reader.Read_File (Path & Suffix);
       Report : constant Runner.Report :=
         Runner.Run (Table, Name, "-", Evaluate'Access);
@@ -65,28 +56,25 @@ is
       Assert (Table.Ok, Path & ": " & Fixture_Reader.Reason_Of (Table));
       Assert (Report.Rows = Count and then Report.Error_Rows = Errors,
               Name & " row and error counts");
-      Assert
-        (Report.Failures = 0,
-         Name & " first failing row" & Natural'Image (Report.First_Failure));
+      Assert (Report.Failures = 0,
+              Name & " first failure" & Natural'Image (Report.First_Failure));
    end Rows;
-
    function Value (R : A.Result) return Real is
    begin
       Assert (R.Success, "expected scalar success");
       return R.Value;
    end Value;
-
    procedure Bad (R : A.Result; Name, Reason : String) is
    begin
       Assert (not R.Success and then R.Fault = Invalid (Name, Reason),
               "input " & Name & ": " & Reason);
    end Bad;
-
    --  Given invalid inputs, when called, then the first input and text agree.
    procedure Inputs is
       Pos : constant String := "must be finite and greater than 0";
       Bads : constant Numbers := [0.0, -2.0, H.Nan, H.Infinity, -H.Infinity];
       R : A.Result;
+      Pair : A.Pair_Result;
    begin
       for F of Forward loop
          for B of Bads loop
@@ -117,33 +105,33 @@ is
       Bad (A.G_For_K_Sway (1.1, 100.0), "k",
            "no positive end restraint gives this K");
       for P of Numbers'[-1.0, 4.0, H.Nan, H.Infinity, -H.Infinity] loop
-         declare
-            Pair : constant A.Pair_Result := A.Stability_Functions (P);
-         begin
-            Assert (not Pair.Success and then Pair.Fault =
-                    Invalid ("p", "must be finite and in [0, 4)"), "p domain");
-         end;
+         Pair := A.Stability_Functions (P);
+         Assert (not Pair.Success and then Pair.Fault =
+                 Invalid ("p", "must be finite and in [0, 4)"), "p domain");
       end loop;
    end Inputs;
-
+   procedure Near (Actual, Expected, Bound : Real; Message : String) is
+   begin
+      Assert (abs (Actual - Expected) <= Bound, Message);
+   end Near;
    --  Given swapped ends and increasing G, then symmetry and monotony hold.
    procedure Properties is
       Left, Right, Previous, K : Real;
-      Last                     : Real := H.Infinity;
-      Pair                     : A.Pair_Result;
+      Last : Real := H.Infinity;
+      Pair : A.Pair_Result;
       --  Rust limits are f64-only. f32 uses the fixture range and 1e-5.
-      Small                    : constant Real :=
+      Small : constant Real :=
         (if Real'Machine_Mantissa = 24 then 1.0E-6 else 1.0E-9);
-      Large                    : constant Real :=
+      Large : constant Real :=
         (if Real'Machine_Mantissa = 24 then 1.0E6 else 1.0E9);
-      Bound                    : constant Real :=
+      Bound : constant Real :=
         (if Real'Machine_Mantissa = 24 then 1.0E-5 else 1.0E-6);
    begin
       for F of Forward loop
          for G of Numbers'[0.3, 1.0] loop
             Left := Value (F (G, (if G = 0.3 then 4.0 else 9.0)));
             Right := Value (F ((if G = 0.3 then 4.0 else 9.0), G));
-            Assert (abs (Left - Right) <= 4.0 * Real'Epsilon, "symmetry");
+            Near (Left, Right, 4.0 * Real'Epsilon, "symmetry");
          end loop;
          Previous := Value (F (0.1, 0.1));
          for G of Numbers'[0.5, 1.0, 2.0, 5.0, 10.0] loop
@@ -152,33 +140,23 @@ is
             Previous := K;
          end loop;
       end loop;
-      Assert
-        (abs (Value (A.K_Braced (Small, Small)) - 0.5) <= Bound,
-         "braced fixed limit");
-      Assert
-        (abs (Value (A.K_Braced (Large, Large)) - 1.0) <= Bound,
-         "braced pinned limit");
-      Assert
-        (abs (Value (A.K_Sway (Small, Small)) - 1.0) <= Bound,
-         "sway fixed limit");
-      Assert
-        (abs (Value (A.K_Sway (Small, Large)) - 2.0) <= 1.0E-3,
-         "sway split limit");
+      Near (Value (A.K_Braced (Small, Small)), 0.5, Bound, "braced fixed");
+      Near (Value (A.K_Braced (Large, Large)), 1.0, Bound, "braced pinned");
+      Near (Value (A.K_Sway (Small, Small)), 1.0, Bound, "sway fixed");
+      Near (Value (A.K_Sway (Small, Large)), 2.0, 1.0E-3, "sway split");
       Pair := A.Stability_Functions (0.0);
-      Assert
-        (Pair.Success and then Pair.Value = A.Values'[4.0, 2.0], "zero load");
+      Assert (Pair.Success and then Pair.Value = A.Values'[4.0, 2.0], "zero");
       for I in 0 .. 19 loop
          Pair := A.Stability_Functions (Real (I) * Real (Long_Float'(0.19)));
          Assert (Pair.Success and then Pair.Value (1) < Last, "s decreases");
          Last := Pair.Value (1);
       end loop;
    end Properties;
-
    --  Given feasible target K, when inverted and evaluated, then K returns.
    procedure Round_Trips is
-      Ks    : constant array (1 .. 2) of Numbers (1 .. 4) :=
+      Ks : constant array (1 .. 2) of Numbers (1 .. 4) :=
         [[0.6, 0.7, 0.8, 0.9], [1.1, 1.3, 2.0, 2.5]];
-      Gs    : constant array (1 .. 2) of Numbers (1 .. 4) :=
+      Gs : constant array (1 .. 2) of Numbers (1 .. 4) :=
         [[0.1, 2.0, 5.0, 10.0], [0.1, 1.0, 5.0, 10.0]];
       Ga, K : Real;
    begin
@@ -190,7 +168,6 @@ is
          end loop;
       end loop;
    end Round_Trips;
-
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
