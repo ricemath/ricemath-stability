@@ -141,7 +141,7 @@ is
               "zero foundation load");
       Assert (High >= Low, "foundation stiffness monotonicity");
       Near (Long, Limit,
-            (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Epsilon));
+        (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Epsilon));
       Assert (Long >= Limit * (1.0 - 8.0 * Real'Epsilon), "foundation limit");
    end Foundation_Properties;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is

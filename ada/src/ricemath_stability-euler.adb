@@ -32,23 +32,17 @@ is
          while Last <= Names'Last and then Names (Last) /= ',' loop
             Last := Last + 1;
          end loop;
-         declare
-            Reason : constant String :=
-              (if not H.Is_Finite (Values (I))
-               then "must be finite"
-               elsif Last_Nonnegative and then I = Values'Last
-               then
-                 (if Values (I) < 0.0
-                  then "must be finite and not negative"
-                  else "")
-               elsif Values (I) <= 0.0
-               then "must be finite and greater than 0"
-               else "");
-         begin
-            if Reason /= "" then
-               return (False, Invalid (Names (First .. Last - 1), Reason));
-            end if;
-         end;
+         if not H.Is_Finite (Values (I)) then
+            return (False, Invalid (Names (First .. Last - 1), "must be finite"));
+         elsif Values (I) < 0.0 or else
+           (Values (I) = 0.0 and then
+            not (Last_Nonnegative and then I = Values'Last))
+         then
+            return (False, Invalid (Names (First .. Last - 1),
+              (if Last_Nonnegative and then I = Values'Last
+               then "must be finite and not negative"
+               else "must be finite and greater than 0")));
+         end if;
          First := Last + 1;
       end loop;
       return Finite (0.0);
