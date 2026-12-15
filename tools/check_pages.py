@@ -109,7 +109,9 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
     if MARK not in text:
         return []
     faults = []
-    languages = LANGUAGES.replace("docs/excel-xll.md", "docs/excel.md") if rel == "docs/excel.md" else LANGUAGES
+    languages = LANGUAGES
+    if rel == "docs/excel.md":
+        languages = LANGUAGES.replace("docs/excel-xll.md", "docs/excel.md")
     if languages not in text:
         faults.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
