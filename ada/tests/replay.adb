@@ -3,6 +3,7 @@ with AUnit.Test_Cases;
 use AUnit.Test_Cases.Registration;
 with Ada.Text_IO;
 with Euler_Tests;
+with Secant_Tests;
 with Ricemath_Stability.Float_Helpers;
 
 package body Replay
@@ -122,6 +123,7 @@ is
    end For_Real;
    package body Real_Tests is
       package Test_Euler is new Euler_Tests (Real);
+      package Test_Secant is new Secant_Tests (Real);
       use Ricemath_Stability;
 
       procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -431,6 +433,10 @@ is
            (T,
             Test_Euler.Run'Unrestricted_Access,
             "Euler fixtures and properties");
+         Register_Routine
+           (T,
+            Test_Secant.Run'Unrestricted_Access,
+            "Secant fixtures and properties");
          Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
          Register_Routine
