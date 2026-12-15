@@ -104,10 +104,6 @@ is
    is (Factor (Ga, Gb, True));
    function K_Sway (Ga, Gb : Real) return Result
    is (Factor (Ga, Gb, False));
-   function Positive_K (Ga : Real) return Result
-   is (if H.Is_Finite (Ga) and then Ga > 0.0
-       then (True, Ga)
-       else Bad ("k", "no positive end restraint gives this K"));
    function Restraint (K, Gb : Real; Braced : Boolean) return Result;
    function Restraint (K, Gb : Real; Braced : Boolean) return Result is
       R                       : Result;
@@ -137,7 +133,11 @@ is
          Num := 36.0 + 6.0 * Gb * CT;
          Den := Gb * X * X - 6.0 * CT;
       end if;
-      return Positive_K (Num / Den);
+      Num := Num / Den;
+      return
+        (if H.Is_Finite (Num) and then Num > 0.0
+         then (True, Num)
+         else Bad ("k", "no positive end restraint gives this K"));
    end Restraint;
    function G_For_K_Braced (K, Gb : Real) return Result
    is (Restraint (K, Gb, True));

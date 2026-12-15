@@ -26,8 +26,8 @@ is
    end record;
    --  K=pi/x solves (ga*gb/4)*x*x+(ga+gb)/2*(1-x/tan(x))
    --  +2*tan(x/2)/x-1=0 for pi<x<2*pi. All values are dimensionless.
-   --  Invalid_Input: finite positive ga, then gb. Search: Not_Converged;
-   --  nonfinite K: Not_Finite.
+   --  Invalid_Input: positive finite ga, then gb; Not_Converged: search;
+   --  Not_Finite: nonfinite K.
    function K_Braced (Ga, Gb : Real) return Result;
    --  K=pi/x solves (ga*gb*x*x-36)*sinc(x)-6*(ga+gb)*cos(x)=0 on [0,pi].
    --  All values are dimensionless. Errors as K_Braced.

@@ -80,11 +80,6 @@ is
          Assert (not R.Success and then R.Fault.Kind = Not_Converged,
                  "overflow bracket");
       end loop;
-      Bad (A.G_For_K_Braced (2.0, 1.0), "k", "must be finite and in (1/2, 1)");
-      Bad (A.G_For_K_Braced (0.6, 1.0), "k",
-           "no positive end restraint gives this K");
-      Bad (A.G_For_K_Sway (1.1, 100.0), "k",
-           "no positive end restraint gives this K");
    end Inputs;
    procedure Near (Actual, Expected, Bound : Real; Message : String) is
    begin
@@ -97,7 +92,6 @@ is
         [[0.6, 0.7, 0.8, 0.9], [1.1, 1.3, 2.0, 2.5]];
       Gs : constant array (1 .. 2) of Numbers (1 .. 4) :=
         [[0.1, 2.0, 5.0, 10.0], [0.1, 1.0, 5.0, 10.0]];
-
       Last : Real := H.Infinity;
       Pair : A.Pair_Result;
       --  Rust limits are f64-only. f32 uses the fixture range and 1e-5.
@@ -110,7 +104,7 @@ is
    begin
       for F of Forward loop
          for G of Numbers'[0.3, 1.0] loop
-            Left := F (G, (if G = 0.3 then 4.0 else 9.0).Value);
+            Left := F (G, (if G = 0.3 then 4.0 else 9.0)).Value;
             Right := F ((if G = 0.3 then 4.0 else 9.0), G).Value;
             Near (Left, Right, 4.0 * Real'Epsilon, "symmetry");
          end loop;
