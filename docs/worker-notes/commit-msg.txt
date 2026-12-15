@@ -1,5 +1,0 @@
-STAB-ADA-7-JOHNSON-AND-LTB: Ada ports of johnson.rs and ltb.rs with fixture replay
-
-Johnson and Ltb generic packages, AUnit replay of all fixture rows (f64 and f32), property and error tests. Builds clean with the project style switches. The test binary and tools/gate.sh were not run here (the run needs approval).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
