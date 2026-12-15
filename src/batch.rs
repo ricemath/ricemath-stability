@@ -42,7 +42,7 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel in use: `"avx2"` or `"scalar"`.
+/// The name of the kernel in use: `"avx2"`, `"neon"` or `"scalar"`.
 ///
 /// # Usage
 ///
@@ -51,7 +51,7 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_stability::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_stability::batch_kernel()));
 /// ```
 ///
 /// # See also
