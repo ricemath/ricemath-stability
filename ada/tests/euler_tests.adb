@@ -56,17 +56,13 @@ is
         Runner.Run (Table, Name, "-", Evaluate'Access);
    begin
       Assert (Table.Ok, Path & ": " & Fixture_Reader.Reason_Of (Table));
-      Assert
-        (Stats.Rows = Count and then Stats.Error_Rows = Errors,
-         Name & " row counts");
-      Assert (Stats.Failures = 0, Name & Stats.First_Failure'Image);
+      Assert (Stats.Rows = Count and then Stats.Error_Rows = Errors
+              and then Stats.Failures = 0,
+              Name & " replay failure" & Stats.First_Failure'Image);
    end Rows;
 
-   function V (R : E.Result) return Real is
-   begin
-      Assert (R.Success, "expected success");
-      return R.Value;
-   end V;
+   --  Access to Value checks the success discriminant.
+   function V (R : E.Result) return Real is (R.Value);
 
    procedure Near (Got, Want : Real; Factor : Real := 16.0) is
    begin
@@ -77,12 +73,9 @@ is
 
    procedure Bad (R : E.Result; Name, Reason : String) is
    begin
-      Assert
-        (not R.Success and then R.Fault.Kind = Invalid_Input,
-         "expected invalid input " & Name);
-      Assert
-        (Display (R.Fault) = "invalid input " & Name & ": " & Reason,
-         "input name and reason");
+      Assert (not R.Success and then R.Fault.Kind = Invalid_Input
+              and then Display (R.Fault) =
+                "invalid input " & Name & ": " & Reason, "input error");
    end Bad;
 
    --  Given each invalid argument, checks report the first name and reason.
@@ -135,12 +128,8 @@ is
         V (Step (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
    begin
       for Stress of Stresses loop
-         Near
-           (V
-              (E.Euler_Stress
-                 (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))),
-            Stress,
-            4.0);
+         Near (V (E.Euler_Stress
+           (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))), Stress, 4.0);
       end loop;
       Near (P, 4.0 * V (E.Euler_Load (2.0E5, 1.0E6, 6000.0)), 4.0);
       Near (S, 4.0 * V (E.Euler_Stress (2.0E5, 100.0)), 4.0);
@@ -179,16 +168,10 @@ is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Rows
-        ("tests/fixtures/cases",
-         "euler_load",
-         12,
-         (if Real'Machine_Mantissa = 24 then 5 else 4));
-      Rows
-        ("tests/fixtures/cases",
-         "euler_stress",
-         25,
-         (if Real'Machine_Mantissa = 24 then 4 else 3));
+      Rows ("tests/fixtures/cases", "euler_load", 12,
+            (if Real'Machine_Mantissa = 24 then 5 else 4));
+      Rows ("tests/fixtures/cases", "euler_stress", 25,
+            (if Real'Machine_Mantissa = 24 then 4 else 3));
       Rows ("tests/fixtures/cases", "euler_slenderness", 9, 3);
       Rows ("tests/data/foundation", "euler_load_foundation", 17, 5);
       Rows ("tests/data/stepped_column", "stepped_column_factor", 26, 8);

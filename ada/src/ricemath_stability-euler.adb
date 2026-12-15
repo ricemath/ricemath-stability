@@ -16,9 +16,10 @@ is
      (F : not null access function (X : Real) return Real; Hi : Real)
       return Result;
 
-   function Finite (Value : Real) return Result
+   function Finite
+     (Value : Real; Waves : Real := 1.0; Length : Positive := 1) return Result
    is (if H.Is_Finite (Value)
-       then (True, Value, 1.0, 1)
+       then (True, Value, Waves, Length)
        else (False, Not_Finite_Error));
 
    --  Names and values follow Rust argument order, before arithmetic.
@@ -91,7 +92,6 @@ is
       Checked                                  : constant Result :=
         Inputs ([E, I, L, K_F], "e,i,l,k_f", Last_Nonnegative => True);
       Q, Base, Root_EI, M_Star, M0, M1, P0, P1 : Real;
-      Selected                                 : Result;
    begin
       if not Checked.Success then
          return Checked;
@@ -99,7 +99,7 @@ is
       Q := H.Pi / L;
       Base := Q * Q * E * I;
       if K_F = 0.0 then
-         Selected := Finite (Base);
+         return Finite (Base, 1.0, 2);
       else
          Root_EI := Math.Sqrt (E) * Math.Sqrt (I);
          M_Star := (L / H.Pi) * Math.Sqrt (Math.Sqrt (K_F) / Root_EI);
@@ -111,15 +111,8 @@ is
             P0 := P1;
             M0 := M1;
          end if;
-         Selected := Finite (P0);
-         if Selected.Success then
-            Selected.Waves := M0;
-         end if;
+         return Finite (P0, M0, 2);
       end if;
-      if Selected.Success then
-         Selected.Length := 2;
-      end if;
-      return Selected;
    end Euler_Load_Foundation;
 
    --  Rust bisection keeps the endpoint with smaller residual at adjacency.
