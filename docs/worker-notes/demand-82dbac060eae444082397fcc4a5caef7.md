@@ -12,3 +12,4 @@ The standard Rust test suite and all 86 doctests passed. The gate has moved on t
 SIMD tests and SIMD Clippy passed; the gate is now building tests without default features for no_std coverage.
 The no_std test build is still compiling without diagnostics; waiting for the configured gate rather than changing unrelated files.
 All no_std tests and doctests passed, and documentation built with warnings treated as errors. The gate has started the microcontroller target build.
+The gate stopped at Go staticcheck because its default cache is read-only; Rust builds and C smoke tests passed. Rerunning the same gate with XDG_CACHE_HOME under target to give tools a writable cache.
