@@ -34,6 +34,9 @@ is
        elsif V >= 0.0 then (True, 0.0)
        else Bad (Name, Not_Negative));
 
+   --  First failure wins: the checks keep the Rust order.
+   function Pick (A, B : Result) return Result
+   is (if A.Success then B else A);
    function Ends (A, B : Real) return Result;
    function Hypot (A, B : Real) return Real;
    function Bisect
@@ -76,6 +79,7 @@ is
       FA    : constant Real := F (A);
       FB    : constant Real := F (B);
       FLow  : Real := FA;
+      FHigh : Real := FB;
       M, FM : Real;
    begin
       if FA = 0.0 then
@@ -85,29 +89,24 @@ is
       elsif not (FA < 0.0 and then FB > 0.0) then
          return (False, Not_Converged_Error (0));
       end if;
-      declare
-         FHigh : Real := FB;
-      begin
-         for Step in 0 .. 2199 loop
-            M := A + (B - A) * 0.5;
-            if M <= A or else M >= B then
-               return Finite ((if abs FLow <= abs FHigh then A else B));
-            end if;
-            FM := F (M);
-            if FM < 0.0 then
-               A := M;
-               FLow := FM;
-            elsif FM > 0.0 then
-               B := M;
-               FHigh := FM;
-            elsif FM = 0.0 then
-               return Finite (M);
-            else
-               return
-                 (False, Not_Converged_Error (Interfaces.Unsigned_32 (Step)));
-            end if;
-         end loop;
-      end;
+      for Step in 0 .. 2199 loop
+         M := A + (B - A) * 0.5;
+         if M <= A or else M >= B then
+            return Finite ((if abs FLow <= abs FHigh then A else B));
+         end if;
+         FM := F (M);
+         if FM < 0.0 then
+            A := M;
+            FLow := FM;
+         elsif FM > 0.0 then
+            B := M;
+            FHigh := FM;
+         elsif FM = 0.0 then
+            return Finite (M);
+         else
+            return (False, Not_Converged_Error (Interfaces.Unsigned_32 (Step)));
+         end if;
+      end loop;
       return (False, Not_Converged_Error (2200));
    end Bisect;
 
@@ -194,7 +193,11 @@ is
    function Secant_Yield_Stress_Unequal
      (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
-      R           : Result := Positive ("yield_stress", Yield_Stress);
+      R0          : constant Result :=
+        Pick (Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E)),
+              Pick (Positive ("slenderness", Slenderness),
+                    Ends (Ecc_A, Ecc_B)));
+      R           : Result := R0;
       Q, Hi, Beta : Real;
       function G (S : Real) return Real;
       function G (S : Real) return Real is
@@ -211,15 +214,6 @@ is
          end if;
       end G;
    begin
-      if R.Success then
-         R := Positive ("e", E);
-      end if;
-      if R.Success then
-         R := Positive ("slenderness", Slenderness);
-      end if;
-      if R.Success then
-         R := Ends (Ecc_A, Ecc_B);
-      end if;
       if not R.Success then
          return R;
       elsif Ecc_A = Ecc_B and then Ecc_B > 0.0 then
