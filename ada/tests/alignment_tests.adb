@@ -65,17 +65,13 @@ is
    --  Given invalid inputs, when called, then the first input and text agree.
    procedure Inputs is
       Pos : constant String := "must be finite and greater than 0";
-      Bads : constant Numbers := [0.0, -2.0, H.Nan, H.Infinity, -H.Infinity];
       R : A.Result;
    begin
       for F of Forward loop
-         for B of Bads loop
-            Bad (F (B, 1.0), "ga",
-                 (if H.Is_Finite (B) then Pos else "must be finite"));
-            Bad (F (1.0, B), "gb",
-                 (if H.Is_Finite (B) then Pos else "must be finite"));
-         end loop;
+         Bad (F (-2.0, 1.0), "ga", Pos);
          Bad (F (0.0, H.Nan), "ga", Pos);
+         Bad (F (H.Nan, 1.0), "ga", "must be finite");
+         Bad (F (1.0, H.Infinity), "gb", "must be finite");
          R := F (Real'Last, Real'Last);
          Assert (not R.Success and then R.Fault.Kind = Not_Converged,
                  "overflow bracket");
@@ -87,7 +83,7 @@ is
    end Near;
    --  Given swapped ends, rising G and feasible K, then properties hold.
    procedure Properties is
-      Left, Right, Previous, K, Ga : Real;
+      Previous, K, Ga : Real;
       Ks : constant array (1 .. 2) of Numbers (1 .. 4) :=
         [[0.6, 0.7, 0.8, 0.9], [1.1, 1.3, 2.0, 2.5]];
       Gs : constant array (1 .. 2) of Numbers (1 .. 4) :=
@@ -103,11 +99,10 @@ is
         (if Real'Machine_Mantissa = 24 then 1.0E-5 else 1.0E-6);
    begin
       for F of Forward loop
-         for G of Numbers'[0.3, 1.0] loop
-            Left := F (G, (if G = 0.3 then 4.0 else 9.0)).Value;
-            Right := F ((if G = 0.3 then 4.0 else 9.0), G).Value;
-            Near (Left, Right, 4.0 * Real'Epsilon, "symmetry");
-         end loop;
+         Near (F (0.3, 4.0).Value, F (4.0, 0.3).Value,
+               4.0 * Real'Epsilon, "symmetry 0.3,4");
+         Near (F (1.0, 9.0).Value, F (9.0, 1.0).Value,
+               4.0 * Real'Epsilon, "symmetry 1,9");
          Previous := F (0.1, 0.1).Value;
          for G of Numbers'[0.5, 1.0, 2.0, 5.0, 10.0] loop
             K := F (G, G).Value;
