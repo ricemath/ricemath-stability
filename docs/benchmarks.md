@@ -1,0 +1,71 @@
+# Euler batch timings
+
+Processor family: Intel Xeon E5-2650 v4 (Broadwell, x86-64, AVX2).
+Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
+Selected kernel: `avx2`. Build: Cargo release profile, default `std` plus `simd`.
+No target CPU flags were set. These numbers do not measure NEON.
+
+Run from the repository root:
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench batch --features simd -- --ignored --nocapture --test-threads=1
+```
+
+The program uses the Rust test harness. It needs no benchmark dependency.
+It stops with an error if no SIMD kernel is active.
+Each row gives nanoseconds per element. Lower is better.
+Each time is the median of five samples after one warm-up call.
+Each sample processes at least 5,000,000 elements in repeated calls.
+The program allocates inputs and outputs before it starts each timer.
+It passes slices and results through `black_box` to keep the work in the timed loop.
+
+The scalar loop calls the public scalar function for each element.
+The scalar batch uses `batch_force_scalar(true)`.
+The SIMD batch uses the processor-selected kernel with that hook off.
+All three paths write a full slice of `Result` values.
+The times include input checks, output writes and call overhead.
+After each path, the program checks every result against the scalar result bits.
+
+Inputs are finite and positive. They repeat a cycle of 17 values.
+The modulus starts at 200,000 with a step of 100.
+Load inputs use inertia 1,000,000 with a step of 1,000 and length 3,000 with a step of 2.
+Stress inputs use slenderness 100 with a step of 0.25.
+Slenderness inputs use stress 250 with a step of 0.5.
+
+| Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) |
+|---|---|---:|---:|---:|---:|
+| euler_load_batch | f32 | 64 | 5.465 | 6.347 | 7.989 |
+| euler_load_batch | f32 | 1000 | 4.539 | 8.478 | 10.505 |
+| euler_load_batch | f32 | 100000 | 5.235 | 10.221 | 9.961 |
+| euler_stress_batch | f32 | 64 | 4.046 | 4.708 | 6.058 |
+| euler_stress_batch | f32 | 1000 | 3.714 | 7.589 | 5.769 |
+| euler_stress_batch | f32 | 100000 | 3.824 | 8.097 | 5.823 |
+| euler_slenderness_batch | f32 | 64 | 4.789 | 5.442 | 7.538 |
+| euler_slenderness_batch | f32 | 1000 | 4.655 | 9.685 | 7.617 |
+| euler_slenderness_batch | f32 | 100000 | 4.578 | 8.103 | 7.332 |
+| euler_load_batch | f64 | 64 | 7.880 | 8.486 | 9.188 |
+| euler_load_batch | f64 | 1000 | 6.135 | 7.430 | 9.103 |
+| euler_load_batch | f64 | 100000 | 5.956 | 7.626 | 9.453 |
+| euler_stress_batch | f64 | 64 | 5.469 | 5.662 | 7.100 |
+| euler_stress_batch | f64 | 1000 | 5.301 | 5.439 | 6.609 |
+| euler_stress_batch | f64 | 100000 | 5.288 | 5.530 | 6.743 |
+| euler_slenderness_batch | f64 | 64 | 8.333 | 10.809 | 12.960 |
+| euler_slenderness_batch | f64 | 1000 | 9.043 | 13.536 | 12.472 |
+| euler_slenderness_batch | f64 | 100000 | 8.221 | 8.455 | 12.605 |
+
+The gain is smaller than expected. SIMD is slower than the direct scalar loop in every row.
+Some larger `f32` batches improve on the scalar batch kernel.
+For example, stress at 100,000 elements takes 5.823 ns with SIMD and 8.097 ns with scalar batch.
+It still takes only 3.824 ns with the direct scalar loop.
+These measurements do not support a general speed claim for this processor.
+Times can change with processor load and clock speed. Repeat the command for your workload.
+
+To check the table format and README text without running timings:
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --bench batch
+```
+
+`measured_table_covers_every_case` checks all 18 rows and their three positive times.
+`readme_explains_simd` checks the feature instructions and the result-bit statement.
+Both checks run in `tools/gate.sh`. The timing test stays ignored unless requested.
