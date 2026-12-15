@@ -1,3 +1,6 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Stability.Float_Helpers;
+with Ricemath_Stability.Euler;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
 with Replay;
@@ -6,6 +9,9 @@ with Ricemath_Stability.Ltb;
 package body Johnson_Tests
   with SPARK_Mode => Off  --  Tests compare IEEE floating-point values.
 is
+   package H is new Ricemath_Stability.Float_Helpers (Real);
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package E is new Ricemath_Stability.Euler (Real);
    package J is new Ricemath_Stability.Johnson (Real);
    package L is new Ricemath_Stability.Ltb (Real);
    package Runner is new Replay.For_Real (Real);
@@ -113,6 +119,28 @@ is
            L.Ltb_Length (1.0, 1.0, 1.0, 1.0, 0.0, 0.0).Fault, "m", Pos);
    end Properties;
 
+   --  Given large valid inputs, arithmetic faults stay result values.
+   procedure Extremes is
+      R : J.Result := J.Johnson_Transition (Real'Last, Real'Last);
+      S : L.Result;
+   begin
+      Assert (R.Success and then abs (R.Value - H.Pi * Math.Sqrt (2.0))
+              <= 8.0 * Real'Epsilon * R.Value, "transition fallback");
+      R := J.Johnson_Stress (Real'Last, Real'Last, 0.0);
+      Assert (not R.Success and then R.Fault.Kind = Not_Finite,
+              "Johnson checks transition before choosing a branch");
+      R := J.Tangent_Modulus (Real'Last, Real'Small, 2.0, Real'Last);
+      Assert (not R.Success and then R.Fault.Kind = Not_Finite,
+              "nonfinite tangent denominator");
+      S := L.Ltb_Moment
+        (Real'Last, 1.0, Real'Last, 1.0, 0.0, 1.0, 1.0, 1.0);
+      Assert (not S.Success and then S.Fault.Kind = Not_Finite,
+              "moment overflow");
+      S := L.Ltb_Length (Real'Last, 1.0, Real'Last, 1.0, 0.0, 1.0);
+      Assert (not S.Success and then S.Fault.Kind = Not_Finite,
+              "length overflow");
+   end Extremes;
+
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -125,5 +153,6 @@ is
       Rows ("tests/data/tangent_modulus", "tangent_modulus");
       Rows ("tests/data/tangent_modulus", "tangent_modulus_stress");
       Properties;
+      Extremes;
    end Run;
 end Johnson_Tests;

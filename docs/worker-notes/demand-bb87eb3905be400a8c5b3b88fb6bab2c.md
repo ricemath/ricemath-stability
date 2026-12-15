@@ -3,3 +3,4 @@ Read the plan, permitted sources, existing packages and replay tests first.
 Write failing Ada tests, preserve Rust validation and operation order, then implement.
 Run focused Ada tests and the declared gate; record results and remaining work.
 The merged work contains Johnson/LTB implementations and replay registration; checking inherited code and filling missing Rust properties.
+Baseline Ada replay passes all 26 tests; format check rejects the inherited Johnson and LTB bodies. Added arithmetic overflow regression tests before changing implementations.
