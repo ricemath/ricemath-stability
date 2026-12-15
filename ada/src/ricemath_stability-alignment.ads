@@ -1,4 +1,5 @@
 --  Elastic alignment equations and member stability functions.
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Alignment with
@@ -8,6 +9,7 @@ is
       case Success is
          when True =>
             Value : Real;
+
          when False =>
             Fault : Error;
       end case;
@@ -17,6 +19,7 @@ is
       case Success is
          when True =>
             Value : Values;
+
          when False =>
             Fault : Error;
       end case;

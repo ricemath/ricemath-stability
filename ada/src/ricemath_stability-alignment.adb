@@ -1,6 +1,7 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Interfaces;
 with Ricemath_Stability.Float_Helpers;
+
 package body Ricemath_Stability.Alignment
   with SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
@@ -14,8 +15,10 @@ is
    is (False, Invalid (Name, Reason));
 
    function Positive (Name : String; V : Real) return Result
-   is (if not H.Is_Finite (V) then Bad (Name, "must be finite")
-       elsif V > 0.0 then (True, V)
+   is (if not H.Is_Finite (V)
+       then Bad (Name, "must be finite")
+       elsif V > 0.0
+       then (True, V)
        else Bad (Name, "must be finite and greater than 0"));
 
    function Ends (Ga, Gb : Real) return Result;
@@ -35,10 +38,10 @@ is
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result
    is
-      A : Real := Lo;
-      B : Real := Hi;
-      FA : Real := F (A);
-      FB : Real := F (B);
+      A     : Real := Lo;
+      B     : Real := Hi;
+      FA    : Real := F (A);
+      FB    : Real := F (B);
       M, FM : Real;
    begin
       if FA = 0.0 then
@@ -71,16 +74,16 @@ is
    end Bisect;
 
    function K_Braced (Ga, Gb : Real) return Result is
-      R : Result := Ends (Ga, Gb);
+      R    : Result := Ends (Ga, Gb);
       A, B : Real;
       function F (X : Real) return Real;
       function F (X : Real) return Real is
-         S : constant Real := Math.Sin (X);
-         C : constant Real := Math.Cos (X);
+         S  : constant Real := Math.Sin (X);
+         C  : constant Real := Math.Cos (X);
          XS : constant Real := X * S;
       begin
-         return -(A * X * X * XS + B * (XS - X * X * C)
-                  + 2.0 * (1.0 - C) - XS);
+         return
+           -(A * X * X * XS + B * (XS - X * X * C) + 2.0 * (1.0 - C) - XS);
       end F;
    begin
       if not R.Success then
@@ -93,7 +96,7 @@ is
    end K_Braced;
 
    function K_Sway (Ga, Gb : Real) return Result is
-      R : Result := Ends (Ga, Gb);
+      R         : Result := Ends (Ga, Gb);
       Sum, Prod : Real;
       function F (X : Real) return Real;
       function F (X : Real) return Real is
@@ -112,11 +115,12 @@ is
    end K_Sway;
 
    function Positive_K (Ga : Real) return Result
-   is (if H.Is_Finite (Ga) and then Ga > 0.0 then (True, Ga)
+   is (if H.Is_Finite (Ga) and then Ga > 0.0
+       then (True, Ga)
        else Bad ("k", "no positive end restraint gives this K"));
 
    function G_For_K_Braced (K, Gb : Real) return Result is
-      R : Result;
+      R                       : Result;
       X, CT, One_CT, Num, Den : Real;
    begin
       if not (H.Is_Finite (K) and then K > 0.5 and then K < 1.0) then
@@ -135,7 +139,7 @@ is
    end G_For_K_Braced;
 
    function G_For_K_Sway (K, Gb : Real) return Result is
-      R : Result;
+      R         : Result;
       X, CT, Ga : Real;
    begin
       if not (H.Is_Finite (K) and then K > 1.0) then
@@ -152,10 +156,10 @@ is
    end G_For_K_Sway;
 
    function Series (V : Real; Is_F : Boolean) return Real is
-      V2 : constant Real := V * V;
-      Term : Real := V * V2 / 6.0;
-      Sum : Real := 0.0;
-      Sign : Real := 1.0;
+      V2     : constant Real := V * V;
+      Term   : Real := V * V2 / 6.0;
+      Sum    : Real := 0.0;
+      Sign   : Real := 1.0;
       Weight : Real;
    begin
       for K in 1 .. 14 loop
@@ -168,7 +172,8 @@ is
    end Series;
 
    function Fun_F (V : Real) return Real
-   is (if abs V <= 1.0 then Series (V, True)
+   is (if abs V <= 1.0
+       then Series (V, True)
        else Math.Sin (V) - V * Math.Cos (V));
 
    function Fun_G (V : Real) return Real
@@ -176,7 +181,7 @@ is
 
    function Stability_Functions (P : Real) return Pair_Result is
       W, Half_W, Den : Real;
-      S, SC : Result;
+      S, SC          : Result;
    begin
       if not (H.Is_Finite (P) and then P >= 0.0 and then P < 4.0) then
          return (False, Invalid ("p", "must be finite and in [0, 4)"));
@@ -191,7 +196,9 @@ is
          return (False, S.Fault);
       end if;
       SC := Finite (W * Fun_G (W) / Den);
-      return (if SC.Success then (True, [S.Value, SC.Value])
-              else (False, SC.Fault));
+      return
+        (if SC.Success
+         then (True, [S.Value, SC.Value])
+         else (False, SC.Fault));
    end Stability_Functions;
 end Ricemath_Stability.Alignment;

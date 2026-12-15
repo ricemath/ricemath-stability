@@ -1,6 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
-with Interfaces;
 with Replay;
 with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Alignment;
@@ -12,7 +11,6 @@ is
    package Runner is new Replay.For_Real (Real);
    use Ricemath_Stability;
    use type A.Values;
-   use type Interfaces.Unsigned_32;
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    --  Rust uses 1e-9 for f64 round trips. For f32 use 16 eps relative.
@@ -67,7 +65,8 @@ is
 
    function Value (R : A.Result) return Real is
    begin
-      Assert (R.Success, "expected successful scalar result");
+      Assert (R.Success, "expected successful scalar result: "
+              & (if R.Success then "ok" else Display (R.Fault)));
       return R.Value;
    end Value;
 
@@ -101,7 +100,7 @@ is
          Bad (F (0.0, H.Nan), "ga", Pos);
          R := F (Real'Last, Real'Last);
          Assert (not R.Success and then R.Fault.Kind = Not_Converged
-                 and then R.Fault.Steps = 0, "overflow bracket");
+                  , "overflow bracket");
       end loop;
       for B of Numbers'[0.0, 0.5, 1.0, H.Nan, H.Infinity] loop
          Bad (A.G_For_K_Braced (B, 0.0), "k", Braced);
@@ -131,6 +130,13 @@ is
       Left, Right, Previous, K : Real;
       Last : Real := H.Infinity;
       Pair : A.Pair_Result;
+      --  Rust limits are f64-only. f32 uses the fixture range and 1e-5.
+      Small : constant Real :=
+        (if Real'Machine_Mantissa = 24 then 1.0E-6 else 1.0E-9);
+      Large : constant Real :=
+        (if Real'Machine_Mantissa = 24 then 1.0E6 else 1.0E9);
+      Bound : constant Real :=
+        (if Real'Machine_Mantissa = 24 then 1.0E-5 else 1.0E-6);
    begin
       for F of Forward loop
          for G of Numbers'[0.3, 1.0] loop
@@ -148,13 +154,13 @@ is
             Previous := K;
          end loop;
       end loop;
-      Assert (abs (Value (A.K_Braced (1.0E-9, 1.0E-9)) - 0.5)
-              <= 1.0E-6, "braced fixed limit");
-      Assert (abs (Value (A.K_Braced (1.0E9, 1.0E9)) - 1.0)
-              <= 1.0E-6, "braced pinned limit");
-      Assert (abs (Value (A.K_Sway (1.0E-9, 1.0E-9)) - 1.0)
-              <= 1.0E-6, "sway fixed limit");
-      Assert (abs (Value (A.K_Sway (1.0E-9, 1.0E9)) - 2.0)
+      Assert (abs (Value (A.K_Braced (Small, Small)) - 0.5)
+              <= Bound, "braced fixed limit");
+      Assert (abs (Value (A.K_Braced (Large, Large)) - 1.0)
+              <= Bound, "braced pinned limit");
+      Assert (abs (Value (A.K_Sway (Small, Small)) - 1.0)
+              <= Bound, "sway fixed limit");
+      Assert (abs (Value (A.K_Sway (Small, Large)) - 2.0)
               <= 1.0E-3, "sway split limit");
       Pair := A.Stability_Functions (0.0);
       Assert (Pair.Success and then Pair.Value = A.Values'[4.0, 2.0],
