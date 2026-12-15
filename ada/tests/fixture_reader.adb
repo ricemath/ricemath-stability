@@ -8,7 +8,7 @@ package body Fixture_Reader is
      & ASCII.HT & "index" & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT
      & "scale" & ASCII.HT & "k" & ASCII.HT & "x";
 
-   Zero : constant Long_Float := 0.0;
+   function Mul (A, B : Long_Float) return Long_Float is (A * B);
 
    function Reason_Of (T : Table) return String is
    begin
@@ -21,11 +21,11 @@ package body Fixture_Reader is
    end Reason_Of;
 
    function Number (Field : String; Ok : out Boolean) return Long_Float is
-      Inf : constant Long_Float := Long_Float'Last * 2.0;
+      Inf : constant Long_Float := Mul (Long_Float'Last, 2.0);
    begin
       Ok := True;
       if Field = "-" or else Field = "nan" then
-         return Zero / Zero;
+         return Inf - Inf;
       elsif Field = "inf" then
          return Inf;
       elsif Field = "-inf" then

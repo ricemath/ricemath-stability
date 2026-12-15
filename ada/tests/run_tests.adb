@@ -6,6 +6,8 @@ use AUnit.Test_Cases.Registration;
 with AUnit.Test_Suites;
 with Ada.Command_Line;
 with Ada.Text_IO;
+with Fixture_Reader;
+with Replay;
 with Ricemath_Stability; use Ricemath_Stability;
 
 --  The test runner: the same tests run for Float and Long_Float.
@@ -70,8 +72,75 @@ procedure Run_Tests is
                  "max steps text");
       end Test_Error_Text;
 
+      procedure Test_Fixture_Rows
+        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
+         pragma Unreferenced (T);
+         Eps  : constant Long_Float := Long_Float (Real'Epsilon);
+         F64  : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read_File ("tests/fixtures/cases.tsv");
+         F32  : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read_File ("tests/fixtures/cases_f32.tsv");
+      begin
+         Assert (F64.Ok and then F64.Count = 656, "cases.tsv rows");
+         Assert (F32.Ok and then F32.Count = 656, "cases_f32.tsv rows");
+         Assert (Replay.Count (F64, "euler_load", "-") > 0, "euler rows");
+         Assert (Eps > 0.0, "epsilon");
+      end Test_Fixture_Rows;
+
+      procedure Test_Bad_Row
+        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
+         pragma Unreferenced (T);
+         Head : constant String :=
+           "function" & ASCII.HT & "method" & ASCII.HT & "case" & ASCII.HT
+           & "args" & ASCII.HT & "index" & ASCII.HT & "error" & ASCII.HT
+           & "o" & ASCII.HT & "scale" & ASCII.HT & "k" & ASCII.HT & "x";
+         Good : constant String :=
+           "f" & ASCII.HT & "-" & ASCII.HT & "c" & ASCII.HT & "1,nan"
+           & ASCII.HT & "0" & ASCII.HT & "-" & ASCII.HT & "-inf" & ASCII.HT
+           & "1" & ASCII.HT & "16" & ASCII.HT & "-";
+         Bad  : constant String := "f" & ASCII.HT & "-";
+         Ok   : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse ("# c" & ASCII.LF & Head & ASCII.LF & Good
+                                 & ASCII.LF);
+         Err  : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse ("# c" & ASCII.LF & Head & ASCII.LF & Good
+                                 & ASCII.LF & Bad & ASCII.LF);
+      begin
+         Assert (Ok.Ok and then Ok.Count = 1, "one good row");
+         Assert (Ok.Rows (1).Arg_Count = 2, "two args");
+         Assert (Ok.Rows (1).Args (2) /= Ok.Rows (1).Args (2), "nan arg");
+         Assert (Ok.Rows (1).O < 0.0
+                 and then Ok.Rows (1).O + 1.0 = Ok.Rows (1).O, "-inf");
+         Assert (not Err.Ok and then Err.Line = 4, "bad row names line 4");
+      end Test_Bad_Row;
+
+      procedure Test_Replay_Rules
+        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
+         pragma Unreferenced (T);
+         R : Fixture_Reader.Row;
+      begin
+         R.O := 1.0;
+         R.Scale := 1.0;
+         R.K := 16.0;
+         Assert (Replay.Passes (R, 1.0, 1.0E-3), "equal passes");
+         Assert (Replay.Passes (R, 1.0 + 1.0E-3, 1.0E-3), "in bound");
+         Assert (not Replay.Passes (R, 1.1, 1.0E-3), "out of bound");
+         R.Has_X := True;
+         R.X := 2.0;
+         Assert (not Replay.Passes (R, 1.0, 1.0E-3), "route X fails");
+      end Test_Replay_Rules;
+
       overriding procedure Register_Tests (T : in out Test) is
       begin
+         Register_Routine
+           (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture row counts");
+         Register_Routine
+           (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
+         Register_Routine
+           (T, Test_Replay_Rules'Unrestricted_Access, "Replay rules");
          Register_Routine
            (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
          Register_Routine
