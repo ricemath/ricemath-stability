@@ -1,6 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Stability.Euler;
