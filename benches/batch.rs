@@ -1,7 +1,7 @@
 //! Dependency-free batch timings and checks of their documented format.
 
 #[test]
-fn measured_table_covers_every_case() -> Result<(), Box<dyn std::error::Error>> {
+fn measured_table_covers_every_case() -> Result<(), Box<dyn core::error::Error>> {
     // Given the benchmark document, when read, then every function, type and size has three times.
     let doc = std::fs::read_to_string("docs/benchmarks.md")?;
     assert!(
@@ -33,7 +33,7 @@ fn measured_table_covers_every_case() -> Result<(), Box<dyn std::error::Error>> 
 }
 
 #[test]
-fn readme_explains_simd() -> Result<(), std::io::Error> {
+fn readme_explains_simd() -> Result<(), io::Error> {
     // Given README.md, when read, then it shows opt-in SIMD and promises unchanged result bits.
     let doc = std::fs::read_to_string("README.md")?;
     assert!(doc.contains("features = [\"simd\"]"));
@@ -52,7 +52,7 @@ use ricemath_stability::{
     euler_slenderness, euler_slenderness_batch, euler_stress, euler_stress_batch,
 };
 
-type Failure = Box<dyn std::error::Error>;
+type Failure = Box<dyn core::error::Error>;
 
 #[derive(Clone, Copy)]
 enum Operation {

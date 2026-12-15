@@ -29,6 +29,17 @@ Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 ricemath-stability = "0.1"
 ```
 
+The `simd` feature is off by default. To turn it on, use:
+
+```toml
+ricemath-stability = { version = "0.1", features = ["simd"] }
+```
+
+It runs the Euler batch functions with AVX2 on supported x86-64 processors or NEON on ARM64.
+Other processors use the scalar kernel. Each result has the same bits as the scalar function.
+Use `batch_kernel()` to see which kernel runs. See [measured timings](docs/benchmarks.md).
+With `no_std` on x86-64, enable the AVX2 target feature at compile time to use AVX2.
+
 For `no_std`, use `ricemath-stability = { version = "0.1", default-features = false }`.
 
 - Rust versions: Rust 1.85 or later.
@@ -267,7 +278,7 @@ pub fn euler_slenderness_batch<T: Float>(e: &[T], stress: &[T], out: &mut [Resul
 
 ### `batch_kernel`
 
-- **In plain words:** Tells you the name of the code that runs the batch functions: `scalar` or `avx2`.
+- **In plain words:** Tells you the name of the code that runs the batch functions: `scalar`, `avx2` or `neon`.
 - **Call:**
 
 ```rust,ignore
