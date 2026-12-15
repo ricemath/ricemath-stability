@@ -1,0 +1,32 @@
+--  Elastic lateral-torsional buckling of a doubly symmetric beam.
+
+generic
+   type Real is digits <>;
+package Ricemath_Stability.Ltb with
+    SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
+is
+   type Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value : Real;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   --  (pi/(k l)) sqrt(E Iy (G J + pi^2 E Cw/(kw l)^2)), force times length.
+   --  E, G are stresses; Iy, J length^4; Cw length^6 (zero allowed); L length;
+   --  K, Kw dimensionless. Invalid_Input names the first invalid input;
+   --  Not_Finite marks overflow.
+   function Ltb_Moment (E, G, Iy, J, Cw, L, K, Kw : Real) return Result;
+   --  (pi/m) sqrt(E Iy) sqrt((G J + d)/2), d = hypot(G J, 2 m sqrt(Cw/Iy)).
+   --  The span for k = kw = 1, in length units; M is force times length.
+   --  Invalid_Input names the first invalid input; Not_Finite marks overflow.
+   function Ltb_Length (E, G, Iy, J, Cw, M : Real) return Result;
+   --  py (a + sqrt(a^2 + c)), a = beta_x/2, c = Cw/Iy + G J/py,
+   --  py = pi^2 E Iy/L^2; for a < 0, py c/(sqrt(a^2 + c) - a).
+   --  Force times length. Beta_X is finite, in length units.
+   --  Invalid_Input names the first invalid input; Not_Finite marks overflow.
+   function Ltb_Moment_Monosymmetric
+     (E, G, Iy, J, Cw, Beta_X, L : Real) return Result;
+end Ricemath_Stability.Ltb;

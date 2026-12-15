@@ -27,7 +27,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U secant_tests%b	secant_tests.adb	247a7dba NE OO PK GE
+U secant_tests%b	secant_tests.adb	d964fc2f NE OO PK GE
 W ada%s			ada.ads			ada.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
 Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
@@ -76,7 +76,7 @@ D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D ada_containers.ads	20240312145141 11329e00 ada_containers%s
 D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
-D alignment_tests.ads	20261215083729 15f46fa5 alignment_tests%s
+D alignment_tests.ads	20261215100758 15f46fa5 alignment_tests%s
 D aunit.ads		20240312145141 76cdf7c6 aunit%s
 D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
 D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
@@ -87,22 +87,23 @@ D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
 D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D beamcolumn_tests.ads	20261215083845 500c6736 beamcolumn_tests%s
-D euler_tests.ads	20261215083729 7d3eb775 euler_tests%s
-D fixture_reader.ads	20261215083729 258fcec1 fixture_reader%s
+D beamcolumn_tests.ads	20261215100758 500c6736 beamcolumn_tests%s
+D euler_tests.ads	20261215100758 7d3eb775 euler_tests%s
+D fixture_reader.ads	20261215100758 d8914f54 fixture_reader%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D replay.ads		20261215083729 a44d4f21 replay%s
-D replay.adb		20261215083927 d263a303 replay%b
-D ricemath_stability.ads  20261215083729 4bd97ab6 ricemath_stability%s
-D ricemath_stability-float_helpers.ads  20261215083729 3598c778 ricemath_stability.float_helpers%s
-D ricemath_stability-float_helpers.adb  20261215083729 4d6cb39e ricemath_stability.float_helpers%b
-D ricemath_stability-secant.ads  20261215083729 e7dc6b1e ricemath_stability.secant%s
-D ricemath_stability-secant.adb  20261215083729 4ba40ebb ricemath_stability.secant%b
-D secant_tests.ads	20261215083729 38da0e80 secant_tests%s
-D secant_tests.adb	20261215083729 f8dfb26a secant_tests%b
+D johnson_tests.ads	20261215100946 6ef17581 johnson_tests%s
+D replay.ads		20261215100758 a44d4f21 replay%s
+D replay.adb		20261215101021 83548f2a replay%b
+D ricemath_stability.ads  20261215100758 4bd97ab6 ricemath_stability%s
+D ricemath_stability-float_helpers.ads  20261215100758 3598c778 ricemath_stability.float_helpers%s
+D ricemath_stability-float_helpers.adb  20261215100758 4d6cb39e ricemath_stability.float_helpers%b
+D ricemath_stability-secant.ads  20261215100758 e7dc6b1e ricemath_stability.secant%s
+D ricemath_stability-secant.adb  20261215100758 4ba40ebb ricemath_stability.secant%b
+D secant_tests.ads	20261215100758 38da0e80 secant_tests%s
+D secant_tests.adb	20261215100758 f8dfb26a secant_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
@@ -124,70 +125,70 @@ D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 G a e
 G c Z s b [secant_tests standard 5 9 none]
 X 27 aunit.ads
-34K9*AUnit 48e10 51|1r6 8r30 52|1r6 1r28 104r30
+34K9*AUnit 48e10 52|1r6 8r30 53|1r6 1r28 104r30
 X 28 aunit-assertions.ads
-44K15*Assertions 155e21 52|1w12 1r34
-48U14*Assert 52|52s7 53s7 54s7 55s7 56s7 61s7 96s7 98s7 101s7
+44K15*Assertions 155e21 53|1w12 1r34
+48U14*Assert 53|52s7 53s7 54s7 55s7 56s7 61s7 96s7 98s7 101s7
 X 32 aunit-test_cases.ads
-39K15*Test_Cases 121e21 51|1w12 8r36 52|104r36
-41H9*Test_Case<31|44R9> 119e14 51|8r47 52|104r47
+39K15*Test_Cases 121e21 52|1w12 8r36 53|104r36
+41H9*Test_Case<31|44R9> 119e14 52|8r47 53|104r47
 X 39 fixture_reader.ads
-3K9*Fixture_Reader 56e19 52|2w6 19r27 22r33 45r24 46r9 52r39
+3K9*Fixture_Reader 56e19 53|2w6 19r27 22r33 45r24 46r9 52r39
 12A9*Arg_Array(long_float)<integer>
-14R9*Row 29e14 52|19r42
-22a7*Args{12A9} 52|25r27
-35R9*Table 41e14 52|45r39
-36b7*Ok{boolean} 52|52r21
-46V13*Read_File{35R9} 52|46s24
-48V13*Name_Of{string} 52|22s48
-54V13*Reason_Of{string} 52|52s54
-X 44 replay.ads
-7K9*Replay 57e11 52|3w6 11r26
-22k12*For_Real 46e16 52|11r33
-24R12 Result 52|19r61[11]
-34R12 Report 52|47r31[11] 49r31[11]
-35i10 Rows{natural} 52|53r19[11] 53r42[11]
-35i16 Error_Rows{natural} 52|54r19[11] 54r36[11]
-35i36 Failures{natural} 52|55r19[11] 56r19[11]
-40V16 Run{34R12[52|11]} 52|48s16[11] 50s16[11]
-X 46 ricemath_stability.ads
-5K9*Ricemath_Stability 48e23 52|4r6 5r6 9r21 10r21 12r8
-15n25*Invalid_Input{15E9} 52|61r53
-20e16*Kind{15E9} 52|61r46
-46V13*Display{string} 52|62s24
-X 47 ricemath_stability-float_helpers.ads
-7k28*Float_Helpers 39e37 52|4w25 10r40
-38V13 Nan{51|4F9} 52|75s50[10]
-X 49 ricemath_stability-secant.ads
-5k28*Secant 45e30 52|5w25 9r40
-9R9 Result 52|21r16[9] 59r25[9] 87r28[9] 89r28[9] 91r28[9] 93r28[9]
-9b17 Success{boolean} 52|37r20[9] 61r21[9] 96r23[9] 98r19[9] 101r18[9]
-12*13 Value{51|4F9} 52|37r51[9] 96r48[9] 99r41[9] 99r68[9] 101r38[9] 101r51[9]
-15r13 Fault{46|20R9} 52|38r33[9] 61r40[9] 62r35[9]
-23V13 Secant_Max_Stress{9R9[52|9]} 52|28s17[9] 73s14[9] 74s14[9] 75s14[9]
+14R9*Row 29e14 53|19r42
+22a7*Args{12A9} 53|25r27
+35R9*Table 41e14 53|45r39
+36b7*Ok{boolean} 53|52r21
+46V13*Read_File{35R9} 53|46s24
+48V13*Name_Of{string} 53|22s48
+54V13*Reason_Of{string} 53|52s54
+X 45 replay.ads
+7K9*Replay 57e11 53|3w6 11r26
+22k12*For_Real 46e16 53|11r33
+24R12 Result 53|19r61[11]
+34R12 Report 53|47r31[11] 49r31[11]
+35i10 Rows{natural} 53|53r19[11] 53r42[11]
+35i16 Error_Rows{natural} 53|54r19[11] 54r36[11]
+35i36 Failures{natural} 53|55r19[11] 56r19[11]
+40V16 Run{34R12[53|11]} 53|48s16[11] 50s16[11]
+X 47 ricemath_stability.ads
+5K9*Ricemath_Stability 48e23 53|4r6 5r6 9r21 10r21 12r8
+15n25*Invalid_Input{15E9} 53|61r53
+20e16*Kind{15E9} 53|61r46
+46V13*Display{string} 53|62s24
+X 48 ricemath_stability-float_helpers.ads
+7k28*Float_Helpers 39e37 53|4w25 10r40
+38V13 Nan{52|4F9} 53|75s50[10]
+X 50 ricemath_stability-secant.ads
+5k28*Secant 45e30 53|5w25 9r40
+9R9 Result 53|21r16[9] 59r25[9] 87r28[9] 89r28[9] 91r28[9] 93r28[9]
+9b17 Success{boolean} 53|37r20[9] 61r21[9] 96r23[9] 98r19[9] 101r18[9]
+12*13 Value{52|4F9} 53|37r51[9] 96r48[9] 99r41[9] 99r68[9] 101r38[9] 101r51[9]
+15r13 Fault{47|20R9} 53|38r33[9] 61r40[9] 62r35[9]
+23V13 Secant_Max_Stress{9R9[53|9]} 53|28s17[9] 73s14[9] 74s14[9] 75s14[9]
 . 94s11[9] 99s18[9]
-30V13 Secant_Yield_Stress{9R9[52|9]} 52|30s17[9] 76s14[9] 88s11[9] 90s11[9]
-36V13 Secant_Max_Stress_Unequal{9R9[52|9]} 52|32s17[9] 77s14[9] 79s14[9]
+30V13 Secant_Yield_Stress{9R9[53|9]} 53|30s17[9] 76s14[9] 88s11[9] 90s11[9]
+36V13 Secant_Max_Stress_Unequal{9R9[53|9]} 53|32s17[9] 77s14[9] 79s14[9]
 . 92s11[9]
-43V13 Secant_Yield_Stress_Unequal{9R9[52|9]} 52|34s17[9] 81s14[9]
-X 51 secant_tests.ads
-4F9 Real 52|9r48 10r55 11r43 14r10 15r22 16r10 17r49 25r19
-5k9*Secant_Tests 4z9 9l5 9e17 52|6b14 114l5 114t17
-8U14*Run 8=19 52|104b14 113l8 113t11
-8c19 T<32|41R9> 52|104b19 105r28
-X 52 secant_tests.adb
-9K12 S[49|5] 21r14 28r15 30r15 32r15 34r15 59r23 73r12 74r12 75r12 76r12
+43V13 Secant_Yield_Stress_Unequal{9R9[53|9]} 53|34s17[9] 81s14[9]
+X 52 secant_tests.ads
+4F9 Real 53|9r48 10r55 11r43 14r10 15r22 16r10 17r49 25r19
+5k9*Secant_Tests 4z9 9l5 9e17 53|6b14 114l5 114t17
+8U14*Run 8=19 53|104b14 113l8 113t11
+8c19 T<32|41R9> 53|104b19 105r28
+X 53 secant_tests.adb
+9K12 S[50|5] 21r14 28r15 30r15 32r15 34r15 59r23 73r12 74r12 75r12 76r12
 . 77r12 79r12 81r12 87r26 88r9 89r26 90r9 91r26 92r9 93r26 94r9 99r16
-10K12 H[47|7] 75r48
-11K12 Runner[44|22] 19r54 47r24 48r9 49r24 50r9
+10K12 H[48|7] 75r48
+11K12 Runner[45|22] 19r54 47r24 48r9 49r24 50r9
 13a4 Suffix{string} 46r42
-15*4 Tol{51|4F9} 100r27
-17A9 Numbers(51|4F9)<integer> 20r14
-19V13 Evaluate{44|24R12[11]} 19b13 19>23 39l8 39t16 48r40 50r41
+15*4 Tol{52|4F9} 100r27
+17A9 Numbers(52|4F9)<integer> 20r14
+19V13 Evaluate{45|24R12[11]} 19b13 19>23 39l8 39t16 48r40 50r41
 19r23 R{39|14R9} 22r57 25r25
 20a7 A{17A9} 24r16 25m10 28r36 28r43 28r50 28r57 30r38 30r45 30r52 30r59
 . 32r44 32r51 32r58 32r65 32r72 35r18 35r25 35r32 35r39 35r46
-21r7 V{49|9R9[9]} 28m10 30m10 32m10 34m10 37r18 37r49 38r31
+21r7 V{50|9R9[9]} 28m10 30m10 32m10 34m10 37r18 37r49 38r31
 22a7 Name{string} 27r10 29r13 31r13
 24i11 I{integer} 25r13 25r33
 42U14 Rows 42b14 43>7 43>13 43>20 43>37 43>41 43>45 57l8 57t12 107s7 109s7
@@ -198,11 +199,11 @@ X 52 secant_tests.adb
 43i41 N2{natural} 53r49
 43i45 Errors{natural} 54r49
 45r7 Table{39|35R9} 48r21 50r21 52r15 52r65
-47r7 One{44|34R12[11]} 53r15 54r15 55r15
-49r7 Two{44|34R12[11]} 53r38 54r32 56r15
+47r7 One{45|34R12[11]} 53r15 54r15 55r15
+49r7 Two{45|34R12[11]} 53r38 54r32 56r15
 59U14 Bad 59b14 59>19 59>33 59>39 64l8 64t11 73s7 74s7 75s7 76s7 77s7 79s7
 . 81s7
-59r19 R{49|9R9[9]} 61r19 61r38 62r33
+59r19 R{50|9R9[9]} 61r19 61r38 62r33
 59a33 Name{string} 63r36 63r69
 59a39 Reason{string} 63r50
 67U14 Inputs 67b14 83l8 83t14 111s7
@@ -211,8 +212,8 @@ X 52 secant_tests.adb
 70a7 Euler{string} 74r63
 71a7 Ends{string} 78r21
 86U14 Properties 86b14 102l8 102t18 112s7
-87r7 Slender{49|9R9[9]} 96r15 96r40
-89r7 Yld{49|9R9[9]} 98r15 99r37
-91r7 Eq{49|9R9[9]} 101r15 101r35
-93r7 Same{49|9R9[9]} 101r46
+87r7 Slender{50|9R9[9]} 96r15 96r40
+89r7 Yld{50|9R9[9]} 98r15 99r37
+91r7 Eq{50|9R9[9]} 101r15 101r35
+93r7 Same{50|9R9[9]} 101r46
 

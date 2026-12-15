@@ -33,7 +33,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_LOOPS
 RV NO_OBSOLESCENT_FEATURES
 
-U fixture_reader%b	fixture_reader.adb	c00c8683 NE OO PK
+U fixture_reader%b	fixture_reader.adb	3d120716 NE OO PK
 W ada%s			ada.ads			ada.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
 W ada.strings%s		a-string.ads		a-string.ali
@@ -47,7 +47,7 @@ Z system.standard_library%s  s-stalib.adb	s-stalib.ali
 Z system.val_int%s	s-valint.ads		s-valint.ali
 Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
 
-U fixture_reader%s	fixture_reader.ads	258fcec1 EE NE OO PK
+U fixture_reader%s	fixture_reader.ads	d8914f54 EE NE OO PK
 Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
 Z ada.tags%s		a-tags.adb		a-tags.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -67,8 +67,8 @@ D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
 D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D fixture_reader.ads	20261215083729 258fcec1 fixture_reader%s
-D fixture_reader.adb	20261215083729 49aa0c1d fixture_reader%b
+D fixture_reader.ads	20261215100758 d8914f54 fixture_reader%s
+D fixture_reader.adb	20261215100758 49aa0c1d fixture_reader%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
 D system.ads		20250523110204 14286b0f system%s
