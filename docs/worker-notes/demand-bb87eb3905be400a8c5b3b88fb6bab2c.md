@@ -18,3 +18,4 @@ Full gate rerun uses a writable target cache; waiting for the remaining reposito
 Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
 Go and WebAssembly checks passed. Gate then hit the read-only npm cache; rerunning with both XDG_CACHE_HOME and npm_config_cache under target.
 Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
+Gate rerun is active with writable Go and npm caches; checking the unchanged full repository gate.
