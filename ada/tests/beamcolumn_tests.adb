@@ -97,10 +97,12 @@ is
    procedure Inputs is
       Nan : constant Real := H.Nan;
    begin
-      for F of All_Calls loop
-         Bad (F (-0.1), "p", "must be finite and not negative");
-         Bad (F (Nan), "p", "must be finite");
-         Bad (F (4.0), "p", "must be less than 4");
+      for I in All_Calls'Range loop
+         Bad (All_Calls (I) (-0.1), "p", "must be finite and not negative");
+         Bad (All_Calls (I) (Nan), "p", "must be finite");
+         Bad (All_Calls (I) (4.0), "p",
+              (if I = 4 or else I = 5 then "must be less than 1"
+               else "must be less than 4"));
       end loop;
       Bad (B.Amplification_Uniform_Load (1.0), "p", "must be less than 1");
       Bad (B.Amplification_Point_Load (1.0), "p", "must be less than 1");
