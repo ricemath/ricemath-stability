@@ -73,7 +73,10 @@ await test("docs/excel.md names every function of functions.json and has its sec
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
   for (const word of banned) {
-    assert.ok(!doc.includes(`\n## ${word}\n`) && !doc.includes(`\n### ${word}\n`), `internal section ${word} is present`);
+    assert.ok(
+      !doc.includes(`\n## ${word}\n`) && !doc.includes(`\n### ${word}\n`),
+      `internal section ${word} is present`,
+    );
   }
   assert.ok(doc.includes("<!-- user-page -->"), "user-page marker is missing");
   assert.ok(doc.includes("https://justanyone.com"), "footer is missing");
