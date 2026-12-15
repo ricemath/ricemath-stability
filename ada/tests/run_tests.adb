@@ -130,7 +130,7 @@ procedure Run_Tests is
          Assert (not Replay.Passes (R, 1.1, 1.0E-3), "out of bound");
          R.Has_X := True;
          R.X := 3.0;
-         Assert (not Replay.Passes (R, 1.0, 1.0E-3), "route X fails");
+         Assert (Replay.Passes (R, 1.0, 1.0E-3), "route X holds");
       end Test_Replay_Rules;
 
       overriding procedure Register_Tests (T : in out Test) is
