@@ -1,0 +1,51 @@
+--  Elastic buckling coefficients and stress of a rectangular plate.
+
+generic
+   type Real is digits <>;
+package Ricemath_Stability.Plate with
+    SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
+is
+   type Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Value : Real;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+
+   --  A coefficient K and its half-wave count M.
+   type Pair_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            K, M : Real;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+
+   --  Simply supported plate, K = min over m of (m/alpha + alpha/m)^2.
+   --  Alpha = a/b has no unit. Invalid_Input names the first bad input.
+   function Plate_K_Compression (Alpha : Real) return Pair_Result;
+
+   --  Biaxial load ratio Phi in (-inf, 2]; K = min of (mu+1)^2/(mu+phi),
+   --  mu = (m/alpha)^2. No unit. Invalid_Input names the first bad input.
+   function Plate_K_Biaxial (Alpha, Phi : Real) return Pair_Result;
+
+   --  K pi^2 E / (12 (1 - nu^2)) (t/b)^2, a stress. E is a stress; T, B are
+   --  lengths; Nu in (-1, 1/2]. Invalid_Input names the first bad input;
+   --  Not_Finite marks overflow.
+   function Plate_Critical_Stress (K, E, Nu, T, B : Real) return Result;
+
+   --  Plate with clamped loaded edges; the coefficient is the smallest over
+   --  m of a bisected root. Invalid_Input names alpha; Not_Converged marks a
+   --  failed search or a window too large; Not_Finite marks overflow.
+   function Plate_K_Compression_Clamped (Alpha : Real) return Pair_Result;
+
+   --  Plate with one free unloaded edge; Nu in [0, 1/2]. Invalid_Input names
+   --  the first bad input, or alpha when no root is in the search interval.
+   --  Not_Converged marks a failed bisection; Not_Finite marks overflow.
+   function Plate_K_Compression_Free_Edge (Alpha, Nu : Real) return Result;
+end Ricemath_Stability.Plate;
