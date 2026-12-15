@@ -98,29 +98,27 @@ Angles are in radians. Section properties and effective lengths are inputs that 
 
 The table is an index. Each name links to its section. In the table, F is force and L is length. The mark “1” shows a dimensionless quantity.
 
-| Function | Returns (units) | Main inputs (units) |
-|---|---|---|
-| [`euler_load`](#euler_load) | Critical load (F) | `e` (F/L²), `i` (L⁴), `l_eff` (L) |
-| [`euler_stress`](#euler_stress) | Critical stress (F/L²) | `e` (F/L²), `slenderness` (1) |
-| [`euler_slenderness`](#euler_slenderness) | Slenderness (1) | `e`, `stress` (F/L²) |
-| [`secant_max_stress`](#secant_max_stress) | Largest compressive stress (F/L²) | `sigma`, `e` (F/L²), `slenderness`, `ecc` (1) |
-| [`secant_yield_stress`](#secant_yield_stress) | Average stress at first yield (F/L²) | `yield_stress`, `e` (F/L²), `slenderness`, `ecc` (1) |
-| [`johnson_transition`](#johnson_transition) | Transition slenderness (1) | `yield_stress`, `e` (F/L²) |
-| [`johnson_stress`](#johnson_stress) | Compressive stress (F/L²) | `yield_stress`, `e` (F/L²), `slenderness` (1) |
-| [`rankine_stress`](#rankine_stress) | Compressive stress (F/L²) | `yield_stress`, `e` (F/L²), `slenderness` (1) |
-| [`k_braced`](#k_braced) | Effective length factor K (1) | `ga`, `gb` (1) |
-| [`k_sway`](#k_sway) | Effective length factor K (1) | `ga`, `gb` (1) |
-| [`torsional_load`](#torsional_load) | Torsional buckling load (F) | `e`, `g` (F/L²), `j` (L⁴), `cw` (L⁶), `l_z`, `r0` (L) |
-| [`flexural_torsional_symmetric`](#flexural_torsional_symmetric) | Smaller coupled buckling load (F) | `py`, `pz` (F), `h` (1) |
-| [`flexural_torsional_load`](#flexural_torsional_load) | Smallest coupled buckling load (F) | `px`, `py`, `pz` (F), `x0`, `y0`, `r0` (L) |
-| [`ltb_moment`](#ltb_moment) | Critical moment (F·L) | `e`, `g` (F/L²), `iy`, `j` (L⁴), `cw` (L⁶), `l` (L), `k`, `kw` (1) |
-| [`ltb_length`](#ltb_length) | Span between lateral supports (L) | `e`, `g` (F/L²), `iy`, `j` (L⁴), `cw` (L⁶), `m` (F·L) |
-| [`plate_k_compression`](#plate_k_compression) | `[k, m]` (both 1) | `alpha = a/b` (1) |
-| [`plate_k_biaxial`](#plate_k_biaxial) | `[k, m]` (both 1) | `alpha = a/b`, `phi = sigma_y/sigma_x` (1) |
-| [`plate_critical_stress`](#plate_critical_stress) | Critical stress (F/L²) | `k` (1), `e` (F/L²), `nu` (1), `t`, `b` (L) |
-| [`amplification_uniform_load`](#amplification_uniform_load) | Moment amplification (1) | `p = P/P_e` (1) |
-| [`amplification_point_load`](#amplification_point_load) | Moment amplification (1) | `p = P/P_e` (1) |
-| [`amplification_end_moments`](#amplification_end_moments) | Moment amplification (1) | `p = P/P_e`, `beta = M_A/M_B` (1) |
+- [`euler_load`](#euler_load): returns critical load (F); inputs `e` (F/L²), `i` (L⁴), `l_eff` (L).
+- [`euler_stress`](#euler_stress): returns critical stress (F/L²); inputs `e` (F/L²), `slenderness` (1).
+- [`euler_slenderness`](#euler_slenderness): returns slenderness (1); inputs `e`, `stress` (F/L²).
+- [`secant_max_stress`](#secant_max_stress): returns largest compressive stress (F/L²); inputs `sigma`, `e` (F/L²), `slenderness`, `ecc` (1).
+- [`secant_yield_stress`](#secant_yield_stress): returns average stress at first yield (F/L²); inputs `yield_stress`, `e` (F/L²), `slenderness`, `ecc` (1).
+- [`johnson_transition`](#johnson_transition): returns transition slenderness (1); inputs `yield_stress`, `e` (F/L²).
+- [`johnson_stress`](#johnson_stress): returns compressive stress (F/L²); inputs `yield_stress`, `e` (F/L²), `slenderness` (1).
+- [`rankine_stress`](#rankine_stress): returns compressive stress (F/L²); inputs `yield_stress`, `e` (F/L²), `slenderness` (1).
+- [`k_braced`](#k_braced): returns effective length factor K (1); inputs `ga`, `gb` (1).
+- [`k_sway`](#k_sway): returns effective length factor K (1); inputs `ga`, `gb` (1).
+- [`torsional_load`](#torsional_load): returns torsional buckling load (F); inputs `e`, `g` (F/L²), `j` (L⁴), `cw` (L⁶), `l_z`, `r0` (L).
+- [`flexural_torsional_symmetric`](#flexural_torsional_symmetric): returns smaller coupled buckling load (F); inputs `py`, `pz` (F), `h` (1).
+- [`flexural_torsional_load`](#flexural_torsional_load): returns smallest coupled buckling load (F); inputs `px`, `py`, `pz` (F), `x0`, `y0`, `r0` (L).
+- [`ltb_moment`](#ltb_moment): returns critical moment (F·L); inputs `e`, `g` (F/L²), `iy`, `j` (L⁴), `cw` (L⁶), `l` (L), `k`, `kw` (1).
+- [`ltb_length`](#ltb_length): returns span between lateral supports (L); inputs `e`, `g` (F/L²), `iy`, `j` (L⁴), `cw` (L⁶), `m` (F·L).
+- [`plate_k_compression`](#plate_k_compression): returns `[k, m]` (both 1); inputs `alpha = a/b` (1).
+- [`plate_k_biaxial`](#plate_k_biaxial): returns `[k, m]` (both 1); inputs `alpha = a/b`, `phi = sigma_y/sigma_x` (1).
+- [`plate_critical_stress`](#plate_critical_stress): returns critical stress (F/L²); inputs `k` (1), `e` (F/L²), `nu` (1), `t`, `b` (L).
+- [`amplification_uniform_load`](#amplification_uniform_load): returns moment amplification (1); inputs `p = P/P_e` (1).
+- [`amplification_point_load`](#amplification_point_load): returns moment amplification (1); inputs `p = P/P_e` (1).
+- [`amplification_end_moments`](#amplification_end_moments): returns moment amplification (1); inputs `p = P/P_e`, `beta = M_A/M_B` (1).
 
 Each how-to page below gives one task from start to end. The [guide index](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/index.md) maps questions to pages.
 
@@ -147,11 +145,9 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | stress (N/mm²) | Elastic modulus of the material | finite, above 0 |
-| `i` | `T` | length⁴ (mm⁴) | Second moment of area of the cross-section | finite, above 0 |
-| `l_eff` | `T` | length (mm) | Effective length of the column | finite, above 0 |
+  - `e` (`T`): Elastic modulus of the material. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `i` (`T`): Second moment of area of the cross-section. Unit: length⁴ (mm⁴). Limits: finite, above 0.
+  - `l_eff` (`T`): Effective length of the column. Unit: length (mm). Limits: finite, above 0.
 
 - **Result:** `T`, a force (N). It is the critical load.
 - **Errors:** `Error::InvalidInput` when `e`, `i` or `l_eff` is not finite or is 0 or less. Correct that input. `Error::NotFinite` when the result is too large for the type. Use smaller values or the `f64` type.
@@ -184,10 +180,8 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `slenderness` | `T` | none | Effective length divided by radius of gyration | finite, above 0 |
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `slenderness` (`T`): Effective length divided by radius of gyration. Unit: none. Limits: finite, above 0.
 
 - **Result:** `T`, a stress in the unit of `e`. It is the critical stress.
 - **Errors:** `Error::InvalidInput` when `e` or `slenderness` is not finite or is 0 or less. Correct that input. `Error::NotFinite` when the result is too large. Use `f64`.
@@ -220,10 +214,8 @@ pub fn euler_slenderness<T: Float>(e: T, stress: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `stress` | `T` | stress (N/mm²) | Target stress, same unit as `e` | finite, above 0 |
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `stress` (`T`): Target stress, same unit as `e`. Unit: stress (N/mm²). Limits: finite, above 0.
 
 - **Result:** `T`, the slenderness (no unit).
 - **Errors:** `Error::InvalidInput` when `e` or `stress` is not finite or is 0 or less. Correct that input. `Error::NotFinite` when the result is too large. Use `f64`.
@@ -251,7 +243,12 @@ slenderness = 198.69
 - **Call:**
 
 ```rust,ignore
-pub fn euler_load_batch<T: Float>(e: &[T], i: &[T], l_eff: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn euler_load_batch<T: Float>(
+    e: &[T],
+    i: &[T],
+    l_eff: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
@@ -262,7 +259,11 @@ pub fn euler_load_batch<T: Float>(e: &[T], i: &[T], l_eff: &[T], out: &mut [Resu
 - **Call:**
 
 ```rust,ignore
-pub fn euler_stress_batch<T: Float>(e: &[T], slenderness: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn euler_stress_batch<T: Float>(
+    e: &[T],
+    slenderness: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
@@ -273,7 +274,11 @@ pub fn euler_stress_batch<T: Float>(e: &[T], slenderness: &[T], out: &mut [Resul
 - **Call:**
 
 ```rust,ignore
-pub fn euler_slenderness_batch<T: Float>(e: &[T], stress: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn euler_slenderness_batch<T: Float>(
+    e: &[T],
+    stress: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Errors:** `BatchError::LengthMismatch` when a slice length differs from the others. Nothing is written then. Give slices of one length.
@@ -306,17 +311,20 @@ pub fn batch_force_scalar(on: bool)
 - **Call:**
 
 ```rust,ignore
-pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Result<T, Error>
+pub fn secant_max_stress<T: Float>(
+    sigma: T,
+    e: T,
+    slenderness: T,
+    ecc: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sigma` | `T` | stress (N/mm²) | Average stress, force over area | finite, 0 or more, below the Euler stress of the column |
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `slenderness` | `T` | none | Effective length over radius of gyration | finite, above 0 |
-| `ecc` | `T` | none | Offset ratio: offset times distance to the edge, over radius of gyration squared | finite, 0 or more |
+  - `sigma` (`T`): Average stress, force over area. Unit: stress (N/mm²). Limits: finite, 0 or more, below the Euler stress of the column.
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `slenderness` (`T`): Effective length over radius of gyration. Unit: none. Limits: finite, above 0.
+  - `ecc` (`T`): Offset ratio: offset times distance to the edge, over radius of gyration squared. Unit: none. Limits: finite, 0 or more.
 
 - **Result:** `T`, the largest stress, in the unit of `sigma`.
 - **Errors:** `Error::InvalidInput` when `sigma` is below 0 or is at or above the Euler stress, when `e` or `slenderness` is 0 or less, when `ecc` is below 0, or when an input is not finite. Correct that input. This holds also when `ecc` is 0. `Error::NotFinite` when the result is too large.
@@ -344,17 +352,20 @@ largest stress = 145.72 N/mm²
 - **Call:**
 
 ```rust,ignore
-pub fn secant_yield_stress<T: Float>(yield_stress: T, e: T, slenderness: T, ecc: T) -> Result<T, Error>
+pub fn secant_yield_stress<T: Float>(
+    yield_stress: T,
+    e: T,
+    slenderness: T,
+    ecc: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `yield_stress` | `T` | stress (N/mm²) | Yield stress of the material | finite, above 0 |
-| `e` | `T` | stress (N/mm²) | Elastic modulus, same unit | finite, above 0 |
-| `slenderness` | `T` | none | Effective length over radius of gyration | finite, above 0 |
-| `ecc` | `T` | none | Offset ratio, as for `secant_max_stress` | finite, above 0 (0 is not allowed) |
+  - `yield_stress` (`T`): Yield stress of the material. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `e` (`T`): Elastic modulus, same unit. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `slenderness` (`T`): Effective length over radius of gyration. Unit: none. Limits: finite, above 0.
+  - `ecc` (`T`): Offset ratio, as for `secant_max_stress`. Unit: none. Limits: finite, above 0 (0 is not allowed).
 
 - **Result:** `T`, the average stress at first yield, in the unit of `yield_stress`.
 - **Errors:** `Error::InvalidInput` when an input is not finite or is 0 or less. Correct that input. `Error::NotConverged { steps }` when the root search finds no answer. Check that the inputs are realistic. `Error::NotFinite` when the result is too large.
@@ -382,15 +393,16 @@ stress at first yield = 138.94 N/mm²
 - **Call:**
 
 ```rust,ignore
-pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error>
+pub fn johnson_transition<T: Float>(
+    yield_stress: T,
+    e: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `yield_stress` | `T` | stress (N/mm²) | Yield stress | finite, above 0 |
-| `e` | `T` | stress (N/mm²) | Elastic modulus, same unit | finite, above 0 |
+  - `yield_stress` (`T`): Yield stress. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `e` (`T`): Elastic modulus, same unit. Unit: stress (N/mm²). Limits: finite, above 0.
 
 - **Result:** `T`, the transition slenderness (no unit).
 - **Errors:** `Error::InvalidInput` when `yield_stress` or `e` is not finite or is 0 or less. Correct that input. `Error::NotFinite` when the result is too large.
@@ -418,16 +430,18 @@ transition slenderness = 125.66
 - **Call:**
 
 ```rust,ignore
-pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error>
+pub fn johnson_stress<T: Float>(
+    yield_stress: T,
+    e: T,
+    slenderness: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `yield_stress` | `T` | stress (N/mm²) | Yield stress | finite, above 0 |
-| `e` | `T` | stress (N/mm²) | Elastic modulus, same unit | finite, above 0 |
-| `slenderness` | `T` | none | Effective length over radius of gyration | finite, 0 or more |
+  - `yield_stress` (`T`): Yield stress. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `e` (`T`): Elastic modulus, same unit. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `slenderness` (`T`): Effective length over radius of gyration. Unit: none. Limits: finite, 0 or more.
 
 - **Result:** `T`, the stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress.
 - **Errors:** `Error::InvalidInput` when `yield_stress` or `e` is 0 or less, when `slenderness` is below 0, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -455,16 +469,18 @@ failure stress = 221.50 N/mm²
 - **Call:**
 
 ```rust,ignore
-pub fn rankine_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result<T, Error>
+pub fn rankine_stress<T: Float>(
+    yield_stress: T,
+    e: T,
+    slenderness: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `yield_stress` | `T` | stress (N/mm²) | Yield stress | finite, above 0 |
-| `e` | `T` | stress (N/mm²) | Elastic modulus, same unit | finite, above 0 |
-| `slenderness` | `T` | none | Effective length over radius of gyration | finite, 0 or more |
+  - `yield_stress` (`T`): Yield stress. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `e` (`T`): Elastic modulus, same unit. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `slenderness` (`T`): Effective length over radius of gyration. Unit: none. Limits: finite, 0 or more.
 
 - **Result:** `T`, the stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress.
 - **Errors:** `Error::InvalidInput` when `yield_stress` or `e` is 0 or less, when `slenderness` is below 0, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -497,10 +513,8 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ga` | `T` | none | Stiffness ratio at one end: the sum of column stiffness over the sum of beam stiffness | finite, above 0; tested from 0.000001 to 1000000 |
-| `gb` | `T` | none | Same ratio at the other end | finite, above 0 |
+  - `ga` (`T`): Stiffness ratio at one end: the sum of column stiffness over the sum of beam stiffness. Unit: none. Limits: finite, above 0; tested from 0.000001 to 1000000.
+  - `gb` (`T`): Same ratio at the other end. Unit: none. Limits: finite, above 0.
 
 - **Result:** `T`, the effective length factor K (no unit).
 - **Errors:** `Error::InvalidInput` when `ga` or `gb` is not finite or is 0 or less. Correct that input. `Error::NotConverged { steps }` when the root search finds no answer. `Error::NotFinite` when the result is not finite.
@@ -533,10 +547,8 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ga` | `T` | none | Stiffness ratio at one end | finite, above 0; tested from 0.000001 to 1000000 |
-| `gb` | `T` | none | Same ratio at the other end | finite, above 0 |
+  - `ga` (`T`): Stiffness ratio at one end. Unit: none. Limits: finite, above 0; tested from 0.000001 to 1000000.
+  - `gb` (`T`): Same ratio at the other end. Unit: none. Limits: finite, above 0.
 
 - **Result:** `T`, the effective length factor K (no unit), above 1.
 - **Errors:** `Error::InvalidInput` when `ga` or `gb` is not finite or is 0 or less. Correct that input. `Error::NotConverged { steps }` when the root search finds no answer. `Error::NotFinite` when the result is not finite.
@@ -564,19 +576,24 @@ K = 1.3173
 - **Call:**
 
 ```rust,ignore
-pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Result<T, Error>
+pub fn torsional_load<T: Float>(
+    e: T,
+    g: T,
+    j: T,
+    cw: T,
+    l_z: T,
+    r0: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `g` | `T` | stress (N/mm²) | Shear modulus | finite, above 0 |
-| `j` | `T` | length⁴ (mm⁴) | Torsion constant | finite, above 0 |
-| `cw` | `T` | length⁶ (mm⁶) | Warping constant | finite, 0 or more |
-| `l_z` | `T` | length (mm) | Effective length for twisting | finite, above 0 |
-| `r0` | `T` | length (mm) | Polar radius of gyration about the shear centre | finite, above 0 |
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `g` (`T`): Shear modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `j` (`T`): Torsion constant. Unit: length⁴ (mm⁴). Limits: finite, above 0.
+  - `cw` (`T`): Warping constant. Unit: length⁶ (mm⁶). Limits: finite, 0 or more.
+  - `l_z` (`T`): Effective length for twisting. Unit: length (mm). Limits: finite, above 0.
+  - `r0` (`T`): Polar radius of gyration about the shear centre. Unit: length (mm). Limits: finite, above 0.
 
 - **Result:** `T`, the force at which twisting starts (N).
 - **Errors:** `Error::InvalidInput` when `cw` is below 0, when any other input is 0 or less, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -586,7 +603,14 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
 use ricemath_stability::{Error, torsional_load};
 
 fn main() -> Result<(), Error> {
-    let load = torsional_load(200_000.0_f64, 77_000.0, 2.0e5, 5.0e9, 3000.0, 60.0)?;
+    let load = torsional_load(
+        200_000.0_f64,
+        77_000.0,
+        2.0e5,
+        5.0e9,
+        3000.0,
+        60.0,
+    )?;
     println!("torsional load = {load:.1} N");
     Ok(())
 }
@@ -604,16 +628,18 @@ torsional load = 4582395.2 N
 - **Call:**
 
 ```rust,ignore
-pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, Error>
+pub fn flexural_torsional_symmetric<T: Float>(
+    py: T,
+    pz: T,
+    h: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `py` | `T` | force (N) | Euler force for bending | finite, above 0 |
-| `pz` | `T` | force (N) | Force for pure twisting | finite, above 0 |
-| `h` | `T` | none | Shape factor, `1 - y0²/r0²` | above 0, at most 1 |
+  - `py` (`T`): Euler force for bending. Unit: force (N). Limits: finite, above 0.
+  - `pz` (`T`): Force for pure twisting. Unit: force (N). Limits: finite, above 0.
+  - `h` (`T`): Shape factor, `1 - y0²/r0²`. Unit: none. Limits: above 0, at most 1.
 
 - **Result:** `T`, the smaller force at which bending and twisting buckle together (N).
 - **Errors:** `Error::InvalidInput` when `py`, `pz` or `h` is 0 or less, when `h` is above 1, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -641,19 +667,24 @@ coupled load = 809900.3 N
 - **Call:**
 
 ```rust,ignore
-pub fn flexural_torsional_load<T: Float>(px: T, py: T, pz: T, x0: T, y0: T, r0: T) -> Result<T, Error>
+pub fn flexural_torsional_load<T: Float>(
+    px: T,
+    py: T,
+    pz: T,
+    x0: T,
+    y0: T,
+    r0: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `px` | `T` | force (N) | Euler force about the first axis | finite, above 0 |
-| `py` | `T` | force (N) | Euler force about the second axis | finite, above 0 |
-| `pz` | `T` | force (N) | Force for pure twisting | finite, above 0 |
-| `x0` | `T` | length (mm) | Shear centre offset in the first direction, from the centroid | finite; it can be negative |
-| `y0` | `T` | length (mm) | Shear centre offset in the second direction, from the centroid | finite; it can be negative |
-| `r0` | `T` | length (mm) | Polar radius about the shear centre | finite, above 0; `r0²` must be above `x0² + y0²` |
+  - `px` (`T`): Euler force about the first axis. Unit: force (N). Limits: finite, above 0.
+  - `py` (`T`): Euler force about the second axis. Unit: force (N). Limits: finite, above 0.
+  - `pz` (`T`): Force for pure twisting. Unit: force (N). Limits: finite, above 0.
+  - `x0` (`T`): Shear centre offset in the first direction, from the centroid. Unit: length (mm). Limits: finite; it can be negative.
+  - `y0` (`T`): Shear centre offset in the second direction, from the centroid. Unit: length (mm). Limits: finite; it can be negative.
+  - `r0` (`T`): Polar radius about the shear centre. Unit: length (mm). Limits: finite, above 0; `r0²` must be above `x0² + y0²`.
 
 - **Result:** `T`, the smallest force at which bending and twisting buckle together (N).
 - **Errors:** `Error::InvalidInput` when a force or `r0` is 0 or less, when an offset is not finite, or when the offsets are too large for `r0`. Correct that input. `Error::NotConverged { steps }` when the root search fails. `Error::NotFinite` when the result is too large.
@@ -663,7 +694,14 @@ pub fn flexural_torsional_load<T: Float>(px: T, py: T, pz: T, x0: T, y0: T, r0: 
 use ricemath_stability::{Error, flexural_torsional_load};
 
 fn main() -> Result<(), Error> {
-    let load = flexural_torsional_load(1.0e6_f64, 1.2e6, 1.5e6, 20.0, 30.0, 80.0)?;
+    let load = flexural_torsional_load(
+        1.0e6_f64,
+        1.2e6,
+        1.5e6,
+        20.0,
+        30.0,
+        80.0,
+    )?;
     println!("coupled load = {load:.1} N");
     Ok(())
 }
@@ -681,21 +719,28 @@ coupled load = 860681.1 N
 - **Call:**
 
 ```rust,ignore
-pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -> Result<T, Error>
+pub fn ltb_moment<T: Float>(
+    e: T,
+    g: T,
+    iy: T,
+    j: T,
+    cw: T,
+    l: T,
+    k: T,
+    kw: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `g` | `T` | stress (N/mm²) | Shear modulus | finite, above 0 |
-| `iy` | `T` | length⁴ (mm⁴) | Second moment of area about the weak axis | finite, above 0 |
-| `j` | `T` | length⁴ (mm⁴) | Torsion constant | finite, above 0 |
-| `cw` | `T` | length⁶ (mm⁶) | Warping constant | finite, 0 or more |
-| `l` | `T` | length (mm) | Span between side supports | finite, above 0 |
-| `k` | `T` | none | Effective length factor for sideways bending | finite, above 0 |
-| `kw` | `T` | none | Effective length factor for warping | finite, above 0 |
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `g` (`T`): Shear modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `iy` (`T`): Second moment of area about the weak axis. Unit: length⁴ (mm⁴). Limits: finite, above 0.
+  - `j` (`T`): Torsion constant. Unit: length⁴ (mm⁴). Limits: finite, above 0.
+  - `cw` (`T`): Warping constant. Unit: length⁶ (mm⁶). Limits: finite, 0 or more.
+  - `l` (`T`): Span between side supports. Unit: length (mm). Limits: finite, above 0.
+  - `k` (`T`): Effective length factor for sideways bending. Unit: none. Limits: finite, above 0.
+  - `kw` (`T`): Effective length factor for warping. Unit: none. Limits: finite, above 0.
 
 - **Result:** `T`, the critical moment (N·mm).
 - **Errors:** `Error::InvalidInput` when `cw` is below 0, when any other input is 0 or less, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -732,19 +777,24 @@ critical moment = 70313106.5 N·mm
 - **Call:**
 
 ```rust,ignore
-pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, Error>
+pub fn ltb_length<T: Float>(
+    e: T,
+    g: T,
+    iy: T,
+    j: T,
+    cw: T,
+    m: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `g` | `T` | stress (N/mm²) | Shear modulus | finite, above 0 |
-| `iy` | `T` | length⁴ (mm⁴) | Second moment of area about the weak axis | finite, above 0 |
-| `j` | `T` | length⁴ (mm⁴) | Torsion constant | finite, above 0 |
-| `cw` | `T` | length⁶ (mm⁶) | Warping constant | finite, 0 or more |
-| `m` | `T` | force times length (N·mm) | Target moment | finite, above 0 |
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `g` (`T`): Shear modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `iy` (`T`): Second moment of area about the weak axis. Unit: length⁴ (mm⁴). Limits: finite, above 0.
+  - `j` (`T`): Torsion constant. Unit: length⁴ (mm⁴). Limits: finite, above 0.
+  - `cw` (`T`): Warping constant. Unit: length⁶ (mm⁶). Limits: finite, 0 or more.
+  - `m` (`T`): Target moment. Unit: force times length (N·mm). Limits: finite, above 0.
 
 - **Result:** `T`, the span (mm).
 - **Errors:** `Error::InvalidInput` when `cw` is below 0, when any other input is 0 or less, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -754,7 +804,14 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 use ricemath_stability::{Error, ltb_length};
 
 fn main() -> Result<(), Error> {
-    let span = ltb_length(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 2.0e8)?;
+    let span = ltb_length(
+        200_000.0_f64,
+        77_000.0,
+        2.0e6,
+        1.0e5,
+        1.0e11,
+        2.0e8,
+    )?;
     println!("span = {span:.1} mm");
     Ok(())
 }
@@ -777,9 +834,7 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `alpha` | `T` | none | Length over width of the plate, `a/b` | finite, above 0; tested from 0.1 to 1000000 |
+  - `alpha` (`T`): Length over width of the plate, `a/b`. Unit: none. Limits: finite, above 0; tested from 0.1 to 1000000.
 
 - **Result:** `[T; 2]`, two numbers (no unit). The first is the coefficient `k`. The second is the number of half waves `m` of the buckled shape, as a float. One half wave is one bulge of the buckled plate.
 - **Errors:** `Error::InvalidInput` when `alpha` is not finite or is 0 or less. Correct `alpha`. `Error::NotFinite` when `k` is too large.
@@ -807,15 +862,16 @@ k = 4.1344, half waves = 3
 - **Call:**
 
 ```rust,ignore
-pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error>
+pub fn plate_k_biaxial<T: Float>(
+    alpha: T,
+    phi: T,
+) -> Result<[T; 2], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `alpha` | `T` | none | Length over width, `a/b` | finite, above 0; tested from 0.1 to 1000000 |
-| `phi` | `T` | none | Cross stress over length stress, `sigma_y/sigma_x`. A negative value means a pull | finite, at most 2 |
+  - `alpha` (`T`): Length over width, `a/b`. Unit: none. Limits: finite, above 0; tested from 0.1 to 1000000.
+  - `phi` (`T`): Cross stress over length stress, `sigma_y/sigma_x`. A negative value means a pull. Unit: none. Limits: finite, at most 2.
 
 - **Result:** `[T; 2]`, two numbers (no unit): the coefficient `k`, and the number of half waves `m` (as a float). The plate has one transverse half wave.
 - **Errors:** `Error::InvalidInput` when `alpha` is 0 or less, when `phi` is above 2, or when an input is not finite. Correct that input. `Error::NotFinite` when `k` is too large.
@@ -843,18 +899,22 @@ k = 2.0388, half waves = 1
 - **Call:**
 
 ```rust,ignore
-pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<T, Error>
+pub fn plate_critical_stress<T: Float>(
+    k: T,
+    e: T,
+    nu: T,
+    t: T,
+    b: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `T` | none | Buckling coefficient | finite, above 0 |
-| `e` | `T` | stress (N/mm²) | Elastic modulus | finite, above 0 |
-| `nu` | `T` | none | Poisson's ratio of the material: how much it gets thinner when you stretch it | finite, above -1, at most 0.5 |
-| `t` | `T` | length (mm) | Plate thickness | finite, above 0 |
-| `b` | `T` | length (mm) | Plate width, same unit as `t` | finite, above 0 |
+  - `k` (`T`): Buckling coefficient. Unit: none. Limits: finite, above 0.
+  - `e` (`T`): Elastic modulus. Unit: stress (N/mm²). Limits: finite, above 0.
+  - `nu` (`T`): Poisson's ratio of the material: how much it gets thinner when you stretch it. Unit: none. Limits: finite, above -1, at most 0.5.
+  - `t` (`T`): Plate thickness. Unit: length (mm). Limits: finite, above 0.
+  - `b` (`T`): Plate width, same unit as `t`. Unit: length (mm). Limits: finite, above 0.
 
 - **Result:** `T`, the critical stress, in the unit of `e`.
 - **Errors:** `Error::InvalidInput` when `k`, `e`, `t` or `b` is 0 or less, when `nu` is outside its range, or when an input is not finite. Correct that input. `Error::NotFinite` when the result is too large.
@@ -864,7 +924,13 @@ pub fn plate_critical_stress<T: Float>(k: T, e: T, nu: T, t: T, b: T) -> Result<
 use ricemath_stability::{Error, plate_critical_stress};
 
 fn main() -> Result<(), Error> {
-    let stress = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 10.0, 400.0)?;
+    let stress = plate_critical_stress(
+        4.0_f64,
+        200_000.0,
+        0.3,
+        10.0,
+        400.0,
+    )?;
     println!("critical stress = {stress:.2} N/mm²");
     Ok(())
 }
@@ -887,9 +953,7 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | none | Compression force over the Euler force of the column, `P/P_e` | finite, 0 or more, below 1 |
+  - `p` (`T`): Compression force over the Euler force of the column, `P/P_e`. Unit: none. Limits: finite, 0 or more, below 1.
 
 - **Result:** `T`, the factor by which the bending grows (no unit).
 - **Errors:** `Error::InvalidInput` when `p` is below 0, is 1 or more, or is not finite. Correct `p`. `Error::NotFinite` when the result is too large.
@@ -922,9 +986,7 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | none | Compression force over the Euler force, `P/P_e` | finite, 0 or more, below 1 |
+  - `p` (`T`): Compression force over the Euler force, `P/P_e`. Unit: none. Limits: finite, 0 or more, below 1.
 
 - **Result:** `T`, the factor by which the bending grows (no unit).
 - **Errors:** `Error::InvalidInput` when `p` is below 0, is 1 or more, or is not finite. Correct `p`. `Error::NotFinite` when the result is too large.
@@ -952,15 +1014,16 @@ amplification = 1.3511
 - **Call:**
 
 ```rust,ignore
-pub fn amplification_end_moments<T: Float>(p: T, beta: T) -> Result<T, Error>
+pub fn amplification_end_moments<T: Float>(
+    p: T,
+    beta: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | none | Compression force over the Euler force, `P/P_e` | finite, 0 or more, below 1 |
-| `beta` | `T` | none | Ratio of the two end moments, `M_A/M_B`. `abs(M_B)` is the larger magnitude | finite, from -1 to 1 |
+  - `p` (`T`): Compression force over the Euler force, `P/P_e`. Unit: none. Limits: finite, 0 or more, below 1.
+  - `beta` (`T`): Ratio of the two end moments, `M_A/M_B`. `abs(M_B)` is the larger magnitude. Unit: none. Limits: finite, from -1 to 1.
 
 - **Result:** `T`, the factor by which the bending grows (no unit).
 - **Errors:** `Error::InvalidInput` when `p` is below 0, is 1 or more, or is not finite, or when `beta` is outside -1 to 1 or is not finite. Correct that input. `Error::NotFinite` when the result is too large.
