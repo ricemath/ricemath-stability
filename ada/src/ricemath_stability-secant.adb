@@ -140,9 +140,8 @@ is
    function Secant_Yield_Stress
      (Yield_Stress, E, Slenderness, Ecc : Real) return Result
    is
-      R      : Result := Positive ("yield_stress", Yield_Stress);
-      Q, SE  : Real;
-      Hi, Hw : Real;
+      R             : Result := Positive ("yield_stress", Yield_Stress);
+      Q, SE, Hi, Hw : Real;
       function G (S : Real) return Real;
       function G (S : Real) return Real is
       begin
@@ -176,7 +175,7 @@ is
    function Secant_Max_Stress_Unequal
      (Sigma, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
-      R                  : Result := Nonnegative ("sigma", Sigma);
+      R                   : Result := Nonnegative ("sigma", Sigma);
       U, C, Sn, Beta, Amp : Real;
    begin
       if R.Success then
@@ -212,7 +211,7 @@ is
    function Secant_Yield_Stress_Unequal
      (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
-      R    : Result := Positive ("yield_stress", Yield_Stress);
+      R           : Result := Positive ("yield_stress", Yield_Stress);
       Q, Hi, Beta : Real;
       function G (S : Real) return Real;
       function G (S : Real) return Real is
