@@ -144,21 +144,17 @@ is
       end loop;
       Near (P, 4.0 * V (E.Euler_Load (2.0E5, 1.0E6, 6000.0)), 4.0);
       Near (S, 4.0 * V (E.Euler_Stress (2.0E5, 100.0)), 4.0);
-      Near
-        (V (E.Euler_Load (3.0, 1.0, 10.0)),
-         4.0 * V (E.Euler_Stress (3.0, 20.0)),
-         4.0);
+      Near (V (E.Euler_Load (3.0, 1.0, 10.0)),
+            4.0 * V (E.Euler_Stress (3.0, 20.0)), 4.0);
       for Split of Splits loop
          Near
            (V (Step (200.0, 3.0, Split, 1.0, 3.0, 1.0, 1.0)),
             V (E.Euler_Load (200.0, 3.0, 2.0 * (Split + 1.0))));
       end loop;
-      Assert
-        (V (Step (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2)) > Base,
-         "base stiffness monotonicity");
-      Assert
-        (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2)) > Base,
-         "top stiffness monotonicity");
+      Assert (V (Step (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2)) > Base,
+              "base stiffness monotonicity");
+      Assert (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2)) > Base,
+              "top stiffness monotonicity");
    end Properties;
 
    --  Zero support gives Euler; increasing support stiffens the column.

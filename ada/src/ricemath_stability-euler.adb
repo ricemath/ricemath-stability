@@ -26,31 +26,31 @@ is
      (Values : Vector; Names : String; Last_Nonnegative : Boolean := False)
       return Result
    is
-      First              : Positive := Names'First;
-      Last               : Natural;
-      Positive_Reason    : constant String :=
-        "must be finite and greater than 0";
-      Nonnegative_Reason : constant String :=
-        "must be finite and not negative";
+      First : Positive := Names'First;
+      Last  : Natural;
    begin
       for I in Values'Range loop
          Last := First;
          while Last <= Names'Last and then Names (Last) /= ',' loop
             Last := Last + 1;
          end loop;
-         if not H.Is_Finite (Values (I)) then
-            return
-              (False, Invalid (Names (First .. Last - 1), "must be finite"));
-         elsif Values (I) <= 0.0 then
-            if not Last_Nonnegative or else I /= Values'Last then
-               return
-                 (False, Invalid (Names (First .. Last - 1), Positive_Reason));
-            elsif Values (I) < 0.0 then
-               return
-                 (False,
-                  Invalid (Names (First .. Last - 1), Nonnegative_Reason));
+         declare
+            Reason : constant String :=
+              (if not H.Is_Finite (Values (I))
+               then "must be finite"
+               elsif Last_Nonnegative and then I = Values'Last
+               then
+                 (if Values (I) < 0.0
+                  then "must be finite and not negative"
+                  else "")
+               elsif Values (I) <= 0.0
+               then "must be finite and greater than 0"
+               else "");
+         begin
+            if Reason /= "" then
+               return (False, Invalid (Names (First .. Last - 1), Reason));
             end if;
-         end if;
+         end;
          First := Last + 1;
       end loop;
       return Finite (0.0);
@@ -138,7 +138,7 @@ is
       elsif FB = 0.0 then
          return Finite (B);
       elsif not (FA < 0.0 and then FB > 0.0) then
-         return (Success => False, Fault => Not_Converged_Error (0));
+         return (False, Not_Converged_Error (0));
       end if;
       for Step in 0 .. 2199 loop
          M := A + (B - A) * 0.5;
@@ -156,11 +156,10 @@ is
             return Finite (M);
          else
             return
-              (Success => False,
-               Fault   => Not_Converged_Error (Interfaces.Unsigned_32 (Step)));
+              (False, Not_Converged_Error (Interfaces.Unsigned_32 (Step)));
          end if;
       end loop;
-      return (Success => False, Fault => Not_Converged_Error (2200));
+      return (False, Not_Converged_Error (2200));
    end Bisect;
 
    function Stepped_Column_Factor
