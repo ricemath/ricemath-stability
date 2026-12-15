@@ -1,0 +1,114 @@
+with AUnit.Assertions; use AUnit.Assertions;
+with Fixture_Reader;
+with Replay;
+with Ricemath_Stability.Float_Helpers;
+with Ricemath_Stability.Secant;
+package body Secant_Tests
+  with SPARK_Mode => Off  --  Tests compare IEEE floating-point values.
+is
+   package S is new Ricemath_Stability.Secant (Real);
+   package H is new Ricemath_Stability.Float_Helpers (Real);
+   package Runner is new Replay.For_Real (Real);
+   use Ricemath_Stability;
+   Suffix : constant String :=
+     (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+   Tol    : constant Real :=
+     (if Real'Machine_Mantissa = 24 then 1.0E-2 else 1.0E-9);
+   type Numbers is array (Positive range <>) of Real;
+
+   function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
+      A    : Numbers (1 .. 5);
+      V    : S.Result;
+      Name : constant String := Fixture_Reader.Name_Of (R);
+   begin
+      for I in A'Range loop
+         A (I) := Real (R.Args (I));
+      end loop;
+      if Name = "secant_max_stress" then
+         V := S.Secant_Max_Stress (A (1), A (2), A (3), A (4));
+      elsif Name = "secant_yield_stress" then
+         V := S.Secant_Yield_Stress (A (1), A (2), A (3), A (4));
+      elsif Name = "secant_max_stress_unequal" then
+         V := S.Secant_Max_Stress_Unequal (A (1), A (2), A (3), A (4), A (5));
+      else
+         V := S.Secant_Yield_Stress_Unequal
+                (A (1), A (2), A (3), A (4), A (5));
+      end if;
+      return (if V.Success then (True, 1, [1 => V.Value, others => 0.0])
+              else (False, 0, V.Fault));
+   end Evaluate;
+
+   --  Given the rows of two functions, when replayed, then all pass.
+   procedure Rows
+     (Path, First, Second : String; N1, N2, Errors : Natural)
+   is
+      Table : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read_File (Path & Suffix);
+      One   : constant Runner.Report :=
+        Runner.Run (Table, First, "-", Evaluate'Access);
+      Two   : constant Runner.Report :=
+        Runner.Run (Table, Second, "-", Evaluate'Access);
+   begin
+      Assert (Table.Ok, Path & ": " & Fixture_Reader.Reason_Of (Table));
+      Assert (One.Rows = N1 and then Two.Rows = N2, "secant row counts");
+      Assert (One.Error_Rows + Two.Error_Rows = Errors, "secant error rows");
+      Assert (One.Failures = 0, First & " replay failure");
+      Assert (Two.Failures = 0, Second & " replay failure");
+   end Rows;
+
+   procedure Bad (R : S.Result; Name, Reason : String) is
+   begin
+      Assert (not R.Success and then R.Fault.Kind = Invalid_Input
+              and then Display (R.Fault) =
+                "invalid input " & Name & ": " & Reason, "input " & Name);
+   end Bad;
+
+   --  Port of the Rust test inputs_are_checked, with more cases.
+   procedure Inputs is
+      Pos   : constant String := "must be finite and greater than 0";
+      Neg   : constant String := "must be finite and not negative";
+      Euler : constant String := "must be less than the Euler stress";
+      Ends  : constant String := "absolute value must not exceed ecc_b";
+   begin
+      Bad (S.Secant_Max_Stress (-1.0, 1.0, 1.0, 0.0), "sigma", Neg);
+      Bad (S.Secant_Max_Stress (1.0, 1.0, 4.0, 0.1), "sigma", Euler);
+      Bad (S.Secant_Max_Stress (1.0, 0.0, 1.0, H.Nan), "e", Pos);
+      Bad (S.Secant_Yield_Stress (1.0, 1.0, 1.0, 0.0), "ecc", Pos);
+      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.5, 0.3),
+           "ecc_a", Ends);
+      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.0, -0.1),
+           "ecc_b", Neg);
+      Bad (S.Secant_Yield_Stress_Unequal (1.0, 1.0, 0.0, 0.0, 0.3),
+           "slenderness", Pos);
+   end Inputs;
+
+   --  Port of yield_stress_is_below_both_limits and the doc examples.
+   procedure Properties is
+      Slender : constant S.Result :=
+        S.Secant_Yield_Stress (250.0, 2.0E5, 316.0, 0.1);
+      Yld     : constant S.Result :=
+        S.Secant_Yield_Stress (250.0, 2.0E5, 100.0, 0.25);
+      Eq      : constant S.Result :=
+        S.Secant_Max_Stress_Unequal (100.0, 2.0E5, 80.0, 0.3, 0.3);
+      Same    : constant S.Result :=
+        S.Secant_Max_Stress (100.0, 2.0E5, 80.0, 0.3);
+   begin
+      Assert (Slender.Success and then Slender.Value in 0.0 .. 19.8,
+              "slender column below Euler");
+      Assert (Yld.Success and then abs
+              (S.Secant_Max_Stress (Yld.Value, 2.0E5, 100.0, 0.25).Value
+               - 250.0) < Tol, "yield round trip");
+      Assert (Eq.Success and then Eq.Value = Same.Value, "equal ends bits");
+   end Properties;
+
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Rows ("tests/fixtures/cases", "secant_max_stress",
+            "secant_yield_stress", 101, 64, 9);
+      Rows ("tests/data/secant_unequal", "secant_max_stress_unequal",
+            "secant_yield_stress_unequal", 197, 61, 33);
+      Inputs;
+      Properties;
+   end Run;
+end Secant_Tests;
