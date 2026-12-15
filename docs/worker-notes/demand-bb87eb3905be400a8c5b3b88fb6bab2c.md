@@ -9,3 +9,4 @@ New overflow regressions fail in both precisions: elementary sqrt asserts on non
 IEEE-aware sqrt wrappers fix the failing overflow cases; all 26 AUnit tests now pass with the new mechanics properties. Added exact input-order tests and clarified tangent API comments; full gate is running.
 Focused Ada suite passes after final input-order additions: 26/26, zero failed assertions and unexpected errors. Library format check follows; gate is still in the existing cross-language checks.
 Library formatting and gnatcheck pass. The optional test formatter could not resolve AUnit; the strict gprbuild test compilation passes. No dependency or build configuration changed.
+Full gate continues through Rust SIMD and cross-target checks; no failures reported. Ada implementation, strict tests, formatting and gnatcheck are green.
