@@ -13,6 +13,10 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Runner is new Replay.For_Real (Real);
    use Ricemath_Stability;
+   function Foundation (E, I, L, K_F : Real) return E.Result
+     renames E.Euler_Load_Foundation;
+   function Step (E, I1, L1, N1, I2, L2, N2 : Real) return E.Result
+     renames E.Stepped_Column_Factor;
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    type Numbers is array (Positive range <>) of Real;
@@ -31,10 +35,10 @@ is
       elsif Fixture_Reader.Name_Of (R) = "euler_slenderness" then
          V := E.Euler_Slenderness (A (1), A (2));
       elsif Fixture_Reader.Name_Of (R) = "euler_load_foundation" then
-         V := E.Euler_Load_Foundation (A (1), A (2), A (3), A (4));
+         V := Foundation (A (1), A (2), A (3), A (4));
       else
          V :=
-           E.Stepped_Column_Factor
+           Step
              (A (1), A (2), A (3), A (4), A (5), A (6), A (7));
       end if;
       if not V.Success then
@@ -57,7 +61,7 @@ is
       Assert
         (Stats.Rows = Count and then Stats.Error_Rows = Errors,
          Name & " row counts");
-      Assert (Stats.Failures = 0, Name & " first failure" & Stats.First_Failure'Image);
+      Assert (Stats.Failures = 0, Name & Stats.First_Failure'Image);
    end Rows;
 
    function V (R : E.Result) return Real is
@@ -96,7 +100,7 @@ is
             A := [others => 1.0];
             A (I) := B;
             Bad
-              (E.Stepped_Column_Factor
+              (Step
                  (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
                (if I = 1 then "e" else Names (I)),
                (if H.Is_Finite (B) then Reason else "must be finite"));
@@ -107,28 +111,18 @@ is
       Bad (E.Euler_Load (1.0, 1.0, -1.0), "l_eff", Reason);
       Bad (E.Euler_Stress (1.0, H.Infinity), "slenderness", "must be finite");
       Bad (E.Euler_Slenderness (1.0, 0.0), "stress", Reason);
-      Bad (E.Euler_Load_Foundation (0.0, 1.0, 1.0, 0.0), "e", Reason);
-      Bad (E.Euler_Load_Foundation (1.0, 0.0, 1.0, 0.0), "i", Reason);
-      Bad (E.Euler_Load_Foundation (1.0, 1.0, 0.0, 0.0), "l", Reason);
+      Bad (Foundation (0.0, 1.0, 1.0, 0.0), "e", Reason);
+      Bad (Foundation (1.0, 0.0, 1.0, 0.0), "i", Reason);
+      Bad (Foundation (1.0, 1.0, 0.0, 0.0), "l", Reason);
       Bad
-        (E.Euler_Load_Foundation (1.0, 1.0, 1.0, -1.0),
+        (Foundation (1.0, 1.0, 1.0, -1.0),
          "k_f",
          "must be finite and not negative");
       if Real'Machine_Mantissa = 24 then
-         declare
-            Load       : constant E.Result :=
-              E.Euler_Load (1.0E30, 1.0E30, 1.0);
-            Foundation : constant E.Result :=
-              E.Euler_Load_Foundation (1.0E30, 1.0E30, 1.0, 0.0);
-         begin
-            Assert
-              (not Load.Success and then Load.Fault.Kind = Not_Finite,
-               "load overflow");
-            Assert
-              (not Foundation.Success
-               and then Foundation.Fault.Kind = Not_Finite,
-               "foundation overflow");
-         end;
+         Assert (E.Euler_Load (1.0E30, 1.0E30, 1.0).Fault.Kind = Not_Finite,
+                 "load overflow");
+         Assert (Foundation (1.0E30, 1.0E30, 1.0, 0.0).Fault.Kind = Not_Finite,
+                 "foundation overflow");
       end if;
    end Inputs;
 
@@ -139,15 +133,11 @@ is
       P        : constant Real := V (E.Euler_Load (2.0E5, 1.0E6, 3000.0));
       S        : constant Real := V (E.Euler_Stress (2.0E5, 50.0));
       Base     : constant Real :=
-        V (E.Stepped_Column_Factor (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
+        V (Step (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
    begin
       for Stress of Stresses loop
-         Near
-           (V
-              (E.Euler_Stress
-                 (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))),
-            Stress,
-            4.0);
+         Near (V (E.Euler_Stress
+           (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))), Stress, 4.0);
       end loop;
       Near (P, 4.0 * V (E.Euler_Load (2.0E5, 1.0E6, 6000.0)), 4.0);
       Near (S, 4.0 * V (E.Euler_Stress (2.0E5, 100.0)), 4.0);
@@ -158,16 +148,16 @@ is
       for Split of Splits loop
          Near
            (V
-              (E.Stepped_Column_Factor
+              (Step
                  (200.0, 3.0, Split, 1.0, 3.0, 1.0, 1.0)),
             V (E.Euler_Load (200.0, 3.0, 2.0 * (Split + 1.0))));
       end loop;
       Assert
-        (V (E.Stepped_Column_Factor (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2))
+        (V (Step (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2))
          > Base,
          "base stiffness monotonicity");
       Assert
-        (V (E.Stepped_Column_Factor (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2))
+        (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2))
          > Base,
          "top stiffness monotonicity");
    end Properties;
@@ -175,13 +165,13 @@ is
    --  Zero support gives Euler; increasing support stiffens the column.
    procedure Foundation_Properties is
       Zero  : constant E.Result :=
-        E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
+        Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
       Low   : constant Real :=
-        V (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
+        V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
       High  : constant Real :=
-        V (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 1.0E6));
+        V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E6));
       Long  : constant Real :=
-        V (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 1.0E8, 1.0E6));
+        V (Foundation (200.0E9, 8.0E-6, 1.0E8, 1.0E6));
       Limit : constant Real := 2.0 * Math.Sqrt (1.0E6 * 200.0E9 * 8.0E-6);
    begin
       Assert (Zero.Success and then Zero.Waves = 1.0, "zero half wave");
