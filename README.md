@@ -53,6 +53,7 @@ You can use the same functions from other languages. See the Languages line at t
 - Go: `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/go.md) shows.
 - Perl: `cpanm Math::RiceMath::Stability` installs the module from CPAN. It needs the C library. See [docs/perl.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md).
 - C, MATLAB and Octave, and Excel: they are in the repository and in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md).
+- [Excel add-in](docs/excel.md)
 
 ## Quick start
 
