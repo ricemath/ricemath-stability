@@ -4,3 +4,4 @@ Write failing Ada tests, preserve Rust validation and operation order, then impl
 Run focused Ada tests and the declared gate; record results and remaining work.
 The merged work contains Johnson/LTB implementations and replay registration; checking inherited code and filling missing Rust properties.
 Baseline Ada replay passes all 26 tests; format check rejects the inherited Johnson and LTB bodies. Added arithmetic overflow regression tests before changing implementations.
+Added ports of Johnson transition/Rankine, LTB inverse/limits/offset properties and tangent equilibrium tests for both types. Next run checks overflow behavior and full property coverage.

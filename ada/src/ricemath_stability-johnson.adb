@@ -2,13 +2,13 @@ with Ada.Numerics.Generic_Elementary_Functions;
 with Interfaces;
 with Ricemath_Stability.Float_Helpers;
 
-package body Ricemath_Stability.Johnson with
-    SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
+package body Ricemath_Stability.Johnson
+  with SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   package Math64 is new Ada.Numerics.Generic_Elementary_Functions
-     (Long_Float);
+   package Math64 is new
+     Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
    Coefficient_64 : constant Long_Float := 0.002;
    Coefficient    : constant Real := Real (Coefficient_64);
@@ -31,10 +31,13 @@ is
    is (if not H.Is_Finite (Value)
        then (False, Invalid (Name, "must be finite"))
        elsif Value < 0.0 or else (Value = 0.0 and then not Zero_Ok)
-       then (False,
-             Invalid (Name, (if Zero_Ok
-                             then "must be finite and not negative"
-                             else "must be finite and greater than 0")))
+       then
+         (False,
+          Invalid
+            (Name,
+             (if Zero_Ok
+              then "must be finite and not negative"
+              else "must be finite and greater than 0")))
        else (True, Value));
 
    --  Rust libm pow in binary64, then rounded to Real.
@@ -75,8 +78,11 @@ is
          return Finite (Direct);
       end if;
       --  2 * E or the numerator overflowed: divide the square roots first.
-      return Finite
-        (H.Pi * Math.Sqrt (2.0) * (Math.Sqrt (E) / Math.Sqrt (Yield_Stress)));
+      return
+        Finite
+          (H.Pi
+           * Math.Sqrt (2.0)
+           * (Math.Sqrt (E) / Math.Sqrt (Yield_Stress)));
    end Johnson_Transition;
 
    function Stress_Inputs (Yield_Stress, E, Slenderness : Real) return Result
@@ -94,8 +100,8 @@ is
 
    function Johnson_Stress (Yield_Stress, E, Slenderness : Real) return Result
    is
-      R  : constant Result := Stress_Inputs (Yield_Stress, E, Slenderness);
-      Lt : Result;
+      R    : constant Result := Stress_Inputs (Yield_Stress, E, Slenderness);
+      Lt   : Result;
       T, Q : Real;
    begin
       if not R.Success then
@@ -138,8 +144,8 @@ is
          return (True, E);
       end if;
       A := Coefficient * N;
-      D := Finite
-        (1.0 + A * (E / Sigma_02) * Power (Sigma / Sigma_02, N - 1.0));
+      D :=
+        Finite (1.0 + A * (E / Sigma_02) * Power (Sigma / Sigma_02, N - 1.0));
       return (if D.Success then Finite (E / D.Value) else D);
    end Tangent_Modulus;
 
@@ -206,9 +212,10 @@ is
       if not Target.Success then
          return Target;
       end if;
-      Hi := Finite
-        (H.Min (Target.Value * E,
-                Sigma_02 * Power (Target.Value / A, 1.0 / N)));
+      Hi :=
+        Finite
+          (H.Min
+             (Target.Value * E, Sigma_02 * Power (Target.Value / A, 1.0 / N)));
       return (if Hi.Success then Bisect (Residual'Access, Hi.Value) else Hi);
    end Tangent_Modulus_Stress;
 end Ricemath_Stability.Johnson;

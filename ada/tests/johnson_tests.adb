@@ -119,6 +119,113 @@ is
            L.Ltb_Length (1.0, 1.0, 1.0, 1.0, 0.0, 0.0).Fault, "m", Pos);
    end Properties;
 
+   --  Given yield/modulus pairs, both branches meet in value and slope.
+   procedure Johnson_Properties is
+      Yields : constant Numbers := [250.0, 355.0, 1.0];
+      Moduli : constant Numbers := [2.0E5, 2.1E5, 1.0];
+      Lt, Stress_At, Left, Right, Step, Want, Slope_J, Slope_E : Real;
+      Tol : constant Real := 8.0 * Real'Epsilon;
+   begin
+      for I in Yields'Range loop
+         Lt := J.Johnson_Transition (Yields (I), Moduli (I)).Value;
+         Stress_At := J.Johnson_Stress (Yields (I), Moduli (I), Lt).Value;
+         Assert (abs (Stress_At - Yields (I) / 2.0) <= Tol * Yields (I),
+                 "transition value");
+         Left := J.Johnson_Stress
+           (Yields (I), Moduli (I), Real'Adjacent (Lt, 0.0)).Value;
+         Right := E.Euler_Stress
+           (Moduli (I), Real'Adjacent (Lt, Real'Last)).Value;
+         Assert (abs (Left - Right) <= Tol * Yields (I),
+                 "adjacent transition values");
+         --  A larger f32 step limits cancellation in the slope check.
+         Step := Lt * (if Real'Machine_Mantissa = 24 then 0.001 else 0.0001);
+         Want := -Yields (I) / Lt;
+         Slope_J := (Stress_At - J.Johnson_Stress
+           (Yields (I), Moduli (I), Lt - Step).Value) / Step;
+         Slope_E := (E.Euler_Stress (Moduli (I), Lt + Step).Value
+                    - E.Euler_Stress (Moduli (I), Lt).Value) / Step;
+         Assert (abs (Slope_J - Want) <= 0.004 * abs Want
+                 and then abs (Slope_E - Want) <= 0.004 * abs Want,
+                 "transition slopes");
+      end loop;
+      for Sy of Numbers'[1.0, 250.0, 355.0, 2.4E8] loop
+         Assert (J.Johnson_Stress (Sy, 2.0E5, 0.0).Value = Sy,
+                 "zero slenderness preserves yield");
+      end loop;
+      for Slender of Numbers'[1.0, 50.0, 100.0, 300.0] loop
+         Stress_At := J.Rankine_Stress (250.0, 2.0E5, Slender).Value;
+         Assert (Stress_At < 250.0 and then Stress_At < E.Euler_Stress
+                   (2.0E5, Slender).Value, "Rankine below both limits");
+      end loop;
+   end Johnson_Properties;
+
+   --  Given spans, inversion, monotonicity, zero warping and factors hold.
+   procedure Ltb_Properties is
+      Tol : constant Real := 16.0 * Real'Epsilon;
+      Previous : Real := Real'Last;
+      Moment, Back, Limit, Zero, Plus, Minus, Py, C : Real;
+   begin
+      for Span of Numbers'[100.0, 1000.0, 3000.0, 10000.0] loop
+         Moment := L.Ltb_Moment
+           (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, Span, 1.0, 1.0).Value;
+         Back := L.Ltb_Length
+           (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, Moment).Value;
+         Assert (abs (Back - Span) <= Tol * Span, "LTB inverse");
+         Assert (Moment < Previous, "moment falls with span");
+         Previous := Moment;
+         Zero := L.Ltb_Moment
+           (2.0E5, 8.0E4, 1.0E6, 1.0E4, 0.0, Span, 1.0, 1.0).Value;
+         Limit := H.Pi / Span * Math.Sqrt (2.0E5 * 1.0E6 * 8.0E4 * 1.0E4);
+         Assert (abs (Zero - Limit) <= Tol * Limit, "torsional limit");
+         Zero := L.Ltb_Moment_Monosymmetric
+           (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, 0.0, Span).Value;
+         Assert (abs (Zero - Moment) <= Tol * Moment, "symmetric limit");
+         Py := H.Pi * H.Pi * 2.0E5 * 1.0E6 / (Span * Span);
+         C := 1.0E10 / 1.0E6 + 8.0E4 * 1.0E4 / Py;
+         for Beta of Numbers'[0.01, 0.1, 1.0] loop
+            Plus := L.Ltb_Moment_Monosymmetric
+              (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, Beta, Span).Value;
+            Minus := L.Ltb_Moment_Monosymmetric
+              (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, -Beta, Span).Value;
+            Assert (Plus > Zero, "positive flange offset raises moment");
+            Assert (abs (Plus * Minus - Py * Py * C)
+                    <= 512.0 * Real'Epsilon * abs (Plus * Minus),
+                    "opposite offsets product");
+         end loop;
+      end loop;
+      Assert (L.Ltb_Moment
+        (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, 3000.0, 0.5, 0.5).Value
+        = L.Ltb_Moment
+        (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, 1500.0, 1.0, 1.0).Value,
+        "effective factors scale span exactly");
+   end Ltb_Properties;
+
+   --  Given material exponents, stress falls with span and balances Euler.
+   procedure Tangent_Properties is
+      Stress, Et, Q, Previous : Real;
+   begin
+      for N of Numbers'[1.01, 2.0, 5.0, 10.0, 25.0, 50.0] loop
+         Assert (J.Tangent_Modulus (2.0E5, 250.0, N, 0.0).Value = 2.0E5,
+                 "tangent zero stress limit");
+         Previous := Real'Last;
+         for Slender of Numbers'[5.0, 10.0, 30.0, 50.0, 100.0, 200.0, 300.0]
+         loop
+            Stress := J.Tangent_Modulus_Stress
+              (2.0E5, 250.0, N, Slender).Value;
+            Assert (Stress > 0.0 and then Stress < Previous,
+                    "tangent stress monotonicity");
+            Assert (Stress <= E.Euler_Stress (2.0E5, Slender).Value,
+                    "tangent stress below Euler");
+            Et := J.Tangent_Modulus (2.0E5, 250.0, N, Stress).Value;
+            Q := H.Pi / Slender;
+            Assert (abs (Stress - Q * Q * Et)
+                    <= 256.0 * Real'Epsilon * Stress,
+                    "tangent modulus equilibrium");
+            Previous := Stress;
+         end loop;
+      end loop;
+   end Tangent_Properties;
+
    --  Given large valid inputs, arithmetic faults stay result values.
    procedure Extremes is
       R : J.Result := J.Johnson_Transition (Real'Last, Real'Last);
@@ -153,6 +260,9 @@ is
       Rows ("tests/data/tangent_modulus", "tangent_modulus");
       Rows ("tests/data/tangent_modulus", "tangent_modulus_stress");
       Properties;
+      Johnson_Properties;
+      Ltb_Properties;
+      Tangent_Properties;
       Extremes;
    end Run;
 end Johnson_Tests;

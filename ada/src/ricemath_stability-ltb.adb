@@ -1,8 +1,8 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Stability.Float_Helpers;
 
-package body Ricemath_Stability.Ltb with
-    SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
+package body Ricemath_Stability.Ltb
+  with SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -60,7 +60,7 @@ is
    end Hypot;
 
    function Ltb_Moment (E, G, Iy, J, Cw, L, K, Kw : Real) return Result is
-      R      : Result := Section (E, G, Iy, J, Cw);
+      R     : Result := Section (E, G, Iy, J, Cw);
       Q, Qw : Real;
    begin
       if R.Success then
@@ -77,12 +77,12 @@ is
       end if;
       Q := H.Pi / (K * L);
       Qw := H.Pi / (Kw * L);
-      return Finite
-        (Q * Math.Sqrt (E * Iy) * Math.Sqrt (G * J + Qw * Qw * E * Cw));
+      return
+        Finite (Q * Math.Sqrt (E * Iy) * Math.Sqrt (G * J + Qw * Qw * E * Cw));
    end Ltb_Moment;
 
    function Ltb_Length (E, G, Iy, J, Cw, M : Real) return Result is
-      R  : Result := Section (E, G, Iy, J, Cw);
+      R     : Result := Section (E, G, Iy, J, Cw);
       Gj, D : Real;
    begin
       if R.Success then
@@ -93,14 +93,14 @@ is
       end if;
       Gj := G * J;
       D := Hypot (Gj, 2.0 * M * Math.Sqrt (Cw / Iy));
-      return Finite
-        (H.Pi / M * Math.Sqrt (E * Iy) * Math.Sqrt ((Gj + D) * 0.5));
+      return
+        Finite (H.Pi / M * Math.Sqrt (E * Iy) * Math.Sqrt ((Gj + D) * 0.5));
    end Ltb_Length;
 
    function Ltb_Moment_Monosymmetric
      (E, G, Iy, J, Cw, Beta_X, L : Real) return Result
    is
-      R : Result := Section (E, G, Iy, J, Cw);
+      R                         : Result := Section (E, G, Iy, J, Cw);
       Q, Py, A, C, Root, Factor : Real;
    begin
       if R.Success then
