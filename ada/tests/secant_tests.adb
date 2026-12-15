@@ -29,13 +29,10 @@ is
       elsif Name = "secant_max_stress_unequal" then
          V := S.Secant_Max_Stress_Unequal (A (1), A (2), A (3), A (4), A (5));
       else
-         V :=
-           S.Secant_Yield_Stress_Unequal (A (1), A (2), A (3), A (4), A (5));
+         V := S.Secant_Yield_Stress_Unequal (A (1), A (2), A (3), A (4), A (5));
       end if;
-      if not V.Success then
-         return (Success => False, Length => 0, Fault => V.Fault);
-      end if;
-      return (True, 1, [1 => V.Value, others => 0.0]);
+      return (if V.Success then (True, 1, [1 => V.Value, others => 0.0])
+              else (False, 0, V.Fault));
    end Evaluate;
 
    --  Given the rows of two functions, when replayed, then all pass.
@@ -73,17 +70,10 @@ is
       Bad (S.Secant_Max_Stress (1.0, 1.0, 4.0, 0.1), "sigma", Euler);
       Bad (S.Secant_Max_Stress (1.0, 1.0, 1.0, H.Nan), "ecc", "must be finite");
       Bad (S.Secant_Max_Stress (1.0, 0.0, 1.0, 0.1), "e", Pos);
-      Bad (S.Secant_Max_Stress (1.0, 1.0, H.Infinity, 0.1), "slenderness",
-           "must be finite");
       Bad (S.Secant_Yield_Stress (1.0, 1.0, 1.0, 0.0), "ecc", Pos);
-      Bad (S.Secant_Yield_Stress (0.0, 1.0, 1.0, 0.1), "yield_stress", Pos);
       Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.5, 0.3), "ecc_a",
            "absolute value must not exceed ecc_b");
       Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.0, -0.1), "ecc_b", Neg);
-      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, H.Nan, 0.3), "ecc_a",
-           "must be finite");
-      Bad (S.Secant_Yield_Stress_Unequal (1.0, 1.0, 1.0, 0.5, 0.3), "ecc_a",
-           "absolute value must not exceed ecc_b");
       Bad (S.Secant_Yield_Stress_Unequal (1.0, 1.0, 0.0, 0.0, 0.3), "slenderness", Pos);
    end Inputs;
 

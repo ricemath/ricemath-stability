@@ -35,8 +35,10 @@ is
        else Bad (Name, Not_Negative));
 
    --  First failure wins: the checks keep the Rust order.
-   function Pick (A, B : Result) return Result
-   is (if A.Success then B else A);
+   function Pick (A, B, C, D : Result) return Result
+   is (if not A.Success then A elsif not B.Success then B
+       elsif not C.Success then C else D);
+   subtype U32 is Interfaces.Unsigned_32;
    function Ends (A, B : Real) return Result;
    function Hypot (A, B : Real) return Real;
    function Bisect
@@ -104,7 +106,7 @@ is
          elsif FM = 0.0 then
             return Finite (M);
          else
-            return (False, Not_Converged_Error (Interfaces.Unsigned_32 (Step)));
+            return (False, Not_Converged_Error (U32 (Step)));
          end if;
       end loop;
       return (False, Not_Converged_Error (2200));
@@ -114,9 +116,8 @@ is
      (Sigma, E, Slenderness, Ecc : Real) return Result
    is
       R    : constant Result :=
-        Pick (Pick (Nonnegative ("sigma", Sigma), Positive ("e", E)),
-              Pick (Positive ("slenderness", Slenderness),
-                    Nonnegative ("ecc", Ecc)));
+        Pick (Nonnegative ("sigma", Sigma), Positive ("e", E),
+              Positive ("slenderness", Slenderness), Nonnegative ("ecc", Ecc));
       U, C : Real;
    begin
       if not R.Success then
@@ -134,9 +135,8 @@ is
      (Yield_Stress, E, Slenderness, Ecc : Real) return Result
    is
       R0            : constant Result :=
-        Pick (Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E)),
-              Pick (Positive ("slenderness", Slenderness),
-                    Positive ("ecc", Ecc)));
+        Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E),
+              Positive ("slenderness", Slenderness), Positive ("ecc", Ecc));
       R             : Result := R0;
       Q, SE, Hi, Hw : Real;
       function G (S : Real) return Real;
