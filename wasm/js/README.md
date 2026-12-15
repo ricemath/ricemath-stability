@@ -792,7 +792,7 @@ The full report is [docs/validation-report.json](https://github.com/ricemath/ric
 
 The batch functions are in the Rust library only.
 
-Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar
 
 ## Release notes
 

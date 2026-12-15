@@ -267,11 +267,22 @@ pub fn euler_slenderness_batch<T: Float>(e: &[T], stress: &[T], out: &mut [Resul
 
 ### `batch_kernel`
 
-- **In plain words:** Tells you the name of the code that runs the batch functions. Today it is `scalar`.
+- **In plain words:** Tells you the name of the code that runs the batch functions: `scalar` or `avx2`.
 - **Call:**
 
 ```rust,ignore
 pub fn batch_kernel() -> &'static str
+```
+
+- **Errors:** None.
+
+### `batch_force_scalar`
+
+- **In plain words:** Forces the scalar batch code for tests when `on` is true. When it is false, the processor selects the code. Without `simd`, this has no effect.
+- **Call:**
+
+```rust,ignore
+pub fn batch_force_scalar(on: bool)
 ```
 
 - **Errors:** None.

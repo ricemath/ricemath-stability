@@ -258,30 +258,47 @@ test('failing cargo package fails the package step', () => {
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /cargo package --list failed/);
 });
-test('release workflow publishes by trusted publishing from a tag only', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
-  const publish = workflow.slice(workflow.indexOf('\n  publish-crate:'));
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  const publish = workflow.split('\n  publish-crate:')[1]?.split(/\n  (?=\S)/)[0];
+  assert.ok(publish, 'publish-crate job must exist');
   assert.ok(workflow.indexOf('\n  check:') < workflow.indexOf('\n  publish-crate:'));
-  assert.match(publish, /id-token: write/);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  const publishSteps = publish.split(/^      - /m).slice(1);
+  const cargoSteps = publishSteps.filter((step) => /^run: cargo publish --locked\n/.test(step));
+  assert.equal(cargoSteps.length, 1, 'exactly one cargo publish step is required');
+  assert.match(cargoSteps[0], /^run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\s*$/);
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(workflow, /cargo publish --dry-run --locked/);
   for (const line of workflow.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/);
   }
-  const result = runWorkflowStep(workflow);
+}
+const releaseWorkflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+test('release workflow publishes with the organization token from a tag only', () => {
+  checkReleaseWorkflow(releaseWorkflow);
+  const result = runWorkflowStep(releaseWorkflow);
   assert.equal(result.status, 0, result.stderr);
 });
+test('release workflow rejects a token moved to job level or a second step', () => {
+  const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  assert.ok(releaseWorkflow.includes(tokenEnv));
+  const withoutToken = releaseWorkflow.replace(tokenEnv, '');
+  const jobToken = withoutToken.replace('  publish-crate:\n',
+    '  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  const secondStepToken = `${withoutToken}      - run: echo unrelated\n${tokenEnv}`;
+  for (const workflow of [jobToken, secondStepToken]) {
+    assert.equal(workflow.match(/secrets\./g)?.length, 1);
+    assert.throws(() => checkReleaseWorkflow(workflow), assert.AssertionError);
+  }
+});
+
 
 test('CI runs setup, prerequisite tests, and the gate with pinned actions', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
@@ -333,11 +350,11 @@ test('a tool removed from the setup fails the check and names the tool', () => {
   assert.ok(!without.includes(installed.maturin), 'maturin must be missing in this copy');
   assert.ok(setup.includes('maturin==1.9.6'));
 });
-test('tool and target skip paths are absent', () => {
+test('only declared optional tool and target skip paths exist', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|ARM64 NEON|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
   }
 });
 
@@ -399,6 +416,52 @@ for (const wineStatus of [0, 2]) {
       assert.equal(result.status, wineStatus, result.stderr);
       if (wineStatus === 0) assert.match(result.stdout, /XLL harness complete/);
       else assert.doesNotMatch(result.stdout, /XLL harness complete/);
+    });
+  });
+}
+
+// Given missing ARM64 tools, the optional step skips once and the gate can end green.
+for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 'clippy-fails']) {
+  test(`ARM64 NEON gate step: ${missing ?? 'all tools present'}`, () => {
+    const start = gate.indexOf('step "ARM64 NEON:');
+    assert.ok(start >= 0);
+    const end = gate.indexOf('\nstep ', start + 1);
+    assert.ok(end > start);
+    temporary((directory) => {
+      const bin = join(directory, 'bin');
+      mkdirSync(bin);
+      const scripts = {
+        rustup: missing === 'target' ? 'exit 0' : 'echo aarch64-unknown-linux-gnu',
+        cargo: missing === 'clippy-fails' ? 'exit 29' : 'echo "cargo $*"',
+        'qemu-aarch64': ':',
+        'aarch64-linux-gnu-gcc': ':',
+      };
+      for (const [name, body] of Object.entries(scripts)) {
+        if (name === missing) continue;
+        const file = join(bin, name);
+        writeFileSync(file, `#!/bin/bash\n${body}\n`);
+        chmodSync(file, 0o755);
+      }
+      const script = `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}\necho 'GATE GREEN'`;
+      const result = spawnSync('/bin/bash', ['-c', script], {
+        env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      if (missing === 'clippy-fails') {
+        assert.equal(result.status, 29);
+        assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.ok(result.stdout.endsWith('GATE GREEN\n'));
+        assert.equal((result.stdout.match(/SKIPPED:/g) ?? []).length, missing ? 1 : 0);
+        const commands = result.stdout.split('\n').filter((line) => line.startsWith('cargo '));
+        assert.equal(commands.length, missing === 'target' ? 0 : missing ? 2 : 4);
+        if (!missing) {
+          assert.match(commands[0], /clippy .*--target aarch64-unknown-linux-gnu .*--features simd/);
+          assert.match(commands[2], /test .*--test batch -- --test-threads=1/);
+          assert.match(commands[3], /--no-default-features --features simd/);
+        }
+      }
     });
   });
 }
