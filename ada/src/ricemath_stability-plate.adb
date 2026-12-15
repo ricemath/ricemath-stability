@@ -51,6 +51,12 @@ is
             ("nu", "must be finite, greater than -1 and at most 1/2"))
        else (True, Nu));
 
+   function Compression_K (M, Alpha : Real) return Real;
+   function Biaxial_K (M, Alpha, Phi : Real) return Real;
+   function Smaller (K0, M0, K1, M1 : Real) return Pair_Result;
+   function Clamped_K (Alpha, M : Real) return Result;
+   function Free_Edge_F (Alpha, Nu, K : Real) return Result;
+
    function Compression_K (M, Alpha : Real) return Real is
       V : constant Real := M / Alpha + Alpha / M;
    begin
@@ -148,6 +154,7 @@ is
       Root    : S.Result;
       V       : Real;
 
+      function Residual (Z : Real) return Real;
       function Residual (Z : Real) return Real is
          Radius : constant Real := S.Hypot (Z, Sqrt (2.0) * Q);
          Tanh   : constant Real :=
@@ -256,6 +263,7 @@ is
       Sign        : Real;
       Root        : S.Result;
 
+      function Signed (X : Real) return Real;
       function Signed (X : Real) return Real is
          V : constant Result := Free_Edge_F (Alpha, Nu, X);
       begin
@@ -312,6 +320,7 @@ is
       end loop;
       return
         (False,
-         Invalid ("alpha", "the lowest root is not inside the search interval"));
+         Invalid
+           ("alpha", "the lowest root is not inside the search interval"));
    end Plate_K_Compression_Free_Edge;
 end Ricemath_Stability.Plate;
