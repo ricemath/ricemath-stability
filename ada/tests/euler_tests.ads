@@ -1,7 +1,5 @@
 with AUnit.Test_Cases;
-
 --  Replay and mechanics checks for each supported precision.
-
 generic
    type Real is digits <>;
 package Euler_Tests with

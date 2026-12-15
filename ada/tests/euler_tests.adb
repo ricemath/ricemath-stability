@@ -4,7 +4,6 @@ with Fixture_Reader;
 with Replay;
 with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
-
 package body Euler_Tests
   with SPARK_Mode => Off  --  Tests compare IEEE floating-point values.
 is
@@ -20,7 +19,6 @@ is
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    type Numbers is array (Positive range <>) of Real;
-
    function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
       A : Numbers (1 .. 7);
       V : E.Result;
@@ -42,12 +40,8 @@ is
       if not V.Success then
          return (Success => False, Length => 0, Fault => V.Fault);
       end if;
-      return
-        (Success => True,
-         Length  => V.Length,
-         Items   => [1 => V.Value, 2 => V.Waves, others => 0.0]);
+      return (True, V.Length, [1 => V.Value, 2 => V.Waves, others => 0.0]);
    end Evaluate;
-
    --  Given all Euler rows, when replayed, then both routes and errors pass.
    procedure Rows (Path, Name : String; Count, Errors : Natural) is
       Table : constant Fixture_Reader.Table :=
@@ -60,24 +54,19 @@ is
               and then Stats.Failures = 0,
               Name & " replay failure" & Stats.First_Failure'Image);
    end Rows;
-
    --  Access to Value checks the success discriminant.
    function V (R : E.Result) return Real is (R.Value);
-
    procedure Near (Got, Want : Real; Factor : Real := 16.0) is
    begin
-      Assert
-        (abs (Got - Want) <= Factor * Real'Epsilon * abs Want,
-         "mechanics property");
+      Assert (abs (Got - Want) <= Factor * Real'Epsilon * abs Want,
+              "mechanics property");
    end Near;
-
    procedure Bad (R : E.Result; Name, Reason : String) is
    begin
       Assert (not R.Success and then R.Fault.Kind = Invalid_Input
               and then Display (R.Fault) =
                 "invalid input " & Name & ": " & Reason, "input error");
    end Bad;
-
    --  Given each invalid argument, checks report the first name and reason.
    procedure Inputs is
       A      : Numbers (1 .. 7);
@@ -104,28 +93,22 @@ is
       Bad (Foundation (0.0, 1.0, 1.0, 0.0), "e", Reason);
       Bad (Foundation (1.0, 0.0, 1.0, 0.0), "i", Reason);
       Bad (Foundation (1.0, 1.0, 0.0, 0.0), "l", Reason);
-      Bad
-        (Foundation (1.0, 1.0, 1.0, -1.0),
-         "k_f",
-         "must be finite and not negative");
+      Bad (Foundation (1.0, 1.0, 1.0, -1.0), "k_f",
+           "must be finite and not negative");
       if Real'Machine_Mantissa = 24 then
-         Assert
-           (E.Euler_Load (1.0E30, 1.0E30, 1.0).Fault.Kind = Not_Finite,
-            "load overflow");
-         Assert
-           (Foundation (1.0E30, 1.0E30, 1.0, 0.0).Fault.Kind = Not_Finite,
-            "foundation overflow");
+         Assert (E.Euler_Load (1.0E30, 1.0E30, 1.0).Fault.Kind = Not_Finite,
+                 "load overflow");
+         Assert (Foundation (1.0E30, 1.0E30, 1.0, 0.0).Fault.Kind = Not_Finite,
+                 "foundation overflow");
       end if;
    end Inputs;
-
    --  Given changed geometry or stress, mechanics relations remain true.
    procedure Properties is
       Stresses : constant Numbers := [1.0, 100.0, 250.0, 1.0E4];
       Splits   : constant Numbers := [0.25, 1.0, 4.0];
       P        : constant Real := V (E.Euler_Load (2.0E5, 1.0E6, 3000.0));
       S        : constant Real := V (E.Euler_Stress (2.0E5, 50.0));
-      Base     : constant Real :=
-        V (Step (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
+      Base : constant Real := V (Step (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
    begin
       for Stress of Stresses loop
          Near (V (E.Euler_Stress
@@ -145,7 +128,6 @@ is
       Assert (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2)) > Base,
               "top stiffness monotonicity");
    end Properties;
-
    --  Zero support gives Euler; increasing support stiffens the column.
    procedure Foundation_Properties is
       Zero  : constant E.Result := Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
@@ -155,14 +137,11 @@ is
       Limit : constant Real := 2.0 * Math.Sqrt (1.0E6 * 200.0E9 * 8.0E-6);
    begin
       Assert (Zero.Success and then Zero.Waves = 1.0, "zero half wave");
-      Assert
-        (V (Zero) = V (E.Euler_Load (200.0E9, 8.0E-6, 4.0)),
-         "zero foundation load");
+      Assert (V (Zero) = V (E.Euler_Load (200.0E9, 8.0E-6, 4.0)),
+              "zero foundation load");
       Assert (High >= Low, "foundation stiffness monotonicity");
-      Near
-        (Long,
-         Limit,
-         (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Epsilon));
+      Near (Long, Limit,
+            (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Epsilon));
       Assert (Long >= Limit * (1.0 - 8.0 * Real'Epsilon), "foundation limit");
    end Foundation_Properties;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is

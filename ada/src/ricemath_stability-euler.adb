@@ -8,20 +8,17 @@ is
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Vector is array (Positive range <>) of Real;
-
    function Inputs
      (Values : Vector; Names : String; Last_Nonnegative : Boolean := False)
       return Result;
    function Bisect
      (F : not null access function (X : Real) return Real; Hi : Real)
       return Result;
-
    function Finite
      (Value : Real; Waves : Real := 1.0; Length : Positive := 1) return Result
    is (if H.Is_Finite (Value)
        then (True, Value, Waves, Length)
        else (False, Not_Finite_Error));
-
    --  Names and values follow Rust argument order, before arithmetic.
    function Inputs
      (Values : Vector; Names : String; Last_Nonnegative : Boolean := False)
@@ -56,7 +53,6 @@ is
       end loop;
       return Finite (0.0);
    end Inputs;
-
    function Euler_Load (E, I, L_Eff : Real) return Result is
       Checked : constant Result := Inputs ([E, I, L_Eff], "e,i,l_eff");
       Q       : Real;
@@ -67,7 +63,6 @@ is
       Q := H.Pi / L_Eff;
       return Finite (Q * Q * E * I);
    end Euler_Load;
-
    function Euler_Stress (E, Slenderness : Real) return Result is
       Checked : constant Result := Inputs ([E, Slenderness], "e,slenderness");
       Q       : Real;
@@ -78,7 +73,6 @@ is
       Q := H.Pi / Slenderness;
       return Finite (Q * Q * E);
    end Euler_Stress;
-
    function Euler_Slenderness (E, Stress : Real) return Result is
       Checked : constant Result := Inputs ([E, Stress], "e,stress");
    begin
@@ -87,7 +81,6 @@ is
       end if;
       return Finite (H.Pi * (Math.Sqrt (E) / Math.Sqrt (Stress)));
    end Euler_Slenderness;
-
    function Euler_Load_Foundation (E, I, L, K_F : Real) return Result is
       Checked                                  : constant Result :=
         Inputs ([E, I, L, K_F], "e,i,l,k_f", Last_Nonnegative => True);
@@ -114,7 +107,6 @@ is
          return Finite (P0, M0, 2);
       end if;
    end Euler_Load_Foundation;
-
    --  Rust bisection keeps the endpoint with smaller residual at adjacency.
    function Bisect
      (F : not null access function (X : Real) return Real; Hi : Real)
@@ -154,7 +146,6 @@ is
       end loop;
       return (False, Not_Converged_Error (2200));
    end Bisect;
-
    function Stepped_Column_Factor
      (E, I1, L1, N1, I2, L2, N2 : Real) return Result
    is
