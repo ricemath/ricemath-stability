@@ -13,6 +13,10 @@ is
    Coefficient_64 : constant Long_Float := 0.002;
    Coefficient    : constant Real := Real (Coefficient_64);
 
+   --  Keep IEEE intermediates out of the elementary function contracts.
+   function Sqrt (Value : Real) return Real
+   is (if H.Is_Finite (Value) then Math.Sqrt (Value) else Value);
+
    function Finite (Value : Real) return Result
    is (if H.Is_Finite (Value)
        then (True, Value)
@@ -73,7 +77,7 @@ is
       if not R.Success then
          return R;
       end if;
-      Direct := H.Pi * Math.Sqrt (2.0 * E) / Math.Sqrt (Yield_Stress);
+      Direct := H.Pi * Sqrt (2.0 * E) / Sqrt (Yield_Stress);
       if H.Is_Finite (Direct) then
          return Finite (Direct);
       end if;
@@ -81,8 +85,8 @@ is
       return
         Finite
           (H.Pi
-           * Math.Sqrt (2.0)
-           * (Math.Sqrt (E) / Math.Sqrt (Yield_Stress)));
+           * Sqrt (2.0)
+           * (Sqrt (E) / Sqrt (Yield_Stress)));
    end Johnson_Transition;
 
    function Stress_Inputs (Yield_Stress, E, Slenderness : Real) return Result
@@ -107,7 +111,7 @@ is
       if not R.Success then
          return R;
       end if;
-      Lt := Finite (H.Pi * Math.Sqrt (2.0 * E) / Math.Sqrt (Yield_Stress));
+      Lt := Finite (H.Pi * Sqrt (2.0 * E) / Sqrt (Yield_Stress));
       if not Lt.Success then
          return Lt;
       elsif Slenderness <= Lt.Value then

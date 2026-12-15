@@ -9,6 +9,10 @@ is
 
    type Mode is (Positive_Only, Not_Negative, Any_Finite);
 
+   --  Keep IEEE intermediates out of the elementary function contracts.
+   function Sqrt (Value : Real) return Real
+   is (if H.Is_Finite (Value) then Math.Sqrt (Value) else Value);
+
    function Finite (Value : Real) return Result
    is (if H.Is_Finite (Value)
        then (True, Value)
@@ -56,7 +60,7 @@ is
          return Big;
       end if;
       Ratio := Small / Big;
-      return Big * Math.Sqrt (1.0 + Ratio * Ratio);
+      return Big * Sqrt (1.0 + Ratio * Ratio);
    end Hypot;
 
    function Ltb_Moment (E, G, Iy, J, Cw, L, K, Kw : Real) return Result is
@@ -78,7 +82,7 @@ is
       Q := H.Pi / (K * L);
       Qw := H.Pi / (Kw * L);
       return
-        Finite (Q * Math.Sqrt (E * Iy) * Math.Sqrt (G * J + Qw * Qw * E * Cw));
+        Finite (Q * Sqrt (E * Iy) * Sqrt (G * J + Qw * Qw * E * Cw));
    end Ltb_Moment;
 
    function Ltb_Length (E, G, Iy, J, Cw, M : Real) return Result is
@@ -92,9 +96,9 @@ is
          return R;
       end if;
       Gj := G * J;
-      D := Hypot (Gj, 2.0 * M * Math.Sqrt (Cw / Iy));
+      D := Hypot (Gj, 2.0 * M * Sqrt (Cw / Iy));
       return
-        Finite (H.Pi / M * Math.Sqrt (E * Iy) * Math.Sqrt ((Gj + D) * 0.5));
+        Finite (H.Pi / M * Sqrt (E * Iy) * Sqrt ((Gj + D) * 0.5));
    end Ltb_Length;
 
    function Ltb_Moment_Monosymmetric
@@ -116,7 +120,7 @@ is
       Py := Q * Q * E * Iy;
       A := Beta_X * 0.5;
       C := Cw / Iy + G * J / Py;
-      Root := Math.Sqrt (A * A + C);
+      Root := Sqrt (A * A + C);
       Factor := (if A >= 0.0 then A + Root else C / (Root - A));
       return Finite (Py * Factor);
    end Ltb_Moment_Monosymmetric;
