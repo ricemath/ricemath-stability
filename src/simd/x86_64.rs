@@ -1,8 +1,7 @@
 //! AVX2 kernels: 4 lanes of `f64` or 8 lanes of `f32`. Each lane does the operations of the
 //! scalar code in the same order: no fused multiply-add, no reordered product. The lanes that
 //! do not fill a vector go to the scalar code.
-//! This is the only module with unsafe code (intrinsics and calls of `target_feature`
-//! functions). The module exists only with the feature `simd`, which is off by default.
+//! Unsafe code is limited to intrinsics and calls of `target_feature` functions. The module exists only with the feature `simd`, which is off by default.
 
 use core::arch::x86_64::{
     __m256, __m256d, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd,

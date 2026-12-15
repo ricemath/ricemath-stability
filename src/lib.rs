@@ -60,7 +60,7 @@
 //! assert!((top - 250.0).abs() < 1e-12);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-// The unsafe code of the `simd` feature is in `src/simd/x86_64.rs` only.
+// The unsafe code of the `simd` feature is in the architecture modules of `src/simd/` only.
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 
 mod batch;
