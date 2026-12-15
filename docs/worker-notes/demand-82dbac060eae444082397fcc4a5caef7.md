@@ -18,3 +18,4 @@ The writable cache resolved the Go tool failure: lint reports zero issues, race 
 Go cross builds and standalone module tests passed. The gate has moved to WebAssembly build and Node fixture replay.
 Wasm built and replayed all 3119 fixture rows with equal bits. The npm pack test hit another read-only default cache; rerunning with npm_config_cache under target as well as XDG_CACHE_HOME.
 The rerun with both writable caches has passed Rust, C, Go, and wasm replay again; the npm package documentation test is now running.
+All npm documentation tests passed after cache redirection. Python lint and version checks passed, and the pyo3 release build is running.
