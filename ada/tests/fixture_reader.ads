@@ -12,7 +12,7 @@ is
    type Arg_Array is array (1 .. Max_Args) of Long_Float;
 
    type Row is record
-      Function_Name : String (1 .. 28) := [others => ' '];
+      Function_Name : String (1 .. 64) := [others => ' '];
       Function_Len  : Natural := 0;
       Method        : String (1 .. 4) := [others => ' '];
       Method_Len    : Natural := 0;

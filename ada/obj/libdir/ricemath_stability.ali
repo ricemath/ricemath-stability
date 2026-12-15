@@ -43,8 +43,8 @@ D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
 D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_stability.ads  20261215053839 4bd97ab6 ricemath_stability%s
-D ricemath_stability.adb  20261215053839 ff026627 ricemath_stability%b
+D ricemath_stability.ads  20261215083729 4bd97ab6 ricemath_stability%s
+D ricemath_stability.adb  20261215083729 ff026627 ricemath_stability%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
