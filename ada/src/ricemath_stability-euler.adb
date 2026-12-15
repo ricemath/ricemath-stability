@@ -9,6 +9,15 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Vector is array (Positive range <>) of Real;
 
+   function Finite (Value : Real) return Result;
+   function Check
+     (Name : String; Value : Real; Nonnegative : Boolean := False)
+      return Result;
+   function Positive_Inputs (Values : Vector; Names : String) return Result;
+   function Bisect
+     (F : not null access function (X : Real) return Real; Hi : Real)
+      return Result;
+
    function Finite (Value : Real) return Result is
    begin
       if H.Is_Finite (Value) then
@@ -128,7 +137,7 @@ is
       return Selected;
    end Euler_Load_Foundation;
 
-   --  The Rust bisection: retain the endpoint with smaller residual at adjacency.
+   --  Rust bisection keeps the endpoint with smaller residual at adjacency.
    function Bisect
      (F : not null access function (X : Real) return Real; Hi : Real)
       return Result
@@ -175,6 +184,7 @@ is
       Checked       : Result :=
         Positive_Inputs ([E, I1, L1, N1, I2, L2, N2], "e,i1,l1,n1,i2,l2,n2");
       Q1, Q2, Hi, R : Real;
+      function Residual (Value : Real) return Real;
       function Residual (Value : Real) return Real is
          A : constant Real := Math.Sqrt (Value * N1 / (E * I1)) * L1;
          B : constant Real := Math.Sqrt (Value * N2 / (E * I2)) * L2;
