@@ -48,7 +48,8 @@ test("check-manifest passes, and fails for a wrong namespace or a missing resour
   assert.equal(run("check-manifest").status, 0);
   const file = join(dir, "manifest.xml");
   const text = readFileSync(file, "utf8");
-  writeFileSync(file, text.replace('id="Functions.Namespace" DefaultValue="STABILITY"', 'id="Functions.Namespace" DefaultValue="OTHER"'));
+  const wrong = text.replace('Namespace" DefaultValue="STABILITY"', 'Namespace" DefaultValue="OTHER"');
+  writeFileSync(file, wrong);
   assert.notEqual(run("check-manifest").status, 0);
   writeFileSync(file, text.replace("excel/functions.json", "excel/nothing.json"));
   const result = run("check-manifest");
