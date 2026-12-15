@@ -13,10 +13,10 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    package Runner is new Replay.For_Real (Real);
    use Ricemath_Stability;
-   function Foundation (E, I, L, K_F : Real) return E.Result
-     renames E.Euler_Load_Foundation;
-   function Step (E, I1, L1, N1, I2, L2, N2 : Real) return E.Result
-     renames E.Stepped_Column_Factor;
+   function Foundation (Young, I, L, K_F : Real) return E.Result
+   renames E.Euler_Load_Foundation;
+   function Step (Young, I1, L1, N1, I2, L2, N2 : Real) return E.Result
+   renames E.Stepped_Column_Factor;
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    type Numbers is array (Positive range <>) of Real;
@@ -37,9 +37,7 @@ is
       elsif Fixture_Reader.Name_Of (R) = "euler_load_foundation" then
          V := Foundation (A (1), A (2), A (3), A (4));
       else
-         V :=
-           Step
-             (A (1), A (2), A (3), A (4), A (5), A (6), A (7));
+         V := Step (A (1), A (2), A (3), A (4), A (5), A (6), A (7));
       end if;
       if not V.Success then
          return (Success => False, Length => 0, Fault => V.Fault);
@@ -100,8 +98,7 @@ is
             A := [others => 1.0];
             A (I) := B;
             Bad
-              (Step
-                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
+              (Step (A (1), A (2), A (3), A (4), A (5), A (6), A (7)),
                (if I = 1 then "e" else Names (I)),
                (if H.Is_Finite (B) then Reason else "must be finite"));
          end loop;
@@ -119,10 +116,12 @@ is
          "k_f",
          "must be finite and not negative");
       if Real'Machine_Mantissa = 24 then
-         Assert (E.Euler_Load (1.0E30, 1.0E30, 1.0).Fault.Kind = Not_Finite,
-                 "load overflow");
-         Assert (Foundation (1.0E30, 1.0E30, 1.0, 0.0).Fault.Kind = Not_Finite,
-                 "foundation overflow");
+         Assert
+           (E.Euler_Load (1.0E30, 1.0E30, 1.0).Fault.Kind = Not_Finite,
+            "load overflow");
+         Assert
+           (Foundation (1.0E30, 1.0E30, 1.0, 0.0).Fault.Kind = Not_Finite,
+            "foundation overflow");
       end if;
    end Inputs;
 
@@ -136,8 +135,12 @@ is
         V (Step (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
    begin
       for Stress of Stresses loop
-         Near (V (E.Euler_Stress
-           (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))), Stress, 4.0);
+         Near
+           (V
+              (E.Euler_Stress
+                 (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))),
+            Stress,
+            4.0);
       end loop;
       Near (P, 4.0 * V (E.Euler_Load (2.0E5, 1.0E6, 6000.0)), 4.0);
       Near (S, 4.0 * V (E.Euler_Stress (2.0E5, 100.0)), 4.0);
@@ -147,31 +150,23 @@ is
          4.0);
       for Split of Splits loop
          Near
-           (V
-              (Step
-                 (200.0, 3.0, Split, 1.0, 3.0, 1.0, 1.0)),
+           (V (Step (200.0, 3.0, Split, 1.0, 3.0, 1.0, 1.0)),
             V (E.Euler_Load (200.0, 3.0, 2.0 * (Split + 1.0))));
       end loop;
       Assert
-        (V (Step (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2))
-         > Base,
+        (V (Step (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2)) > Base,
          "base stiffness monotonicity");
       Assert
-        (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2))
-         > Base,
+        (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2)) > Base,
          "top stiffness monotonicity");
    end Properties;
 
    --  Zero support gives Euler; increasing support stiffens the column.
    procedure Foundation_Properties is
-      Zero  : constant E.Result :=
-        Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
-      Low   : constant Real :=
-        V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
-      High  : constant Real :=
-        V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E6));
-      Long  : constant Real :=
-        V (Foundation (200.0E9, 8.0E-6, 1.0E8, 1.0E6));
+      Zero  : constant E.Result := Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
+      Low   : constant Real := V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
+      High  : constant Real := V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E6));
+      Long  : constant Real := V (Foundation (200.0E9, 8.0E-6, 1.0E8, 1.0E6));
       Limit : constant Real := 2.0 * Math.Sqrt (1.0E6 * 200.0E9 * 8.0E-6);
    begin
       Assert (Zero.Success and then Zero.Waves = 1.0, "zero half wave");
@@ -188,10 +183,16 @@ is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Rows ("tests/fixtures/cases", "euler_load", 12,
-            (if Real'Machine_Mantissa = 24 then 5 else 4));
-      Rows ("tests/fixtures/cases", "euler_stress", 25,
-            (if Real'Machine_Mantissa = 24 then 4 else 3));
+      Rows
+        ("tests/fixtures/cases",
+         "euler_load",
+         12,
+         (if Real'Machine_Mantissa = 24 then 5 else 4));
+      Rows
+        ("tests/fixtures/cases",
+         "euler_stress",
+         25,
+         (if Real'Machine_Mantissa = 24 then 4 else 3));
       Rows ("tests/fixtures/cases", "euler_slenderness", 9, 3);
       Rows ("tests/data/foundation", "euler_load_foundation", 17, 5);
       Rows ("tests/data/stepped_column", "stepped_column_factor", 26, 8);

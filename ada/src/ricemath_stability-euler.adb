@@ -16,19 +16,22 @@ is
      (F : not null access function (X : Real) return Real; Hi : Real)
       return Result;
 
-   function Finite (Value : Real) return Result is
-     (if H.Is_Finite (Value) then (True, Value, 1.0, 1)
-      else (False, Not_Finite_Error));
+   function Finite (Value : Real) return Result
+   is (if H.Is_Finite (Value)
+       then (True, Value, 1.0, 1)
+       else (False, Not_Finite_Error));
 
    --  Names and values follow Rust argument order, before arithmetic.
    function Inputs
      (Values : Vector; Names : String; Last_Nonnegative : Boolean := False)
       return Result
    is
-      First : Positive := Names'First;
-      Last  : Natural;
-      Positive_Reason : constant String := "must be finite and greater than 0";
-      Nonnegative_Reason : constant String := "must be finite and not negative";
+      First              : Positive := Names'First;
+      Last               : Natural;
+      Positive_Reason    : constant String :=
+        "must be finite and greater than 0";
+      Nonnegative_Reason : constant String :=
+        "must be finite and not negative";
    begin
       for I in Values'Range loop
          Last := First;
@@ -40,11 +43,12 @@ is
               (False, Invalid (Names (First .. Last - 1), "must be finite"));
          elsif Values (I) <= 0.0 then
             if not Last_Nonnegative or else I /= Values'Last then
-               return (False, Invalid
-                 (Names (First .. Last - 1), Positive_Reason));
+               return
+                 (False, Invalid (Names (First .. Last - 1), Positive_Reason));
             elsif Values (I) < 0.0 then
-               return (False, Invalid
-                 (Names (First .. Last - 1), Nonnegative_Reason));
+               return
+                 (False,
+                  Invalid (Names (First .. Last - 1), Nonnegative_Reason));
             end if;
          end if;
          First := Last + 1;
