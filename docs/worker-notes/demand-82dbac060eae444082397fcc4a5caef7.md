@@ -3,3 +3,4 @@ I will first change the release-workflow checks and add a negative case for misp
 I will preserve the other release checks and limit implementation edits to the workflow and its tests.
 I will run the focused Node checks and the configured offline gate, without publishing.
 The new workflow checks failed against OIDC as expected; updated the release job to use the secret only on cargo publish and added relocation rejection cases.
+All 78 prerequisite Node tests now pass, including both misplaced-token cases; corrected a test variable reference found on the first full run. The full gate is running after a transient sandbox startup failure.
