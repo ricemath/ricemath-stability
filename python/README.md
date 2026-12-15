@@ -1511,7 +1511,7 @@ The package gives the same result bits as the Rust library that it calls.
 
 The batch functions are in the Rust library only.
 
-Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar
 
 ## Release notes
 
