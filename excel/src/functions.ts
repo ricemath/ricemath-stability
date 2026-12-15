@@ -250,3 +250,264 @@ export function deflection_amplification_uniform_load(p: number): number {
 export function deflection_amplification_point_load(p: number): number {
   return call(() => engine().f64.deflectionAmplificationPointLoad(p));
 }
+
+/** Fixed-end member mid-span deflection amplification under uniform load.
+ * @customfunction DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD
+ * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
+ * @returns Deflection amplification relative to q L^4 / (384 E I), dimensionless.
+ */
+export function deflection_amplification_fixed_uniform_load(p: number): number {
+  return call(() => engine().f64.deflectionAmplificationFixedUniformLoad(p));
+}
+
+/** Fixed-end member mid-span deflection amplification under point load.
+ * @customfunction DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD
+ * @param p Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).
+ * @returns Deflection amplification relative to Q L^3 / (192 E I), dimensionless.
+ */
+export function deflection_amplification_fixed_point_load(p: number): number {
+  return call(() => engine().f64.deflectionAmplificationFixedPointLoad(p));
+}
+
+/** Slenderness where the Johnson parabola meets the Euler curve.
+ * @customfunction JOHNSON_TRANSITION
+ * @param yield_stress Yield stress, same stress units as e, finite and positive.
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @returns Transition slenderness L_eff / r, dimensionless.
+ */
+export function johnson_transition(yield_stress: number, e: number): number {
+  return call(() => engine().f64.johnsonTransition(yield_stress, e));
+}
+
+/** Johnson compressive stress with Euler continuation.
+ * @customfunction JOHNSON_STRESS
+ * @param yield_stress Yield stress, same stress units as e, finite and positive.
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param slenderness L_eff / r, dimensionless, finite and nonnegative.
+ * @returns Compressive stress, in the units of e.
+ */
+export function johnson_stress(yield_stress: number, e: number, slenderness: number): number {
+  return call(() => engine().f64.johnsonStress(yield_stress, e, slenderness));
+}
+
+/** Rankine-Gordon compressive stress.
+ * @customfunction RANKINE_STRESS
+ * @param yield_stress Yield stress, same stress units as e, finite and positive.
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param slenderness L_eff / r, dimensionless, finite and nonnegative.
+ * @returns Compressive stress, in the units of e.
+ */
+export function rankine_stress(yield_stress: number, e: number, slenderness: number): number {
+  return call(() => engine().f64.rankineStress(yield_stress, e, slenderness));
+}
+
+/** Tangent modulus of the supplied Ramberg-Osgood curve.
+ * @customfunction TANGENT_MODULUS
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param sigma_02 Reference stress at 0.002 offset strain, same units as e, finite and positive.
+ * @param n Ramberg-Osgood exponent, dimensionless, finite and greater than 1.
+ * @param sigma Applied stress, same units as e, finite and nonnegative.
+ * @returns Tangent modulus, in the units of e.
+ */
+export function tangent_modulus(e: number, sigma_02: number, n: number, sigma: number): number {
+  return call(() => engine().f64.tangentModulus(e, sigma_02, n, sigma));
+}
+
+/** Tangent modulus buckling stress of a Ramberg-Osgood column.
+ * @customfunction TANGENT_MODULUS_STRESS
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param sigma_02 Reference stress at 0.002 offset strain, same units as e, finite and positive.
+ * @param n Ramberg-Osgood exponent, dimensionless, finite and greater than 1.
+ * @param slenderness L_eff / r, dimensionless, finite and positive.
+ * @returns Buckling stress, in the units of e.
+ */
+export function tangent_modulus_stress(
+  e: number,
+  sigma_02: number,
+  n: number,
+  slenderness: number,
+): number {
+  return call(() => engine().f64.tangentModulusStress(e, sigma_02, n, slenderness));
+}
+
+/** Elastic critical moment of a doubly symmetric beam under uniform moment.
+ * @customfunction LTB_MOMENT
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param g Shear modulus, same stress units as e, finite and positive.
+ * @param iy Lateral second moment of area, length^4, finite and positive.
+ * @param j Torsion constant, length^4, finite and positive.
+ * @param cw Warping constant, length^6, finite and nonnegative.
+ * @param l Span between lateral supports, length units, finite and positive.
+ * @param k Lateral bending effective length factor, dimensionless, finite and positive.
+ * @param kw Warping effective length factor, dimensionless, finite and positive.
+ * @returns Critical moment, force times length.
+ */
+export function ltb_moment(
+  e: number,
+  g: number,
+  iy: number,
+  j: number,
+  cw: number,
+  l: number,
+  k: number,
+  kw: number,
+): number {
+  return call(() => engine().f64.ltbMoment(e, g, iy, j, cw, l, k, kw));
+}
+
+/** Span giving the target uniform critical moment with k = kw = 1.
+ * @customfunction LTB_LENGTH
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param g Shear modulus, same stress units as e, finite and positive.
+ * @param iy Lateral second moment of area, length^4, finite and positive.
+ * @param j Torsion constant, length^4, finite and positive.
+ * @param cw Warping constant, length^6, finite and nonnegative.
+ * @param m Target moment, force times length, finite and positive.
+ * @returns Span, length units.
+ */
+export function ltb_length(
+  e: number,
+  g: number,
+  iy: number,
+  j: number,
+  cw: number,
+  m: number,
+): number {
+  return call(() => engine().f64.ltbLength(e, g, iy, j, cw, m));
+}
+
+/** Elastic critical moment of a monosymmetric beam under uniform moment.
+ * @customfunction LTB_MOMENT_MONOSYMMETRIC
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param g Shear modulus, same stress units as e, finite and positive.
+ * @param iy Lateral second moment of area, length^4, finite and positive.
+ * @param j Torsion constant, length^4, finite and positive.
+ * @param cw Warping constant, length^6, finite and nonnegative.
+ * @param beta_x Signed monosymmetry parameter, length units, finite.
+ * @param l Span between lateral supports, length units, finite and positive.
+ * @returns Critical moment, force times length.
+ */
+export function ltb_moment_monosymmetric(
+  e: number,
+  g: number,
+  iy: number,
+  j: number,
+  cw: number,
+  beta_x: number,
+  l: number,
+): number {
+  return call(() => engine().f64.ltbMomentMonosymmetric(e, g, iy, j, cw, beta_x, l));
+}
+
+/** Simply supported plate coefficient under longitudinal compression.
+ * @customfunction PLATE_K_COMPRESSION
+ * @param alpha Length-to-width ratio a / b, dimensionless, finite and positive.
+ * @returns One row with k (dimensionless coefficient) and m (half-wave count), in that order.
+ */
+export function plate_k_compression(alpha: number): number[][] {
+  const [k, m] = call(() => engine().f64.plateKCompression(alpha));
+  return [[k, m]];
+}
+
+/** Simply supported plate coefficient under biaxial stress.
+ * @customfunction PLATE_K_BIAXIAL
+ * @param alpha Length-to-width ratio a / b, dimensionless, finite and positive.
+ * @param phi Transverse-to-longitudinal stress ratio, dimensionless, finite and at most 2.
+ * @returns One row with k (dimensionless coefficient) and m (half-wave count), in that order.
+ */
+export function plate_k_biaxial(alpha: number, phi: number): number[][] {
+  const [k, m] = call(() => engine().f64.plateKBiaxial(alpha, phi));
+  return [[k, m]];
+}
+
+/** Critical stress of a plate for a supplied buckling coefficient.
+ * @customfunction PLATE_CRITICAL_STRESS
+ * @param k Buckling coefficient, dimensionless, finite and positive.
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param nu Poisson ratio, dimensionless, finite in (-1, 1/2].
+ * @param t Plate thickness, length units, finite and positive.
+ * @param b Plate width, same length units as t, finite and positive.
+ * @returns Critical stress, in the units of e.
+ */
+export function plate_critical_stress(
+  k: number,
+  e: number,
+  nu: number,
+  t: number,
+  b: number,
+): number {
+  return call(() => engine().f64.plateCriticalStress(k, e, nu, t, b));
+}
+
+/** Plate coefficient with simply supported loaded and clamped unloaded edges.
+ * @customfunction PLATE_K_COMPRESSION_CLAMPED
+ * @param alpha Length-to-width ratio a / b, dimensionless, finite and positive.
+ * @returns One row with k (dimensionless coefficient) and m (half-wave count), in that order.
+ */
+export function plate_k_compression_clamped(alpha: number): number[][] {
+  const [k, m] = call(() => engine().f64.plateKCompressionClamped(alpha));
+  return [[k, m]];
+}
+
+/** Outstand plate coefficient with one free unloaded edge.
+ * @customfunction PLATE_K_COMPRESSION_FREE_EDGE
+ * @param alpha Length-to-width ratio a / b, dimensionless, finite and positive.
+ * @param nu Poisson ratio, dimensionless, finite in [0, 1/2]; lowest root must be supported.
+ * @returns Buckling coefficient k, dimensionless.
+ */
+export function plate_k_compression_free_edge(alpha: number, nu: number): number {
+  return call(() => engine().f64.plateKCompressionFreeEdge(alpha, nu));
+}
+
+/** Pure torsional buckling load.
+ * @customfunction TORSIONAL_LOAD
+ * @param e Elastic modulus, stress units, finite and positive.
+ * @param g Shear modulus, same stress units as e, finite and positive.
+ * @param j Torsion constant, length^4, finite and positive.
+ * @param cw Warping constant, length^6, finite and nonnegative.
+ * @param l_z Effective torsional length, length units, finite and positive.
+ * @param r0 Polar radius about the shear centre, length units, finite and positive.
+ * @returns Critical load, force units.
+ */
+export function torsional_load(
+  e: number,
+  g: number,
+  j: number,
+  cw: number,
+  l_z: number,
+  r0: number,
+): number {
+  return call(() => engine().f64.torsionalLoad(e, g, j, cw, l_z, r0));
+}
+
+/** Smaller coupled buckling load of a section with one symmetry axis.
+ * @customfunction FLEXURAL_TORSIONAL_SYMMETRIC
+ * @param py Euler flexural load, force units, finite and positive.
+ * @param pz Pure torsional load, same force units as py, finite and positive.
+ * @param h Coupling ratio 1 - y0^2 / r0^2, dimensionless, finite in (0, 1].
+ * @returns Critical load, in the units of py.
+ */
+export function flexural_torsional_symmetric(py: number, pz: number, h: number): number {
+  return call(() => engine().f64.flexuralTorsionalSymmetric(py, pz, h));
+}
+
+/** Smallest coupled buckling load of a section without symmetry.
+ * @customfunction FLEXURAL_TORSIONAL_LOAD
+ * @param px Principal-axis Euler load, force units, finite and positive.
+ * @param py Other principal-axis Euler load, same force units as px, finite and positive.
+ * @param pz Pure torsional load, same force units as px, finite and positive.
+ * @param x0 Signed shear centre offset, length units, finite.
+ * @param y0 Signed shear centre offset, same length units as x0, finite.
+ * @param r0 Polar radius about shear centre, same length units, finite and positive with r0^2 > x0^2 + y0^2.
+ * @returns Critical load, in the units of px.
+ */
+export function flexural_torsional_load(
+  px: number,
+  py: number,
+  pz: number,
+  x0: number,
+  y0: number,
+  r0: number,
+): number {
+  return call(() => engine().f64.flexuralTorsionalLoad(px, py, pz, x0, y0, r0));
+}

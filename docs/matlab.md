@@ -856,6 +856,10 @@ The two-output form returns the error as a struct `err`. It has the fields `stat
 
 The tests compared each function with an independent calculation (mpmath at 60 digits, and numpy and scipy). The [validation report](https://github.com/ricemath/ricemath-stability/blob/main/docs/validation-report.json) lists, for each function and number type, the number of rows tested and the largest error (`worst`) that was found. The wrapper gives the same result bits as the Rust core for the same number type. The report is evidence for the tested cases. It is not a promise for every input. Near a critical load a small input change can cause a large change in the result.
 
+The batch functions are in the Rust library only.
+
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel
+
 ## Release notes
 
 Newest first. Only changes that a MATLAB and Octave user can see are listed.
