@@ -1,5 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
+with Interfaces;
 with Replay;
 with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Alignment;
@@ -10,6 +11,8 @@ is
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Runner is new Replay.For_Real (Real);
    use Ricemath_Stability;
+   use type A.Values;
+   use type Interfaces.Unsigned_32;
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    --  Rust uses 1e-9 for f64 round trips. For f32 use 16 eps relative.
@@ -182,7 +185,6 @@ is
 
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use type A.Values;
    begin
       Rows ("tests/fixtures/cases", "k_braced", 40, 4);
       Rows ("tests/fixtures/cases", "k_sway", 40, 4);

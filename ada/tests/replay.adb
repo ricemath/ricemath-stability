@@ -440,6 +440,8 @@ is
             Test_Secant.Run'Unrestricted_Access,
             "Secant fixtures and properties");
          Register_Routine
+           (T, Test_Alignment.Run'Unrestricted_Access, "alignment");
+         Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
          Register_Routine
            (T, Test_Reader_Edges'Unrestricted_Access, "Reader edge cases");
