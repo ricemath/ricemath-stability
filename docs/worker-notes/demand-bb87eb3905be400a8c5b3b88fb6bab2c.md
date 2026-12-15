@@ -14,3 +14,5 @@ Waiting for the declared full gate; ARM64 checks are running after the Rust and 
 Full gate remains active in no_std and cross-language validation; the focused Ada suite is green and fixture files are unchanged.
 Full gate passed Rust/no_std/C checks, then staticcheck failed because its default cache is read-only. Rerunning with XDG_CACHE_HOME under target; no source or gate change is needed.
 Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
+Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
+Full gate rerun uses a writable target cache; waiting for the remaining repository checks.
