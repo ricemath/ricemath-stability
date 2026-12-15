@@ -21,3 +21,4 @@ The rerun with both writable caches has passed Rust, C, Go, and wasm replay agai
 All npm documentation tests passed after cache redirection. Python lint and version checks passed, and the pyo3 release build is running.
 Python binding tests passed (171 passed, 2 skipped), and the offline wheel built successfully. The gate is validating the installed wheel and remaining bindings.
 Installed-wheel tests and fresh cross-language oracle replay passed. Perl tests passed (10693 checks), standalone packaging passed, and MATLAB lint is green.
+MATLAB/Octave replay completed with zero differences for all bound fixture rows. The gate is building the Windows XLL library.
