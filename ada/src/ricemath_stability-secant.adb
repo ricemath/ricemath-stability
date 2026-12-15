@@ -114,18 +114,12 @@ is
    function Secant_Max_Stress
      (Sigma, E, Slenderness, Ecc : Real) return Result
    is
-      R    : Result := Nonnegative ("sigma", Sigma);
+      R    : constant Result :=
+        Pick (Pick (Nonnegative ("sigma", Sigma), Positive ("e", E)),
+              Pick (Positive ("slenderness", Slenderness),
+                    Nonnegative ("ecc", Ecc)));
       U, C : Real;
    begin
-      if R.Success then
-         R := Positive ("e", E);
-      end if;
-      if R.Success then
-         R := Positive ("slenderness", Slenderness);
-      end if;
-      if R.Success then
-         R := Nonnegative ("ecc", Ecc);
-      end if;
       if not R.Success then
          return R;
       end if;
@@ -140,7 +134,11 @@ is
    function Secant_Yield_Stress
      (Yield_Stress, E, Slenderness, Ecc : Real) return Result
    is
-      R             : Result := Positive ("yield_stress", Yield_Stress);
+      R0            : constant Result :=
+        Pick (Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E)),
+              Pick (Positive ("slenderness", Slenderness),
+                    Positive ("ecc", Ecc)));
+      R             : Result := R0;
       Q, SE, Hi, Hw : Real;
       function G (S : Real) return Real;
       function G (S : Real) return Real is
@@ -149,15 +147,6 @@ is
            (S - Yield_Stress) * Math.Cos (Hw * Math.Sqrt (S / E)) + S * Ecc;
       end G;
    begin
-      if R.Success then
-         R := Positive ("e", E);
-      end if;
-      if R.Success then
-         R := Positive ("slenderness", Slenderness);
-      end if;
-      if R.Success then
-         R := Positive ("ecc", Ecc);
-      end if;
       if not R.Success then
          return R;
       end if;
@@ -175,18 +164,12 @@ is
    function Secant_Max_Stress_Unequal
      (Sigma, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
-      R                   : Result := Nonnegative ("sigma", Sigma);
+      R                   : constant Result :=
+        Pick (Pick (Nonnegative ("sigma", Sigma), Positive ("e", E)),
+              Pick (Positive ("slenderness", Slenderness),
+                    Ends (Ecc_A, Ecc_B)));
       U, C, Sn, Beta, Amp : Real;
    begin
-      if R.Success then
-         R := Positive ("e", E);
-      end if;
-      if R.Success then
-         R := Positive ("slenderness", Slenderness);
-      end if;
-      if R.Success then
-         R := Ends (Ecc_A, Ecc_B);
-      end if;
       if not R.Success then
          return R;
       elsif Ecc_A = Ecc_B then
