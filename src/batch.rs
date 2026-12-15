@@ -7,9 +7,11 @@
 
 mod kernel;
 
+pub(crate) use kernel::{Op, lane};
+
 use core::fmt;
 
-use crate::error::Error;
+use crate::error::{Error, check_positive};
 use crate::float::Float;
 
 /// The error of a batch call.
@@ -37,7 +39,7 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel in use: `"scalar"`.
+/// The name of the kernel in use: `"avx2"` or `"scalar"`.
 ///
 /// # Usage
 ///
@@ -46,7 +48,7 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_stability::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_stability::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -54,7 +56,15 @@ impl core::error::Error for BatchError {}
 /// [`euler_load_batch`](crate::euler_load_batch)
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    crate::simd::name().unwrap_or("scalar")
+}
+
+/// Forces the scalar kernel (`true`) or lets the processor decide (`false`). A hook for tests.
+///
+/// Without the feature `simd` it has no effect.
+#[doc(hidden)]
+pub fn batch_force_scalar(on: bool) {
+    crate::simd::force_scalar(on);
 }
 
 fn same(expected: usize, found: usize) -> Result<(), BatchError> {
@@ -96,12 +106,16 @@ pub fn euler_load_batch<T: Float>(
     same(e.len(), i.len())?;
     same(e.len(), l_eff.len())?;
     same(e.len(), out.len())?;
-    kernel::run(
+    kernel::run_op(
+        Op::Load,
+        [e, i, l_eff],
         out,
-        e.iter()
-            .zip(i)
-            .zip(l_eff)
-            .map(|((&a, &b), &c)| crate::euler::euler_load(a, b, c)),
+        |a, b, c| {
+            check_positive("e", a)?;
+            check_positive("i", b)?;
+            check_positive("l_eff", c)
+        },
+        crate::euler::euler_load,
     );
     Ok(())
 }
@@ -134,11 +148,15 @@ pub fn euler_stress_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(e.len(), slenderness.len())?;
     same(e.len(), out.len())?;
-    kernel::run(
+    kernel::run_op(
+        Op::Stress,
+        [e, slenderness, slenderness],
         out,
-        e.iter()
-            .zip(slenderness)
-            .map(|(&a, &b)| crate::euler::euler_stress(a, b)),
+        |a, b, _| {
+            check_positive("e", a)?;
+            check_positive("slenderness", b)
+        },
+        |a, b, _| crate::euler::euler_stress(a, b),
     );
     Ok(())
 }
@@ -171,11 +189,15 @@ pub fn euler_slenderness_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same(e.len(), stress.len())?;
     same(e.len(), out.len())?;
-    kernel::run(
+    kernel::run_op(
+        Op::Slenderness,
+        [e, stress, stress],
         out,
-        e.iter()
-            .zip(stress)
-            .map(|(&a, &b)| crate::euler::euler_slenderness(a, b)),
+        |a, b, _| {
+            check_positive("e", a)?;
+            check_positive("stress", b)
+        },
+        |a, b, _| crate::euler::euler_slenderness(a, b),
     );
     Ok(())
 }

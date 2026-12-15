@@ -4,8 +4,8 @@ mod common;
 
 use common::Case;
 use ricemath_stability::{
-    BatchError, Error, Float, batch_kernel, euler_load, euler_load_batch, euler_slenderness,
-    euler_slenderness_batch, euler_stress, euler_stress_batch,
+    BatchError, Error, Float, batch_force_scalar, batch_kernel, euler_load, euler_load_batch,
+    euler_slenderness, euler_slenderness_batch, euler_stress, euler_stress_batch,
 };
 
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) -> bool {
@@ -74,7 +74,25 @@ fn lane_counts() {
         check::<f64>(n);
         check::<f32>(n);
     }
+}
+
+/// Both kernels give the bits of the scalar functions (the only test that sets the hook).
+#[test]
+fn both_kernels_equal_bits() {
+    let fast = batch_kernel();
+    assert!(fast == "scalar" || fast == "avx2");
+    batch_force_scalar(true);
     assert_eq!(batch_kernel(), "scalar");
+    for n in [0, 1, 5, 9, 64, 67, 130] {
+        check::<f64>(n);
+        check::<f32>(n);
+    }
+    batch_force_scalar(false);
+    assert_eq!(batch_kernel(), fast);
+    for n in [0, 1, 5, 9, 64, 67, 130] {
+        check::<f64>(n);
+        check::<f32>(n);
+    }
 }
 
 #[test]
