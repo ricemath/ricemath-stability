@@ -6,8 +6,9 @@ with Replay;
 with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
 
-procedure Euler_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
-   pragma Unreferenced (T);
+package body Euler_Tests
+  with SPARK_Mode => Off  --  Tests compare IEEE floating-point values.
+is
    package E is new Ricemath_Stability.Euler (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -203,21 +204,24 @@ procedure Euler_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Epsilon));
       Assert (Long >= Limit * (1.0 - 8.0 * Real'Epsilon), "foundation limit");
    end Foundation_Properties;
-begin
-   Rows
-     ("tests/fixtures/cases",
-      "euler_load",
-      12,
-      (if Real'Machine_Mantissa = 24 then 5 else 4));
-   Rows
-     ("tests/fixtures/cases",
-      "euler_stress",
-      25,
-      (if Real'Machine_Mantissa = 24 then 4 else 3));
-   Rows ("tests/fixtures/cases", "euler_slenderness", 9, 3);
-   Rows ("tests/data/foundation", "euler_load_foundation", 17, 5);
-   Rows ("tests/data/stepped_column", "stepped_column_factor", 26, 8);
-   Inputs;
-   Properties;
-   Foundation_Properties;
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Rows
+        ("tests/fixtures/cases",
+         "euler_load",
+         12,
+         (if Real'Machine_Mantissa = 24 then 5 else 4));
+      Rows
+        ("tests/fixtures/cases",
+         "euler_stress",
+         25,
+         (if Real'Machine_Mantissa = 24 then 4 else 3));
+      Rows ("tests/fixtures/cases", "euler_slenderness", 9, 3);
+      Rows ("tests/data/foundation", "euler_load_foundation", 17, 5);
+      Rows ("tests/data/stepped_column", "stepped_column_factor", 26, 8);
+      Inputs;
+      Properties;
+      Foundation_Properties;
+   end Run;
 end Euler_Tests;

@@ -121,7 +121,7 @@ is
       end Run;
    end For_Real;
    package body Real_Tests is
-      procedure Test_Euler is new Euler_Tests (Real);
+      package Test_Euler is new Euler_Tests (Real);
       use Ricemath_Stability;
 
       procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -429,7 +429,7 @@ is
       begin
          Register_Routine
            (T,
-            Test_Euler'Unrestricted_Access,
+            Test_Euler.Run'Unrestricted_Access,
             "Euler fixtures and properties");
          Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
