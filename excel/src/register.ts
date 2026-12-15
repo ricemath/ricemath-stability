@@ -15,13 +15,13 @@ interface Fetched {
   readonly ok: boolean;
   arrayBuffer(): Promise<ArrayBuffer>;
 }
-type Fetch = (url: URL) => Promise<Fetched>;
+type Fetch = (url: string) => Promise<Fetched>;
 
 /** The one map from function id (the function name in `functions.json`) to its implementation. */
 export const table: Readonly<Record<string, (...args: never[]) => unknown>> = { ...functions };
 
-/** The module file, next to this script and the page. */
-const MODULE_URL = new URL("./ricemath_stability_wasm.wasm", import.meta.url);
+/** The module file, a relative URL: next to the page. */
+const MODULE_URL = "ricemath_stability_wasm.wasm";
 
 function errorCodeOf(code: ExcelErrorCode): string {
   switch (code) {
