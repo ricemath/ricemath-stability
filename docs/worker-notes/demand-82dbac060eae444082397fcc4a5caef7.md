@@ -25,3 +25,4 @@ MATLAB/Octave replay completed with zero differences for all bound fixture rows.
 Windows XLL compilation and lint passed; Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target, keeping both writable tool caches.
 The final environment-adjusted gate rerun has passed Rust and C again; waiting for the binding checks and Wine harness.
 The rerun passed Go, wasm replay, npm documentation, and Python lint again. Python binding tests are finishing before packaging and the remaining platform checks.
+Python tests, installed-wheel replay, and fresh cross-language oracle checks passed again. The full gate is completing Perl and MATLAB checks before the Wine retry.
