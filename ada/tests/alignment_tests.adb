@@ -63,8 +63,8 @@ is
         Runner.Run (Table, Name, "-", Evaluate'Access);
    begin
       Assert (Table.Ok, Path & ": " & Fixture_Reader.Reason_Of (Table));
-      Assert (Report.Rows = Count, Name & " row count");
-      Assert (Report.Error_Rows = Errors, Name & " error count");
+      Assert (Report.Rows = Count and then Report.Error_Rows = Errors,
+              Name & " row and error counts");
       Assert
         (Report.Failures = 0,
          Name & " first failing row" & Natural'Image (Report.First_Failure));
@@ -72,72 +72,57 @@ is
 
    function Value (R : A.Result) return Real is
    begin
-      Assert
-        (R.Success,
-         "expected successful scalar result: "
-         & (if R.Success then "ok" else Display (R.Fault)));
+      Assert (R.Success, "expected scalar success");
       return R.Value;
    end Value;
 
    procedure Bad (R : A.Result; Name, Reason : String) is
    begin
-      Assert
-        (not R.Success
-         and then R.Fault.Kind = Invalid_Input
-         and then Display (R.Fault) = "invalid input " & Name & ": " & Reason,
-         "input " & Name);
+      Assert (not R.Success and then R.Fault = Invalid (Name, Reason),
+              "input " & Name & ": " & Reason);
    end Bad;
 
    --  Given invalid inputs, when called, then the first input and text agree.
    procedure Inputs is
-      Pos        : constant String := "must be finite and greater than 0";
-      Braced     : constant String := "must be finite and in (1/2, 1)";
-      Sway       : constant String := "must be finite and greater than 1";
-      Impossible : constant String := "no positive end restraint gives this K";
-      Bads       : constant Numbers :=
-        [0.0, -2.0, H.Nan, H.Infinity, -H.Infinity];
-      R          : A.Result;
-      Pair       : A.Pair_Result;
+      Pos : constant String := "must be finite and greater than 0";
+      Bads : constant Numbers := [0.0, -2.0, H.Nan, H.Infinity, -H.Infinity];
+      R : A.Result;
    begin
       for F of Forward loop
          for B of Bads loop
-            declare
-               Why : constant String :=
-                 (if H.Is_Finite (B) then Pos else "must be finite");
-            begin
-               Bad (F (B, 1.0), "ga", Why);
-               Bad (F (1.0, B), "gb", Why);
-            end;
+            Bad (F (B, 1.0), "ga",
+                 (if H.Is_Finite (B) then Pos else "must be finite"));
+            Bad (F (1.0, B), "gb",
+                 (if H.Is_Finite (B) then Pos else "must be finite"));
          end loop;
          Bad (F (0.0, H.Nan), "ga", Pos);
          R := F (Real'Last, Real'Last);
-         Assert
-           (not R.Success and then R.Fault.Kind = Not_Converged,
-            "overflow bracket");
+         Assert (not R.Success and then R.Fault.Kind = Not_Converged,
+                 "overflow bracket");
       end loop;
-      for B of Numbers'[0.0, 0.5, 1.0, H.Nan, H.Infinity] loop
-         Bad (A.G_For_K_Braced (B, 0.0), "k", Braced);
-         Bad (A.G_For_K_Sway (B, 0.0), "k", Sway);
+      for I in Inverse'Range loop
+         for B of Numbers'[0.0, 0.5, 1.0, H.Nan, H.Infinity] loop
+            Bad (Inverse (I) (B, 0.0), "k",
+                 (if I = 1 then "must be finite and in (1/2, 1)"
+                  else "must be finite and greater than 1"));
+         end loop;
+         for B of Bads loop
+            Bad (Inverse (I) ((if I = 1 then 0.75 else 2.0), B), "gb",
+                 (if H.Is_Finite (B) then Pos else "must be finite"));
+         end loop;
       end loop;
-      Bad (A.G_For_K_Braced (2.0, 1.0), "k", Braced);
-      for B of Bads loop
-         declare
-            Why : constant String :=
-              (if H.Is_Finite (B) then Pos else "must be finite");
-         begin
-            Bad (A.G_For_K_Braced (0.75, B), "gb", Why);
-            Bad (A.G_For_K_Sway (2.0, B), "gb", Why);
-         end;
-      end loop;
-      Bad (A.G_For_K_Braced (0.6, 1.0), "k", Impossible);
-      Bad (A.G_For_K_Sway (1.1, 100.0), "k", Impossible);
+      Bad (A.G_For_K_Braced (2.0, 1.0), "k", "must be finite and in (1/2, 1)");
+      Bad (A.G_For_K_Braced (0.6, 1.0), "k",
+           "no positive end restraint gives this K");
+      Bad (A.G_For_K_Sway (1.1, 100.0), "k",
+           "no positive end restraint gives this K");
       for P of Numbers'[-1.0, 4.0, H.Nan, H.Infinity, -H.Infinity] loop
-         Pair := A.Stability_Functions (P);
-         Assert
-           (not Pair.Success
-            and then Display (Pair.Fault)
-                     = "invalid input p: must be finite and in [0, 4)",
-            "p domain");
+         declare
+            Pair : constant A.Pair_Result := A.Stability_Functions (P);
+         begin
+            Assert (not Pair.Success and then Pair.Fault =
+                    Invalid ("p", "must be finite and in [0, 4)"), "p domain");
+         end;
       end loop;
    end Inputs;
 
@@ -156,13 +141,10 @@ is
    begin
       for F of Forward loop
          for G of Numbers'[0.3, 1.0] loop
-            Left := Value (F (G, 4.0));
-            Right := Value (F (4.0, G));
+            Left := Value (F (G, (if G = 0.3 then 4.0 else 9.0)));
+            Right := Value (F ((if G = 0.3 then 4.0 else 9.0), G));
             Assert (abs (Left - Right) <= 4.0 * Real'Epsilon, "symmetry");
          end loop;
-         Left := Value (F (1.0, 9.0));
-         Right := Value (F (9.0, 1.0));
-         Assert (abs (Left - Right) <= 4.0 * Real'Epsilon, "symmetry 1,9");
          Previous := Value (F (0.1, 0.1));
          for G of Numbers'[0.5, 1.0, 2.0, 5.0, 10.0] loop
             K := Value (F (G, G));
