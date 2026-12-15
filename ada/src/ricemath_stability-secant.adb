@@ -24,20 +24,27 @@ is
    function Positive (Name : String; V : Real) return Result
    is (if not H.Is_Finite (V)
        then Bad (Name, "must be finite")
-       elsif V > 0.0 then (True, 0.0)
+       elsif V > 0.0
+       then (True, 0.0)
        else Bad (Name, Positive_Msg));
 
    --  Rust check_nonnegative: finite first, then not negative.
    function Nonnegative (Name : String; V : Real) return Result
    is (if not H.Is_Finite (V)
        then Bad (Name, "must be finite")
-       elsif V >= 0.0 then (True, 0.0)
+       elsif V >= 0.0
+       then (True, 0.0)
        else Bad (Name, Not_Negative));
 
    --  First failure wins: the checks keep the Rust order.
    function Pick (A, B, C, D : Result) return Result
-   is (if not A.Success then A elsif not B.Success then B
-       elsif not C.Success then C else D);
+   is (if not A.Success
+       then A
+       elsif not B.Success
+       then B
+       elsif not C.Success
+       then C
+       else D);
    subtype U32 is Interfaces.Unsigned_32;
 
    function Ends (A, B : Real) return Result;
@@ -66,8 +73,10 @@ is
       Y : constant Real := abs B;
       M : constant Real := H.Max (X, Y);
    begin
-      return (if M = 0.0 or else not H.Is_Finite (M) then M
-              else M * Math.Sqrt ((X / M) * (X / M) + (Y / M) * (Y / M)));
+      return
+        (if M = 0.0 or else not H.Is_Finite (M)
+         then M
+         else M * Math.Sqrt ((X / M) * (X / M) + (Y / M) * (Y / M)));
    end Hypot;
 
    --  Rust bisection keeps the endpoint with smaller residual at adjacency.
@@ -111,12 +120,14 @@ is
       return (False, Not_Converged_Error (2200));
    end Bisect;
 
-   function Secant_Max_Stress
-     (Sigma, E, Slenderness, Ecc : Real) return Result
+   function Secant_Max_Stress (Sigma, E, Slenderness, Ecc : Real) return Result
    is
       R    : constant Result :=
-        Pick (Nonnegative ("sigma", Sigma), Positive ("e", E),
-              Positive ("slenderness", Slenderness), Nonnegative ("ecc", Ecc));
+        Pick
+          (Nonnegative ("sigma", Sigma),
+           Positive ("e", E),
+           Positive ("slenderness", Slenderness),
+           Nonnegative ("ecc", Ecc));
       U, C : Real;
    begin
       if not R.Success then
@@ -134,8 +145,11 @@ is
      (Yield_Stress, E, Slenderness, Ecc : Real) return Result
    is
       R0            : constant Result :=
-        Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E),
-              Positive ("slenderness", Slenderness), Positive ("ecc", Ecc));
+        Pick
+          (Positive ("yield_stress", Yield_Stress),
+           Positive ("e", E),
+           Positive ("slenderness", Slenderness),
+           Positive ("ecc", Ecc));
       R             : Result := R0;
       Q, SE, Hi, Hw : Real;
       function G (S : Real) return Real;
@@ -163,8 +177,11 @@ is
      (Sigma, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
       R                   : constant Result :=
-        Pick (Nonnegative ("sigma", Sigma), Positive ("e", E),
-              Positive ("slenderness", Slenderness), Ends (Ecc_A, Ecc_B));
+        Pick
+          (Nonnegative ("sigma", Sigma),
+           Positive ("e", E),
+           Positive ("slenderness", Slenderness),
+           Ends (Ecc_A, Ecc_B));
       U, C, Sn, Beta, Amp : Real;
    begin
       if not R.Success then
@@ -192,8 +209,11 @@ is
      (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
       R0          : constant Result :=
-        Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E),
-              Positive ("slenderness", Slenderness), Ends (Ecc_A, Ecc_B));
+        Pick
+          (Positive ("yield_stress", Yield_Stress),
+           Positive ("e", E),
+           Positive ("slenderness", Slenderness),
+           Ends (Ecc_A, Ecc_B));
       R           : Result := R0;
       Q, Hi, Beta : Real;
       function G (S : Real) return Real;
@@ -204,7 +224,8 @@ is
       begin
          if Beta > C * C - Sn * Sn then
             return
-              (S - Yield_Stress) * (2.0 * Sn * C)
+              (S - Yield_Stress)
+              * (2.0 * Sn * C)
               + S * Ecc_B * Hypot ((1.0 + Beta) * Sn, (1.0 - Beta) * C);
          else
             return (S - Yield_Stress) + S * Ecc_B;
