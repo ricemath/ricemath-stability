@@ -18,8 +18,16 @@ is
        then (True, Value)
        else (False, Not_Finite_Error));
 
+   function Power (Base, Exponent : Real) return Real;
+   function Curve (E, Sigma_02, N : Real) return Result;
+   function Stress_Inputs (Yield_Stress, E, Slenderness : Real) return Result;
+   function Bisect
+     (F : not null access function (X : Real) return Real; Hi : Real)
+      return Result;
+
    --  Rust check_positive / check_nonnegative: finite first, then sign.
-   function Check (Name : String; Value : Real; Zero_Ok : Boolean) return Result
+   function Check
+     (Name : String; Value : Real; Zero_Ok : Boolean) return Result
    is (if not H.Is_Finite (Value)
        then (False, Invalid (Name, "must be finite"))
        elsif Value < 0.0 or else (Value = 0.0 and then not Zero_Ok)

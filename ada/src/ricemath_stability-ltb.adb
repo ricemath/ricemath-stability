@@ -14,6 +14,9 @@ is
        then (True, Value)
        else (False, Not_Finite_Error));
 
+   function Section (E, G, Iy, J, Cw : Real) return Result;
+   function Hypot (X, Y : Real) return Real;
+
    --  Rust check_positive, check_nonnegative and check_finite.
    function Check (Name : String; Value : Real; M : Mode) return Result
    is (if not H.Is_Finite (Value)
