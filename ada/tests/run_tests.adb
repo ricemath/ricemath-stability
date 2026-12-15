@@ -1,4 +1,4 @@
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;   use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
@@ -12,23 +12,24 @@ with Ricemath_Stability; use Ricemath_Stability;
 with Ricemath_Stability.Float_Helpers;
 
 --  The test runner: the same tests run for Float and Long_Float.
+
 procedure Run_Tests
-  with SPARK_Mode => Off  --  AUnit checks IEEE floating-point behavior.
+with SPARK_Mode => Off  --  AUnit checks IEEE floating-point behavior.
 is
 
    generic
       type Real is digits <>;
    package Real_Tests is
       type Test is new AUnit.Test_Cases.Test_Case with null record;
-      overriding procedure Register_Tests (T : in out Test);
-      overriding function Name (T : Test) return AUnit.Message_String;
+      overriding
+      procedure Register_Tests (T : in out Test);
+      overriding
+      function Name (T : Test) return AUnit.Message_String;
    end Real_Tests;
 
    package body Real_Tests is
 
-      procedure Test_Version
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
-      is
+      procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          File   : Ada.Text_IO.File_Type;
          Found  : Boolean := False;
@@ -41,7 +42,7 @@ is
             begin
                if Line'Length > Prefix'Length
                  and then Line (Line'First .. Line'First + Prefix'Length - 1)
-                   = Prefix
+                          = Prefix
                then
                   Found := True;
                   Assert
@@ -55,34 +56,37 @@ is
          Assert (Found, "no version line in Cargo.toml");
       end Test_Version;
 
-      procedure Test_Error_Text
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      procedure Test_Error_Text (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
       begin
          Assert (Real'Digits >= 6, "the float type has too few digits");
-         Assert (Display (Invalid ("e", "must be finite"))
-                 = "invalid input e: must be finite", "invalid input text");
-         Assert (Display (Invalid ("", "")) = "invalid input : ",
-                 "empty text");
-         Assert (Display (Not_Finite_Error)
-                 = "the result is not finite in the type",
-                 "not finite text");
-         Assert (Display (Not_Converged_Error (0))
-                 = "no convergence after 0 steps", "zero steps text");
-         Assert (Display (Not_Converged_Error (4_294_967_295))
-                 = "no convergence after 4294967295 steps",
-                 "max steps text");
+         Assert
+           (Display (Invalid ("e", "must be finite"))
+            = "invalid input e: must be finite",
+            "invalid input text");
+         Assert
+           (Display (Invalid ("", "")) = "invalid input : ", "empty text");
+         Assert
+           (Display (Not_Finite_Error)
+            = "the result is not finite in the type",
+            "not finite text");
+         Assert
+           (Display (Not_Converged_Error (0)) = "no convergence after 0 steps",
+            "zero steps text");
+         Assert
+           (Display (Not_Converged_Error (4_294_967_295))
+            = "no convergence after 4294967295 steps",
+            "max steps text");
       end Test_Error_Text;
 
-      procedure Test_Fixture_Rows
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
-         Eps  : constant Long_Float := Long_Float (Real'Epsilon);
-         F64  : constant Fixture_Reader.Table :=
+         Eps : constant Long_Float := Long_Float (Real'Epsilon);
+         F64 : constant Fixture_Reader.Table :=
            Fixture_Reader.Read_File ("tests/fixtures/cases.tsv");
-         F32  : constant Fixture_Reader.Table :=
+         F32 : constant Fixture_Reader.Table :=
            Fixture_Reader.Read_File ("tests/fixtures/cases_f32.tsv");
       begin
          Assert (F64.Ok and then F64.Count = 656, "cases.tsv rows");
@@ -91,52 +95,121 @@ is
          Assert (Eps > 0.0, "epsilon");
       end Test_Fixture_Rows;
 
-      procedure Test_Bad_Row
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
-      is
+      procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          Head : constant String :=
-           "function" & ASCII.HT & "method" & ASCII.HT & "case" & ASCII.HT
-           & "args" & ASCII.HT & "index" & ASCII.HT & "error" & ASCII.HT
-           & "o" & ASCII.HT & "scale" & ASCII.HT & "k" & ASCII.HT & "x";
+           "function"
+           & ASCII.HT
+           & "method"
+           & ASCII.HT
+           & "case"
+           & ASCII.HT
+           & "args"
+           & ASCII.HT
+           & "index"
+           & ASCII.HT
+           & "error"
+           & ASCII.HT
+           & "o"
+           & ASCII.HT
+           & "scale"
+           & ASCII.HT
+           & "k"
+           & ASCII.HT
+           & "x";
          Good : constant String :=
-           "f" & ASCII.HT & "-" & ASCII.HT & "c" & ASCII.HT & "1,nan"
-           & ASCII.HT & "0" & ASCII.HT & "-" & ASCII.HT & "-inf" & ASCII.HT
-           & "1" & ASCII.HT & "16" & ASCII.HT & "-";
+           "f"
+           & ASCII.HT
+           & "-"
+           & ASCII.HT
+           & "c"
+           & ASCII.HT
+           & "1,nan"
+           & ASCII.HT
+           & "0"
+           & ASCII.HT
+           & "-"
+           & ASCII.HT
+           & "-inf"
+           & ASCII.HT
+           & "1"
+           & ASCII.HT
+           & "16"
+           & ASCII.HT
+           & "-";
          Bad  : constant String := "f" & ASCII.HT & "-";
          Ok   : constant Fixture_Reader.Table :=
-           Fixture_Reader.Parse ("# c" & ASCII.LF & Head & ASCII.LF & Good
-                                 & ASCII.LF);
+           Fixture_Reader.Parse
+             ("# c" & ASCII.LF & Head & ASCII.LF & Good & ASCII.LF);
          Err  : constant Fixture_Reader.Table :=
-           Fixture_Reader.Parse ("# c" & ASCII.LF & Head & ASCII.LF & Good
-                                 & ASCII.LF & Bad & ASCII.LF);
+           Fixture_Reader.Parse
+             ("# c"
+              & ASCII.LF
+              & Head
+              & ASCII.LF
+              & Good
+              & ASCII.LF
+              & Bad
+              & ASCII.LF);
       begin
          Assert (Ok.Ok and then Ok.Count = 1, "one good row");
          Assert (Ok.Rows (1).Arg_Count = 2, "two args");
          Assert (Ok.Rows (1).Args (2) /= Ok.Rows (1).Args (2), "nan arg");
-         Assert (Ok.Rows (1).O < 0.0
-                 and then Ok.Rows (1).O + 1.0 = Ok.Rows (1).O, "-inf");
+         Assert
+           (Ok.Rows (1).O < 0.0 and then Ok.Rows (1).O + 1.0 = Ok.Rows (1).O,
+            "-inf");
          Assert (not Err.Ok and then Err.Line = 4, "bad row names line 4");
       end Test_Bad_Row;
 
       --  Given line endings and a final row, parsing preserves every row.
-      procedure Test_Reader_Edges
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      procedure Test_Reader_Edges (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
-         Head : constant String :=
-           "function" & ASCII.HT & "method" & ASCII.HT & "case" & ASCII.HT
-           & "args" & ASCII.HT & "index" & ASCII.HT & "error" & ASCII.HT
-           & "o" & ASCII.HT & "scale" & ASCII.HT & "k" & ASCII.HT & "x";
-         Item : constant String :=
-           "f" & ASCII.HT & "-" & ASCII.HT & "" & ASCII.HT & ""
-           & ASCII.HT & "0" & ASCII.HT & "-" & ASCII.HT & "0" & ASCII.HT
-           & "1" & ASCII.HT & "16" & ASCII.HT & "-";
-         Last : constant Fixture_Reader.Table :=
+         Head  : constant String :=
+           "function"
+           & ASCII.HT
+           & "method"
+           & ASCII.HT
+           & "case"
+           & ASCII.HT
+           & "args"
+           & ASCII.HT
+           & "index"
+           & ASCII.HT
+           & "error"
+           & ASCII.HT
+           & "o"
+           & ASCII.HT
+           & "scale"
+           & ASCII.HT
+           & "k"
+           & ASCII.HT
+           & "x";
+         Item  : constant String :=
+           "f"
+           & ASCII.HT
+           & "-"
+           & ASCII.HT
+           & ""
+           & ASCII.HT
+           & ""
+           & ASCII.HT
+           & "0"
+           & ASCII.HT
+           & "-"
+           & ASCII.HT
+           & "0"
+           & ASCII.HT
+           & "1"
+           & ASCII.HT
+           & "16"
+           & ASCII.HT
+           & "-";
+         Last  : constant Fixture_Reader.Table :=
            Fixture_Reader.Parse (Head & ASCII.LF & Item & ASCII.LF & Item);
-         CRLF : constant Fixture_Reader.Table :=
-           Fixture_Reader.Parse (Head & ASCII.CR & ASCII.LF & Item
-                                 & ASCII.CR & ASCII.LF);
+         CRLF  : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse
+             (Head & ASCII.CR & ASCII.LF & Item & ASCII.CR & ASCII.LF);
          Empty : constant Fixture_Reader.Table := Fixture_Reader.Parse ("");
       begin
          Assert (Last.Ok and then Last.Count = 2, "unterminated last row");
@@ -166,18 +239,19 @@ is
          Assert (H.Abs_Value (-2.0) = 2.0, "absolute value");
          Assert (H.From_F64 (H.To_F64 (1.5)) = 1.5, "conversion");
          Assert (H.Is_Nan (H.From_F64 (H.To_F64 (H.Nan))), "NaN conversion");
-         Assert (not H.Is_Finite (H.From_F64 (H.To_F64 (H.Infinity))),
-                 "infinity conversion");
+         Assert
+           (not H.Is_Finite (H.From_F64 (H.To_F64 (H.Infinity))),
+            "infinity conversion");
          if Real'Machine_Mantissa = 24 then
-            Assert (not H.Is_Finite (H.From_F64 (Long_Float'Last)),
-                    "narrowing overflow gives infinity");
+            Assert
+              (not H.Is_Finite (H.From_F64 (Long_Float'Last)),
+               "narrowing overflow gives infinity");
          end if;
          Assert (H.From_U32 (4_294_967_295) > 4.0E9, "unsigned conversion");
          Assert (H.Pi = Expected_Pi, "pi rounds");
       end Test_Float_Helpers;
 
-      procedure Test_Replay_Rules
-        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      procedure Test_Replay_Rules (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
          R : Fixture_Reader.Row;
@@ -206,14 +280,18 @@ is
          begin
             if R.Error_Len > 1 then
                if Wrong then
-                  return (Success => False, Length => 0,
-                          Fault => Not_Finite_Error);
+                  return
+                    (Success => False, Length => 0, Fault => Not_Finite_Error);
                end if;
-               return (Success => False, Length => 0,
-                       Fault => Invalid ("e", "must be finite"));
+               return
+                 (Success => False,
+                  Length  => 0,
+                  Fault   => Invalid ("e", "must be finite"));
             end if;
-            return (Success => True, Length => (if Wrong then 0 else 2),
-                    Items => [1 => 99.0, others => 1.0]);
+            return
+              (Success => True,
+               Length  => (if Wrong then 0 else 2),
+               Items   => [1 => 99.0, others => 1.0]);
          end Evaluate;
       begin
          Table.Ok := True;
@@ -236,18 +314,23 @@ is
          Table.Rows (2).Error (1 .. 14) := "InvalidInput:e";
          Table.Rows (2).Error_Len := 14;
          Stats := Runner.Run (Table, "f", "-", Evaluate'Access);
-         Assert (Stats.Rows = 2 and then Stats.Error_Rows = 1
-                 and then Stats.X_Rows = 1 and then Stats.Failures = 0,
-                 "successful replay");
+         Assert
+           (Stats.Rows = 2
+            and then Stats.Error_Rows = 1
+            and then Stats.X_Rows = 1
+            and then Stats.Failures = 0,
+            "successful replay");
          Wrong := True;
          Stats := Runner.Run (Table, "f", "-", Evaluate'Access);
-         Assert (Stats.Failures = 2 and then Stats.First_Failure = 1,
-                 "missing result and wrong error fail");
+         Assert
+           (Stats.Failures = 2 and then Stats.First_Failure = 1,
+            "missing result and wrong error fail");
          Stats := Runner.Run (Table, "absent", "-", Evaluate'Access);
          Assert (Stats.Failures = 1, "missing rows fail");
       end Test_Replay_Execution;
 
-      overriding procedure Register_Tests (T : in out Test) is
+      overriding
+      procedure Register_Tests (T : in out Test) is
       begin
          Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
@@ -267,7 +350,8 @@ is
            (T, Test_Error_Text'Unrestricted_Access, "Error texts");
       end Register_Tests;
 
-      overriding function Name (T : Test) return AUnit.Message_String is
+      overriding
+      function Name (T : Test) return AUnit.Message_String is
          pragma Unreferenced (T);
       begin
          return AUnit.Format ("Real tests");

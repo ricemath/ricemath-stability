@@ -45,11 +45,12 @@ is
 
    function Read_File (Path : String) return Table;
 
-   function Name_Of (R : Row) return String is
-     (R.Function_Name (1 .. R.Function_Len));
-   function Method_Of (R : Row) return String is
-     (R.Method (1 .. R.Method_Len));
-   function Error_Of (R : Row) return String is (R.Error (1 .. R.Error_Len));
+   function Name_Of (R : Row) return String
+   is (R.Function_Name (1 .. R.Function_Len));
+   function Method_Of (R : Row) return String
+   is (R.Method (1 .. R.Method_Len));
+   function Error_Of (R : Row) return String
+   is (R.Error (1 .. R.Error_Len));
    function Reason_Of (T : Table) return String;
 
 end Fixture_Reader;

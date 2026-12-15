@@ -6,11 +6,28 @@ package body Fixture_Reader
 is
 
    Columns : constant String :=
-     "function" & ASCII.HT & "method" & ASCII.HT & "case" & ASCII.HT & "args"
-     & ASCII.HT & "index" & ASCII.HT & "error" & ASCII.HT & "o" & ASCII.HT
-     & "scale" & ASCII.HT & "k" & ASCII.HT & "x";
+     "function"
+     & ASCII.HT
+     & "method"
+     & ASCII.HT
+     & "case"
+     & ASCII.HT
+     & "args"
+     & ASCII.HT
+     & "index"
+     & ASCII.HT
+     & "error"
+     & ASCII.HT
+     & "o"
+     & ASCII.HT
+     & "scale"
+     & ASCII.HT
+     & "k"
+     & ASCII.HT
+     & "x";
 
-   function Mul (A, B : Long_Float) return Long_Float is (A * B);
+   function Mul (A, B : Long_Float) return Long_Float
+   is (A * B);
 
    function Reason_Of (T : Table) return String is
    begin
@@ -108,10 +125,10 @@ is
    procedure Parse_Row
      (L : String; R : out Row; Ok : out Boolean; Why : out Unbounded_String)
    is
-      S    : Span_Array;
-      N    : Natural;
+      S             : Span_Array;
+      N             : Natural;
       A, B, C, D, E : Boolean;
-      Num  : Boolean;
+      Num           : Boolean;
    begin
       R := (others => <>);
       Why := Null_Unbounded_String;
@@ -171,11 +188,12 @@ is
                declare
                   Last : constant Natural :=
                     (if I > Start and then Text (I - 1) = ASCII.CR
-                     then I - 2 else I - 1);
-                  L : constant String := Text (Start .. Last);
-                  R : Row;
-                  Ok : Boolean;
-                  Why : Unbounded_String;
+                     then I - 2
+                     else I - 1);
+                  L    : constant String := Text (Start .. Last);
+                  R    : Row;
+                  Ok   : Boolean;
+                  Why  : Unbounded_String;
                begin
                   if L'Length = 0 and then I > Text'Last then
                      null;

@@ -3,8 +3,7 @@ package body Replay
 is
    use type Fixture_Reader.Row_Array_Access;
 
-   function Passes
-     (R : Fixture_Reader.Row; Y, Eps : Long_Float) return Boolean
+   function Passes (R : Fixture_Reader.Row; Y, Eps : Long_Float) return Boolean
    is
       Bound : constant Long_Float := R.K * Eps * R.Scale;
    begin
@@ -38,8 +37,10 @@ is
       case Got.Kind is
          when Invalid_Input =>
             return Want = Prefix & Got.Name (1 .. Got.Name_Length);
-         when Not_Finite =>
+
+         when Not_Finite    =>
             return Want = "NotFinite";
+
          when Not_Converged =>
             return Want = "NotConverged";
       end case;
@@ -54,16 +55,17 @@ is
       begin
          if Fixture_Reader.Error_Of (R) /= "-" then
             Stats.Error_Rows := Stats.Error_Rows + 1;
-            return not Got.Success and then
-              Error_Matches (Fixture_Reader.Error_Of (R), Got.Fault);
+            return
+              not Got.Success
+              and then Error_Matches (Fixture_Reader.Error_Of (R), Got.Fault);
          end if;
          if not Got.Success or else R.Index >= Got.Length then
             return False;
          end if;
          declare
-            Y : constant Long_Float := Long_Float (Got.Items (R.Index + 1));
-            Distance : constant Long_Float :=
-              abs (Y - R.O) / (Eps * R.Scale);
+            Y        : constant Long_Float :=
+              Long_Float (Got.Items (R.Index + 1));
+            Distance : constant Long_Float := abs (Y - R.O) / (Eps * R.Scale);
          begin
             if R.Has_X then
                Stats.X_Rows := Stats.X_Rows + 1;
@@ -76,9 +78,11 @@ is
       end Check;
 
       function Run
-        (T : Fixture_Reader.Table; Name, Method : String;
-         Evaluate : not null access function
-           (R : Fixture_Reader.Row) return Result) return Report
+        (T            : Fixture_Reader.Table;
+         Name, Method : String;
+         Evaluate     :
+           not null access function (R : Fixture_Reader.Row) return Result)
+         return Report
       is
          Stats : Report;
       begin
