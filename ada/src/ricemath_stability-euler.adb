@@ -10,10 +10,9 @@ is
    type Vector is array (Positive range <>) of Real;
 
    function Finite (Value : Real) return Result;
-   function Check
-     (Name : String; Value : Real; Nonnegative : Boolean := False)
+   function Inputs
+     (Values : Vector; Names : String; Last_Nonnegative : Boolean := False)
       return Result;
-   function Positive_Inputs (Values : Vector; Names : String) return Result;
    function Bisect
      (F : not null access function (X : Real) return Real; Hi : Real)
       return Result;
@@ -26,47 +25,44 @@ is
       return (Success => False, Fault => Not_Finite_Error);
    end Finite;
 
-   function Check
-     (Name : String; Value : Real; Nonnegative : Boolean := False)
-      return Result is
+   --  Names and values follow Rust argument order, before arithmetic.
+   function Inputs
+     (Values : Vector; Names : String; Last_Nonnegative : Boolean := False)
+      return Result
+   is
+      First : Positive := Names'First;
+      Last  : Natural;
    begin
-      if not H.Is_Finite (Value) then
-         return (Success => False, Fault => Invalid (Name, "must be finite"));
-      elsif Value > 0.0 or else (Nonnegative and then Value = 0.0) then
-         return Finite (0.0);
-      elsif Nonnegative then
-         return
-           (Success => False,
-            Fault   => Invalid (Name, "must be finite and not negative"));
-      end if;
-      return
-        (Success => False,
-         Fault   => Invalid (Name, "must be finite and greater than 0"));
-   end Check;
-
-   --  Names follow the Rust argument order. Check before any arithmetic.
-   function Positive_Inputs (Values : Vector; Names : String) return Result is
-      First   : Positive := Names'First;
-      Last    : Natural;
-      Checked : Result;
-   begin
-      for Value of Values loop
+      for I in Values'Range loop
          Last := First;
          while Last <= Names'Last and then Names (Last) /= ',' loop
             Last := Last + 1;
          end loop;
-         Checked := Check (Names (First .. Last - 1), Value);
-         if not Checked.Success then
-            return Checked;
+         if not H.Is_Finite (Values (I)) then
+            return
+              (False, Invalid (Names (First .. Last - 1), "must be finite"));
+         elsif Values (I) <= 0.0 then
+            if not Last_Nonnegative or else I /= Values'Last then
+               return
+                 (False,
+                  Invalid
+                    (Names (First .. Last - 1),
+                     "must be finite and greater than 0"));
+            elsif Values (I) < 0.0 then
+               return
+                 (False,
+                  Invalid
+                    (Names (First .. Last - 1),
+                     "must be finite and not negative"));
+            end if;
          end if;
          First := Last + 1;
       end loop;
       return Finite (0.0);
-   end Positive_Inputs;
+   end Inputs;
 
    function Euler_Load (E, I, L_Eff : Real) return Result is
-      Checked : constant Result :=
-        Positive_Inputs ([E, I, L_Eff], "e,i,l_eff");
+      Checked : constant Result := Inputs ([E, I, L_Eff], "e,i,l_eff");
       Q       : Real;
    begin
       if not Checked.Success then
@@ -77,8 +73,7 @@ is
    end Euler_Load;
 
    function Euler_Stress (E, Slenderness : Real) return Result is
-      Checked : constant Result :=
-        Positive_Inputs ([E, Slenderness], "e,slenderness");
+      Checked : constant Result := Inputs ([E, Slenderness], "e,slenderness");
       Q       : Real;
    begin
       if not Checked.Success then
@@ -89,7 +84,7 @@ is
    end Euler_Stress;
 
    function Euler_Slenderness (E, Stress : Real) return Result is
-      Checked : constant Result := Positive_Inputs ([E, Stress], "e,stress");
+      Checked : constant Result := Inputs ([E, Stress], "e,stress");
    begin
       if not Checked.Success then
          return Checked;
@@ -98,15 +93,11 @@ is
    end Euler_Slenderness;
 
    function Euler_Load_Foundation (E, I, L, K_F : Real) return Result is
-      Checked                                  : Result :=
-        Positive_Inputs ([E, I, L], "e,i,l");
+      Checked                                  : constant Result :=
+        Inputs ([E, I, L, K_F], "e,i,l,k_f", Last_Nonnegative => True);
       Q, Base, Root_EI, M_Star, M0, M1, P0, P1 : Real;
       Selected                                 : Result;
    begin
-      if not Checked.Success then
-         return Checked;
-      end if;
-      Checked := Check ("k_f", K_F, Nonnegative => True);
       if not Checked.Success then
          return Checked;
       end if;
@@ -122,11 +113,10 @@ is
          P0 := Base * M0 * M0 + K_F * L * L / (M0 * M0 * H.Pi * H.Pi);
          P1 := Base * M1 * M1 + K_F * L * L / (M1 * M1 * H.Pi * H.Pi);
          if P1 < P0 then
-            Selected := Finite (P1);
+            P0 := P1;
             M0 := M1;
-         else
-            Selected := Finite (P0);
          end if;
+         Selected := Finite (P0);
          if Selected.Success then
             Selected.Waves := M0;
          end if;
@@ -182,7 +172,7 @@ is
      (E, I1, L1, N1, I2, L2, N2 : Real) return Result
    is
       Checked       : Result :=
-        Positive_Inputs ([E, I1, L1, N1, I2, L2, N2], "e,i1,l1,n1,i2,l2,n2");
+        Inputs ([E, I1, L1, N1, I2, L2, N2], "e,i1,l1,n1,i2,l2,n2");
       Q1, Q2, Hi, R : Real;
       function Residual (Value : Real) return Real;
       function Residual (Value : Real) return Real is

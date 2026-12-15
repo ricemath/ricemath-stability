@@ -20,24 +20,22 @@ is
    function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
       A : Numbers (1 .. 7);
       V : E.Result;
-      function Arg (I : Positive) return Real
-      is (A (I));
    begin
       for I in A'Range loop
          A (I) := Real (R.Args (I));
       end loop;
       if Fixture_Reader.Name_Of (R) = "euler_load" then
-         V := E.Euler_Load (Arg (1), Arg (2), Arg (3));
+         V := E.Euler_Load (A (1), A (2), A (3));
       elsif Fixture_Reader.Name_Of (R) = "euler_stress" then
-         V := E.Euler_Stress (Arg (1), Arg (2));
+         V := E.Euler_Stress (A (1), A (2));
       elsif Fixture_Reader.Name_Of (R) = "euler_slenderness" then
-         V := E.Euler_Slenderness (Arg (1), Arg (2));
+         V := E.Euler_Slenderness (A (1), A (2));
       elsif Fixture_Reader.Name_Of (R) = "euler_load_foundation" then
-         V := E.Euler_Load_Foundation (Arg (1), Arg (2), Arg (3), Arg (4));
+         V := E.Euler_Load_Foundation (A (1), A (2), A (3), A (4));
       else
          V :=
            E.Stepped_Column_Factor
-             (Arg (1), Arg (2), Arg (3), Arg (4), Arg (5), Arg (6), Arg (7));
+             (A (1), A (2), A (3), A (4), A (5), A (6), A (7));
       end if;
       if not V.Success then
          return (Success => False, Length => 0, Fault => V.Fault);
@@ -59,20 +57,14 @@ is
       Assert
         (Stats.Rows = Count and then Stats.Error_Rows = Errors,
          Name & " row counts");
-      Assert
-        (Stats.Failures = 0,
-         Name
-         & " first failure row"
-         & Stats.First_Failure'Image
-         & " worst eps"
-         & Stats.Worst'Image);
+      Assert (Stats.Failures = 0, Name & " first failure" & Stats.First_Failure'Image);
    end Rows;
 
-   function Value (R : E.Result) return Real is
+   function V (R : E.Result) return Real is
    begin
       Assert (R.Success, "expected success");
       return R.Value;
-   end Value;
+   end V;
 
    procedure Near (Got, Want : Real; Factor : Real := 16.0) is
    begin
@@ -144,38 +136,38 @@ is
    procedure Properties is
       Stresses : constant Numbers := [1.0, 100.0, 250.0, 1.0E4];
       Splits   : constant Numbers := [0.25, 1.0, 4.0];
-      P        : constant Real := Value (E.Euler_Load (2.0E5, 1.0E6, 3000.0));
-      S        : constant Real := Value (E.Euler_Stress (2.0E5, 50.0));
+      P        : constant Real := V (E.Euler_Load (2.0E5, 1.0E6, 3000.0));
+      S        : constant Real := V (E.Euler_Stress (2.0E5, 50.0));
       Base     : constant Real :=
-        Value (E.Stepped_Column_Factor (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
+        V (E.Stepped_Column_Factor (200.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.2));
    begin
       for Stress of Stresses loop
          Near
-           (Value
+           (V
               (E.Euler_Stress
-                 (2.0E5, Value (E.Euler_Slenderness (2.0E5, Stress)))),
+                 (2.0E5, V (E.Euler_Slenderness (2.0E5, Stress)))),
             Stress,
             4.0);
       end loop;
-      Near (P, 4.0 * Value (E.Euler_Load (2.0E5, 1.0E6, 6000.0)), 4.0);
-      Near (S, 4.0 * Value (E.Euler_Stress (2.0E5, 100.0)), 4.0);
+      Near (P, 4.0 * V (E.Euler_Load (2.0E5, 1.0E6, 6000.0)), 4.0);
+      Near (S, 4.0 * V (E.Euler_Stress (2.0E5, 100.0)), 4.0);
       Near
-        (Value (E.Euler_Load (3.0, 1.0, 10.0)),
-         4.0 * Value (E.Euler_Stress (3.0, 20.0)),
+        (V (E.Euler_Load (3.0, 1.0, 10.0)),
+         4.0 * V (E.Euler_Stress (3.0, 20.0)),
          4.0);
       for Split of Splits loop
          Near
-           (Value
+           (V
               (E.Stepped_Column_Factor
                  (200.0, 3.0, Split, 1.0, 3.0, 1.0, 1.0)),
-            Value (E.Euler_Load (200.0, 3.0, 2.0 * (Split + 1.0))));
+            V (E.Euler_Load (200.0, 3.0, 2.0 * (Split + 1.0))));
       end loop;
       Assert
-        (Value (E.Stepped_Column_Factor (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2))
+        (V (E.Stepped_Column_Factor (200.0, 2.0, 1.0, 1.0, 1.0, 1.0, 0.2))
          > Base,
          "base stiffness monotonicity");
       Assert
-        (Value (E.Stepped_Column_Factor (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2))
+        (V (E.Stepped_Column_Factor (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2))
          > Base,
          "top stiffness monotonicity");
    end Properties;
@@ -185,16 +177,16 @@ is
       Zero  : constant E.Result :=
         E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
       Low   : constant Real :=
-        Value (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
+        V (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
       High  : constant Real :=
-        Value (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 1.0E6));
+        V (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 4.0, 1.0E6));
       Long  : constant Real :=
-        Value (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 1.0E8, 1.0E6));
+        V (E.Euler_Load_Foundation (200.0E9, 8.0E-6, 1.0E8, 1.0E6));
       Limit : constant Real := 2.0 * Math.Sqrt (1.0E6 * 200.0E9 * 8.0E-6);
    begin
       Assert (Zero.Success and then Zero.Waves = 1.0, "zero half wave");
       Assert
-        (Value (Zero) = Value (E.Euler_Load (200.0E9, 8.0E-6, 4.0)),
+        (V (Zero) = V (E.Euler_Load (200.0E9, 8.0E-6, 4.0)),
          "zero foundation load");
       Assert (High >= Low, "foundation stiffness monotonicity");
       Near
@@ -206,16 +198,10 @@ is
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Rows
-        ("tests/fixtures/cases",
-         "euler_load",
-         12,
-         (if Real'Machine_Mantissa = 24 then 5 else 4));
-      Rows
-        ("tests/fixtures/cases",
-         "euler_stress",
-         25,
-         (if Real'Machine_Mantissa = 24 then 4 else 3));
+      Rows ("tests/fixtures/cases", "euler_load", 12,
+            (if Real'Machine_Mantissa = 24 then 5 else 4));
+      Rows ("tests/fixtures/cases", "euler_stress", 25,
+            (if Real'Machine_Mantissa = 24 then 4 else 3));
       Rows ("tests/fixtures/cases", "euler_slenderness", 9, 3);
       Rows ("tests/data/foundation", "euler_load_foundation", 17, 5);
       Rows ("tests/data/stepped_column", "stepped_column_factor", 26, 8);
