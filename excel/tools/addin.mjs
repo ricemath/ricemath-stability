@@ -25,8 +25,7 @@ const SERVED = new Set([
   "excel/functions.json",
   "excel/manifest.xml",
 ]);
-const BLOCK =
-  /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\)\s*:\s*([^{]+?)\s*\{/g;
+const BLOCK = /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\(([^)]*)\)\s*:\s*([^{]+?)\s*\{/g;
 const URL_ATTR = /<bt:Url [^>]*DefaultValue="([^"]*)"/g;
 
 function fail(message) {
@@ -52,7 +51,10 @@ function parseBlocks(text) {
 }
 
 function describe(block) {
-  const name = block.tags.find((t) => t.startsWith("@customfunction "))?.slice(16).trim();
+  const name = block.tags
+    .find((t) => t.startsWith("@customfunction "))
+    ?.slice(16)
+    .trim();
   if (!name) fail(`${block.id}: no name after @customfunction`);
   if (block.desc === "") fail(`${name}: block has no description`);
   const docs = new Map();
