@@ -40,6 +40,12 @@ is
        elsif not C.Success then C else D);
    subtype U32 is Interfaces.Unsigned_32;
 
+   function Ends (A, B : Real) return Result;
+   function Hypot (A, B : Real) return Real;
+   function Bisect
+     (F : not null access function (X : Real) return Real; Hi : Real)
+      return Result;
+
    --  Rust check_ends: ecc_b not negative, ecc_a finite, |ecc_a| <= ecc_b.
    function Ends (A, B : Real) return Result is
       R : constant Result := Nonnegative ("ecc_b", B);
@@ -60,10 +66,8 @@ is
       Y : constant Real := abs B;
       M : constant Real := H.Max (X, Y);
    begin
-      if M = 0.0 or else not H.Is_Finite (M) then
-         return M;
-      end if;
-      return M * Math.Sqrt ((X / M) * (X / M) + (Y / M) * (Y / M));
+      return (if M = 0.0 or else not H.Is_Finite (M) then M
+              else M * Math.Sqrt ((X / M) * (X / M) + (Y / M) * (Y / M)));
    end Hypot;
 
    --  Rust bisection keeps the endpoint with smaller residual at adjacency.

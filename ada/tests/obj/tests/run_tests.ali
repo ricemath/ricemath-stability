@@ -138,7 +138,7 @@ D ricemath_stability-euler.adb  20261215053839 08a55c36 ricemath_stability.euler
 D ricemath_stability-float_helpers.ads  20261215053839 3598c778 ricemath_stability.float_helpers%s
 D ricemath_stability-float_helpers.adb  20261215053839 4d6cb39e ricemath_stability.float_helpers%b
 D ricemath_stability-secant.ads  20261215053913 e7dc6b1e ricemath_stability.secant%s
-D ricemath_stability-secant.adb  20261215060113 37fec8f2 ricemath_stability.secant%b
+D ricemath_stability-secant.adb  20261215060147 4ba40ebb ricemath_stability.secant%b
 D run_tests.adb		20261215053839 fd7b108c run_tests%b
 D secant_tests.ads	20261215054001 38da0e80 secant_tests%s
 D secant_tests.adb	20261215060125 f8dfb26a secant_tests%b

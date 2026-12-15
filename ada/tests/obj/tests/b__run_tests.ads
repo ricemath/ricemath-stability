@@ -540,11 +540,11 @@ package ada_main is
    pragma Export (C, u00249, "ricemath_stability__float_helpersB");
    u00250 : constant Version_32 := 16#ef50440f#;
    pragma Export (C, u00250, "ricemath_stability__float_helpersS");
-   u00251 : constant Version_32 := 16#c51fbb7e#;
+   u00251 : constant Version_32 := 16#5df72a72#;
    pragma Export (C, u00251, "ricemath_stability__secantB");
    u00252 : constant Version_32 := 16#ac0511a8#;
    pragma Export (C, u00252, "ricemath_stability__secantS");
-   u00253 : constant Version_32 := 16#e10433eb#;
+   u00253 : constant Version_32 := 16#247a7dba#;
    pragma Export (C, u00253, "secant_testsB");
    u00254 : constant Version_32 := 16#076d7b04#;
    pragma Export (C, u00254, "secant_testsS");
