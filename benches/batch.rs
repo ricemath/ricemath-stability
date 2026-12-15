@@ -35,7 +35,12 @@ fn measured_table_covers_every_case() -> Result<(), Box<dyn core::error::Error>>
 #[test]
 fn readme_explains_simd() -> Result<(), io::Error> {
     // Given README.md, when read, then it shows opt-in SIMD and promises unchanged result bits.
-    let doc = std::fs::read_to_string("README.md")?;
+    let readme = std::fs::read_to_string("README.md")?;
+    let doc = readme
+        .split("The `simd` feature")
+        .nth(1)
+        .and_then(|s| s.split("For `no_std`").next())
+        .unwrap_or("");
     assert!(doc.contains("features = [\"simd\"]"));
     assert!(doc.contains("same bits") && doc.contains("off by default"));
     assert!(doc.contains("AVX2") && doc.contains("NEON"));
