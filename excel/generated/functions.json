@@ -1,0 +1,1158 @@
+{
+  "functions": [
+    {
+      "id": "euler_load",
+      "name": "EULER_LOAD",
+      "description": "Euler critical load of an ideal elastic column.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, a stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area about the axis of bending, length to the fourth power, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lEff",
+          "description": "Effective length K L, a length, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "stepped_column_factor",
+      "name": "STEPPED_COLUMN_FACTOR",
+      "description": "Smallest positive load factor of a two-segment fixed-free elastic column.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, a stress, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i1",
+          "description": "Second moment of area of segment 1 (fixed base), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l1",
+          "description": "Length of segment 1, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n1",
+          "description": "Reference compressive force in segment 1, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i2",
+          "description": "Second moment of area of segment 2 (free top), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l2",
+          "description": "Length of segment 2, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n2",
+          "description": "Reference compressive force in segment 2, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "euler_load_foundation",
+      "name": "EULER_LOAD_FOUNDATION",
+      "description": "Critical load and half-wave number of a pinned column on a Winkler foundation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, a stress, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, length to the fourth power, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Column length, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kF",
+          "description": "Foundation force per length per deflection, zero or positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "euler_stress",
+      "name": "EULER_STRESS",
+      "description": "Euler critical stress for the slenderness L_eff / r.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, a stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "Slenderness L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "euler_slenderness",
+      "name": "EULER_SLENDERNESS",
+      "description": "Slenderness at which the Euler stress equals the target stress.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stress",
+          "description": "Target stress, same units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "secant_max_stress",
+      "name": "SECANT_MAX_STRESS",
+      "description": "Largest compressive stress of an eccentrically loaded pinned column.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Average stress P / A, finite and nonnegative, below Euler stress.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as sigma, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc",
+          "description": "Eccentricity ratio e_load c / r^2, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "secant_yield_stress",
+      "name": "SECANT_YIELD_STRESS",
+      "description": "Average stress that first reaches the supplied yield stress.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as yield_stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc",
+          "description": "Eccentricity ratio e_load c / r^2, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "secant_max_stress_unequal",
+      "name": "SECANT_MAX_STRESS_UNEQUAL",
+      "description": "Largest compressive stress with unequal signed end eccentricities.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Average stress P / A, finite and nonnegative, below Euler stress.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as sigma, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_a",
+          "description": "Signed end A eccentricity ratio e_a c / r^2, dimensionless, finite with |ecc_a| <= ecc_b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_b",
+          "description": "Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "secant_yield_stress_unequal",
+      "name": "SECANT_YIELD_STRESS_UNEQUAL",
+      "description": "Average stress at first yield with unequal signed end eccentricities.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as yield_stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_a",
+          "description": "Signed end A eccentricity ratio e_a c / r^2, dimensionless, finite with |ecc_a| <= ecc_b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_b",
+          "description": "Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "k_braced",
+      "name": "K_BRACED",
+      "description": "Effective length factor of a braced frame column.",
+      "parameters": [
+        {
+          "name": "ga",
+          "description": "End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "End B column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "k_sway",
+      "name": "K_SWAY",
+      "description": "Effective length factor of a sway frame column.",
+      "parameters": [
+        {
+          "name": "ga",
+          "description": "End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "End B column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "g_for_k_braced",
+      "name": "G_FOR_K_BRACED",
+      "description": "End restraint for a target braced effective length factor.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Target effective length factor, dimensionless, finite in (1/2, 1), giving positive G.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "Other end restraint ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "g_for_k_sway",
+      "name": "G_FOR_K_SWAY",
+      "description": "End restraint for a target sway effective length factor.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Target effective length factor, dimensionless, finite above 1, giving positive G.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "Other end restraint ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "stability_functions",
+      "name": "STABILITY_FUNCTIONS",
+      "description": "Stability coefficients of a compressed member.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_uniform_load",
+      "name": "AMPLIFICATION_UNIFORM_LOAD",
+      "description": "Moment amplification of a pinned member under uniform transverse load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "amplification_point_load",
+      "name": "AMPLIFICATION_POINT_LOAD",
+      "description": "Moment amplification of a pinned member under a mid-span point load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "amplification_end_moments",
+      "name": "AMPLIFICATION_END_MOMENTS",
+      "description": "Moment amplification of a pinned member loaded by end moments.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "End moment ratio M_A / M_B with larger absolute M_B, dimensionless, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "amplification_fixed_uniform_end",
+      "name": "AMPLIFICATION_FIXED_UNIFORM_END",
+      "description": "Fixed-end moment amplification under uniform transverse load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "amplification_fixed_uniform_mid",
+      "name": "AMPLIFICATION_FIXED_UNIFORM_MID",
+      "description": "Fixed-end member mid-span moment amplification under uniform load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "amplification_fixed_point_load",
+      "name": "AMPLIFICATION_FIXED_POINT_LOAD",
+      "description": "Fixed-end member moment amplification under a central point load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "deflection_amplification_uniform_load",
+      "name": "DEFLECTION_AMPLIFICATION_UNIFORM_LOAD",
+      "description": "Pinned member mid-span deflection amplification under uniform load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "deflection_amplification_point_load",
+      "name": "DEFLECTION_AMPLIFICATION_POINT_LOAD",
+      "description": "Pinned member mid-span deflection amplification under a point load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "deflection_amplification_fixed_uniform_load",
+      "name": "DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD",
+      "description": "Fixed-end member mid-span deflection amplification under uniform load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "deflection_amplification_fixed_point_load",
+      "name": "DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD",
+      "description": "Fixed-end member mid-span deflection amplification under point load.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "johnson_transition",
+      "name": "JOHNSON_TRANSITION",
+      "description": "Slenderness where the Johnson parabola meets the Euler curve.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "johnson_stress",
+      "name": "JOHNSON_STRESS",
+      "description": "Johnson compressive stress with Euler continuation.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "rankine_stress",
+      "name": "RANKINE_STRESS",
+      "description": "Rankine-Gordon compressive stress.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "tangent_modulus",
+      "name": "TANGENT_MODULUS",
+      "description": "Tangent modulus of the supplied Ramberg-Osgood curve.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_02",
+          "description": "Reference stress at 0.002 offset strain, same units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Ramberg-Osgood exponent, dimensionless, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Applied stress, same units as e, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "tangent_modulus_stress",
+      "name": "TANGENT_MODULUS_STRESS",
+      "description": "Tangent modulus buckling stress of a Ramberg-Osgood column.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_02",
+          "description": "Reference stress at 0.002 offset strain, same units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Ramberg-Osgood exponent, dimensionless, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ltb_moment",
+      "name": "LTB_MOMENT",
+      "description": "Elastic critical moment of a doubly symmetric beam under uniform moment.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Lateral second moment of area, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Span between lateral supports, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Lateral bending effective length factor, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kw",
+          "description": "Warping effective length factor, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ltb_length",
+      "name": "LTB_LENGTH",
+      "description": "Span giving the target uniform critical moment with k = kw = 1.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Lateral second moment of area, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Target moment, force times length, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ltb_moment_monosymmetric",
+      "name": "LTB_MOMENT_MONOSYMMETRIC",
+      "description": "Elastic critical moment of a monosymmetric beam under uniform moment.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Lateral second moment of area, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta_x",
+          "description": "Signed monosymmetry parameter, length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Span between lateral supports, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "plate_k_compression",
+      "name": "PLATE_K_COMPRESSION",
+      "description": "Simply supported plate coefficient under longitudinal compression.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_k_biaxial",
+      "name": "PLATE_K_BIAXIAL",
+      "description": "Simply supported plate coefficient under biaxial stress.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Transverse-to-longitudinal stress ratio, dimensionless, finite and at most 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_critical_stress",
+      "name": "PLATE_CRITICAL_STRESS",
+      "description": "Critical stress of a plate for a supplied buckling coefficient.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Buckling coefficient, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, dimensionless, finite in (-1, 1/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Plate thickness, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Plate width, same length units as t, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "plate_k_compression_clamped",
+      "name": "PLATE_K_COMPRESSION_CLAMPED",
+      "description": "Plate coefficient with simply supported loaded and clamped unloaded edges.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_k_compression_free_edge",
+      "name": "PLATE_K_COMPRESSION_FREE_EDGE",
+      "description": "Outstand plate coefficient with one free unloaded edge.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, dimensionless, finite in [0, 1/2]; lowest root must be supported.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "torsional_load",
+      "name": "TORSIONAL_LOAD",
+      "description": "Pure torsional buckling load.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_z",
+          "description": "Effective torsional length, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Polar radius about the shear centre, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "flexural_torsional_symmetric",
+      "name": "FLEXURAL_TORSIONAL_SYMMETRIC",
+      "description": "Smaller coupled buckling load of a section with one symmetry axis.",
+      "parameters": [
+        {
+          "name": "py",
+          "description": "Euler flexural load, force units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pz",
+          "description": "Pure torsional load, same force units as py, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Coupling ratio 1 - y0^2 / r0^2, dimensionless, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "flexural_torsional_load",
+      "name": "FLEXURAL_TORSIONAL_LOAD",
+      "description": "Smallest coupled buckling load of a section without symmetry.",
+      "parameters": [
+        {
+          "name": "px",
+          "description": "Principal-axis Euler load, force units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "py",
+          "description": "Other principal-axis Euler load, same force units as px, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pz",
+          "description": "Pure torsional load, same force units as px, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x0",
+          "description": "Signed shear centre offset, length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y0",
+          "description": "Signed shear centre offset, same length units as x0, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Polar radius about shear centre, same length units, finite and positive with r0^2 > x0^2 + y0^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
