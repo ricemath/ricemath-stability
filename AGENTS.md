@@ -128,3 +128,11 @@ Use compact `Fault` errors and `finish` to write the complete detail once, after
 Write order: null checks, core call, outputs on success, detail, return code.
 The code identifies the C argument position; `field` gives the core input name.
 No error state is stored between calls; each call in progress uses its own struct.
+
+## Ada library (`ada/`)
+An Ada row may edit only `ada/`, its own test files and, if its text names it, `PLAN.md` or `docs/`.
+Only the first Ada row edits `tools/gate.sh`. Build with `RICEMATH_ADA_OBJ=target/ada` so that the tree
+stays clean. A lint exception is a `pragma Warnings (Off, "<text>", Reason => "<why>")` or a
+`pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<why>")` on the smallest scope, with a reason of one
+line. Never switch a warning off for a whole unit. A unit with float arithmetic has `SPARK_Mode => Off`
+and a one-line reason.

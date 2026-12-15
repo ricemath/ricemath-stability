@@ -1,0 +1,5 @@
+name = "ricemath_stability"
+version = "0.1.1"
+description = "Elastic stability formulas of pure mechanics, Ada 2022 port"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_stability.gpr"]
