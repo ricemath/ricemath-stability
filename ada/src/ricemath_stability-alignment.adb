@@ -20,7 +20,6 @@ is
    function Bisect
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result;
-   --  Rust bisection: exact endpoint, then bracket, then adjacent floats.
    function Bisect
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result
@@ -59,7 +58,6 @@ is
       end loop;
       return (False, Not_Converged_Error (2200));
    end Bisect;
-   --  Shared validation and search; each branch keeps the Rust operations.
    function Factor (Ga, Gb : Real; Braced : Boolean) return Result;
    function Factor (Ga, Gb : Real; Braced : Boolean) return Result is
       R    : Result := Positive ("ga", Ga);
