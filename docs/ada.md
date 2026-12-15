@@ -437,6 +437,8 @@ array of two numbers.
 - Units, limits and errors: as for `Deflection_Amplification_Fixed_Uniform_Load`.
 - Example: `R : constant Beam.Result := Beam.Deflection_Amplification_Fixed_Point_Load (0.5);`
 
+Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar
+
 ## Errors
 
 A function returns an error value, and not an exception. `Invalid_Input` carries the name of the first bad argument and the reason. `Not_Finite`
