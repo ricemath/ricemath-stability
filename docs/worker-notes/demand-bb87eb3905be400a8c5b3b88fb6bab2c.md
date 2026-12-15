@@ -7,3 +7,4 @@ Baseline Ada replay passes all 26 tests; format check rejects the inherited John
 Added ports of Johnson transition/Rankine, LTB inverse/limits/offset properties and tangent equilibrium tests for both types. Next run checks overflow behavior and full property coverage.
 New overflow regressions fail in both precisions: elementary sqrt asserts on nonfinite LTB intermediates. Added a local IEEE-aware sqrt wrapper in both packages.
 IEEE-aware sqrt wrappers fix the failing overflow cases; all 26 AUnit tests now pass with the new mechanics properties. Added exact input-order tests and clarified tangent API comments; full gate is running.
+Focused Ada suite passes after final input-order additions: 26/26, zero failed assertions and unexpected errors. Library format check follows; gate is still in the existing cross-language checks.
