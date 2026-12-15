@@ -94,7 +94,7 @@ impl Operation {
 }
 
 fn measure(mut run: impl FnMut() -> Result<(), BatchError>, n: u32) -> Result<f64, Failure> {
-    let repeats = (1_000_000 / n).max(1);
+    let repeats = (5_000_000 / n).max(1);
     let mut samples = [0.0_f64; 5];
     run()?;
     for sample in &mut samples {

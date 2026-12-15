@@ -278,7 +278,7 @@ pub fn euler_slenderness_batch<T: Float>(e: &[T], stress: &[T], out: &mut [Resul
 
 ### `batch_kernel`
 
-- **In plain words:** Tells you the name of the code that runs the batch functions: `scalar`, `avx2` or `neon`.
+- **In plain words:** Tells you the name of the code that runs the batch functions: `scalar` or `avx2`.
 - **Call:**
 
 ```rust,ignore
