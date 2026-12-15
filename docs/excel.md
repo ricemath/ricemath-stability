@@ -1220,7 +1220,7 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 - The file `excel/generated/functions.json` is generated from the JSDoc of `excel/src/functions.ts` (`@customfunction`, `@param`, `@returns`). The gate checks that it is current.
 - The Rust code is the crate itself. The module `wasm/` exports the calls, and the wrapper `wasm/js/stability.js` turns them into JavaScript functions. The add-in has no numeric code of its own.
 
-### Lint and tests
+### How the checks run
 
 The gate runs these steps for `excel/`:
 
