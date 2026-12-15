@@ -14,3 +14,4 @@ The no_std test build is still compiling without diagnostics; waiting for the co
 All no_std tests and doctests passed, and documentation built with warnings treated as errors. The gate has started the microcontroller target build.
 The gate stopped at Go staticcheck because its default cache is read-only; Rust builds and C smoke tests passed. Rerunning the same gate with XDG_CACHE_HOME under target to give tools a writable cache.
 The rerun passed the cached Rust and C checks and reached Go staticcheck using the writable cache; waiting for the remaining binding checks.
+The writable cache resolved the Go tool failure: lint reports zero issues, race tests pass, and the gate is running Go cross builds.
