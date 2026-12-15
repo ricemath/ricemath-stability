@@ -141,7 +141,7 @@ D ricemath_stability-secant.ads  20261215053913 e7dc6b1e ricemath_stability.seca
 D ricemath_stability-secant.adb  20261215060008 d34c9fb7 ricemath_stability.secant%b
 D run_tests.adb		20261215053839 fd7b108c run_tests%b
 D secant_tests.ads	20261215054001 38da0e80 secant_tests%s
-D secant_tests.adb	20261215055942 1ed63316 secant_tests%b
+D secant_tests.adb	20261215060052 3da1fc3b secant_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s

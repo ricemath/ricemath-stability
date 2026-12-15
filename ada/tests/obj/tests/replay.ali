@@ -120,7 +120,7 @@ D ricemath_stability-float_helpers.adb  20261215053839 4d6cb39e ricemath_stabili
 D ricemath_stability-secant.ads  20261215053913 e7dc6b1e ricemath_stability.secant%s
 D ricemath_stability-secant.adb  20261215060008 d34c9fb7 ricemath_stability.secant%b
 D secant_tests.ads	20261215054001 38da0e80 secant_tests%s
-D secant_tests.adb	20261215055942 1ed63316 secant_tests%b
+D secant_tests.adb	20261215060052 3da1fc3b secant_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s

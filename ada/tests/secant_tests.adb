@@ -12,6 +12,8 @@ is
    use Ricemath_Stability;
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+   Tol    : constant Real :=
+     (if Real'Machine_Mantissa = 24 then 1.0E-2 else 1.0E-9);
    type Numbers is array (Positive range <>) of Real;
 
    function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
@@ -29,7 +31,8 @@ is
       elsif Name = "secant_max_stress_unequal" then
          V := S.Secant_Max_Stress_Unequal (A (1), A (2), A (3), A (4), A (5));
       else
-         V := S.Secant_Yield_Stress_Unequal (A (1), A (2), A (3), A (4), A (5));
+         V := S.Secant_Yield_Stress_Unequal
+                (A (1), A (2), A (3), A (4), A (5));
       end if;
       return (if V.Success then (True, 1, [1 => V.Value, others => 0.0])
               else (False, 0, V.Fault));
@@ -49,45 +52,54 @@ is
       Assert (Table.Ok, Path & ": " & Fixture_Reader.Reason_Of (Table));
       Assert (One.Rows = N1 and then Two.Rows = N2, "secant row counts");
       Assert (One.Error_Rows + Two.Error_Rows = Errors, "secant error rows");
-      Assert (One.Failures = 0, First & " replay failure" & One.First_Failure'Image);
-      Assert (Two.Failures = 0, Second & " replay failure" & Two.First_Failure'Image);
+      Assert (One.Failures = 0, First & " replay failure");
+      Assert (Two.Failures = 0, Second & " replay failure");
    end Rows;
 
    procedure Bad (R : S.Result; Name, Reason : String) is
    begin
       Assert (not R.Success and then R.Fault.Kind = Invalid_Input
               and then Display (R.Fault) =
-                "invalid input " & Name & ": " & Reason, "input error " & Name);
+                "invalid input " & Name & ": " & Reason, "input " & Name);
    end Bad;
 
    --  Port of the Rust test inputs_are_checked, with more cases.
    procedure Inputs is
-      Pos : constant String := "must be finite and greater than 0";
-      Neg : constant String := "must be finite and not negative";
+      Pos   : constant String := "must be finite and greater than 0";
+      Neg   : constant String := "must be finite and not negative";
       Euler : constant String := "must be less than the Euler stress";
+      Ends  : constant String := "absolute value must not exceed ecc_b";
    begin
       Bad (S.Secant_Max_Stress (-1.0, 1.0, 1.0, 0.0), "sigma", Neg);
       Bad (S.Secant_Max_Stress (1.0, 1.0, 4.0, 0.1), "sigma", Euler);
-      Bad (S.Secant_Max_Stress (1.0, 1.0, 1.0, H.Nan), "ecc", "must be finite");
+      Bad (S.Secant_Max_Stress (1.0, 1.0, 1.0, H.Nan), "ecc",
+           "must be finite");
       Bad (S.Secant_Max_Stress (1.0, 0.0, 1.0, 0.1), "e", Pos);
       Bad (S.Secant_Yield_Stress (1.0, 1.0, 1.0, 0.0), "ecc", Pos);
-      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.5, 0.3), "ecc_a",
-           "absolute value must not exceed ecc_b");
-      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.0, -0.1), "ecc_b", Neg);
-      Bad (S.Secant_Yield_Stress_Unequal (1.0, 1.0, 0.0, 0.0, 0.3), "slenderness", Pos);
+      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.5, 0.3),
+           "ecc_a", Ends);
+      Bad (S.Secant_Max_Stress_Unequal (1.0, 1.0, 1.0, 0.0, -0.1),
+           "ecc_b", Neg);
+      Bad (S.Secant_Yield_Stress_Unequal (1.0, 1.0, 0.0, 0.0, 0.3),
+           "slenderness", Pos);
    end Inputs;
 
    --  Port of yield_stress_is_below_both_limits and the doc examples.
    procedure Properties is
-      Slender : constant S.Result := S.Secant_Yield_Stress (250.0, 2.0E5, 316.0, 0.1);
-      Short   : constant S.Result := S.Secant_Yield_Stress (250.0, 2.0E5, 20.0, 0.1);
-      Plain   : constant S.Result := S.Secant_Max_Stress (100.0, 2.0E5, 80.0, 0.0);
-      Yld     : constant S.Result := S.Secant_Yield_Stress (250.0, 2.0E5, 100.0, 0.25);
+      Slender : constant S.Result :=
+        S.Secant_Yield_Stress (250.0, 2.0E5, 316.0, 0.1);
+      Short   : constant S.Result :=
+        S.Secant_Yield_Stress (250.0, 2.0E5, 20.0, 0.1);
+      Plain   : constant S.Result :=
+        S.Secant_Max_Stress (100.0, 2.0E5, 80.0, 0.0);
+      Yld     : constant S.Result :=
+        S.Secant_Yield_Stress (250.0, 2.0E5, 100.0, 0.25);
       Dbl     : constant S.Result :=
         S.Secant_Max_Stress_Unequal (100.0, 2.0E5, 80.0, -0.3, 0.3);
       Eq      : constant S.Result :=
         S.Secant_Max_Stress_Unequal (100.0, 2.0E5, 80.0, 0.3, 0.3);
-      Same    : constant S.Result := S.Secant_Max_Stress (100.0, 2.0E5, 80.0, 0.3);
+      Same    : constant S.Result :=
+        S.Secant_Max_Stress (100.0, 2.0E5, 80.0, 0.3);
    begin
       Assert (Slender.Success and then Slender.Value in 0.0 .. 19.8,
               "slender column below Euler");
@@ -95,9 +107,8 @@ is
               "short column below yield");
       Assert (Plain.Success and then Plain.Value = 100.0, "no eccentricity");
       Assert (Yld.Success and then abs
-              (S.Secant_Max_Stress (Yld.Value, 2.0E5, 100.0, 0.25).Value - 250.0)
-              < (if Real'Machine_Mantissa = 24 then 1.0E-2 else 1.0E-9),
-              "yield round trip");
+              (S.Secant_Max_Stress (Yld.Value, 2.0E5, 100.0, 0.25).Value
+               - 250.0) < Tol, "yield round trip");
       Assert (Dbl.Success and then abs (Dbl.Value - 130.0) < 1.0E-3,
               "double curvature");
       Assert (Eq.Success and then Eq.Value = Same.Value, "equal ends bits");
