@@ -80,7 +80,9 @@ fn lane_counts() {
 #[test]
 fn both_kernels_equal_bits() {
     let fast = batch_kernel();
-    assert!(fast == "scalar" || fast == "avx2");
+    assert!(["scalar", "avx2", "neon"].contains(&fast));
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    assert_eq!(fast, "neon");
     batch_force_scalar(true);
     assert_eq!(batch_kernel(), "scalar");
     for n in [0, 1, 5, 9, 64, 67, 130] {
