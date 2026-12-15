@@ -8,3 +8,4 @@ Reviewed the final release checks: only the publish step can contain the single 
 The full gate passed Rust, C, JavaScript, Python, and shell linting; cargo test is compiling the project. No further implementation changes are needed.
 Cargo test is still compiling without new diagnostics; keeping the required gate running and waiting for its final status.
 The gate remains at the Rust test build with no reported failure; all release-workflow regression checks have passed. Continuing to wait for the complete gate result.
+The standard Rust test suite and all 86 doctests passed. The gate has moved on to the SIMD test build.
