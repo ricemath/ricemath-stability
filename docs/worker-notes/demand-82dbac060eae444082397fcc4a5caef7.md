@@ -6,3 +6,4 @@ The new workflow checks failed against OIDC as expected; updated the release job
 All 78 prerequisite Node tests now pass, including both misplaced-token cases; corrected a test variable reference found on the first full run. The full gate is running after a transient sandbox startup failure.
 Reviewed the final release checks: only the publish step can contain the single secret reference; existing tag, environment, dependency, version, and action-pin checks remain. Full gate passed workflow and metadata checks and reached Rust linting.
 The full gate passed Rust, C, JavaScript, Python, and shell linting; cargo test is compiling the project. No further implementation changes are needed.
+Cargo test is still compiling without new diagnostics; keeping the required gate running and waiting for its final status.
