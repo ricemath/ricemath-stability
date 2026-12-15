@@ -17,12 +17,6 @@ is
        elsif V > 0.0
        then (True, V)
        else Bad (Name, "must be finite and greater than 0"));
-   function Ends (Ga, Gb : Real) return Result;
-   function Ends (Ga, Gb : Real) return Result is
-      R : constant Result := Positive ("ga", Ga);
-   begin
-      return (if R.Success then Positive ("gb", Gb) else R);
-   end Ends;
    function Bisect
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result;
@@ -68,7 +62,7 @@ is
    --  Shared validation and search; each branch keeps the Rust operations.
    function Factor (Ga, Gb : Real; Braced : Boolean) return Result;
    function Factor (Ga, Gb : Real; Braced : Boolean) return Result is
-      R    : Result := Ends (Ga, Gb);
+      R    : Result := Positive ("ga", Ga);
       A, B : Real;
       function F (X : Real) return Real;
       function F (X : Real) return Real is
@@ -86,6 +80,9 @@ is
               - 6.0 * A * C);
       end F;
    begin
+      if R.Success then
+         R := Positive ("gb", Gb);
+      end if;
       if not R.Success then
          return R;
       end if;

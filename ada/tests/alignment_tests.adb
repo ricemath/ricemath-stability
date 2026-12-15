@@ -54,16 +54,9 @@ is
         Runner.Run (Table, Name, "-", Evaluate'Access);
    begin
       Assert (Table.Ok, Path & ": " & Fixture_Reader.Reason_Of (Table));
-      Assert (Report.Rows = Count and then Report.Error_Rows = Errors,
-              Name & " row and error counts");
-      Assert (Report.Failures = 0,
-              Name & " first failure" & Natural'Image (Report.First_Failure));
+      Assert (Report.Rows = Count and then Report.Error_Rows = Errors
+              and then Report.Failures = 0, Name & " replay");
    end Rows;
-   function Value (R : A.Result) return Real is
-   begin
-      Assert (R.Success, "expected scalar success");
-      return R.Value;
-   end Value;
    procedure Bad (R : A.Result; Name, Reason : String) is
    begin
       Assert (not R.Success and then R.Fault = Invalid (Name, Reason),
@@ -97,9 +90,14 @@ is
    begin
       Assert (abs (Actual - Expected) <= Bound, Message);
    end Near;
-   --  Given swapped ends and increasing G, then symmetry and monotony hold.
+   --  Given swapped ends, rising G and feasible K, then properties hold.
    procedure Properties is
-      Left, Right, Previous, K : Real;
+      Left, Right, Previous, K, Ga : Real;
+      Ks : constant array (1 .. 2) of Numbers (1 .. 4) :=
+        [[0.6, 0.7, 0.8, 0.9], [1.1, 1.3, 2.0, 2.5]];
+      Gs : constant array (1 .. 2) of Numbers (1 .. 4) :=
+        [[0.1, 2.0, 5.0, 10.0], [0.1, 1.0, 5.0, 10.0]];
+
       Last : Real := H.Infinity;
       Pair : A.Pair_Result;
       --  Rust limits are f64-only. f32 uses the fixture range and 1e-5.
@@ -112,21 +110,21 @@ is
    begin
       for F of Forward loop
          for G of Numbers'[0.3, 1.0] loop
-            Left := Value (F (G, (if G = 0.3 then 4.0 else 9.0)));
-            Right := Value (F ((if G = 0.3 then 4.0 else 9.0), G));
+            Left := F (G, (if G = 0.3 then 4.0 else 9.0).Value);
+            Right := F ((if G = 0.3 then 4.0 else 9.0), G).Value;
             Near (Left, Right, 4.0 * Real'Epsilon, "symmetry");
          end loop;
-         Previous := Value (F (0.1, 0.1));
+         Previous := F (0.1, 0.1).Value;
          for G of Numbers'[0.5, 1.0, 2.0, 5.0, 10.0] loop
-            K := Value (F (G, G));
+            K := F (G, G).Value;
             Assert (K > Previous, "factor rises");
             Previous := K;
          end loop;
       end loop;
-      Near (Value (A.K_Braced (Small, Small)), 0.5, Bound, "braced fixed");
-      Near (Value (A.K_Braced (Large, Large)), 1.0, Bound, "braced pinned");
-      Near (Value (A.K_Sway (Small, Small)), 1.0, Bound, "sway fixed");
-      Near (Value (A.K_Sway (Small, Large)), 2.0, 1.0E-3, "sway split");
+      Near (A.K_Braced (Small, Small).Value, 0.5, Bound, "braced fixed");
+      Near (A.K_Braced (Large, Large).Value, 1.0, Bound, "braced pinned");
+      Near (A.K_Sway (Small, Small).Value, 1.0, Bound, "sway fixed");
+      Near (A.K_Sway (Small, Large).Value, 2.0, 1.0E-3, "sway split");
       Pair := A.Stability_Functions (0.0);
       Assert (Pair.Success and then Pair.Value = A.Values'[4.0, 2.0], "zero");
       for I in 0 .. 19 loop
@@ -134,23 +132,14 @@ is
          Assert (Pair.Success and then Pair.Value (1) < Last, "s decreases");
          Last := Pair.Value (1);
       end loop;
-   end Properties;
-   --  Given feasible target K, when inverted and evaluated, then K returns.
-   procedure Round_Trips is
-      Ks : constant array (1 .. 2) of Numbers (1 .. 4) :=
-        [[0.6, 0.7, 0.8, 0.9], [1.1, 1.3, 2.0, 2.5]];
-      Gs : constant array (1 .. 2) of Numbers (1 .. 4) :=
-        [[0.1, 2.0, 5.0, 10.0], [0.1, 1.0, 5.0, 10.0]];
-      Ga, K : Real;
-   begin
       for I in 1 .. 2 loop
          for J in 1 .. 4 loop
-            Ga := Value (Inverse (I) (Ks (I) (J), Gs (I) (J)));
-            K := Value (Forward (I) (Ga, Gs (I) (J)));
+            Ga := Inverse (I) (Ks (I) (J), Gs (I) (J)).Value;
+            K := Forward (I) (Ga, Gs (I) (J)).Value;
             Assert (abs (K - Ks (I) (J)) < Tol * Ks (I) (J), "round trip");
          end loop;
       end loop;
-   end Round_Trips;
+   end Properties;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -161,6 +150,5 @@ is
       Rows ("tests/data/alignment_inverse", "stability_functions", 15, 3);
       Inputs;
       Properties;
-      Round_Trips;
    end Run;
 end Alignment_Tests;
