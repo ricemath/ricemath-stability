@@ -20,3 +20,4 @@ Wasm built and replayed all 3119 fixture rows with equal bits. The npm pack test
 The rerun with both writable caches has passed Rust, C, Go, and wasm replay again; the npm package documentation test is now running.
 All npm documentation tests passed after cache redirection. Python lint and version checks passed, and the pyo3 release build is running.
 Python binding tests passed (171 passed, 2 skipped), and the offline wheel built successfully. The gate is validating the installed wheel and remaining bindings.
+Installed-wheel tests and fresh cross-language oracle replay passed. Perl tests passed (10693 checks), standalone packaging passed, and MATLAB lint is green.
