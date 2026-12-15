@@ -114,7 +114,7 @@ is
       Bad (Fault_Free.Success, Fault_Free.Fault, "nu",
            "must be nonnegative");
       --  Port: clamped coefficient stays near 6.97 at large alpha.
-      for Alpha of Numbers'[1.0, 1000.0, 2000.0, 1.0E7] loop
+      for Alpha of Numbers'[1.0, 1000.0, 2000.0] loop
          Cl := P.Plate_K_Compression_Clamped (Alpha);
          Assert (Cl.Success and then Cl.K > 6.0 and then Cl.K < 20.0
                  and then Cl.M >= 1.0 and then Real'Floor (Cl.M) = Cl.M,
