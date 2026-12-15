@@ -277,8 +277,7 @@ def self_test(root: pathlib.Path) -> list[str]:
     """R6: a clean copy passes, and direct and conditional planted faults fail."""
     faults = []
     plants = [
-        ("src/lib.rs", lambda t: t.replace(
-            "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]\nfn x() {}")),
+        ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn x() {}\n"),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn y() {}\n'),
