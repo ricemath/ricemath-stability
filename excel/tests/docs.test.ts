@@ -46,21 +46,39 @@ await test("docs/excel.md names every function of functions.json and has its sec
     functions: { id: string; name: string }[];
   };
   assert.ok(listed.functions.length > 0);
-  for (const entry of listed.functions) {
-    assert.ok(doc.includes(`\`${entry.id}\``), `id ${entry.id} is missing`);
-    assert.ok(doc.includes(`STABILITY.${entry.name}`), `name ${entry.name} is missing`);
-  }
-  for (const title of [
-    "Status",
+  const fields = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"];
+  const titles = [
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
-  ]) {
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
+  ];
+  const banned = ["Status", "Why this route", "Lint and tests", "PLAN.md", "dev-0", "mutants"];
+  for (const entry of listed.functions) {
+    const at = doc.indexOf(`\n### \`STABILITY.${entry.name}\`\n`);
+    assert.ok(at >= 0, `section for ${entry.name} is missing`);
+    const next = doc.indexOf("\n### ", at + 5);
+    const end = next < 0 ? doc.length : next;
+    const part = doc.slice(at, end);
+    for (const field of fields) {
+      assert.ok(part.includes(`**${field}:**`), `${entry.name}: field ${field} is missing`);
+    }
+  }
+  for (const title of titles) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
-  assert.ok(doc.includes("owner steps"), "sideload steps are not marked as owner steps");
+  for (const word of banned) {
+    assert.ok(
+      !doc.includes(`\n## ${word}\n`) && !doc.includes(`\n### ${word}\n`),
+      `internal section ${word} is present`,
+    );
+  }
+  assert.ok(doc.includes("<!-- user-page -->"), "user-page marker is missing");
+  assert.ok(doc.includes("https://justanyone.com"), "footer is missing");
   assert.ok(!doc.includes("TODO"), "the document has a TODO");
 });
