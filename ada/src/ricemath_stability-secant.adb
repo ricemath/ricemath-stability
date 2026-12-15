@@ -164,9 +164,8 @@ is
      (Sigma, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
       R                   : constant Result :=
-        Pick (Pick (Nonnegative ("sigma", Sigma), Positive ("e", E)),
-              Pick (Positive ("slenderness", Slenderness),
-                    Ends (Ecc_A, Ecc_B)));
+        Pick (Nonnegative ("sigma", Sigma), Positive ("e", E),
+              Positive ("slenderness", Slenderness), Ends (Ecc_A, Ecc_B));
       U, C, Sn, Beta, Amp : Real;
    begin
       if not R.Success then
@@ -194,9 +193,8 @@ is
      (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : Real) return Result
    is
       R0          : constant Result :=
-        Pick (Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E)),
-              Pick (Positive ("slenderness", Slenderness),
-                    Ends (Ecc_A, Ecc_B)));
+        Pick (Positive ("yield_stress", Yield_Stress), Positive ("e", E),
+              Positive ("slenderness", Slenderness), Ends (Ecc_A, Ecc_B));
       R           : Result := R0;
       Q, Hi, Beta : Real;
       function G (S : Real) return Real;
