@@ -1,0 +1,100 @@
+//! Tests of the batch functions: each lane has the bits or the error of the scalar function.
+
+mod common;
+
+use common::Case;
+use ricemath_stability::{
+    BatchError, Error, Float, batch_kernel, euler_load, euler_load_batch, euler_slenderness,
+    euler_slenderness_batch, euler_stress, euler_stress_batch,
+};
+
+fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) -> bool {
+    match (a, b) {
+        (Ok(x), Ok(y)) => x.to_f64().to_bits() == y.to_f64().to_bits(),
+        (x, y) => x == y,
+    }
+}
+
+/// One fixture row as a one-lane batch, compared with the scalar function.
+fn rows<T: Float>(c: &Case, name: &str) -> Result<Vec<T>, Error> {
+    let mut out = [Ok(T::ZERO)];
+    let (a, b): (T, T) = (c.arg(0), c.arg(1));
+    let scalar = match name {
+        "euler_stress" => {
+            euler_stress_batch(&[a], &[b], &mut out).unwrap();
+            euler_stress(a, b)
+        }
+        "euler_slenderness" => {
+            euler_slenderness_batch(&[a], &[b], &mut out).unwrap();
+            euler_slenderness(a, b)
+        }
+        _ => {
+            let l: T = c.arg(2);
+            euler_load_batch(&[a], &[b], &[l], &mut out).unwrap();
+            euler_load(a, b, l)
+        }
+    };
+    assert!(same(out[0], scalar));
+    Ok(vec![scalar?])
+}
+
+#[test]
+fn fixture_rows_match_scalar() {
+    for name in ["euler_load", "euler_stress", "euler_slenderness"] {
+        common::replay::<f64, _>(name, "-", |c| rows::<f64>(c, name));
+        common::replay::<f32, _>(name, "-", |c| rows::<f32>(c, name));
+    }
+}
+
+fn check<T: Float>(n: usize) {
+    let mk = |k: usize, s: f64| T::from_f64(1.0 + f64::from(u8::try_from(k % 17).unwrap_or(0)) * s);
+    let mut e: Vec<T> = (0..n).map(|k| mk(k, 1000.0)).collect();
+    let i: Vec<T> = (0..n).map(|k| mk(k, 3.0)).collect();
+    let mut l: Vec<T> = (0..n).map(|k| mk(k, 0.5)).collect();
+    if n > 2 {
+        e[0] = T::NAN;
+        e[1] = T::INFINITY;
+        l[2] = T::from_f64(-1.0);
+    }
+    let mut out = vec![Ok(T::ZERO); n];
+    let all = |out: &[Result<T, Error>], f: &dyn Fn(usize) -> Result<T, Error>| {
+        assert!(out.iter().enumerate().all(|(k, r)| same(*r, f(k))));
+    };
+    euler_load_batch(&e, &i, &l, &mut out).unwrap();
+    all(&out, &|k| euler_load(e[k], i[k], l[k]));
+    euler_stress_batch(&e, &l, &mut out).unwrap();
+    all(&out, &|k| euler_stress(e[k], l[k]));
+    euler_slenderness_batch(&e, &i, &mut out).unwrap();
+    all(&out, &|k| euler_slenderness(e[k], i[k]));
+}
+
+#[test]
+fn lane_counts() {
+    for n in [0, 1, 3, 63, 64, 65, 200] {
+        check::<f64>(n);
+        check::<f32>(n);
+    }
+    assert_eq!(batch_kernel(), "scalar");
+}
+
+#[test]
+fn length_errors_write_nothing() {
+    let mark = Err(Error::NotFinite);
+    let mut out = [mark; 3];
+    let bad = Err(BatchError::LengthMismatch {
+        expected: 3,
+        found: 2,
+    });
+    assert_eq!(
+        euler_load_batch(&[1.0; 3], &[1.0; 3], &[1.0; 2], &mut out),
+        bad
+    );
+    assert_eq!(
+        euler_load_batch(&[1.0; 3], &[1.0; 2], &[1.0; 3], &mut out),
+        bad
+    );
+    assert_eq!(euler_stress_batch(&[1.0; 3], &[1.0; 2], &mut out), bad);
+    assert_eq!(euler_slenderness_batch(&[1.0; 3], &[1.0; 2], &mut out), bad);
+    assert!(euler_stress_batch(&[1.0_f64; 3], &[1.0; 3], &mut out[..2]).is_err());
+    assert!(out.iter().all(|r| *r == mark));
+}
