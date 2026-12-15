@@ -46,6 +46,18 @@ await test("docs/excel.md names every function of functions.json and has its sec
     functions: { id: string; name: string }[];
   };
   assert.ok(listed.functions.length > 0);
+  const fields = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"];
+  const titles = [
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
+  ];
   const banned = ["Status", "Why this route", "Lint and tests", "PLAN.md", "dev-0", "mutants"];
   for (const entry of listed.functions) {
     const at = doc.indexOf(`\n### \`STABILITY.${entry.name}\`\n`);
@@ -53,11 +65,11 @@ await test("docs/excel.md names every function of functions.json and has its sec
     const next = doc.indexOf("\n### ", at + 5);
     const end = next < 0 ? doc.length : next;
     const part = doc.slice(at, end);
-    for (const field of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const field of fields) {
       assert.ok(part.includes(`**${field}:**`), `${entry.name}: field ${field} is missing`);
     }
   }
-  for (const title of ["Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"]) {
+  for (const title of titles) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);
   }
   for (const word of banned) {
