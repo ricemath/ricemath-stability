@@ -54,7 +54,6 @@ is
               and then Stats.Failures = 0,
               Name & " replay failure" & Stats.First_Failure'Image);
    end Rows;
-   --  Access to Value checks the success discriminant.
    function V (R : E.Result) return Real is (R.Value);
    procedure Near (Got, Want : Real; Factor : Real := 16.0) is
    begin
@@ -67,7 +66,6 @@ is
               and then Display (R.Fault) =
                 "invalid input " & Name & ": " & Reason, "input error");
    end Bad;
-   --  Given each invalid argument, checks report the first name and reason.
    procedure Inputs is
       A      : Numbers (1 .. 7);
       Bads   : constant Numbers := [0.0, -1.0, H.Nan, H.Infinity];
@@ -128,7 +126,6 @@ is
       Assert (V (Step (200.0, 1.0, 1.0, 1.0, 2.0, 1.0, 0.2)) > Base,
               "top stiffness monotonicity");
    end Properties;
-   --  Zero support gives Euler; increasing support stiffens the column.
    procedure Foundation_Properties is
       Zero  : constant E.Result := Foundation (200.0E9, 8.0E-6, 4.0, 0.0);
       Low   : constant Real := V (Foundation (200.0E9, 8.0E-6, 4.0, 1.0E5));
