@@ -86,13 +86,8 @@ is
       if not R.Success then
          return R;
       end if;
-      if Braced then
-         A := Ga * Gb * 0.25;
-         B := (Ga + Gb) * 0.5;
-      else
-         A := Ga + Gb;
-         B := Ga * Gb;
-      end if;
+      A := (if Braced then Ga * Gb * 0.25 else Ga + Gb);
+      B := (if Braced then (Ga + Gb) * 0.5 else Ga * Gb);
       R :=
         Bisect
           (F'Access,

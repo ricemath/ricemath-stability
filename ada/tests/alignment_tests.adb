@@ -64,12 +64,11 @@ is
    end Bad;
    --  Given invalid inputs, when called, then the first input and text agree.
    procedure Inputs is
-      Pos : constant String := "must be finite and greater than 0";
       R : A.Result;
    begin
       for F of Forward loop
-         Bad (F (-2.0, 1.0), "ga", Pos);
-         Bad (F (0.0, H.Nan), "ga", Pos);
+         Bad (F (-2.0, 1.0), "ga", "must be finite and greater than 0");
+         Bad (F (0.0, H.Nan), "ga", "must be finite and greater than 0");
          Bad (F (H.Nan, 1.0), "ga", "must be finite");
          Bad (F (1.0, H.Infinity), "gb", "must be finite");
          R := F (Real'Last, Real'Last);
