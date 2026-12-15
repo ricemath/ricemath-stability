@@ -1,7 +1,8 @@
 // Test of the npm page wasm/js/README.md (node --test wasm/tests/readme.mjs, under 1 minute).
-// It checks the section order, the links, the old repository name and the function table. It runs the first
-// Node example on the packed package, installed in a temporary node_modules as in package.mjs.
-// A comment `// prints: <text>` in the example gives one expected output line. Nothing is published.
+// It checks the section order, the links, the old repository name and the function table. It runs every
+// js block that a "Prints:" text block follows, on the packed package installed in a temporary node_modules
+// as in package.mjs, and compares the output with the text block. A block with no import line is a function
+// example: it runs after `const m = await load();`. Nothing is published.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,8 +18,8 @@ const work = mkdtempSync(join(tmpdir(), 'rm-stability-readme-'));
 
 after(() => rmSync(work, { recursive: true, force: true }));
 
-const SECTIONS = ['# @ricemath/stability', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/stability, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-stability-rust';
 
 /** The heading lines of levels 1 and 2 outside the code blocks. */
@@ -57,8 +58,8 @@ test('the sections are in the order of the npm page', () => {
 
 test('every link starts with https://', () => {
   const found = links(readme);
-  assert.ok(found.includes('https://github.com/ricemath/ricemath-stability/blob/HEAD/docs/wasm.md'));
-  assert.deepEqual(found.filter((link) => !link.startsWith('https://')), []);
+  assert.ok(found.includes('https://github.com/ricemath/ricemath-stability/blob/main/docs/wasm.md'));
+  assert.deepEqual(found.filter((link) => !link.startsWith('https://') && !link.startsWith('#')), []);
 });
 
 test('no line names the old repository', () => {
@@ -79,20 +80,23 @@ test('the function table names every export of stability.d.ts', () => {
   assert.equal(members.length, 40);
   const table = section('## Functions');
   const names = [...members, 'load(source)', 'STATUS', 'StabilityError', 'call(name, args)'];
-  assert.deepEqual(names.filter((name) => !table.includes(`\`${name}\``)), []);
+  const shown = (name) => table.includes(`\`${name}\``) || table.includes(`[\`${name.split('(')[0]}\`]`);
+  assert.deepEqual(names.filter((name) => !shown(name)), []);
 });
 
-test('the first Node example runs on the packed package and prints the output of its comments', () => {
-  const code = /```js\n([\s\S]*?)\n```/.exec(section('## Example (Node)'))?.[1];
-  assert.ok(code, 'a js code block in ## Example (Node)');
-  const expected = [...code.matchAll(/\/\/ prints: (.*)$/gm)].map((match) => match[1]);
-  assert.ok(expected.length > 0, 'the example has "// prints:" comments');
+test('every example that has a Prints block runs on the packed package and prints the page text', () => {
+  const pairs = [...readme.matchAll(/```js\n((?:(?!```)[\s\S])*?)\n```\n\nPrints:\n\n```text\n([\s\S]*?)\n```/g)];
+  assert.ok(pairs.length >= 23, `${pairs.length} examples with output`);
   execFileSync('bash', [join(root, 'wasm', 'build-npm.sh'), '--offline', '--quiet'], { cwd: root, stdio: 'inherit' });
   const out = execFileSync('npm', ['pack', '--json', '--pack-destination', work], { cwd: pkgDir, encoding: 'utf8' });
   const install = join(work, 'app', 'node_modules', '@ricemath', 'stability');
   mkdirSync(install, { recursive: true });
   execFileSync('tar', ['-xzf', join(work, JSON.parse(out)[0].filename), '-C', install, '--strip-components=1']);
-  writeFileSync(join(work, 'app', 'example.mjs'), code);
-  const actual = execFileSync(process.execPath, ['example.mjs'], { cwd: join(work, 'app'), encoding: 'utf8' });
-  assert.deepEqual(actual.trimEnd().split('\n'), expected);
+  pairs.forEach(([, code, expected], i) => {
+    const program = /^import /m.test(code) ? code
+      : `import { load } from '@ricemath/stability';\nconst m = await load();\n${code}\n`;
+    writeFileSync(join(work, 'app', `example${i}.mjs`), program);
+    const actual = execFileSync(process.execPath, [`example${i}.mjs`], { cwd: join(work, 'app'), encoding: 'utf8' });
+    assert.equal(actual.trimEnd(), expected, `example ${i}:\n${code}`);
+  });
 });

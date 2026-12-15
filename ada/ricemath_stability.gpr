@@ -1,0 +1,16 @@
+project Ricemath_Stability is
+   --  The object folder comes from an external variable, so that the gate
+   --  builds in target/ada and the source tree stays clean.
+   Obj_Root := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use ("src");
+   for Object_Dir use Obj_Root & "/lib";
+   for Library_Name use "ricemath_stability";
+   for Library_Dir use Obj_Root & "/libdir";
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-gnaty", "-ffp-contract=off", "-O1");
+   end Compiler;
+end Ricemath_Stability;

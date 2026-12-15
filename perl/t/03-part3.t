@@ -8,6 +8,9 @@ use FindBin                   qw($Bin);
 use autodie                   qw(open close);
 use Math::RiceMath::Stability ();
 
+sub needs_repository { return !defined $ENV{RICEMATH_STABILITY_RESULTS} && !-e "$Bin/../../.git"; }
+plan skip_all => 'repository results required' if needs_repository();
+
 my @names = qw(johnson_transition johnson_stress rankine_stress tangent_modulus
     tangent_modulus_stress ltb_moment ltb_length ltb_moment_monosymmetric
     plate_k_compression plate_k_biaxial plate_critical_stress plate_k_compression_clamped
@@ -97,7 +100,7 @@ open my $module, '<', File::Spec->catfile( $Bin, qw(.. lib Math RiceMath Stabili
 my $pod = do { local $/ = undef; <$module> };
 close $module;
 for my $name (@Math::RiceMath::Stability::EXPORT_OK) {
-    like( $pod, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name POD" );
+    like( $pod, qr/^=head2[ ]\Q$name\E\s*$/xms, "$name POD" );
 }
 
 done_testing;

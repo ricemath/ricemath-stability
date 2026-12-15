@@ -13,18 +13,368 @@ fn replay_load<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     )?])
 }
 
+use core::cell::RefCell;
+
+thread_local! {
+    static OUTPUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+/// Keep the text that an example prints, so that a test can compare it with the README.
+fn capture(text: &str) {
+    OUTPUT.with(|out| {
+        out.borrow_mut().push_str(text);
+        out.borrow_mut().push('\n');
+    });
+}
+
+/// Return and clear the text that the examples printed on this thread.
+fn take_output() -> String {
+    OUTPUT.with(|out| core::mem::take(&mut *out.borrow_mut()))
+}
+
+// In the modules below, `println!` keeps its text for the test instead of printing it.
+macro_rules! println {
+    ($($arg:tt)*) => {
+        $crate::capture(&format!($($arg)*))
+    };
+}
+
+// Each module is the exact copy of one README program. The test below compares the texts.
+mod ex_quick_start_result {
+    use ricemath_stability::{Error, euler_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let load = euler_load(200_000.0_f64, 1.0e6, 3000.0)?;
+        println!("load = {load:.1} N");
+        Ok(())
+    }
+}
+
+mod ex_quick_start_error {
+    use ricemath_stability::euler_load;
+
+    pub(crate) fn main() {
+        match euler_load(200_000.0_f64, 1.0e6, -3000.0) {
+            Ok(load) => println!("load = {load:.1} N"),
+            Err(error) => println!("error: {error}"),
+        }
+    }
+}
+
+mod ex_euler_load {
+    use ricemath_stability::{Error, euler_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let load = euler_load(200_000.0_f64, 1.0e6, 3000.0)?;
+        println!("critical load = {load:.1} N");
+        Ok(())
+    }
+}
+
+mod ex_euler_stress {
+    use ricemath_stability::{Error, euler_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = euler_stress(200_000.0_f64, 100.0)?;
+        println!("critical stress = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
+mod ex_euler_slenderness {
+    use ricemath_stability::{Error, euler_slenderness};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let slenderness = euler_slenderness(200_000.0_f64, 50.0)?;
+        println!("slenderness = {slenderness:.2}");
+        Ok(())
+    }
+}
+
+mod ex_secant_max_stress {
+    use ricemath_stability::{Error, secant_max_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = secant_max_stress(100.0_f64, 200_000.0, 100.0, 0.2)?;
+        println!("largest stress = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
+mod ex_secant_yield_stress {
+    use ricemath_stability::{Error, secant_yield_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = secant_yield_stress(250.0_f64, 200_000.0, 100.0, 0.2)?;
+        println!("stress at first yield = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
+mod ex_johnson_transition {
+    use ricemath_stability::{Error, johnson_transition};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let transition = johnson_transition(250.0_f64, 200_000.0)?;
+        println!("transition slenderness = {transition:.2}");
+        Ok(())
+    }
+}
+
+mod ex_johnson_stress {
+    use ricemath_stability::{Error, johnson_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = johnson_stress(250.0_f64, 200_000.0, 60.0)?;
+        println!("failure stress = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
+mod ex_rankine_stress {
+    use ricemath_stability::{Error, rankine_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = rankine_stress(250.0_f64, 200_000.0, 100.0)?;
+        println!("failure stress = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
+mod ex_k_braced {
+    use ricemath_stability::{Error, k_braced};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let k = k_braced(1.0_f64, 1.0)?;
+        println!("K = {k:.4}");
+        Ok(())
+    }
+}
+
+mod ex_k_sway {
+    use ricemath_stability::{Error, k_sway};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let k = k_sway(1.0_f64, 1.0)?;
+        println!("K = {k:.4}");
+        Ok(())
+    }
+}
+
+mod ex_torsional_load {
+    use ricemath_stability::{Error, torsional_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let load = torsional_load(200_000.0_f64, 77_000.0, 2.0e5, 5.0e9, 3000.0, 60.0)?;
+        println!("torsional load = {load:.1} N");
+        Ok(())
+    }
+}
+
+mod ex_flexural_torsional_symmetric {
+    use ricemath_stability::{Error, flexural_torsional_symmetric};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let load = flexural_torsional_symmetric(1.0e6_f64, 1.5e6, 0.8)?;
+        println!("coupled load = {load:.1} N");
+        Ok(())
+    }
+}
+
+mod ex_flexural_torsional_load {
+    use ricemath_stability::{Error, flexural_torsional_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let load = flexural_torsional_load(1.0e6_f64, 1.2e6, 1.5e6, 20.0, 30.0, 80.0)?;
+        println!("coupled load = {load:.1} N");
+        Ok(())
+    }
+}
+
+mod ex_ltb_moment {
+    use ricemath_stability::{Error, ltb_moment};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let moment = ltb_moment(
+            200_000.0_f64,
+            77_000.0,
+            2.0e6,
+            1.0e5,
+            1.0e11,
+            4000.0,
+            1.0,
+            1.0,
+        )?;
+        println!("critical moment = {moment:.1} N·mm");
+        Ok(())
+    }
+}
+
+mod ex_ltb_length {
+    use ricemath_stability::{Error, ltb_length};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let span = ltb_length(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 2.0e8)?;
+        println!("span = {span:.1} mm");
+        Ok(())
+    }
+}
+
+mod ex_plate_k_compression {
+    use ricemath_stability::{Error, plate_k_compression};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let [k, m] = plate_k_compression(2.5_f64)?;
+        println!("k = {k:.4}, half waves = {m}");
+        Ok(())
+    }
+}
+
+mod ex_plate_k_biaxial {
+    use ricemath_stability::{Error, plate_k_biaxial};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let [k, m] = plate_k_biaxial(2.5_f64, 0.5)?;
+        println!("k = {k:.4}, half waves = {m}");
+        Ok(())
+    }
+}
+
+mod ex_plate_critical_stress {
+    use ricemath_stability::{Error, plate_critical_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 10.0, 400.0)?;
+        println!("critical stress = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
+mod ex_amplification_uniform_load {
+    use ricemath_stability::{Error, amplification_uniform_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let factor = amplification_uniform_load(0.3_f64)?;
+        println!("amplification = {factor:.4}");
+        Ok(())
+    }
+}
+
+mod ex_amplification_point_load {
+    use ricemath_stability::{Error, amplification_point_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let factor = amplification_point_load(0.3_f64)?;
+        println!("amplification = {factor:.4}");
+        Ok(())
+    }
+}
+
+mod ex_amplification_end_moments {
+    use ricemath_stability::{Error, amplification_end_moments};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let factor = amplification_end_moments(0.3_f64, 0.5)?;
+        println!("amplification = {factor:.4}");
+        Ok(())
+    }
+}
+
+/// A README example: its module name, and a function that runs the module copy.
+type Example = (&'static str, fn() -> Result<(), Error>);
+
+fn examples() -> Vec<Example> {
+    vec![
+        ("quick_start_result", ex_quick_start_result::main),
+        ("quick_start_error", || {
+            ex_quick_start_error::main();
+            Ok(())
+        }),
+        ("euler_load", ex_euler_load::main),
+        ("euler_stress", ex_euler_stress::main),
+        ("euler_slenderness", ex_euler_slenderness::main),
+        ("secant_max_stress", ex_secant_max_stress::main),
+        ("secant_yield_stress", ex_secant_yield_stress::main),
+        ("johnson_transition", ex_johnson_transition::main),
+        ("johnson_stress", ex_johnson_stress::main),
+        ("rankine_stress", ex_rankine_stress::main),
+        ("k_braced", ex_k_braced::main),
+        ("k_sway", ex_k_sway::main),
+        ("torsional_load", ex_torsional_load::main),
+        (
+            "flexural_torsional_symmetric",
+            ex_flexural_torsional_symmetric::main,
+        ),
+        ("flexural_torsional_load", ex_flexural_torsional_load::main),
+        ("ltb_moment", ex_ltb_moment::main),
+        ("ltb_length", ex_ltb_length::main),
+        ("plate_k_compression", ex_plate_k_compression::main),
+        ("plate_k_biaxial", ex_plate_k_biaxial::main),
+        ("plate_critical_stress", ex_plate_critical_stress::main),
+        (
+            "amplification_uniform_load",
+            ex_amplification_uniform_load::main,
+        ),
+        (
+            "amplification_point_load",
+            ex_amplification_point_load::main,
+        ),
+        (
+            "amplification_end_moments",
+            ex_amplification_end_moments::main,
+        ),
+    ]
+}
+
+/// Return the text of module `ex_<name>` of this file, without its indent and its braces.
+fn module_copy(name: &str) -> Option<String> {
+    let source = include_str!("doc_examples.rs");
+    let (_, tail) = source.split_once(&format!("\nmod ex_{name} {{\n"))?;
+    let (body, _) = tail.split_once("\n}\n")?;
+    // The copy has `pub(crate)` so that the test can call it; the README shows a plain `fn main`.
+    let lines: Vec<_> = body
+        .lines()
+        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .map(|line| line.replacen("pub(crate) fn main", "fn main", 1))
+        .collect();
+    Some(lines.join("\n"))
+}
+
 #[test]
-fn readme_quick_start_block_1() -> Result<(), Error> {
-    use ricemath_stability::{Error, euler_load, k_braced};
-    // Use N and mm throughout: modulus in N/mm², second moment in mm⁴.
-    let e = 200_000.0_f64;
-    let i = 1.0e6;
-    let length = 3000.0;
-    let pinned = euler_load(e, i, length)?;
-    let k = k_braced(1.0_f64, 1.0)?;
-    let braced = euler_load(e, i, k * length)?;
-    assert!(pinned > 0.0 && braced > pinned); // Both loads are in N.
-    Ok::<(), Error>(())
+fn readme_examples_run_and_print_the_shown_result() -> Result<(), Box<dyn core::error::Error>> {
+    // Given each README program, when its tested copy runs, then the copy is the same text
+    // and the printed result is the block after it.
+    let readme = include_str!("../README.md");
+    let mut pairs = Vec::new();
+    for part in readme.split("```rust\n").skip(1) {
+        let (code, rest) = part.split_once("```\n").ok_or("unclosed rust block")?;
+        let shown = rest
+            .strip_prefix("\n```text\n")
+            .and_then(|text| text.split_once("```"))
+            .map(|(text, _)| text)
+            .ok_or("a rust block has no result block")?;
+        pairs.push((code.trim_end(), shown.trim_end()));
+    }
+    let list = examples();
+    assert_eq!(pairs.len(), list.len(), "one result block for each program");
+    let mut faults = Vec::new();
+    for ((code, shown), (name, run)) in pairs.into_iter().zip(list) {
+        let copy = module_copy(name).ok_or(name)?;
+        if copy != code {
+            faults.push(format!("{name}: the README program differs from its copy"));
+        }
+        take_output();
+        run()?;
+        let printed = take_output();
+        if printed.trim_end() != shown {
+            faults.push(format!(
+                "{name}: printed {:?}, README shows {shown:?}",
+                printed.trim_end()
+            ));
+        }
+    }
+    assert!(faults.is_empty(), "{}", faults.join("\n"));
+    Ok(())
 }
 
 #[test]
@@ -43,7 +393,10 @@ fn readme_index_covers_root_functions() -> Result<(), Box<dyn core::error::Error
         for name in names.trim_end().trim_end_matches('}').split(',') {
             let name = name.trim();
             if !name.is_empty() {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                let row = format!("| [`{name}`](#{name}) |");
+                assert!(readme.contains(&row), "missing index row of {name}");
+                let section = format!("\n### `{name}`\n");
+                assert!(readme.contains(&section), "missing section of {name}");
             }
         }
     }
@@ -51,38 +404,24 @@ fn readme_index_covers_root_functions() -> Result<(), Box<dyn core::error::Error
 }
 
 #[test]
-fn readme_sections_and_example_match() -> Result<(), Box<dyn core::error::Error>> {
-    // Given the README, when read in order, then its sections and runnable block are present.
+fn readme_sections_come_in_order() -> Result<(), Box<dyn core::error::Error>> {
+    // Given the README, when read in order, then its sections are present in the planned order.
     let readme = include_str!("../README.md");
     let mut remainder = readme;
     for heading in [
-        "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose a float type",
-        "## Check accuracy and validation",
-        "## Citations and licence",
+        "\n## Install\n",
+        "\n## Quick start\n",
+        "\n## Functions\n",
+        "\n## Errors\n",
+        "\n## Number types\n",
+        "\n## Accuracy\n",
+        "\n## Sources\n",
+        "\n## Release notes\n",
+        "\n## Help\n",
+        "<!-- user-page -->",
     ] {
         let (_, tail) = remainder.split_once(heading).ok_or(heading)?;
         remainder = tail;
-    }
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let (body, _) = block.split_once("```").ok_or("unclosed block")?;
-        assert_eq!(body.lines().count(), 10);
-        let test_source = include_str!("doc_examples.rs");
-        let (_, test_body) = test_source
-            .split_once("fn readme_quick_start_block_1() -> Result<(), Error> {\n")
-            .ok_or("missing example test")?;
-        let (test_body, _) = test_body.split_once("\n}").ok_or("unclosed test")?;
-        let copied_body = test_body
-            .lines()
-            .map(|line| line.strip_prefix("    ").unwrap_or(line))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert_eq!(body.trim_end(), copied_body);
     }
     Ok(())
 }

@@ -1,0 +1,223 @@
+//! Batch functions: slices in, slices out.
+//!
+//! Each `<name>_batch` gives for every lane the same bits, or the same [`Error`], as the scalar
+//! function `<name>`. A lane with a bad input does not stop the other lanes. The functions were
+//! chosen because their main work is a fixed sequence of arithmetic. The other functions search
+//! with an early stop, or spend their time in `sin`, `cos` or `exp`, and gain little.
+
+mod kernel;
+
+pub(crate) use kernel::Op;
+#[cfg(feature = "simd")]
+pub(crate) use kernel::lane;
+pub(crate) use kernel::{LOAD, SLENDERNESS, STRESS};
+
+use core::fmt;
+
+use crate::error::{Error, check_positive};
+use crate::float::Float;
+
+/// The error of a batch call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// An input slice and the output slice do not have the same length. Nothing is written.
+    LengthMismatch {
+        /// The length of the first input slice.
+        expected: usize,
+        /// The length of the slice that differs.
+        found: usize,
+    },
+}
+
+impl fmt::Display for BatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::LengthMismatch { expected, found } => {
+                write!(f, "slice length {found} differs from {expected}")
+            }
+        }
+    }
+}
+
+impl core::error::Error for BatchError {}
+
+/// The name of the kernel in use: `"avx2"`, `"neon"` or `"scalar"`.
+///
+/// # Usage
+///
+/// Use it to see which code runs the batch functions.
+///
+/// # Examples
+///
+/// ```
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_stability::batch_kernel()));
+/// ```
+///
+/// # See also
+///
+/// [`euler_load_batch`](crate::euler_load_batch)
+#[must_use]
+pub fn batch_kernel() -> &'static str {
+    crate::simd::name().unwrap_or("scalar")
+}
+
+/// Forces the scalar kernel (`true`) or lets the processor decide (`false`). A hook for tests.
+///
+/// Without the feature `simd` it has no effect.
+///
+/// # Usage
+///
+/// Use it to compare the scalar and processor-selected batch kernels in tests.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::{batch_force_scalar, batch_kernel};
+/// batch_force_scalar(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// batch_force_scalar(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`]
+#[doc(hidden)]
+pub fn batch_force_scalar(on: bool) {
+    crate::simd::force_scalar(on);
+}
+
+fn same(expected: usize, found: usize) -> Result<(), BatchError> {
+    if expected == found {
+        Ok(())
+    } else {
+        Err(BatchError::LengthMismatch { expected, found })
+    }
+}
+
+/// [`euler_load`](crate::euler_load) for each lane.
+///
+/// # Usage
+///
+/// Use it to find the critical load of many columns in one call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::{euler_load, euler_load_batch};
+/// let mut out = [Ok(0.0_f64); 2];
+/// euler_load_batch(&[2e5, 2e5], &[1e6, 1e6], &[3000.0, -1.0], &mut out).unwrap();
+/// assert_eq!(out[0], euler_load(2e5, 1e6, 3000.0));
+/// assert!(out[1].is_err());
+/// ```
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # See also
+///
+/// [`euler_load`](crate::euler_load).
+pub fn euler_load_batch<T: Float>(
+    e: &[T],
+    i: &[T],
+    l_eff: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    same(e.len(), i.len())?;
+    same(e.len(), l_eff.len())?;
+    same(e.len(), out.len())?;
+    kernel::run_op(
+        LOAD,
+        [e, i, l_eff],
+        out,
+        |a, b, c| {
+            check_positive("e", a)?;
+            check_positive("i", b)?;
+            check_positive("l_eff", c)
+        },
+        crate::euler::euler_load,
+    );
+    Ok(())
+}
+
+/// [`euler_stress`](crate::euler_stress) for each lane.
+///
+/// # Usage
+///
+/// Use it to find the critical stress of many slendernesses in one call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::{euler_stress, euler_stress_batch};
+/// let mut out = [Ok(0.0_f64); 1];
+/// euler_stress_batch(&[2e5], &[100.0], &mut out).unwrap();
+/// assert_eq!(out[0], euler_stress(2e5, 100.0));
+/// ```
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # See also
+///
+/// [`euler_stress`](crate::euler_stress).
+pub fn euler_stress_batch<T: Float>(
+    e: &[T],
+    slenderness: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    same(e.len(), slenderness.len())?;
+    same(e.len(), out.len())?;
+    kernel::run_op(
+        STRESS,
+        [e, slenderness, slenderness],
+        out,
+        |a, b, _| {
+            check_positive("e", a)?;
+            check_positive("slenderness", b)
+        },
+        |a, b, _| crate::euler::euler_stress(a, b),
+    );
+    Ok(())
+}
+
+/// [`euler_slenderness`](crate::euler_slenderness) for each lane.
+///
+/// # Usage
+///
+/// Use it to find the slenderness of many target stresses in one call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_stability::{euler_slenderness, euler_slenderness_batch};
+/// let mut out = [Ok(0.0_f64); 1];
+/// euler_slenderness_batch(&[2e5], &[250.0], &mut out).unwrap();
+/// assert_eq!(out[0], euler_slenderness(2e5, 250.0));
+/// ```
+///
+/// # Errors
+///
+/// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # See also
+///
+/// [`euler_slenderness`](crate::euler_slenderness).
+pub fn euler_slenderness_batch<T: Float>(
+    e: &[T],
+    stress: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError> {
+    same(e.len(), stress.len())?;
+    same(e.len(), out.len())?;
+    kernel::run_op(
+        SLENDERNESS,
+        [e, stress, stress],
+        out,
+        |a, b, _| {
+            check_positive("e", a)?;
+            check_positive("stress", b)
+        },
+        |a, b, _| crate::euler::euler_slenderness(a, b),
+    );
+    Ok(())
+}

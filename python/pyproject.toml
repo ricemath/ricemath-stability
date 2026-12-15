@@ -9,8 +9,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathstability"
-version = "0.1.1"
-description = "Elastic buckling loads, stresses and moments of columns, beams and plates for Python."
+version = "0.1.2"
+description = "Python functions that calculate when columns, beams and plates buckle: loads, stresses and moments."
+keywords = ["buckling", "stability", "column", "beam", "plate", "euler", "structural-engineering", "mechanics", "engineering"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
@@ -19,14 +20,21 @@ requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
 

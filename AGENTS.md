@@ -104,6 +104,8 @@
 
 10. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+11. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `STABILITY`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
+
 ## 7. Where things are
 
 | Path | Content |
@@ -126,3 +128,11 @@ Use compact `Fault` errors and `finish` to write the complete detail once, after
 Write order: null checks, core call, outputs on success, detail, return code.
 The code identifies the C argument position; `field` gives the core input name.
 No error state is stored between calls; each call in progress uses its own struct.
+
+## Ada library (`ada/`)
+An Ada row may edit only `ada/`, its own test files and, if its text names it, `PLAN.md` or `docs/`.
+Only the first Ada row edits `tools/gate.sh`. Build with `RICEMATH_ADA_OBJ=target/ada` so that the tree
+stays clean. A lint exception is a `pragma Warnings (Off, "<text>", Reason => "<why>")` or a
+`pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<why>")` on the smallest scope, with a reason of one
+line. Never switch a warning off for a whole unit. A unit with float arithmetic has `SPARK_Mode => Off`
+and a one-line reason.

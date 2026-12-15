@@ -1,0 +1,114 @@
+# CPAN release of Math::RiceMath::Stability (the Perl module in perl/).
+# The job `test` builds the C library, builds the distribution tarball, unpacks it in a temporary
+# directory outside the repository, and runs its tests against the built library.
+# The job `publish` runs only on a push of a tag `v*` or `perl-v*`, in the environment `cpan`.
+# It skips the upload when MetaCPAN already has the release. A manual run (workflow_dispatch)
+# tests only and never uploads.
+name: cpan
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-stability-capi
+      - name: Install the Perl build and test modules
+        run: |
+          set -euo pipefail
+          command -v cpanm >/dev/null || sudo apt-get install -y cpanminus
+          cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the distribution tarball
+        working-directory: perl
+        run: |
+          set -euo pipefail
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball and test it against the built library
+        env:
+          RICEMATH_STABILITY_LIB: ${{ github.workspace }}/target/release/libricemath_stability_capi.so
+        run: |
+          set -euo pipefail
+          unpack="$RUNNER_TEMP/cpan-unpack"
+          rm -rf "$unpack"
+          mkdir -p "$unpack"
+          tar -xzf perl/Math-RiceMath-Stability-*.tar.gz -C "$unpack"
+          cd "$unpack"/Math-RiceMath-Stability-*/
+          perl Makefile.PL
+          make test
+      - name: Upload the distribution tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Stability-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - name: Download the distribution tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Check the tag version against the tarball
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_version="${TAG#perl-}"
+          tag_version="${tag_version#v}"
+          files=(dist/Math-RiceMath-Stability-*.tar.gz)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "expected one tarball, found ${#files[@]}"
+            exit 1
+          fi
+          name="$(basename "${files[0]}" .tar.gz)"
+          tarball_version="${name#Math-RiceMath-Stability-}"
+          tarball_version="${tarball_version#v}"
+          if [ "$tag_version" != "$tarball_version" ]; then
+            echo "tag version $tag_version does not match tarball version $tarball_version"
+            exit 1
+          fi
+          echo "CPAN_VERSION=$tag_version" >> "$GITHUB_ENV"
+          echo "CPAN_TARBALL=${files[0]}" >> "$GITHUB_ENV"
+      - name: Check MetaCPAN for this release
+        id: check
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Stability-${CPAN_VERSION}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = 200 ]; then
+            echo "release $CPAN_VERSION is already on MetaCPAN; skip the upload"
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$code" != 404 ]; then
+            echo "unexpected HTTP status $code from MetaCPAN"
+            exit 1
+          fi
+          echo "present=false" >> "$GITHUB_OUTPUT"
+      - name: Install CPAN::Uploader
+        if: steps.check.outputs.present != 'true'
+        run: |
+          set -euo pipefail
+          command -v cpanm >/dev/null || sudo apt-get install -y cpanminus
+          cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: steps.check.outputs.present != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$CPAN_TARBALL"

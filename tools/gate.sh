@@ -215,6 +215,10 @@ python3 -I tools/check_fixtures.py
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "every public function has Usage, Examples, See also (and Errors) sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -253,6 +257,35 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "cargo test --features simd (SIMD kernels, bits equal to the scalar kernels)"
+cargo test --offline --locked $J --features simd --test batch --lib
+
+step "cargo clippy --features simd -D warnings"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 NEON: clippy and batch tests"
+ARM64_TARGET=aarch64-unknown-linux-gnu
+ARM64_INSTALLED=$(rustup target list --installed)
+case " $ARM64_INSTALLED " in
+  *"$ARM64_TARGET"*)
+    cargo clippy --offline --locked $J --target "$ARM64_TARGET" --all-targets --features simd -- -D warnings
+    cargo clippy --offline --locked $J --target "$ARM64_TARGET" --lib --no-default-features --features simd -- -D warnings
+    if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1; then
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=qemu-aarch64 \
+      RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static" \
+        cargo test --offline --locked $J --target "$ARM64_TARGET" --features simd --test batch -- --test-threads=1
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=qemu-aarch64 \
+      RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static" \
+        cargo test --offline --locked $J --target "$ARM64_TARGET" --no-default-features --features simd --test batch -- --test-threads=1
+    else
+      echo "SKIPPED: ARM64 NEON batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc"
+    fi
+    ;;
+  *) echo "SKIPPED: ARM64 NEON clippy and batch tests need $ARM64_TARGET" ;;
+esac
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -320,7 +353,8 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 if command -v go >/dev/null 2>&1; then
   tmp=$(mktemp -d)
-  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
   (
     cd "$tmp/go"
     unset RICEMATH_REPO_TESTS
@@ -392,8 +426,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not install
   cp target/release/libricemath_stability_capi.so python/pyrmathstability/_lib/
   for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" python/; done
   ( cd python && maturin build --quiet --release --offline --target-dir ../target/pyo3-build --out ../target/wheels )
-  set -- target/wheels/pyrmathstability-0.1.1-cp311-abi3-*.whl
-  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.1-cp311-abi3-*.whl in target/wheels"
+  set -- target/wheels/pyrmathstability-0.1.2-cp311-abi3-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.2-cp311-abi3-*.whl in target/wheels"
   WHEEL="$1"
   python3 -m zipfile -l "$WHEEL" > target/wheels/contents.txt
   grep -q 'pyrmathstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \
@@ -460,6 +494,30 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+PERL_NATIVE="$PWD/target/release/libricemath_stability_capi.so"
+case "$(uname -s)" in
+  Darwin) PERL_NATIVE="$PWD/target/release/libricemath_stability_capi.dylib" ;;
+  MINGW*|MSYS*|CYGWIN*) PERL_NATIVE="$PWD/target/release/ricemath_stability_capi.dll" ;;
+esac
+PERL_DIST_TMP=$(mktemp -d)
+PERL_UNPACK_TMP=$(mktemp -d)
+cp -R perl "$PERL_DIST_TMP/perl"
+(
+  cd "$PERL_DIST_TMP/perl"
+  perl Makefile.PL
+  make distcheck
+  make dist
+)
+tar -xzf "$PERL_DIST_TMP/perl/Math-RiceMath-Stability-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
+(
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Stability-v0.1.2"
+  unset RICEMATH_STABILITY_RESULTS
+  export RICEMATH_STABILITY_LIB="$PERL_NATIVE"
+  perl Makefile.PL
+  make test
+)
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
@@ -514,5 +572,66 @@ cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fix
 XLL_DLL="Z:$PWD/target/xll/ricemath_stability.xll"
 XLL_DLL=${XLL_DLL//\//\\}
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/xll/fixture_results.tsv tests/fixtures
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_t0=$SECONDS
+step "Excel: functions.json matches the JSDoc"
+step "Ada: build with warnings as errors (ada/)"
+ada_obj="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/ricemath_stability.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_stability.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_stability.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver"
+if command -v gnatprove >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_stability.gpr --level=2 --mode=silver --report=fail -j0
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_tests.gpr
+  "$ada_obj/tests/run_tests" | tee "$ada_obj/tests/run.out"
+  grep -q 'Failed Assertions: 0' "$ada_obj/tests/run.out"
+  grep -q 'Unexpected Errors: 0' "$ada_obj/tests/run.out"
+else
+  echo "SKIPPED: aunit"
+fi
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "no excel/tools/addin.mjs yet: nothing to check"; fi
+step "Excel: tsc --strict --noEmit"
+require_tool tsc
+tsc -p excel/tsconfig.json --noEmit
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed under $JS_TOOLS"
+tsc --noEmit --strict --target es2023 --module nodenext --lib es2023 --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable without a rule and ' -- <reason>' in excel/"
+fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; else echo "no excel/manifest.xml yet: nothing to check"; fi
+step "Excel: custom functions under Node over the wasm module"
+require_tool node
+RICEMATH_STABILITY_WASM="$PWD/target/wasm/ricemath_stability_wasm.wasm" RICEMATH_STABILITY_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; else echo "no excel/tools/addin.mjs yet: nothing to build"; fi
+printf 'Excel steps: %s s\n' "$((SECONDS - excel_t0))"
 
 printf '\nGATE GREEN\n'

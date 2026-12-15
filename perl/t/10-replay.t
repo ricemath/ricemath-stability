@@ -7,6 +7,9 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay ();
 
+plan skip_all => 'repository results required'
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_STABILITY_RESULTS};
+
 my ( $rows,  $end )         = Replay::load_rows();
 my ( $count, $differences ) = ( 0, 0 );
 my %seen;

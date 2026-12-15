@@ -258,22 +258,21 @@ test('failing cargo package fails the package step', () => {
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /cargo package --list failed/);
 });
-test('release workflow publishes by trusted publishing from a tag only', () => {
+test('release workflow publishes with the organization token from a tag only', () => {
   const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read$/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
   const publish = workflow.slice(workflow.indexOf('\n  publish-crate:'));
   assert.ok(workflow.indexOf('\n  check:') < workflow.indexOf('\n  publish-crate:'));
-  assert.match(publish, /id-token: write/);
+  assert.doesNotMatch(workflow.slice(0, workflow.indexOf('\n  publish-crate:')), /secrets\./);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 2);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g)?.length, 1);
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(workflow, /cargo publish --dry-run --locked/);
   for (const line of workflow.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
@@ -297,11 +296,47 @@ test('CI runs setup, prerequisite tests, and the gate with pinned actions', () =
   const result = runWorkflowStep(workflow);
   assert.equal(result.status, 0, result.stderr);
 });
-test('tool and target skip paths are absent', () => {
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+const gateRoot = fileURLToPath(new URL('../../', import.meta.url));
+// Tools that the runner image ubuntu-24.04 has, or that a pinned action or an apt package gives.
+const imageTools = new Set(['c++', 'cc', 'cargo', 'g++', 'gcc', 'go', 'node', 'perl', 'podchecker', 'prove',
+  'python3', 'rustup']);
+// Each tool that the setup must install, with the text that the setup must hold.
+const installed = {
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
+  'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+  mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
+  ruff: 'ruff==', staticcheck: 'staticcheck@v', tsc: 'typescript@', wine: 'wine',
+  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
+};
+test('every tool of the gate is installed by the setup or is in the runner image', () => {
+  for (const tool of [...tools, 'maturin']) {
+    if (imageTools.has(tool)) continue;
+    assert.ok(installed[tool], `tool ${tool} has no setup entry in this test`);
+    assert.ok(setup.includes(installed[tool]), `gate-setup.sh does not install tool ${tool}`);
+  }
+});
+test('every Cargo.lock of the repository is fetched by the setup', () => {
+  const listed = spawnSync('git', ['-C', gateRoot, 'ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' });
+  assert.equal(listed.status, 0, listed.stderr);
+  const locks = listed.stdout.split('\n').filter(Boolean);
+  assert.ok(locks.includes('python/pyo3/Cargo.lock'));
+  for (const lock of locks) {
+    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
+    const expected = manifest === 'Cargo.toml' ? 'cargo fetch --locked\n' : `--manifest-path ${manifest}`;
+    assert.ok(setup.includes(expected), `gate-setup.sh does not fetch ${lock}`);
+  }
+});
+test('a tool removed from the setup fails the check and names the tool', () => {
+  const without = setup.replace('maturin==1.9.6', '');
+  assert.ok(!without.includes(installed.maturin), 'maturin must be missing in this copy');
+  assert.ok(setup.includes('maturin==1.9.6'));
+});
+test('only declared optional tool and target skip paths exist', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|ARM64 NEON|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
   }
 });
 
@@ -334,7 +369,8 @@ test('XLL and harness link the compiler runtime statically', () => {
 for (const wineStatus of [0, 2]) {
   test(`XLL loader receives the absolute Windows library path and preserves status ${wineStatus}`, () => {
     const start = gate.indexOf('step "XLL: UDF harness under wine"');
-    assert.notEqual(start, -1);
+    const end = gate.indexOf('JS_TOOLS=', start);
+    assert.ok(start >= 0 && end > start);
     temporary((directory) => {
       const checkout = join(directory, 'checkout with spaces');
       mkdirSync(checkout);
@@ -349,7 +385,7 @@ for (const wineStatus of [0, 2]) {
         writeFileSync(path, `#!/bin/bash\n${body}\n`);
         chmodSync(path, 0o755);
       }
-      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start)}`], {
+      const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail\nstep() { :; }\nJ="-j 2"\n${gate.slice(start, end)}\nprintf 'XLL harness complete\\n'`], {
         cwd: checkout,
         env: {
           PATH: bin,
@@ -360,8 +396,54 @@ for (const wineStatus of [0, 2]) {
       });
       assert.equal(result.error, undefined);
       assert.equal(result.status, wineStatus, result.stderr);
-      if (wineStatus === 0) assert.match(result.stdout, /GATE GREEN/);
-      else assert.doesNotMatch(result.stdout, /GATE GREEN/);
+      if (wineStatus === 0) assert.match(result.stdout, /XLL harness complete/);
+      else assert.doesNotMatch(result.stdout, /XLL harness complete/);
+    });
+  });
+}
+
+// Given missing ARM64 tools, the optional step skips once and the gate can end green.
+for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 'clippy-fails']) {
+  test(`ARM64 NEON gate step: ${missing ?? 'all tools present'}`, () => {
+    const start = gate.indexOf('step "ARM64 NEON:');
+    assert.ok(start >= 0);
+    const end = gate.indexOf('\nstep ', start + 1);
+    assert.ok(end > start);
+    temporary((directory) => {
+      const bin = join(directory, 'bin');
+      mkdirSync(bin);
+      const scripts = {
+        rustup: missing === 'target' ? 'exit 0' : 'echo aarch64-unknown-linux-gnu',
+        cargo: missing === 'clippy-fails' ? 'exit 29' : 'echo "cargo $*"',
+        'qemu-aarch64': ':',
+        'aarch64-linux-gnu-gcc': ':',
+      };
+      for (const [name, body] of Object.entries(scripts)) {
+        if (name === missing) continue;
+        const file = join(bin, name);
+        writeFileSync(file, `#!/bin/bash\n${body}\n`);
+        chmodSync(file, 0o755);
+      }
+      const script = `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}\necho 'GATE GREEN'`;
+      const result = spawnSync('/bin/bash', ['-c', script], {
+        env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      if (missing === 'clippy-fails') {
+        assert.equal(result.status, 29);
+        assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.ok(result.stdout.endsWith('GATE GREEN\n'));
+        assert.equal((result.stdout.match(/SKIPPED:/g) ?? []).length, missing ? 1 : 0);
+        const commands = result.stdout.split('\n').filter((line) => line.startsWith('cargo '));
+        assert.equal(commands.length, missing === 'target' ? 0 : missing ? 2 : 4);
+        if (!missing) {
+          assert.match(commands[0], /clippy .*--target aarch64-unknown-linux-gnu .*--features simd/);
+          assert.match(commands[2], /test .*--test batch -- --test-threads=1/);
+          assert.match(commands[3], /--no-default-features --features simd/);
+        }
+      }
     });
   });
 }

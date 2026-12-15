@@ -8,6 +8,9 @@ use FindBin                   qw($Bin);
 use autodie                   qw(open close);
 use Math::RiceMath::Stability ();
 
+plan skip_all => 'repository results required'
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_STABILITY_RESULTS};
+
 my @names = qw(euler_load stepped_column_factor euler_load_foundation euler_stress
     euler_slenderness secant_max_stress secant_yield_stress secant_max_stress_unequal
     secant_yield_stress_unequal k_braced k_sway g_for_k_braced g_for_k_sway
@@ -94,7 +97,7 @@ open my $module, '<', File::Spec->catfile( $Bin, qw(.. lib Math RiceMath Stabili
 my $pod = do { local $/ = undef; <$module> };
 close $module;
 for my $name (@exports) {
-    like( $pod, qr/^=item[^\n]*\b\Q$name\E\(/xms, "$name POD" );
+    like( $pod, qr/^=head2[ ]\Q$name\E\s*$/xms, "$name POD" );
 }
 
 # Given the ABI record, when numeric flags are decoded, then only marked values exist.
@@ -120,7 +123,7 @@ ok( !defined $numeric->position, 'no argument position' );
     local $ENV{RICEMATH_STABILITY_LIB} = File::Spec->catfile( $Bin, 'absent-library' );
     my $error = dies { Math::RiceMath::Stability::FFI::library() };
     isa_ok( $error, ['Math::RiceMath::Stability::Error::LibraryNotFound'] );
-    like( "$error", qr/absent-library.*default/xms, 'both library locations' );
+    like( "$error", qr/RICEMATH_STABILITY_LIB.*absent-library/xms, 'explicit library location' );
 }
 done_testing;
 1;
