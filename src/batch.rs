@@ -7,7 +7,9 @@
 
 mod kernel;
 
-pub(crate) use kernel::{Op, lane};
+pub(crate) use kernel::Op;
+#[cfg(feature = "simd")]
+pub(crate) use kernel::lane;
 
 use core::fmt;
 

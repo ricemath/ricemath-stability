@@ -2,22 +2,9 @@
 
 use crate::error::Error;
 use crate::float::Float;
-use crate::float::private::Sealed;
 
 /// The most lanes of one chunk.
 pub(crate) const LANES: usize = 64;
-
-/// Writes the results of the lanes to `out`. The caller has checked the lengths.
-pub(crate) fn run<T: Float>(
-    out: &mut [Result<T, Error>],
-    mut lanes: impl Iterator<Item = Result<T, Error>>,
-) {
-    for chunk in out.chunks_mut(LANES) {
-        for (o, r) in chunk.iter_mut().zip(lanes.by_ref()) {
-            *o = r;
-        }
-    }
-}
 
 /// The operation of a SIMD kernel.
 #[derive(Clone, Copy, Debug)]
@@ -30,6 +17,7 @@ pub(crate) enum Op {
     Slenderness,
 }
 
+#[cfg(feature = "simd")]
 /// The raw result of `op` for one lane, with the operations of the scalar function.
 pub(crate) fn lane<T: Float>(op: Op, a: T, b: T, c: T) -> T {
     match op {
@@ -45,7 +33,8 @@ pub(crate) fn lane<T: Float>(op: Op, a: T, b: T, c: T) -> T {
     }
 }
 
-/// Like [`run`], with the SIMD kernel when it is in use. `check` is the input check of the scalar
+/// Writes the results of the lanes to `out`, with the SIMD kernel when it is in use. The caller has
+/// checked the lengths. `check` is the input check of the scalar
 /// function, `scalar` is the scalar function. Unused arguments of `op` are copies of `b`.
 pub(crate) fn run_op<T: Float>(
     op: Op,

@@ -49,8 +49,11 @@ macro_rules! kernel {
             let lanes = out.chunks_exact_mut($w).zip(a.chunks_exact($w));
             for ((o, x), (y, z)) in lanes.zip(b.chunks_exact($w).zip(c.chunks_exact($w))) {
                 // SAFETY: each chunk holds `$w` values, the size of one vector.
-                let (x, y, z) =
-                    unsafe { ($load(x.as_ptr()), $load(y.as_ptr()), $load(z.as_ptr())) };
+                let x = unsafe { $load(x.as_ptr()) };
+                // SAFETY: as above.
+                let y = unsafe { $load(y.as_ptr()) };
+                // SAFETY: as above.
+                let z = unsafe { $load(z.as_ptr()) };
                 let r: $v = match op {
                     Op::Load => {
                         let q = $div(pi, z);
