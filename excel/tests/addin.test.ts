@@ -21,14 +21,14 @@ interface Listed {
   functions: { id: string }[];
 }
 
-test("functions-json --check passes and lists 40 functions", () => {
+await test("functions-json --check passes and lists 40 functions", () => {
   const { run, dir } = sandbox();
   assert.equal(run("functions-json", "--check").status, 0);
   const listed = JSON.parse(readFileSync(join(dir, "generated/functions.json"), "utf8")) as Listed;
   assert.equal(listed.functions.length, 40);
 });
 
-test("one changed @param makes --check fail and name the function", () => {
+await test("one changed @param makes --check fail and name the function", () => {
   const { run, dir } = sandbox();
   const file = join(dir, "src/functions.ts");
   const text = readFileSync(file, "utf8");
@@ -43,7 +43,7 @@ test("one changed @param makes --check fail and name the function", () => {
   assert.match(String(missing.stderr), /EULER_LOAD/);
 });
 
-test("check-manifest passes, and fails for a wrong namespace or a missing resource", () => {
+await test("check-manifest passes, and fails for a wrong namespace or a missing resource", () => {
   const { run, dir } = sandbox();
   assert.equal(run("check-manifest").status, 0);
   const file = join(dir, "manifest.xml");
@@ -57,7 +57,7 @@ test("check-manifest passes, and fails for a wrong namespace or a missing resour
   assert.match(String(result.stderr), /nothing\.json/);
 });
 
-test("the map of register.ts holds every id of functions.json and no other", () => {
+await test("the map of register.ts holds every id of functions.json and no other", () => {
   const path = join(excel, "generated/functions.json");
   const listed = JSON.parse(readFileSync(path, "utf8")) as Listed;
   const ids = listed.functions.map((f) => f.id).sort();
