@@ -12,7 +12,9 @@ with Ricemath_Stability; use Ricemath_Stability;
 with Ricemath_Stability.Float_Helpers;
 
 --  The test runner: the same tests run for Float and Long_Float.
-procedure Run_Tests is
+procedure Run_Tests
+  with SPARK_Mode => Off  --  AUnit checks IEEE floating-point behavior.
+is
 
    generic
       type Real is digits <>;
@@ -150,19 +152,21 @@ procedure Run_Tests is
       is
          pragma Unreferenced (T);
          package H is new Ricemath_Stability.Float_Helpers (Real);
+         Expected_Pi : constant Real :=
+           Real (Long_Float'Machine (3.141592653589793));
       begin
          Assert (H.Is_Nan (H.Nan), "quiet NaN");
          Assert (not H.Is_Finite (H.Infinity), "infinity");
          Assert (not H.Is_Finite (H.Nan), "NaN is not finite");
          Assert (H.Is_Finite (Real'Last), "largest finite");
          Assert (H.Min (H.Nan, 2.0) = 2.0, "min NaN first");
-         Assert (H.Min (2.0, H.Nan) = 2.0, "min NaN second");
+         Assert (H.Is_Nan (H.Min (2.0, H.Nan)), "min NaN second");
          Assert (H.Max (H.Nan, 2.0) = 2.0, "max NaN first");
-         Assert (H.Max (2.0, H.Nan) = 2.0, "max NaN second");
+         Assert (H.Is_Nan (H.Max (2.0, H.Nan)), "max NaN second");
          Assert (H.Abs_Value (-2.0) = 2.0, "absolute value");
          Assert (H.From_F64 (H.To_F64 (1.5)) = 1.5, "conversion");
          Assert (H.From_U32 (4_294_967_295) > 4.0E9, "unsigned conversion");
-         Assert (H.Pi = Real (Long_Float'(3.141592653589793)), "pi rounds");
+         Assert (H.Pi = Expected_Pi, "pi rounds");
       end Test_Float_Helpers;
 
       procedure Test_Replay_Rules

@@ -1,7 +1,9 @@
 with Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 
-package body Fixture_Reader is
+package body Fixture_Reader
+  with SPARK_Mode => Off  --  The test reader parses IEEE special values.
+is
 
    Columns : constant String :=
      "function" & ASCII.HT & "method" & ASCII.HT & "case" & ASCII.HT & "args"
@@ -167,7 +169,10 @@ package body Fixture_Reader is
             if I > Start or else I <= Text'Last then
                Line_No := Line_No + 1;
                declare
-                  L : constant String := Text (Start .. I - 1);
+                  Last : constant Natural :=
+                    (if I > Start and then Text (I - 1) = ASCII.CR
+                     then I - 2 else I - 1);
+                  L : constant String := Text (Start .. Last);
                   R : Row;
                   Ok : Boolean;
                   Why : Unbounded_String;
