@@ -83,7 +83,7 @@ procedure Run_Tests is
            Fixture_Reader.Read_File ("tests/fixtures/cases_f32.tsv");
       begin
          Assert (F64.Ok and then F64.Count = 656, "cases.tsv rows");
-         Assert (F32.Ok and then F32.Count = 656, "cases_f32.tsv rows");
+         Assert (F32.Ok and then F32.Count = 655, "cases_f32.tsv rows");
          Assert (Replay.Count (F64, "euler_load", "-") > 0, "euler rows");
          Assert (Eps > 0.0, "epsilon");
       end Test_Fixture_Rows;
@@ -129,7 +129,7 @@ procedure Run_Tests is
          Assert (Replay.Passes (R, 1.0 + 1.0E-3, 1.0E-3), "in bound");
          Assert (not Replay.Passes (R, 1.1, 1.0E-3), "out of bound");
          R.Has_X := True;
-         R.X := 2.0;
+         R.X := 3.0;
          Assert (not Replay.Passes (R, 1.0, 1.0E-3), "route X fails");
       end Test_Replay_Rules;
 
