@@ -27,8 +27,8 @@ is
 
    --  Rust bisection keeps the endpoint with smaller residual at adjacency.
    function Bisect
-     (F      : not null access function (X : Real) return Real;
-      Lo, Hi : Real) return Result
+     (F : not null access function (X : Real) return Real; Lo, Hi : Real)
+      return Result
    is
       A     : Real := Lo;
       B     : Real := Hi;

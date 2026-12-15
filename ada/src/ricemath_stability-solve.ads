@@ -21,6 +21,6 @@ is
    --  Bisection of F on [Lo, Hi] with F (Lo) < 0 < F (Hi), as the Rust
    --  solver. Not_Converged marks a failed bracket, NaN or 2200 steps.
    function Bisect
-     (F      : not null access function (X : Real) return Real;
-      Lo, Hi : Real) return Result;
+     (F : not null access function (X : Real) return Real; Lo, Hi : Real)
+      return Result;
 end Ricemath_Stability.Solve;

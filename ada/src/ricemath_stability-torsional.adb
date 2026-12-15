@@ -85,7 +85,9 @@ is
       Root          : S.Result;
 
       function Cubic (T : Real) return Real
-      is ((T - Xr) * (T - Yr) * (T - Zr)
+      is ((T - Xr)
+          * (T - Yr)
+          * (T - Zr)
           - T * T * (A * (T - Yr) + B * (T - Xr)));
    begin
       if R.Success then

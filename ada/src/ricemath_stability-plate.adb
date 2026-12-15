@@ -47,8 +47,7 @@ is
        elsif Nu <= -1.0 or else Nu > 0.5
        then
          (False,
-          Invalid
-            ("nu", "must be finite, greater than -1 and at most 1/2"))
+          Invalid ("nu", "must be finite, greater than -1 and at most 1/2"))
        else (True, Nu));
 
    function Compression_K (M, Alpha : Real) return Real;
@@ -96,8 +95,7 @@ is
       M0 := H.Max (Real'Floor (Alpha), 1.0);
       M1 := M0 + 1.0;
       return
-        Smaller
-          (Compression_K (M0, Alpha), M0, Compression_K (M1, Alpha), M1);
+        Smaller (Compression_K (M0, Alpha), M0, Compression_K (M1, Alpha), M1);
    end Plate_K_Compression;
 
    function Plate_K_Biaxial (Alpha, Phi : Real) return Pair_Result is
@@ -116,8 +114,7 @@ is
       M1 := M0 + 1.0;
       return
         Smaller
-          (Biaxial_K (M0, Alpha, Phi), M0,
-           Biaxial_K (M1, Alpha, Phi), M1);
+          (Biaxial_K (M0, Alpha, Phi), M0, Biaxial_K (M1, Alpha, Phi), M1);
    end Plate_K_Biaxial;
 
    function Plate_Critical_Stress (K, E, Nu, T, B : Real) return Result is
@@ -142,8 +139,7 @@ is
       Q := T / B;
       return
         Finite
-          (K * (H.Pi * H.Pi) * E / (12.0 * ((1.0 - Nu) * (1.0 + Nu)))
-           * Q * Q);
+          (K * (H.Pi * H.Pi) * E / (12.0 * ((1.0 - Nu) * (1.0 + Nu))) * Q * Q);
    end Plate_Critical_Stress;
 
    --  Coefficient of the clamped plate for m half waves.
@@ -157,14 +153,12 @@ is
       function Residual (Z : Real) return Real;
       function Residual (Z : Real) return Real is
          Radius : constant Real := S.Hypot (Z, Sqrt (2.0) * Q);
-         Tanh   : constant Real :=
-           Real (Math64.Tanh (H.To_F64 (Radius)));
+         Tanh   : constant Real := Real (Math64.Tanh (H.To_F64 (Radius)));
       begin
          return -(Z / Radius * Math.Sin (Z) + Tanh * Math.Cos (Z));
       end Residual;
    begin
-      if not H.Is_Finite (Q) or else not H.Is_Finite (Leading * Leading)
-      then
+      if not H.Is_Finite (Q) or else not H.Is_Finite (Leading * Leading) then
          return (False, Not_Finite_Error);
       end if;
       Root := S.Bisect (Residual'Access, H.Frac_Pi_2, H.Pi);
@@ -237,8 +231,7 @@ is
       Alpha_64 : constant Long_Float := H.To_F64 (Alpha);
       Nu_64    : constant Long_Float := H.To_F64 (Nu);
       Q        : constant Long_Float := Pi_64 / Alpha_64;
-      Sq       : constant Long_Float :=
-        Pi_64 * Math64.Sqrt (H.To_F64 (K));
+      Sq       : constant Long_Float := Pi_64 * Math64.Sqrt (H.To_F64 (K));
       A        : constant Long_Float := Math64.Sqrt (Sq * Q + Q * Q);
       Diff     : constant Long_Float := Sq * Q - Q * Q;
       B        : constant Long_Float :=
@@ -249,19 +242,20 @@ is
       return
         Finite
           (Real
-             (B * (U * U) * Math64.Tanh (A) * Math64.Cos (B)
+             (B
+              * (U * U)
+              * Math64.Tanh (A)
+              * Math64.Cos (B)
               - A * (V * V) * Math64.Sin (B)));
    end Free_Edge_F;
 
-   function Plate_K_Compression_Free_Edge
-     (Alpha, Nu : Real) return Result
-   is
-      R           : Result := Positive ("alpha", Alpha);
-      Lo, Hi      : Real;
+   function Plate_K_Compression_Free_Edge (Alpha, Nu : Real) return Result is
+      R            : Result := Positive ("alpha", Alpha);
+      Lo, Hi       : Real;
       Ratio, Kp, K : Real;
-      Fp, F       : Result;
-      Sign        : Real;
-      Root        : S.Result;
+      Fp, F        : Result;
+      Sign         : Real;
+      Root         : S.Result;
 
       function Signed (X : Real) return Real;
       function Signed (X : Real) return Real is
@@ -290,9 +284,7 @@ is
       end if;
       Hi := R.Value;
       Ratio :=
-        Real
-          (Math64.Exp
-             (Math64.Log (H.To_F64 (Hi) / H.To_F64 (Lo)) / 64.0));
+        Real (Math64.Exp (Math64.Log (H.To_F64 (Hi) / H.To_F64 (Lo)) / 64.0));
       Kp := Lo * Ratio;
       Fp := Free_Edge_F (Alpha, Nu, Kp);
       if not Fp.Success then
@@ -312,8 +304,10 @@ is
          then
             Sign := (if Fp.Value < 0.0 then 1.0 else -1.0);
             Root := S.Bisect (Signed'Access, Kp, K);
-            return (if Root.Success then (True, Root.Value)
-                    else (False, Root.Fault));
+            return
+              (if Root.Success
+               then (True, Root.Value)
+               else (False, Root.Fault));
          end if;
          Kp := K;
          Fp := F;
