@@ -427,7 +427,7 @@ is
       overriding
       procedure Register_Tests (T : in out Test) is
       begin
-         Register_Routine (T, Test_Euler'Access, "Euler fixtures and properties");
+         Register_Routine (T, Test_Euler'Unrestricted_Access, "Euler fixtures and properties");
          Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
          Register_Routine
