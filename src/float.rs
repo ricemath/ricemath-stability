@@ -10,7 +10,7 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 pub(crate) mod private {
     use crate::batch::Op;
 
-    pub(crate) trait Sealed: Sized {
+    pub trait Sealed: Sized {
         /// Writes the raw result of `op` for each lane to `out` with the SIMD kernel. Gives
         /// `false` and writes nothing when the kernel is not in use.
         fn vector(op: Op, a: &[Self], b: &[Self], c: &[Self], out: &mut [Self]) -> bool;

@@ -55,15 +55,15 @@ macro_rules! kernel {
                 // SAFETY: as above.
                 let z = unsafe { $load(z.as_ptr()) };
                 let r: $v = match op {
-                    Op::Load => {
+                    crate::batch::LOAD => {
                         let q = $div(pi, z);
                         $mul($mul($mul(q, q), x), y)
                     }
-                    Op::Stress => {
+                    crate::batch::STRESS => {
                         let q = $div(pi, y);
                         $mul($mul(q, q), x)
                     }
-                    Op::Slenderness => $mul(pi, $div($sqrt(x), $sqrt(y))),
+                    _ => $mul(pi, $div($sqrt(x), $sqrt(y))),
                 };
                 // SAFETY: the chunk `o` holds `$w` values, the size of one vector.
                 unsafe { $store(o.as_mut_ptr(), r) };

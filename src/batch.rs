@@ -10,6 +10,7 @@ mod kernel;
 pub(crate) use kernel::Op;
 #[cfg(feature = "simd")]
 pub(crate) use kernel::lane;
+pub(crate) use kernel::{LOAD, SLENDERNESS, STRESS};
 
 use core::fmt;
 
@@ -109,7 +110,7 @@ pub fn euler_load_batch<T: Float>(
     same(e.len(), l_eff.len())?;
     same(e.len(), out.len())?;
     kernel::run_op(
-        Op::Load,
+        LOAD,
         [e, i, l_eff],
         out,
         |a, b, c| {
@@ -151,7 +152,7 @@ pub fn euler_stress_batch<T: Float>(
     same(e.len(), slenderness.len())?;
     same(e.len(), out.len())?;
     kernel::run_op(
-        Op::Stress,
+        STRESS,
         [e, slenderness, slenderness],
         out,
         |a, b, _| {
@@ -192,7 +193,7 @@ pub fn euler_slenderness_batch<T: Float>(
     same(e.len(), stress.len())?;
     same(e.len(), out.len())?;
     kernel::run_op(
-        Op::Slenderness,
+        SLENDERNESS,
         [e, stress, stress],
         out,
         |a, b, _| {

@@ -6,30 +6,29 @@ use crate::float::Float;
 /// The most lanes of one chunk.
 pub(crate) const LANES: usize = 64;
 
-/// The operation of a SIMD kernel.
-#[derive(Clone, Copy, Debug)]
-pub(crate) enum Op {
-    /// `euler_load`: arguments `e`, `i`, `l_eff`.
-    Load,
-    /// `euler_stress`: arguments `e`, `slenderness`.
-    Stress,
-    /// `euler_slenderness`: arguments `e`, `stress`.
-    Slenderness,
-}
+/// The operation of a SIMD kernel: `euler_load` (arguments `e`, `i`, `l_eff`).
+pub(crate) const LOAD: Op = 0;
+/// `euler_stress` (arguments `e`, `slenderness`).
+pub(crate) const STRESS: Op = 1;
+/// `euler_slenderness` (arguments `e`, `stress`).
+pub(crate) const SLENDERNESS: Op = 2;
+
+/// The code of an operation. It is a number so that the sealed trait of `Float` can name it.
+pub(crate) type Op = u8;
 
 #[cfg(feature = "simd")]
 /// The raw result of `op` for one lane, with the operations of the scalar function.
 pub(crate) fn lane<T: Float>(op: Op, a: T, b: T, c: T) -> T {
     match op {
-        Op::Load => {
+        LOAD => {
             let q = T::PI / c;
             q * q * a * b
         }
-        Op::Stress => {
+        STRESS => {
             let q = T::PI / b;
             q * q * a
         }
-        Op::Slenderness => T::PI * (a.sqrt() / b.sqrt()),
+        _ => T::PI * (a.sqrt() / b.sqrt()),
     }
 }
 
