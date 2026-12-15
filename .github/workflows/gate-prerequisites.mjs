@@ -333,11 +333,11 @@ test('a tool removed from the setup fails the check and names the tool', () => {
   assert.ok(!without.includes(installed.maturin), 'maturin must be missing in this copy');
   assert.ok(setup.includes('maturin==1.9.6'));
 });
-test('tool and target skip paths are absent', () => {
+test('only declared optional tool and target skip paths exist', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|ARM64 NEON|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
   }
 });
 
@@ -399,6 +399,52 @@ for (const wineStatus of [0, 2]) {
       assert.equal(result.status, wineStatus, result.stderr);
       if (wineStatus === 0) assert.match(result.stdout, /XLL harness complete/);
       else assert.doesNotMatch(result.stdout, /XLL harness complete/);
+    });
+  });
+}
+
+// Given missing ARM64 tools, the optional step skips once and the gate can end green.
+for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 'clippy-fails']) {
+  test(`ARM64 NEON gate step: ${missing ?? 'all tools present'}`, () => {
+    const start = gate.indexOf('step "ARM64 NEON:');
+    assert.ok(start >= 0);
+    const end = gate.indexOf('\nstep ', start + 1);
+    assert.ok(end > start);
+    temporary((directory) => {
+      const bin = join(directory, 'bin');
+      mkdirSync(bin);
+      const scripts = {
+        rustup: missing === 'target' ? 'exit 0' : 'echo aarch64-unknown-linux-gnu',
+        cargo: missing === 'clippy-fails' ? 'exit 29' : 'echo "cargo $*"',
+        'qemu-aarch64': ':',
+        'aarch64-linux-gnu-gcc': ':',
+      };
+      for (const [name, body] of Object.entries(scripts)) {
+        if (name === missing) continue;
+        const file = join(bin, name);
+        writeFileSync(file, `#!/bin/bash\n${body}\n`);
+        chmodSync(file, 0o755);
+      }
+      const script = `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}\necho 'GATE GREEN'`;
+      const result = spawnSync('/bin/bash', ['-c', script], {
+        env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+      });
+      assert.equal(result.error, undefined);
+      if (missing === 'clippy-fails') {
+        assert.equal(result.status, 29);
+        assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.ok(result.stdout.endsWith('GATE GREEN\n'));
+        assert.equal((result.stdout.match(/SKIPPED:/g) ?? []).length, missing ? 1 : 0);
+        const commands = result.stdout.split('\n').filter((line) => line.startsWith('cargo '));
+        assert.equal(commands.length, missing === 'target' ? 0 : missing ? 2 : 4);
+        if (!missing) {
+          assert.match(commands[0], /clippy .*--target aarch64-unknown-linux-gnu .*--features simd/);
+          assert.match(commands[2], /test .*--test batch -- --test-threads=1/);
+          assert.match(commands[3], /--no-default-features --features simd/);
+        }
+      }
     });
   });
 }
