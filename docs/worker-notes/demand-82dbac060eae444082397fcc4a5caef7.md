@@ -23,3 +23,4 @@ Python binding tests passed (171 passed, 2 skipped), and the offline wheel built
 Installed-wheel tests and fresh cross-language oracle replay passed. Perl tests passed (10693 checks), standalone packaging passed, and MATLAB lint is green.
 MATLAB/Octave replay completed with zero differences for all bound fixture rows. The gate is building the Windows XLL library.
 Windows XLL compilation and lint passed; Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target, keeping both writable tool caches.
+The final environment-adjusted gate rerun has passed Rust and C again; waiting for the binding checks and Wine harness.
