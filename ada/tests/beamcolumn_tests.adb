@@ -104,14 +104,16 @@ is
       end loop;
       Bad (B.Amplification_Uniform_Load (1.0), "p", "must be less than 1");
       Bad (B.Amplification_Point_Load (1.0), "p", "must be less than 1");
-      Bad (B.Amplification_End_Moments (1.0, 2.0), "p", "must be less than 1");
-      Bad (B.Amplification_End_Moments (0.5, 1.5), "beta", "must be in [-1, 1]");
+      Bad (B.Amplification_End_Moments (1.0, 2.0), "p",
+           "must be less than 1");
+      Bad (B.Amplification_End_Moments (0.5, 1.5), "beta",
+           "must be in [-1, 1]");
       Bad (B.Amplification_End_Moments (0.5, Nan), "beta", "must be finite");
    end Inputs;
 
    --  Given p near zero, every factor is exactly one; and it rises with p.
    procedure Properties is
-      Ps   : constant array (1 .. 5) of Real := [0.01, 0.405, 0.406, 0.5, 0.999];
+      Ps   : constant Numbers (1 .. 5) := [0.01, 0.405, 0.406, 0.5, 0.999];
       Prev : Real;
       V    : Real;
       Limit : Real;

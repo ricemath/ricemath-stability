@@ -141,6 +141,7 @@ is
    is (Fixed_Uniform (P, True));
 
    --  Series for u <= 1, else the closed form. Uniform picks the load shape.
+   function Deflection_Ratio (U : Real; Uniform : Boolean) return Result;
    function Deflection_Ratio (U : Real; Uniform : Boolean) return Result is
       Z    : constant Real := U * U;
       Term : Real := 1.0;

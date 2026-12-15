@@ -512,14 +512,14 @@ package ada_main is
    pragma Export (C, u00235, "system__float_controlS");
    u00236 : constant Version_32 := 16#b82039c7#;
    pragma Export (C, u00236, "system__powten_lfltS");
-   u00237 : constant Version_32 := 16#9b138792#;
+   u00237 : constant Version_32 := 16#ff0b44b0#;
    pragma Export (C, u00237, "replayB");
    u00238 : constant Version_32 := 16#f5ac8ed2#;
    pragma Export (C, u00238, "replayS");
-   u00239 : constant Version_32 := 16#422295a0#;
-   pragma Export (C, u00239, "euler_testsB");
-   u00240 : constant Version_32 := 16#4289c2f1#;
-   pragma Export (C, u00240, "euler_testsS");
+   u00239 : constant Version_32 := 16#e9f626f5#;
+   pragma Export (C, u00239, "alignment_testsB");
+   u00240 : constant Version_32 := 16#2a431a21#;
+   pragma Export (C, u00240, "alignment_testsS");
    u00241 : constant Version_32 := 16#a4d51694#;
    pragma Export (C, u00241, "ricemath_stabilityB");
    u00242 : constant Version_32 := 16#dac88377#;
@@ -532,32 +532,48 @@ package ada_main is
    pragma Export (C, u00245, "ada__assertionsB");
    u00246 : constant Version_32 := 16#cc3ec2fd#;
    pragma Export (C, u00246, "ada__assertionsS");
-   u00247 : constant Version_32 := 16#d5d705b3#;
-   pragma Export (C, u00247, "ricemath_stability__eulerB");
-   u00248 : constant Version_32 := 16#67246ce4#;
-   pragma Export (C, u00248, "ricemath_stability__eulerS");
+   u00247 : constant Version_32 := 16#8085fba8#;
+   pragma Export (C, u00247, "ricemath_stability__alignmentB");
+   u00248 : constant Version_32 := 16#41c090c0#;
+   pragma Export (C, u00248, "ricemath_stability__alignmentS");
    u00249 : constant Version_32 := 16#78f474e6#;
    pragma Export (C, u00249, "ricemath_stability__float_helpersB");
    u00250 : constant Version_32 := 16#ef50440f#;
    pragma Export (C, u00250, "ricemath_stability__float_helpersS");
-   u00251 : constant Version_32 := 16#5df72a72#;
-   pragma Export (C, u00251, "ricemath_stability__secantB");
-   u00252 : constant Version_32 := 16#ac0511a8#;
-   pragma Export (C, u00252, "ricemath_stability__secantS");
-   u00253 : constant Version_32 := 16#247a7dba#;
-   pragma Export (C, u00253, "secant_testsB");
-   u00254 : constant Version_32 := 16#076d7b04#;
-   pragma Export (C, u00254, "secant_testsS");
-   u00255 : constant Version_32 := 16#b13844f6#;
-   pragma Export (C, u00255, "system__exn_fltS");
-   u00256 : constant Version_32 := 16#8b0ace09#;
-   pragma Export (C, u00256, "system__storage_pools__subpoolsB");
-   u00257 : constant Version_32 := 16#50a294f1#;
-   pragma Export (C, u00257, "system__storage_pools__subpoolsS");
-   u00258 : constant Version_32 := 16#252fe4d9#;
-   pragma Export (C, u00258, "system__storage_pools__subpools__finalizationB");
-   u00259 : constant Version_32 := 16#562129f7#;
-   pragma Export (C, u00259, "system__storage_pools__subpools__finalizationS");
+   u00251 : constant Version_32 := 16#376b6db3#;
+   pragma Export (C, u00251, "beamcolumn_testsB");
+   u00252 : constant Version_32 := 16#6fbb12b2#;
+   pragma Export (C, u00252, "beamcolumn_testsS");
+   u00253 : constant Version_32 := 16#eec2f8e7#;
+   pragma Export (C, u00253, "ricemath_stability__beamcolumnB");
+   u00254 : constant Version_32 := 16#e1d6bbaa#;
+   pragma Export (C, u00254, "ricemath_stability__beamcolumnS");
+   u00255 : constant Version_32 := 16#422295a0#;
+   pragma Export (C, u00255, "euler_testsB");
+   u00256 : constant Version_32 := 16#4289c2f1#;
+   pragma Export (C, u00256, "euler_testsS");
+   u00257 : constant Version_32 := 16#d5d705b3#;
+   pragma Export (C, u00257, "ricemath_stability__eulerB");
+   u00258 : constant Version_32 := 16#67246ce4#;
+   pragma Export (C, u00258, "ricemath_stability__eulerS");
+   u00259 : constant Version_32 := 16#5df72a72#;
+   pragma Export (C, u00259, "ricemath_stability__secantB");
+   u00260 : constant Version_32 := 16#ac0511a8#;
+   pragma Export (C, u00260, "ricemath_stability__secantS");
+   u00261 : constant Version_32 := 16#247a7dba#;
+   pragma Export (C, u00261, "secant_testsB");
+   u00262 : constant Version_32 := 16#076d7b04#;
+   pragma Export (C, u00262, "secant_testsS");
+   u00263 : constant Version_32 := 16#b13844f6#;
+   pragma Export (C, u00263, "system__exn_fltS");
+   u00264 : constant Version_32 := 16#8b0ace09#;
+   pragma Export (C, u00264, "system__storage_pools__subpoolsB");
+   u00265 : constant Version_32 := 16#50a294f1#;
+   pragma Export (C, u00265, "system__storage_pools__subpoolsS");
+   u00266 : constant Version_32 := 16#252fe4d9#;
+   pragma Export (C, u00266, "system__storage_pools__subpools__finalizationB");
+   u00267 : constant Version_32 := 16#562129f7#;
+   pragma Export (C, u00267, "system__storage_pools__subpools__finalizationS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -808,12 +824,20 @@ package ada_main is
    --  ricemath_stability%b
    --  ricemath_stability.float_helpers%s
    --  ricemath_stability.float_helpers%b
+   --  ricemath_stability.alignment%s
+   --  ricemath_stability.alignment%b
+   --  ricemath_stability.beamcolumn%s
+   --  ricemath_stability.beamcolumn%b
    --  ricemath_stability.euler%s
    --  ricemath_stability.euler%b
    --  ricemath_stability.secant%s
    --  ricemath_stability.secant%b
+   --  alignment_tests%s
+   --  beamcolumn_tests%s
    --  euler_tests%s
    --  replay%s
+   --  alignment_tests%b
+   --  beamcolumn_tests%b
    --  euler_tests%b
    --  secant_tests%s
    --  secant_tests%b

@@ -128,7 +128,7 @@ D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
 D beamcolumn_tests.ads	20261215083845 500c6736 beamcolumn_tests%s
-D beamcolumn_tests.adb	20261215083947 3eae35f9 beamcolumn_tests%b
+D beamcolumn_tests.adb	20261215084020 cecb61d7 beamcolumn_tests%b
 D euler_tests.ads	20261215083729 7d3eb775 euler_tests%s
 D euler_tests.adb	20261215083729 4544efa7 euler_tests%b
 D fixture_reader.ads	20261215083729 258fcec1 fixture_reader%s
@@ -142,7 +142,7 @@ D ricemath_stability.ads  20261215083729 4bd97ab6 ricemath_stability%s
 D ricemath_stability-alignment.ads  20261215083729 0a19ea76 ricemath_stability.alignment%s
 D ricemath_stability-alignment.adb  20261215083729 7b135e09 ricemath_stability.alignment%b
 D ricemath_stability-beamcolumn.ads  20261215083812 aa0fc11c ricemath_stability.beamcolumn%s
-D ricemath_stability-beamcolumn.adb  20261215083836 4b31a5e0 ricemath_stability.beamcolumn%b
+D ricemath_stability-beamcolumn.adb  20261215084003 24538fed ricemath_stability.beamcolumn%b
 D ricemath_stability-euler.ads  20261215083729 2cfd1652 ricemath_stability.euler%s
 D ricemath_stability-euler.adb  20261215083729 08a55c36 ricemath_stability.euler%b
 D ricemath_stability-float_helpers.ads  20261215083729 3598c778 ricemath_stability.float_helpers%s

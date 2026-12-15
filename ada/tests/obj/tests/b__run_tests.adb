@@ -35,7 +35,7 @@ package body ada_main is
    E163 : Short_Integer; pragma Import (Ada, E163, "system__file_io_E");
    E186 : Short_Integer; pragma Import (Ada, E186, "system__storage_pools_E");
    E184 : Short_Integer; pragma Import (Ada, E184, "system__finalization_masters_E");
-   E257 : Short_Integer; pragma Import (Ada, E257, "system__storage_pools__subpools_E");
+   E265 : Short_Integer; pragma Import (Ada, E265, "system__storage_pools__subpools_E");
    E225 : Short_Integer; pragma Import (Ada, E225, "ada__strings__unbounded_E");
    E143 : Short_Integer; pragma Import (Ada, E143, "ada__calendar_E");
    E153 : Short_Integer; pragma Import (Ada, E153, "ada__text_io_E");
@@ -58,11 +58,15 @@ package body ada_main is
    E223 : Short_Integer; pragma Import (Ada, E223, "fixture_reader_E");
    E242 : Short_Integer; pragma Import (Ada, E242, "ricemath_stability_E");
    E250 : Short_Integer; pragma Import (Ada, E250, "ricemath_stability__float_helpers_E");
-   E248 : Short_Integer; pragma Import (Ada, E248, "ricemath_stability__euler_E");
-   E252 : Short_Integer; pragma Import (Ada, E252, "ricemath_stability__secant_E");
-   E240 : Short_Integer; pragma Import (Ada, E240, "euler_tests_E");
+   E248 : Short_Integer; pragma Import (Ada, E248, "ricemath_stability__alignment_E");
+   E254 : Short_Integer; pragma Import (Ada, E254, "ricemath_stability__beamcolumn_E");
+   E258 : Short_Integer; pragma Import (Ada, E258, "ricemath_stability__euler_E");
+   E260 : Short_Integer; pragma Import (Ada, E260, "ricemath_stability__secant_E");
+   E240 : Short_Integer; pragma Import (Ada, E240, "alignment_tests_E");
+   E252 : Short_Integer; pragma Import (Ada, E252, "beamcolumn_tests_E");
+   E256 : Short_Integer; pragma Import (Ada, E256, "euler_tests_E");
    E238 : Short_Integer; pragma Import (Ada, E238, "replay_E");
-   E254 : Short_Integer; pragma Import (Ada, E254, "secant_tests_E");
+   E262 : Short_Integer; pragma Import (Ada, E262, "secant_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -150,7 +154,7 @@ package body ada_main is
       begin
          F11;
       end;
-      E257 := E257 - 1;
+      E265 := E265 - 1;
       declare
          procedure F12;
          pragma Import (Ada, F12, "system__storage_pools__subpools__finalize_spec");
@@ -331,7 +335,7 @@ package body ada_main is
       System.Finalization_Masters'Elab_Body;
       E184 := E184 + 1;
       System.Storage_Pools.Subpools'Elab_Spec;
-      E257 := E257 + 1;
+      E265 := E265 + 1;
       Ada.Strings.Unbounded'Elab_Spec;
       E225 := E225 + 1;
       Ada.Calendar'Elab_Spec;
@@ -372,9 +376,13 @@ package body ada_main is
       E242 := E242 + 1;
       E250 := E250 + 1;
       E248 := E248 + 1;
-      E252 := E252 + 1;
-      E240 := E240 + 1;
       E254 := E254 + 1;
+      E258 := E258 + 1;
+      E260 := E260 + 1;
+      E240 := E240 + 1;
+      E252 := E252 + 1;
+      E256 := E256 + 1;
+      E262 := E262 + 1;
       E238 := E238 + 1;
    end adainit;
 
@@ -413,15 +421,17 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/euler_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/secant_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/run_tests.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/tests/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/alignment_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/beamcolumn_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/euler_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/secant_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/run_tests.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/tests/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-129206-27d09ef161494072a079b0f90852882f/demand-e8133ad99d554a788e6e7ea9baa9160c-20261214-233838/work/ada/obj/libdir/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130310-f8769cc8a1994487b7919770c5822b4f/demand-02a17ed3c34c4806b00f5fcc97f31009-20261215-023728/work/ada/obj/libdir/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

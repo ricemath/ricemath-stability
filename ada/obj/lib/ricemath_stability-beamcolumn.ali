@@ -1,0 +1,183 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_stability.beamcolumn%b  ricemath_stability-beamcolumn.adb  eec2f8e7 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_stability%s	ricemath_stability.adb	ricemath_stability.ali
+W ricemath_stability.float_helpers%s  ricemath_stability-float_helpers.adb  ricemath_stability-float_helpers.ali
+
+U ricemath_stability.beamcolumn%s  ricemath_stability-beamcolumn.ads  e1d6bbaa BN EE NE OO PK GE
+W ricemath_stability%s	ricemath_stability.adb	ricemath_stability.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_stability.ads  20261215083729 4bd97ab6 ricemath_stability%s
+D ricemath_stability-beamcolumn.ads  20261215083812 aa0fc11c ricemath_stability.beamcolumn%s
+D ricemath_stability-beamcolumn.adb  20261215084003 24538fed ricemath_stability.beamcolumn%b
+D ricemath_stability-float_helpers.ads  20261215083729 3598c778 ricemath_stability.float_helpers%s
+D ricemath_stability-float_helpers.adb  20261215083729 4d6cb39e ricemath_stability.float_helpers%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [beamcolumn ricemath_stability 5 28 none]
+X 1 ada.ads
+16K9*Ada 20e8 15|1r6 8r24
+X 2 a-numeri.ads
+16K13*Numerics 35e17 15|1r10 8r28
+X 9 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 15|1w19 8r37
+53V13 Sqrt 15|28s22[8] 84s18[8]
+95V13 Sin 15|45s48[8] 80s38[8] 130s41[8] 132s13[8]
+105V13 Cos 15|47s33[8] 78s20[8] 84s70[8] 133s54[8] 169s31[8] 173s29[8]
+115V13 Tan 15|60s41[8] 100s41[8] 175s29[8]
+X 13 ricemath_stability.ads
+5K9*Ricemath_Stability 48e23 14|5r9 51r5 15|2r6 4r14 7r21 204r5
+20R9*Error 34e14 14|14r21
+36V13*Invalid{20R9} 15|15s15
+39V13*Not_Finite_Error{20R9} 15|12s55
+X 14 ricemath_stability-beamcolumn.ads
+4F9 Real 11r21 20r45 23r43 27r50 31r50 34r50 37r49 40r56 43r54 47r11 50r11
+. 15|7r55 8r67 11r25 18r33 27r28 27r41 30r25 33r24 36r45 43r23 44r23 45r23
+. 51r43 58r23 64r50 75r27 76r18 80r30 81r30 91r49 98r23 104r32 105r32 107r25
+. 108r46 122r35 124r31 124r46 137r50 140r50 144r35 145r35 146r23 147r14 148r14
+. 149r14 163r38 163r51 178r56 184r54 192r11 202r11
+5k28*Beamcolumn 13|5k9 14|4z9 51l24 51e34 15|4b33 204l24 204t34
+8R9*Result 8d17 16e14 20r58 23r56 27r63 31r63 34r63 37r62 40r69 43r67 47r24
+. 50r24 15|11r38 14r48 18r61 30r38 33r37 36r58 37r20 51r56 52r20 64r63 65r20
+. 91r62 92r20 104r60 105r60 106r25 137r63 140r63 144r67 145r67 178r69 179r20
+. 184r67 185r20 192r24 194r20 202r24
+8b17 Success{boolean} 9r12 15|39r16 54r16 67r16 94r16 110r16 181r20 188r15
+. 197r15
+11*13 Value{4F9}
+14r13 Fault{13|20R9}
+20V13*Amplification_Uniform_Load{8R9} 20>41 15|36b13 49l8 49t34
+20*41 P{4F9} 15|36b41 37r38 43r42
+23V13*Amplification_Point_Load{8R9} 23>39 15|51b13 62l8 62t32
+23*39 P{4F9} 15|51b39 52r38 58r42
+27V13*Amplification_End_Moments{8R9} 27>40 27>43 15|64b13 89l8 89t33
+27*40 P{4F9} 15|64b40 65r38 75r46
+27*43 Beta{4F9} 15|64b43 69r30 71r13 71r33 78r13 81r44 84r38
+31V13*Amplification_Fixed_Uniform_End{8R9} 31>46 15|137b13
+31*46 P{4F9} 15|138r23
+34V13*Amplification_Fixed_Uniform_Mid{8R9} 34>46 15|140b13
+34*46 P{4F9} 15|141r23
+37V13*Amplification_Fixed_Point_Load{8R9} 37>45 15|91b13 102l8 102t38
+37*45 P{4F9} 15|91b45 92r37 98r42
+40V13*Deflection_Amplification_Uniform_Load{8R9} 40>52 15|178b13 182l8 182t45
+40*52 P{4F9} 15|178b52 179r38 181r62
+43V13*Deflection_Amplification_Point_Load{8R9} 43>50 15|184b13 189l8 189t43
+43*50 P{4F9} 15|184b50 185r38 188r57
+46V13*Deflection_Amplification_Fixed_Uniform_Load{8R9} 47>7 15|191b13 199l8
+. 199t51 203s8
+47*7 P{4F9} 15|192b7 194r37 197r57
+49V13*Deflection_Amplification_Fixed_Point_Load{8R9} 50>7 15|201b13
+50*7 P{4F9} 15|203r53
+X 15 ricemath_stability-beamcolumn.adb
+7K12 H[16|7] 12r11 19r15 28r8 69r17
+8K12 Math[9|39] 9r8
+11V13 Finite{14|8R9} 11>21 47s17 60s17 87s17 100s17 130s17 134s14 169s17
+. 172s12 175s14
+11*21 V{14|4F9} 12r24 12r39
+14V13 Bad{14|8R9} 14>18 14>24 20s13 22s13 24s13 70s17 72s17
+14a18 Name{string} 15r24
+14a24 Reason{string} 15r30
+18V13 Check_P{14|8R9} 18>22 18>25 18>39 31s8 34s8
+18*22 P{14|4F9} 19r28 21r19 23r14
+18*25 Limit{14|4F9} 23r19
+18a39 Text{string} 24r23
+27V13 Half_Turn{14|4F9} 27>24 43s31 58s31 75s35 98s31 115s12 181s51 188s46
+. 197s46
+27*24 P{14|4F9} 28r28
+30V13 Pinned{14|8R9} 30>21 37s30 52s30 65s30 179s30 185s30
+30*21 P{14|4F9} 31r17
+33V13 Fixed{14|8R9} 33>20 92s30 106s35 194s30
+33*20 P{14|4F9} 34r17
+37r7 C{14|8R9} 39r14 40r17
+43*10 U{14|4F9} 44r31 47r38
+44*10 W{14|4F9} 45r35 45r53 45r58
+45*10 S{14|4F9} 47r25 47r29
+52r7 C{14|8R9} 54r14 55r17
+58*10 U{14|4F9} 60r28 60r46 60r51
+65r7 C{14|8R9} 67r14 68r17
+75*10 U{14|4F9} 78r31 80r43 84r75
+76*10 Value{14|4F9} 83m16 87r25
+80*16 Sn{14|4F9} 84r46 84r51 84r65
+81*16 D{14|4F9} 84r24 84r28
+92r7 C{14|8R9} 94r14 95r17
+98*10 W{14|4F9} 100r28 100r46 100r51
+104V13 Fixed_Uniform{14|8R9} 104>28 104>38 105b13 135l8 135t21 138s8 141s8
+104*28 P{14|4F9} 105b28 106r42 112r13 115r23
+104b38 Mid{boolean} 105b38 107r37 123r20 133r24
+106r7 C{14|8R9} 110r14 111r17
+107*7 Factor{14|4F9} 119r24 130r25 134r22
+108*7 U{14|4F9} 115m7 116r10 118r15 118r19 130r46 130r51 132r18 133r33 133r50
+. 133r59 134r44 134r48
+108*10 Z{14|4F9} 118m10 122r31
+108*13 Term{14|4F9} 119m10 120r17 122m13 122r23 124m16 124r24 126r27
+108*19 Sum{14|4F9} 120m10 126r21 127r30 128m13 130r34
+108*24 Next{14|4F9} 126m13 127r23 128r20
+108*30 Sn{14|4F9} 132m7 133r37 133r45 134r52
+108*34 Numerator{14|4F9} 133m7 134r31
+121i14 N{integer} 122r46 122r60 124r37 124r52
+144V13 Deflection_Ratio{14|8R9} 144>31 144>41 145b13 176l8 176t24 181s33
+. 188s28 197s28
+144*31 U{14|4F9} 145b31 146r31 146r35 151r10 169r36 173r34 175r34 175r39
+. 175r45
+144b41 Uniform{boolean} 145b41 157r22 159r22 170r13
+146*7 Z{14|4F9} 163r34 173r45 173r63 173r67 175r49
+147*7 Term{14|4F9} 163m16 163r26 165r27
+148*7 Sum{14|4F9} 165r21 166r30 167m13 169r25
+149*7 Next{14|4F9} 165m13 166r23 167r20
+152i14 N{integer} 154r73 157r65 161r43 161r52 161r66
+154i16 M{long_long_integer} 155r51 155r61 160r25 160r30
+155i16 B{long_long_integer} 157r35 160r44
+156i16 Num{long_long_integer} 163r44
+158i16 Den{long_long_integer} 163r57
+179r7 C{14|8R9} 181r18 181r77
+185r7 C{14|8R9} 188r13 188r73
+194r7 C{14|8R9} 197r13 198r15
+X 16 ricemath_stability-float_helpers.ads
+7k28*Float_Helpers 15|2w25 7r40 16|39e37
+17*4 Frac_Pi_2{14|4F9} 15|28r10[7]
+33V13 Is_Finite{boolean} 15|12s13[7] 19s17[7] 69s19[7]
+
