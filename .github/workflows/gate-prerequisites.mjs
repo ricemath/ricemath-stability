@@ -283,7 +283,7 @@ function checkReleaseWorkflow(workflow) {
 const releaseWorkflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
 test('release workflow publishes with the organization token from a tag only', () => {
   checkReleaseWorkflow(releaseWorkflow);
-  const result = runWorkflowStep(workflow);
+  const result = runWorkflowStep(releaseWorkflow);
   assert.equal(result.status, 0, result.stderr);
 });
 test('release workflow rejects a token moved to job level or a second step', () => {
