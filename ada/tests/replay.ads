@@ -19,10 +19,11 @@ is
       type Real is digits <>;
    package For_Real is
       type Values is array (Positive range <>) of Real;
-      type Result (Success : Boolean := False; Length : Natural := 0) is record
+      type Result (Success : Boolean := False) is record
+         Length : Natural range 0 .. Fixture_Reader.Max_Args := 0;
          case Success is
             when True =>
-               Items : Values (1 .. Length);
+               Items : Values (1 .. Fixture_Reader.Max_Args);
             when False =>
                Fault : Ricemath_Stability.Error;
          end case;

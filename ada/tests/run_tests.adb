@@ -186,8 +186,64 @@ is
          Assert (Replay.Passes (R, 1.0, 1.0E-3), "route X holds");
       end Test_Replay_Rules;
 
+      --  Given selected rows, replay checks errors, indices and both routes.
+      procedure Test_Replay_Execution
+        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
+         pragma Unreferenced (T);
+         package Runner is new Replay.For_Real (Real);
+         Table : Fixture_Reader.Table;
+         Stats : Runner.Report;
+         Wrong : Boolean := False;
+         function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
+         begin
+            if R.Error_Len > 1 then
+               if Wrong then
+                  return (Success => False, Length => 0,
+                          Fault => Not_Finite_Error);
+               end if;
+               return (Success => False, Length => 0,
+                       Fault => Invalid ("e", "must be finite"));
+            end if;
+            return (Success => True, Length => (if Wrong then 0 else 2),
+                    Items => [1 => 99.0, others => 1.0]);
+         end Evaluate;
+      begin
+         Table.Ok := True;
+         Table.Count := 2;
+         Table.Rows := new Fixture_Reader.Row_Array (1 .. 2);
+         for R of Table.Rows.all loop
+            R.Function_Name (1) := 'f';
+            R.Function_Len := 1;
+            R.Method (1) := '-';
+            R.Method_Len := 1;
+            R.Error (1) := '-';
+            R.Error_Len := 1;
+            R.Index := 1;
+            R.O := 1.0;
+            R.Scale := 1.0;
+            R.K := 16.0;
+            R.Has_X := True;
+            R.X := 1.0;
+         end loop;
+         Table.Rows (2).Error (1 .. 14) := "InvalidInput:e";
+         Table.Rows (2).Error_Len := 14;
+         Stats := Runner.Run (Table, "f", "-", Evaluate'Access);
+         Assert (Stats.Rows = 2 and then Stats.Error_Rows = 1
+                 and then Stats.X_Rows = 1 and then Stats.Failures = 0,
+                 "successful replay");
+         Wrong := True;
+         Stats := Runner.Run (Table, "f", "-", Evaluate'Access);
+         Assert (Stats.Failures = 2 and then Stats.First_Failure = 1,
+                 "missing result and wrong error fail");
+         Stats := Runner.Run (Table, "absent", "-", Evaluate'Access);
+         Assert (Stats.Failures = 1, "missing rows fail");
+      end Test_Replay_Execution;
+
       overriding procedure Register_Tests (T : in out Test) is
       begin
+         Register_Routine
+           (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
          Register_Routine
            (T, Test_Reader_Edges'Unrestricted_Access, "Reader edge cases");
          Register_Routine
