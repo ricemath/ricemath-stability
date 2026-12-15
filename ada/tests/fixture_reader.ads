@@ -1,6 +1,8 @@
 --  Test code: the reader of tests/fixtures/*.tsv (rules of tests/common).
 
-package Fixture_Reader is
+package Fixture_Reader
+  with SPARK_Mode => Off  --  The test reader stores IEEE special values.
+is
 
    Max_Args : constant := 8;
 
