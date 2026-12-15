@@ -25,10 +25,13 @@ is
    --  Invalid_Input names the first invalid input; Not_Finite marks overflow.
    function Rankine_Stress (Yield_Stress, E, Slenderness : Real) return Result;
    --  E / (1 + 0.002 n (E/s02) (s/s02)^(n-1)), in stress units; E at zero.
-   --  E, s02 > 0, n > 1, sigma >= 0, all finite. Not_Finite marks overflow.
+   --  E, s02 > 0, n > 1, sigma >= 0, all finite; n is dimensionless.
+   --  Invalid_Input names the first invalid input; Not_Finite marks overflow.
    function Tangent_Modulus (E, Sigma_02, N, Sigma : Real) return Result;
    --  Root of s/E + 0.002 n (s/s02)^n = (pi/l)^2, in stress units.
-   --  E, s02 > 0, n > 1, l > 0. Not_Finite for target or bound overflow;
+   --  E, s02 > 0, n > 1, l > 0; n and l are dimensionless, inputs finite.
+   --  Invalid_Input names the first invalid input. Not_Finite for target or
+   --  bound overflow;
    --  Not_Converged when the bisection fails.
    function Tangent_Modulus_Stress
      (E, Sigma_02, N, Slenderness : Real) return Result;

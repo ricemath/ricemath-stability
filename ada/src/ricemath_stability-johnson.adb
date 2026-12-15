@@ -82,11 +82,7 @@ is
          return Finite (Direct);
       end if;
       --  2 * E or the numerator overflowed: divide the square roots first.
-      return
-        Finite
-          (H.Pi
-           * Sqrt (2.0)
-           * (Sqrt (E) / Sqrt (Yield_Stress)));
+      return Finite (H.Pi * Sqrt (2.0) * (Sqrt (E) / Sqrt (Yield_Stress)));
    end Johnson_Transition;
 
    function Stress_Inputs (Yield_Stress, E, Slenderness : Real) return Result

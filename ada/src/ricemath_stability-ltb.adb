@@ -81,8 +81,7 @@ is
       end if;
       Q := H.Pi / (K * L);
       Qw := H.Pi / (Kw * L);
-      return
-        Finite (Q * Sqrt (E * Iy) * Sqrt (G * J + Qw * Qw * E * Cw));
+      return Finite (Q * Sqrt (E * Iy) * Sqrt (G * J + Qw * Qw * E * Cw));
    end Ltb_Moment;
 
    function Ltb_Length (E, G, Iy, J, Cw, M : Real) return Result is
@@ -97,8 +96,7 @@ is
       end if;
       Gj := G * J;
       D := Hypot (Gj, 2.0 * M * Sqrt (Cw / Iy));
-      return
-        Finite (H.Pi / M * Sqrt (E * Iy) * Sqrt ((Gj + D) * 0.5));
+      return Finite (H.Pi / M * Sqrt (E * Iy) * Sqrt ((Gj + D) * 0.5));
    end Ltb_Length;
 
    function Ltb_Moment_Monosymmetric

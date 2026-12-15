@@ -226,6 +226,50 @@ is
       end loop;
    end Tangent_Properties;
 
+   --  Given invalid arguments, report the first name and the exact reason.
+   procedure Input_Order is
+      A : Numbers (1 .. 8);
+      V : J.Result;
+      W : L.Result;
+      function Field (I : Positive) return String
+      is (case I is
+            when 1 => "e", when 2 => "g", when 3 => "iy", when 4 => "j",
+            when 5 => "cw", when 6 => "l", when 7 => "k",
+            when others => "kw");
+   begin
+      for Value of Numbers'[-1.0, H.Nan, H.Infinity] loop
+         for I in A'Range loop
+            A := [others => Value];
+            for Prior in 1 .. I - 1 loop
+               A (Prior) := 1.0;
+            end loop;
+            W := L.Ltb_Moment
+              (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8));
+            Bad (W.Success, W.Fault, Field (I),
+                 (if not H.Is_Finite (Value) then "must be finite"
+                  elsif I = 5 then "must be finite and not negative"
+                  else "must be finite and greater than 0"));
+         end loop;
+      end loop;
+      for Value of Numbers'[H.Nan, H.Infinity] loop
+         V := J.Johnson_Transition (Value, 0.0);
+         Bad (V.Success, V.Fault, "yield_stress", "must be finite");
+         V := J.Johnson_Stress (Value, 0.0, -1.0);
+         Bad (V.Success, V.Fault, "yield_stress", "must be finite");
+         V := J.Rankine_Stress (Value, 0.0, -1.0);
+         Bad (V.Success, V.Fault, "yield_stress", "must be finite");
+      end loop;
+      V := J.Johnson_Transition (250.0, 0.0);
+      Bad (V.Success, V.Fault, "e", "must be finite and greater than 0");
+      V := J.Johnson_Stress (250.0, 0.0, -1.0);
+      Bad (V.Success, V.Fault, "e", "must be finite and greater than 0");
+      V := J.Rankine_Stress (250.0, 0.0, -1.0);
+      Bad (V.Success, V.Fault, "e", "must be finite and greater than 0");
+      V := J.Rankine_Stress (250.0, 2.0E5, -1.0);
+      Bad (V.Success, V.Fault, "slenderness",
+           "must be finite and not negative");
+   end Input_Order;
+
    --  Given large valid inputs, arithmetic faults stay result values.
    procedure Extremes is
       R : J.Result := J.Johnson_Transition (Real'Last, Real'Last);
@@ -263,6 +307,7 @@ is
       Johnson_Properties;
       Ltb_Properties;
       Tangent_Properties;
+      Input_Order;
       Extremes;
    end Run;
 end Johnson_Tests;
