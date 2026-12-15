@@ -258,6 +258,12 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo test --features simd (AVX2 kernels, bits equal to the scalar kernels)"
+cargo test --offline --locked $J --features simd --test batch --lib
+
+step "cargo clippy --features simd -D warnings"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 

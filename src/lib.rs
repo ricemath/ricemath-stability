@@ -60,11 +60,13 @@
 //! assert!((top - 250.0).abs() < 1e-12);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+// The unsafe code of the `simd` feature is in `src/simd/x86_64.rs` only.
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 
 mod batch;
 mod error;
 mod float;
+mod simd;
 mod solve;
 
 pub mod euler;
@@ -78,7 +80,8 @@ pub mod plate;
 pub mod torsional;
 
 pub use batch::{
-    BatchError, batch_kernel, euler_load_batch, euler_slenderness_batch, euler_stress_batch,
+    BatchError, batch_force_scalar, batch_kernel, euler_load_batch, euler_slenderness_batch,
+    euler_stress_batch,
 };
 pub use error::Error;
 pub use float::Float;

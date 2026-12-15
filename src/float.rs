@@ -7,10 +7,24 @@
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
-mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+pub(crate) mod private {
+    use crate::batch::Op;
+
+    pub trait Sealed: Sized {
+        /// Writes the raw result of `op` for each lane to `out` with the SIMD kernel. Gives
+        /// `false` and writes nothing when the kernel is not in use.
+        fn vector(op: Op, a: &[Self], b: &[Self], c: &[Self], out: &mut [Self]) -> bool;
+    }
+    impl Sealed for f32 {
+        fn vector(op: Op, a: &[f32], b: &[f32], c: &[f32], out: &mut [f32]) -> bool {
+            crate::simd::vector_f32(op, a, b, c, out)
+        }
+    }
+    impl Sealed for f64 {
+        fn vector(op: Op, a: &[f64], b: &[f64], c: &[f64], out: &mut [f64]) -> bool {
+            crate::simd::vector_f64(op, a, b, c, out)
+        }
+    }
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.

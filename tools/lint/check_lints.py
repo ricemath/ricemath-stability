@@ -159,7 +159,10 @@ def check_r1(root: pathlib.Path) -> list[str]:
         if re.search(r"^\[lints\.", t, re.MULTILINE):
             faults.append(f"{rel}: has an own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
+    lib_text = lib.read_text(encoding="utf-8")
+    if "#![forbid(unsafe_code)]" not in lib_text and (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]' not in lib_text
+    ):
         faults.append("src/lib.rs: missing #![forbid(unsafe_code)]")
     return faults
 
@@ -274,8 +277,7 @@ def self_test(root: pathlib.Path) -> list[str]:
     """R6: a clean copy passes, and direct and conditional planted faults fail."""
     faults = []
     plants = [
-        ("src/lib.rs", lambda t: t.replace(
-            "#![forbid(unsafe_code)]", "#![forbid(unsafe_code)]\n#[allow(dead_code)]\nfn x() {}")),
+        ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn x() {}\n"),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn y() {}\n'),
