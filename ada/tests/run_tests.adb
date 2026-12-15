@@ -9,6 +9,7 @@ with Ada.Text_IO;
 with Fixture_Reader;
 with Replay;
 with Ricemath_Stability; use Ricemath_Stability;
+with Ricemath_Stability.Float_Helpers;
 
 --  The test runner: the same tests run for Float and Long_Float.
 procedure Run_Tests is
@@ -116,6 +117,54 @@ procedure Run_Tests is
          Assert (not Err.Ok and then Err.Line = 4, "bad row names line 4");
       end Test_Bad_Row;
 
+      --  Given line endings and a final row, parsing preserves every row.
+      procedure Test_Reader_Edges
+        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
+         pragma Unreferenced (T);
+         Head : constant String :=
+           "function" & ASCII.HT & "method" & ASCII.HT & "case" & ASCII.HT
+           & "args" & ASCII.HT & "index" & ASCII.HT & "error" & ASCII.HT
+           & "o" & ASCII.HT & "scale" & ASCII.HT & "k" & ASCII.HT & "x";
+         Item : constant String :=
+           "f" & ASCII.HT & "-" & ASCII.HT & "" & ASCII.HT & ""
+           & ASCII.HT & "0" & ASCII.HT & "-" & ASCII.HT & "0" & ASCII.HT
+           & "1" & ASCII.HT & "16" & ASCII.HT & "-";
+         Last : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse (Head & ASCII.LF & Item & ASCII.LF & Item);
+         CRLF : constant Fixture_Reader.Table :=
+           Fixture_Reader.Parse (Head & ASCII.CR & ASCII.LF & Item
+                                 & ASCII.CR & ASCII.LF);
+         Empty : constant Fixture_Reader.Table := Fixture_Reader.Parse ("");
+      begin
+         Assert (Last.Ok and then Last.Count = 2, "unterminated last row");
+         Assert (CRLF.Ok and then CRLF.Count = 1, "CRLF rows");
+         Assert (CRLF.Rows (1).Arg_Count = 0, "empty arguments");
+         Assert (CRLF.Rows (1).Label_Len = 0, "empty label");
+         Assert (not Empty.Ok and then Empty.Line = 1, "missing header");
+      end Test_Reader_Edges;
+
+      --  Given either real type, helpers follow the Rust Float contract.
+      procedure Test_Float_Helpers
+        (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
+         pragma Unreferenced (T);
+         package H is new Ricemath_Stability.Float_Helpers (Real);
+      begin
+         Assert (H.Is_Nan (H.Nan), "quiet NaN");
+         Assert (not H.Is_Finite (H.Infinity), "infinity");
+         Assert (not H.Is_Finite (H.Nan), "NaN is not finite");
+         Assert (H.Is_Finite (Real'Last), "largest finite");
+         Assert (H.Min (H.Nan, 2.0) = 2.0, "min NaN first");
+         Assert (H.Min (2.0, H.Nan) = 2.0, "min NaN second");
+         Assert (H.Max (H.Nan, 2.0) = 2.0, "max NaN first");
+         Assert (H.Max (2.0, H.Nan) = 2.0, "max NaN second");
+         Assert (H.Abs_Value (-2.0) = 2.0, "absolute value");
+         Assert (H.From_F64 (H.To_F64 (1.5)) = 1.5, "conversion");
+         Assert (H.From_U32 (4_294_967_295) > 4.0E9, "unsigned conversion");
+         Assert (H.Pi = Real (Long_Float'(3.141592653589793)), "pi rounds");
+      end Test_Float_Helpers;
+
       procedure Test_Replay_Rules
         (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
@@ -135,6 +184,10 @@ procedure Run_Tests is
 
       overriding procedure Register_Tests (T : in out Test) is
       begin
+         Register_Routine
+           (T, Test_Reader_Edges'Unrestricted_Access, "Reader edge cases");
+         Register_Routine
+           (T, Test_Float_Helpers'Unrestricted_Access, "Float helpers");
          Register_Routine
            (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture row counts");
          Register_Routine
