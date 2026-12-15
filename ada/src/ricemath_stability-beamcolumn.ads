@@ -46,6 +46,5 @@ is
    function Deflection_Amplification_Fixed_Uniform_Load
      (P : Real) return Result;
    --  Same value as the fixed uniform load factor. Dimensionless.
-   function Deflection_Amplification_Fixed_Point_Load
-     (P : Real) return Result;
+   function Deflection_Amplification_Fixed_Point_Load (P : Real) return Result;
 end Ricemath_Stability.Beamcolumn;

@@ -103,8 +103,9 @@ is
 
    function Fixed_Uniform (P : Real; Mid : Boolean) return Result;
    function Fixed_Uniform (P : Real; Mid : Boolean) return Result is
-      C      : constant Result := Fixed (P);
-      Factor : constant Real := (if Mid then 6.0 else 3.0);
+      C                                    : constant Result := Fixed (P);
+      Factor                               : constant Real :=
+        (if Mid then 6.0 else 3.0);
       U, Z, Term, Sum, Next, Sn, Numerator : Real;
    begin
       if not C.Success then
@@ -151,8 +152,9 @@ is
       if U <= 1.0 then
          for N in 1 .. 16 loop
             declare
-               M : constant Long_Long_Integer := Long_Long_Integer (2 * N + 2);
-               B : constant Long_Long_Integer := (M + 2) * (M + 1);
+               M   : constant Long_Long_Integer :=
+                 Long_Long_Integer (2 * N + 2);
+               B   : constant Long_Long_Integer := (M + 2) * (M + 1);
                Num : constant Long_Long_Integer :=
                  (if Uniform then B - 2 else Long_Long_Integer (N + 1));
                Den : constant Long_Long_Integer :=
@@ -169,8 +171,7 @@ is
          return Finite (Sum / Cos (U));
       elsif Uniform then
          return
-           Finite
-             (24.0 * (1.0 / Cos (U) - 1.0 - Z * 0.5) / (5.0 * Z * Z));
+           Finite (24.0 * (1.0 / Cos (U) - 1.0 - Z * 0.5) / (5.0 * Z * Z));
       end if;
       return Finite (3.0 * (Tan (U) - U) / (U * Z));
    end Deflection_Ratio;
@@ -194,11 +195,11 @@ is
       C : constant Result := Fixed (P);
    begin
       return
-        (if C.Success then Deflection_Ratio (Half_Turn (P) * 0.5, False)
+        (if C.Success
+         then Deflection_Ratio (Half_Turn (P) * 0.5, False)
          else C);
    end Deflection_Amplification_Fixed_Uniform_Load;
 
-   function Deflection_Amplification_Fixed_Point_Load
-     (P : Real) return Result
+   function Deflection_Amplification_Fixed_Point_Load (P : Real) return Result
    is (Deflection_Amplification_Fixed_Uniform_Load (P));
 end Ricemath_Stability.Beamcolumn;
