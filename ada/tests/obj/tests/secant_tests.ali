@@ -1,0 +1,225 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -gnaty-
+A -gnatys
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U secant_tests%b	secant_tests.adb	e10433eb NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+Z interfaces%s		interfac.ads		interfac.ali
+W replay%s		replay.adb		replay.ali
+W ricemath_stability%s	ricemath_stability.adb	ricemath_stability.ali
+W ricemath_stability.float_helpers%s  ricemath_stability-float_helpers.adb  ricemath_stability-float_helpers.ali
+W ricemath_stability.secant%s  ricemath_stability-secant.adb  ricemath_stability-secant.ali
+
+U secant_tests%s	secant_tests.ads	076d7b04 BN EE NE OO PK GE
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D euler_tests.ads	20261215053839 7d3eb775 euler_tests%s
+D fixture_reader.ads	20261215053839 258fcec1 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D replay.ads		20261215053839 a44d4f21 replay%s
+D replay.adb		20261215054026 f38368b2 replay%b
+D ricemath_stability.ads  20261215053839 4bd97ab6 ricemath_stability%s
+D ricemath_stability-float_helpers.ads  20261215053839 3598c778 ricemath_stability.float_helpers%s
+D ricemath_stability-float_helpers.adb  20261215053839 4d6cb39e ricemath_stability.float_helpers%b
+D ricemath_stability-secant.ads  20261215053913 e7dc6b1e ricemath_stability.secant%s
+D ricemath_stability-secant.adb  20261215060008 d34c9fb7 ricemath_stability.secant%b
+D secant_tests.ads	20261215054001 38da0e80 secant_tests%s
+D secant_tests.adb	20261215060052 3da1fc3b secant_tests%b
+D system.ads		20250523110204 14286b0f system%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c Z s b [secant_tests standard 5 9 none]
+X 26 aunit.ads
+34K9*AUnit 48e10 49|1r6 8r30 50|1r6 1r28 117r30
+X 27 aunit-assertions.ads
+44K15*Assertions 155e21 50|1w12 1r34
+48U14*Assert 50|52s7 53s7 54s7 55s7 56s7 61s7 104s7 106s7 108s7 109s7 112s7
+. 114s7
+X 31 aunit-test_cases.ads
+39K15*Test_Cases 121e21 49|1w12 8r36 50|117r36
+41H9*Test_Case<30|44R9> 119e14 49|8r47 50|117r47
+X 37 fixture_reader.ads
+3K9*Fixture_Reader 56e19 50|2w6 19r27 22r33 45r24 46r9 52r39
+12A9*Arg_Array(long_float)<integer>
+14R9*Row 29e14 50|19r42
+22a7*Args{12A9} 50|25r27
+35R9*Table 41e14 50|45r39
+36b7*Ok{boolean} 50|52r21
+46V13*Read_File{35R9} 50|46s24
+48V13*Name_Of{string} 50|22s48
+54V13*Reason_Of{string} 50|52s54
+X 42 replay.ads
+7K9*Replay 57e11 50|3w6 11r26
+22k12*For_Real 46e16 50|11r33
+24R12 Result 50|19r61[11]
+34R12 Report 50|47r31[11] 49r31[11]
+35i10 Rows{natural} 50|53r19[11] 53r42[11]
+35i16 Error_Rows{natural} 50|54r19[11] 54r36[11]
+35i36 Failures{natural} 50|55r19[11] 56r19[11]
+40V16 Run{34R12[50|11]} 50|48s16[11] 50s16[11]
+X 44 ricemath_stability.ads
+5K9*Ricemath_Stability 48e23 50|4r6 5r6 9r21 10r21 12r8
+15n25*Invalid_Input{15E9} 50|61r53
+20e16*Kind{15E9} 50|61r46
+46V13*Display{string} 50|62s24
+X 45 ricemath_stability-float_helpers.ads
+7k28*Float_Helpers 39e37 50|4w25 10r40
+38V13 Nan{49|4F9} 50|75s50[10]
+X 47 ricemath_stability-secant.ads
+5k28*Secant 45e30 50|5w25 9r40
+9R9 Result 50|21r16[9] 59r25[9] 89r28[9] 91r28[9] 93r28[9] 95r28[9] 97r28[9]
+. 99r28[9] 101r28[9]
+9b17 Success{boolean} 50|37r20[9] 61r21[9] 104r23[9] 106r21[9] 108r21[9]
+. 109r19[9] 112r19[9] 114r18[9]
+12*13 Value{49|4F9} 50|37r51[9] 104r48[9] 106r44[9] 108r44[9] 110r41[9] 110r68[9]
+. 112r45[9] 114r38[9] 114r51[9]
+15r13 Fault{44|20R9} 50|38r33[9] 61r40[9] 62r35[9]
+23V13 Secant_Max_Stress{9R9[50|9]} 50|28s17[9] 73s14[9] 74s14[9] 75s14[9]
+. 77s14[9] 94s11[9] 102s11[9] 110s18[9]
+30V13 Secant_Yield_Stress{9R9[50|9]} 50|30s17[9] 78s14[9] 90s11[9] 92s11[9]
+. 96s11[9]
+36V13 Secant_Max_Stress_Unequal{9R9[50|9]} 50|32s17[9] 79s14[9] 81s14[9]
+. 98s11[9] 100s11[9]
+43V13 Secant_Yield_Stress_Unequal{9R9[50|9]} 50|34s17[9] 83s14[9]
+X 49 secant_tests.ads
+4F9 Real 50|9r48 10r55 11r43 14r10 15r22 16r10 17r49 25r19
+5k9*Secant_Tests 4z9 9l5 9e17 50|6b14 127l5 127t17
+8U14*Run 8=19 50|117b14 126l8 126t11
+8c19 T<31|41R9> 50|117b19 118r28
+X 50 secant_tests.adb
+9K12 S[47|5] 21r14 28r15 30r15 32r15 34r15 59r23 73r12 74r12 75r12 77r12
+. 78r12 79r12 81r12 83r12 89r26 90r9 91r26 92r9 93r26 94r9 95r26 96r9 97r26
+. 98r9 99r26 100r9 101r26 102r9 110r16
+10K12 H[45|7] 75r48
+11K12 Runner[42|22] 19r54 47r24 48r9 49r24 50r9
+13a4 Suffix{string} 46r42
+15*4 Tol{49|4F9} 111r27
+17A9 Numbers(49|4F9)<integer> 20r14
+19V13 Evaluate{42|24R12[11]} 19b13 19>23 39l8 39t16 48r40 50r41
+19r23 R{37|14R9} 22r57 25r25
+20a7 A{17A9} 24r16 25m10 28r36 28r43 28r50 28r57 30r38 30r45 30r52 30r59
+. 32r44 32r51 32r58 32r65 32r72 35r18 35r25 35r32 35r39 35r46
+21r7 V{47|9R9[9]} 28m10 30m10 32m10 34m10 37r18 37r49 38r31
+22a7 Name{string} 27r10 29r13 31r13
+24i11 I{integer} 25r13 25r33
+42U14 Rows 42b14 43>7 43>13 43>20 43>37 43>41 43>45 57l8 57t12 120s7 122s7
+43a7 Path{string} 46r35 52r25
+43a13 First{string} 48r28 55r33
+43a20 Second{string} 50r28 56r33
+43i37 N1{natural} 53r26
+43i41 N2{natural} 53r49
+43i45 Errors{natural} 54r49
+45r7 Table{37|35R9} 48r21 50r21 52r15 52r65
+47r7 One{42|34R12[11]} 53r15 54r15 55r15
+49r7 Two{42|34R12[11]} 53r38 54r32 56r15
+59U14 Bad 59b14 59>19 59>33 59>39 64l8 64t11 73s7 74s7 75s7 77s7 78s7 79s7
+. 81s7 83s7
+59r19 R{47|9R9[9]} 61r19 61r38 62r33
+59a33 Name{string} 63r36 63r69
+59a39 Reason{string} 63r50
+67U14 Inputs 67b14 85l8 85t14 124s7
+68a7 Pos{string} 77r59 78r63 84r27
+69a7 Neg{string} 73r64 82r21
+70a7 Euler{string} 74r63
+71a7 Ends{string} 80r21
+88U14 Properties 88b14 115l8 115t18 125s7
+89r7 Slender{47|9R9[9]} 104r15 104r40
+91r7 Short{47|9R9[9]} 106r15 106r38
+93r7 Plain{47|9R9[9]} 108r15 108r38
+95r7 Yld{47|9R9[9]} 109r15 110r37
+97r7 Dbl{47|9R9[9]} 112r15 112r41
+99r7 Eq{47|9R9[9]} 114r15 114r35
+101r7 Same{47|9R9[9]} 114r46
+

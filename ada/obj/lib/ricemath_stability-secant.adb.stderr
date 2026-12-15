@@ -1,0 +1,3 @@
+ricemath_stability-secant.adb:44:04: (style) subprogram body has no previous spec [-gnatys]
+ricemath_stability-secant.adb:58:04: (style) subprogram body has no previous spec [-gnatys]
+ricemath_stability-secant.adb:70:04: (style) subprogram body has no previous spec [-gnatys]

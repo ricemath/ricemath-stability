@@ -39,11 +39,6 @@ is
    is (if not A.Success then A elsif not B.Success then B
        elsif not C.Success then C else D);
    subtype U32 is Interfaces.Unsigned_32;
-   function Ends (A, B : Real) return Result;
-   function Hypot (A, B : Real) return Real;
-   function Bisect
-     (F : not null access function (X : Real) return Real; Hi : Real)
-      return Result;
 
    --  Rust check_ends: ecc_b not negative, ecc_a finite, |ecc_a| <= ecc_b.
    function Ends (A, B : Real) return Result is
