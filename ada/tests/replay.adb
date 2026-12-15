@@ -6,6 +6,7 @@ with Euler_Tests;
 with Secant_Tests;
 with Alignment_Tests;
 with Beamcolumn_Tests;
+with Johnson_Tests;
 with Ricemath_Stability.Float_Helpers;
 
 package body Replay
@@ -128,6 +129,7 @@ is
       package Test_Secant is new Secant_Tests (Real);
       package Test_Alignment is new Alignment_Tests (Real);
       package Test_Beamcolumn is new Beamcolumn_Tests (Real);
+      package Test_Johnson is new Johnson_Tests (Real);
       use Ricemath_Stability;
 
       procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -445,6 +447,8 @@ is
            (T, Test_Alignment.Run'Unrestricted_Access, "alignment");
          Register_Routine
            (T, Test_Beamcolumn.Run'Unrestricted_Access, "beamcolumn");
+         Register_Routine
+           (T, Test_Johnson.Run'Unrestricted_Access, "johnson and ltb");
          Register_Routine
            (T, Test_Replay_Execution'Unrestricted_Access, "Replay execution");
          Register_Routine
