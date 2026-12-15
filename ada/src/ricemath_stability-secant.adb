@@ -145,8 +145,7 @@ is
       function G (S : Real) return Real;
       function G (S : Real) return Real is
       begin
-         return
-           (S - Yield_Stress) * Math.Cos (Hw * Math.Sqrt (S / E)) + S * Ecc;
+         return (S - Yield_Stress) * Math.Cos (Hw * Math.Sqrt (S / E)) + S * Ecc;
       end G;
    begin
       if R.Success then
