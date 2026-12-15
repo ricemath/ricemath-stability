@@ -161,11 +161,19 @@ mod ex_k_sway {
     }
 }
 
+#[rustfmt::skip] // README lines are at most 72 characters.
 mod ex_torsional_load {
     use ricemath_stability::{Error, torsional_load};
 
     pub(crate) fn main() -> Result<(), Error> {
-        let load = torsional_load(200_000.0_f64, 77_000.0, 2.0e5, 5.0e9, 3000.0, 60.0)?;
+        let load = torsional_load(
+            200_000.0_f64,
+            77_000.0,
+            2.0e5,
+            5.0e9,
+            3000.0,
+            60.0,
+        )?;
         println!("torsional load = {load:.1} N");
         Ok(())
     }
@@ -181,11 +189,19 @@ mod ex_flexural_torsional_symmetric {
     }
 }
 
+#[rustfmt::skip] // README lines are at most 72 characters.
 mod ex_flexural_torsional_load {
     use ricemath_stability::{Error, flexural_torsional_load};
 
     pub(crate) fn main() -> Result<(), Error> {
-        let load = flexural_torsional_load(1.0e6_f64, 1.2e6, 1.5e6, 20.0, 30.0, 80.0)?;
+        let load = flexural_torsional_load(
+            1.0e6_f64,
+            1.2e6,
+            1.5e6,
+            20.0,
+            30.0,
+            80.0,
+        )?;
         println!("coupled load = {load:.1} N");
         Ok(())
     }
@@ -210,11 +226,19 @@ mod ex_ltb_moment {
     }
 }
 
+#[rustfmt::skip] // README lines are at most 72 characters.
 mod ex_ltb_length {
     use ricemath_stability::{Error, ltb_length};
 
     pub(crate) fn main() -> Result<(), Error> {
-        let span = ltb_length(200_000.0_f64, 77_000.0, 2.0e6, 1.0e5, 1.0e11, 2.0e8)?;
+        let span = ltb_length(
+            200_000.0_f64,
+            77_000.0,
+            2.0e6,
+            1.0e5,
+            1.0e11,
+            2.0e8,
+        )?;
         println!("span = {span:.1} mm");
         Ok(())
     }
@@ -240,11 +264,18 @@ mod ex_plate_k_biaxial {
     }
 }
 
+#[rustfmt::skip] // README lines are at most 72 characters.
 mod ex_plate_critical_stress {
     use ricemath_stability::{Error, plate_critical_stress};
 
     pub(crate) fn main() -> Result<(), Error> {
-        let stress = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 10.0, 400.0)?;
+        let stress = plate_critical_stress(
+            4.0_f64,
+            200_000.0,
+            0.3,
+            10.0,
+            400.0,
+        )?;
         println!("critical stress = {stress:.2} N/mm²");
         Ok(())
     }
@@ -393,7 +424,7 @@ fn readme_index_covers_root_functions() -> Result<(), Box<dyn core::error::Error
         for name in names.trim_end().trim_end_matches('}').split(',') {
             let name = name.trim();
             if !name.is_empty() {
-                let row = format!("| [`{name}`](#{name}) |");
+                let row = format!("\n- [`{name}`](#{name}): returns ");
                 assert!(readme.contains(&row), "missing index row of {name}");
                 let section = format!("\n### `{name}`\n");
                 assert!(readme.contains(&section), "missing section of {name}");
