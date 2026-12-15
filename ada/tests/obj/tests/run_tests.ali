@@ -64,6 +64,8 @@ Z fixture_reader%s	fixture_reader.adb	fixture_reader.ali
 Z interfaces%s		interfac.ads		interfac.ali
 W replay%s		replay.adb		replay.ali
 W ricemath_stability%s	ricemath_stability.adb	ricemath_stability.ali
+Z ricemath_stability.alignment%s  ricemath_stability-alignment.adb  ricemath_stability-alignment.ali
+Z ricemath_stability.beamcolumn%s  ricemath_stability-beamcolumn.adb  ricemath_stability-beamcolumn.ali
 Z ricemath_stability.euler%s  ricemath_stability-euler.adb  ricemath_stability-euler.ali
 Z ricemath_stability.float_helpers%s  ricemath_stability-float_helpers.adb  ricemath_stability-float_helpers.ali
 Z ricemath_stability.secant%s  ricemath_stability-secant.adb  ricemath_stability-secant.ali
@@ -108,6 +110,8 @@ D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D ada_containers.ads	20240312145141 11329e00 ada_containers%s
 D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D alignment_tests.ads	20261215083729 15f46fa5 alignment_tests%s
+D alignment_tests.adb	20261215083729 f5b80968 alignment_tests%b
 D aunit.ads		20240312145141 76cdf7c6 aunit%s
 D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
 D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
@@ -123,25 +127,31 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D euler_tests.ads	20261215053839 7d3eb775 euler_tests%s
-D euler_tests.adb	20261215053839 4544efa7 euler_tests%b
-D fixture_reader.ads	20261215053839 258fcec1 fixture_reader%s
+D beamcolumn_tests.ads	20261215083845 500c6736 beamcolumn_tests%s
+D beamcolumn_tests.adb	20261215083947 3eae35f9 beamcolumn_tests%b
+D euler_tests.ads	20261215083729 7d3eb775 euler_tests%s
+D euler_tests.adb	20261215083729 4544efa7 euler_tests%b
+D fixture_reader.ads	20261215083729 258fcec1 fixture_reader%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D replay.ads		20261215053839 a44d4f21 replay%s
-D replay.adb		20261215054026 f38368b2 replay%b
-D ricemath_stability.ads  20261215053839 4bd97ab6 ricemath_stability%s
-D ricemath_stability-euler.ads  20261215053839 2cfd1652 ricemath_stability.euler%s
-D ricemath_stability-euler.adb  20261215053839 08a55c36 ricemath_stability.euler%b
-D ricemath_stability-float_helpers.ads  20261215053839 3598c778 ricemath_stability.float_helpers%s
-D ricemath_stability-float_helpers.adb  20261215053839 4d6cb39e ricemath_stability.float_helpers%b
-D ricemath_stability-secant.ads  20261215053913 e7dc6b1e ricemath_stability.secant%s
-D ricemath_stability-secant.adb  20261215060147 4ba40ebb ricemath_stability.secant%b
-D run_tests.adb		20261215053839 fd7b108c run_tests%b
-D secant_tests.ads	20261215054001 38da0e80 secant_tests%s
-D secant_tests.adb	20261215060125 f8dfb26a secant_tests%b
+D replay.ads		20261215083729 a44d4f21 replay%s
+D replay.adb		20261215083927 d263a303 replay%b
+D ricemath_stability.ads  20261215083729 4bd97ab6 ricemath_stability%s
+D ricemath_stability-alignment.ads  20261215083729 0a19ea76 ricemath_stability.alignment%s
+D ricemath_stability-alignment.adb  20261215083729 7b135e09 ricemath_stability.alignment%b
+D ricemath_stability-beamcolumn.ads  20261215083812 aa0fc11c ricemath_stability.beamcolumn%s
+D ricemath_stability-beamcolumn.adb  20261215083836 4b31a5e0 ricemath_stability.beamcolumn%b
+D ricemath_stability-euler.ads  20261215083729 2cfd1652 ricemath_stability.euler%s
+D ricemath_stability-euler.adb  20261215083729 08a55c36 ricemath_stability.euler%b
+D ricemath_stability-float_helpers.ads  20261215083729 3598c778 ricemath_stability.float_helpers%s
+D ricemath_stability-float_helpers.adb  20261215083729 4d6cb39e ricemath_stability.float_helpers%b
+D ricemath_stability-secant.ads  20261215083729 e7dc6b1e ricemath_stability.secant%s
+D ricemath_stability-secant.adb  20261215083729 4ba40ebb ricemath_stability.secant%b
+D run_tests.adb		20261215083729 fd7b108c run_tests%b
+D secant_tests.ads	20261215083729 38da0e80 secant_tests%s
+D secant_tests.adb	20261215083729 f8dfb26a secant_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
@@ -187,6 +197,10 @@ G r i none [run_tests standard 9 11 none] [for_real replay 22 12 none]
 G r i none [run_tests standard 9 11 none] [euler_tests standard 5 9 none]
 G r i none [run_tests standard 9 11 none] [secant ricemath_stability 5 28 none]
 G r i none [run_tests standard 9 11 none] [secant_tests standard 5 9 none]
+G r i none [run_tests standard 9 11 none] [alignment ricemath_stability 5 28 none]
+G r i none [run_tests standard 9 11 none] [alignment_tests standard 4 9 none]
+G r i none [run_tests standard 9 11 none] [beamcolumn ricemath_stability 5 28 none]
+G r i none [run_tests standard 9 11 none] [beamcolumn_tests standard 4 9 none]
 G r i none [run_tests standard 9 11 none] [real_tests replay 49 12 none]
 G r s test_case [run_tests standard 9 11 none] [test_caseIP aunit__test_cases 116 9 none]
 G r i none [run_tests standard 9 11 none] [test_runner_with_status aunit__run 60 13 none]
@@ -197,43 +211,43 @@ G r s test_suite [run_tests standard 9 11 none] [test_suiteIP aunit__test_suites
 G r c none [run_tests standard 9 11 none] [add_test aunit__test_suites 48 14 none]
 G r c none [run_tests standard 9 11 none] [run aunit__run 37 14 none]
 X 1 ada.ads
-16K9*Ada 20e8 59|4r6 32r7 32r41
+16K9*Ada 20e8 67|4r6 32r7 32r41
 X 4 a-comlin.ads
-36K13*Command_Line 144e21 59|4w10 32r11 32r45
+36K13*Command_Line 144e21 67|4w10 32r11 32r45
 70I9*Exit_Status<integer>
-73i4*Failure{70I9} 59|32r58
-75U14*Set_Exit_Status 59|32s24
-X 28 aunit.ads
-34K9*AUnit 48e10 59|1r6 2r6 3r6 17r26 18r25 19r13 26r13 27r24 28r15 29r24
+73i4*Failure{70I9} 67|32r58
+75U14*Set_Exit_Status 67|32s24
+X 30 aunit.ads
+34K9*AUnit 48e10 67|1r6 2r6 3r6 17r26 18r25 19r13 26r13 27r24 28r15 29r24
 . 31r17
-40E9*Status 40e37 59|26r19 29r30
-40n20*Success{40E9} 59|31r23
-X 32 aunit-reporter.ads
-36K15*Reporter 58e19 59|1r12 28r21
-X 33 aunit-reporter-text.ads
-33K24*Text 66e24 59|1w21 28r30
-35R9*Text_Reporter<32|38R9> 64e14 59|28r35
-X 34 aunit-run.ads
-38K15*Run 65e14 59|2w12 27r30
-60v13*Test_Runner_With_Status 59|27r34
-X 40 aunit-test_suites.ads
-41K15*Test_Suites 86e22 59|3w12 17r32 18r31 19r19
-43R9*Test_Suite<41|38R9> 84e14 59|19r31
-44P9*Access_Test_Suite(43R9) 59|17r44 18r43
-48U14*Add_Test 59|21s14 22s14
-X 50 replay.ads
-7K9*Replay 57e11 59|5w6 11r31 12r30
-49k12*Real_Tests 55e18 59|11r38 12r37
-50R12 Test<37|41R9> 59|14r37[11] 15r36[12]
-X 59 run_tests.adb
+40E9*Status 40e37 67|26r19 29r30
+40n20*Success{40E9} 67|31r23
+X 34 aunit-reporter.ads
+36K15*Reporter 58e19 67|1r12 28r21
+X 35 aunit-reporter-text.ads
+33K24*Text 66e24 67|1w21 28r30
+35R9*Text_Reporter<34|38R9> 64e14 67|28r35
+X 36 aunit-run.ads
+38K15*Run 65e14 67|2w12 27r30
+60v13*Test_Runner_With_Status 67|27r34
+X 42 aunit-test_suites.ads
+41K15*Test_Suites 86e22 67|3w12 17r32 18r31 19r19
+43R9*Test_Suite<43|38R9> 84e14 67|19r31
+44P9*Access_Test_Suite(43R9) 67|17r44 18r43
+48U14*Add_Test 67|21s14 22s14
+X 54 replay.ads
+7K9*Replay 57e11 67|5w6 11r31 12r30
+49k12*Real_Tests 55e18 67|11r38 12r37
+50R12 Test<39|41R9> 67|14r37[11] 15r36[12]
+X 67 run_tests.adb
 9U11*Run_Tests 9b11 34l5 34t14
-11K12 Float_Tests[50|49] 14r25
-12K12 Long_Tests[50|49] 15r25
-14r4 Float_Case{50|50R12[11]} 21m24 21r24
-15r4 Long_Case{50|50R12[12]} 22m24 22r24
-17V13 Suite{40|44P9} 17b13 24l8 24t13 27r59
-18p7 Result{40|44P9} 21r7 22r7 23r14
-27V13 Run[34|60]{28|40E9} 35|94b13 59|29s40
-28r4 Reporter{33|35R9} 29r45
-29e4 Status{28|40E9} 31r7
+11K12 Float_Tests[54|49] 14r25
+12K12 Long_Tests[54|49] 15r25
+14r4 Float_Case{54|50R12[11]} 21m24 21r24
+15r4 Long_Case{54|50R12[12]} 22m24 22r24
+17V13 Suite{42|44P9} 17b13 24l8 24t13 27r59
+18p7 Result{42|44P9} 21r7 22r7 23r14
+27V13 Run[36|60]{30|40E9} 37|94b13 67|29s40
+28r4 Reporter{35|35R9} 29r45
+29e4 Status{30|40E9} 31r7
 

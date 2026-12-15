@@ -101,6 +101,7 @@ is
       end;
    end Amplification_Fixed_Point_Load;
 
+   function Fixed_Uniform (P : Real; Mid : Boolean) return Result;
    function Fixed_Uniform (P : Real; Mid : Boolean) return Result is
       C      : constant Result := Fixed (P);
       Factor : constant Real := (if Mid then 6.0 else 3.0);

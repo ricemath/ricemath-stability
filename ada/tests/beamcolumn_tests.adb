@@ -13,6 +13,7 @@ is
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    Eps    : constant Real := Real'Epsilon;
+   type Numbers is array (Positive range <>) of Real;
    type Call is access function (P : Real) return B.Result;
    type Calls is array (Positive range <>) of Call;
    --  Fixed members first, then pinned: limits are 4 and 1.
@@ -25,6 +26,8 @@ is
       B.Deflection_Amplification_Point_Load'Access,
       B.Deflection_Amplification_Fixed_Uniform_Load'Access,
       B.Deflection_Amplification_Fixed_Point_Load'Access];
+
+   All_Calls    : constant Calls := Fixed_Moment & Deflection;
 
    function Evaluate (R : Fixture_Reader.Row) return Runner.Result is
       P    : constant Real := Real (R.Args (1));
@@ -94,7 +97,7 @@ is
    procedure Inputs is
       Nan : constant Real := H.Nan;
    begin
-      for F of Fixed_Moment & Deflection loop
+      for F of All_Calls loop
          Bad (F (-0.1), "p", "must be finite and not negative");
          Bad (F (Nan), "p", "must be finite");
          Bad (F (4.0), "p", "must be less than 4");
@@ -112,11 +115,10 @@ is
       Prev : Real;
       V    : Real;
       Limit : Real;
-      All_Calls : constant Calls := Fixed_Moment & Deflection;
    begin
       for I in All_Calls'Range loop
          Limit := (if I <= 3 or else I >= 6 then 4.0 else 1.0);
-         for P of Real'[0.0, H.Min_Positive, H.Min_Positive * Eps] loop
+         for P of Numbers'[0.0, H.Min_Positive, H.Min_Positive * Eps] loop
             Assert (All_Calls (I) (P).Value = 1.0, "limit one");
          end loop;
          Prev := 1.0;
