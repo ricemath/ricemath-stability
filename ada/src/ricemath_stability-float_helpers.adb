@@ -18,7 +18,8 @@ is
    end Max;
 
    function Infinity return Real is
-      function Product (Left, Right : Real) return Real is (Left * Right);
+      function Product (Left, Right : Real) return Real
+      is (Left * Right);
    begin
       return Product (Real'Last, Two);
    end Infinity;
