@@ -1,0 +1,2 @@
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = -ldl
