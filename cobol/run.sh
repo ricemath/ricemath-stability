@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Build the C library, then build and run the COBOL tests: cobol/run.sh test
+# or the example: cobol/run.sh example. cobc is GnuCOBOL 3 or later.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo build --offline --locked --release -p ricemath-stability-capi
+lib="$PWD/target/release"
+out="$PWD/target/cobol"
+mkdir -p "$out"
+export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# The libcob call resolver finds the C functions in the shared library, so the
+# library stays on the link line even though no symbol of it is named.
+build() {
+  local name=$1
+  shift
+  cobc -x -free -I cobol/copy -o "$out/$name" "$@" \
+    -L "$lib" -l ricemath_stability_capi -Q "-Wl,--no-as-needed" 2> "$out/$name.log" \
+    || { cat "$out/$name.log" >&2; exit 1; }
+}
+case "${1:-test}" in
+  test)
+    build replay cobol/test/replay.cob cobol/test/dispatch.cob
+    build errors cobol/test/errors.cob
+    "$out/replay"
+    "$out/errors"
+    ;;
+  example)
+    build column cobol/example/column.cob
+    "$out/column"
+    ;;
+  *) echo "usage: cobol/run.sh test|example" >&2; exit 2 ;;
+esac
