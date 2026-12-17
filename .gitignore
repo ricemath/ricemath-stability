@@ -14,3 +14,13 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# Ada build output: the obj folders that gprbuild makes when RICEMATH_ADA_OBJ is not set
+/ada/**/obj/
+# compiler output, built libraries and run logs
+*.o
+*.ali
+*.a
+*.so
+*.dylib
+*.dll
+*.log
