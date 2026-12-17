@@ -6,17 +6,16 @@ program replay
     use dispatch, only: call_by_name, names
     implicit none
 
-    character(len=*), parameter :: groups(12) = [character(len=32) :: &
+    character(len=*), parameter :: groups(11) = [character(len=32) :: &
         'fixtures/cases', 'data/alignment_inverse', 'data/beamcolumn_deflection', &
         'data/beamcolumn_fixed', 'data/foundation', 'data/ltb_mono', 'data/plate_clamped', &
-        'data/plate_free', 'data/secant_unequal', 'data/stepped_column', 'data/tangent_modulus', &
-        'fixtures/cases']
+        'data/plate_free', 'data/secant_unequal', 'data/stepped_column', 'data/tangent_modulus']
     logical :: seen(size(names)) = .false.
     integer :: g, rows, failures, n
 
     rows = 0
     failures = 0
-    do g = 1, size(groups) - 1
+    do g = 1, size(groups)
         call replay_file('../tests/' // trim(groups(g)) // '.tsv', .false.)
         call replay_file('../tests/' // trim(groups(g)) // '_f32.tsv', .true.)
     end do
