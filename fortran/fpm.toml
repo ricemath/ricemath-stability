@@ -1,0 +1,20 @@
+name = "ricemath_stability"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Elastic stability of columns, beams and plates: binding of the ricemath-stability C library"
+
+[build]
+link = ["ricemath_stability_capi"]
+auto-tests = true
+auto-examples = true
+auto-executables = false
+
+[library]
+source-dir = "src"
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
