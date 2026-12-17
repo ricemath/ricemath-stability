@@ -11,7 +11,7 @@ LANGUAGES = (
     f"**Languages:** [Rust]({B}README.md) | [Go]({B}go/README.md) | [Python]({B}python/README.md)"
     f" | [JavaScript and TypeScript]({B}wasm/js/README.md) | [C]({B}docs/c-api.md)"
     f" | [R (under construction)]({U}r) | [Perl]({B}docs/perl.md)"
-    f" | [Java (under construction)]({U}java) | [Ada (under construction)]({U}ada)"
+    f" | [Java (under construction)]({U}java) | [Ada]({B}docs/ada.md)"
     f" | [Kotlin (under construction)]({U}kotlin) | [Fortran (under construction)]({U}fortran)"
     f" | [MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET (under construction)]({U}csharp)"
     f" | [Excel]({B}docs/excel-xll.md) | [PHP (under construction)]({U}php)"
@@ -109,7 +109,10 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
     if MARK not in text:
         return []
     faults = []
-    if LANGUAGES not in text:
+    languages = LANGUAGES
+    if rel == "docs/excel.md":
+        languages = LANGUAGES.replace("docs/excel-xll.md", "docs/excel.md")
+    if languages not in text:
         faults.append(f"{rel}: the Languages line is missing or changed")
     if FOOTER not in text:
         faults.append(f"{rel}: the footer text is missing or changed")

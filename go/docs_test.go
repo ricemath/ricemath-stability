@@ -37,7 +37,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 	source := string(data)
 	blocks := goDocBlocks(doc, "go")
-	marked := regexp.MustCompile(`(?m)^\t// docs:start\n([\s\S]*?)^\t// docs:end\n\n\t// Output:\n([\s\S]*?)^}`)
+	marked := regexp.MustCompile(`\n\t// docs:start\n((?:.*\n)*?)\t// docs:end\n\n\t// Output:\n((?:.*\n)*?)}`)
 	matches := marked.FindAllStringSubmatch(source, -1)
 	if len(matches) != 2 {
 		t.Fatalf("example_test.go: got %d marked examples, want 2", len(matches))
@@ -130,7 +130,7 @@ func readModuleFile(t *testing.T, name string) string {
 func firstMarkedExample(t *testing.T) (code, output string) {
 	t.Helper()
 	source := readModuleFile(t, "example_test.go")
-	marked := regexp.MustCompile(`(?m)^\t// docs:start\n([\s\S]*?)^\t// docs:end\n\n\t// Output:\n([\s\S]*?)^}`)
+	marked := regexp.MustCompile(`\n\t// docs:start\n((?:.*\n)*?)\t// docs:end\n\n\t// Output:\n((?:.*\n)*?)}`)
 	match := marked.FindStringSubmatch(source)
 	if match == nil {
 		t.Fatal("example_test.go: no marked example")

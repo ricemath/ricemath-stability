@@ -104,10 +104,10 @@ jobs:
           flags=()
           if [ "$RUNNER_OS" = Linux ]; then flags=(-ldl -lpthread -lm); fi
           cc -std=c99 -Wall -Wextra -Werror -I "$package/include" capi/tests/smoke.c \
-            "$package/lib/$STATIC" "${flags[@]}" -o smoke-static
+            "$package/lib/$STATIC" ${flags[@]+"${flags[@]}"} -o smoke-static
           ./smoke-static
           cc -std=c99 -Wall -Wextra -Werror -I "$package/include" capi/tests/smoke.c \
-            "$package/lib/$SHARED" "${flags[@]}" -o smoke-shared
+            "$package/lib/$SHARED" ${flags[@]+"${flags[@]}"} -o smoke-shared
           LD_LIBRARY_PATH="$PWD/$package/lib" DYLD_LIBRARY_PATH="$PWD/$package/lib" ./smoke-shared
       - name: Smoke test the extracted Windows libraries
         if: runner.os == 'Windows'
@@ -122,7 +122,7 @@ jobs:
           cl /nologo /std:c11 /MD /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.dll.lib" /Fe:smoke-shared.exe || exit /b 1
           copy "$package\lib\ricemath_stability_capi.dll" . || exit /b 1
           smoke-shared.exe || exit /b 1
-          cl /nologo /std:c11 /MD /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.lib" /Fe:smoke-static.exe /link ws2_32.lib userenv.lib bcrypt.lib ntdll.lib advapi32.lib || exit /b 1
+          cl /nologo /std:c11 /MD /W4 /WX /I "$package\include" capi\tests\smoke.c "$package\lib\ricemath_stability_capi.lib" /Fe:smoke-static.exe /link ws2_32.lib userenv.lib bcrypt.lib ntdll.lib synchronization.lib advapi32.lib || exit /b 1
           smoke-static.exe || exit /b 1
           "@ | Set-Content smoke-windows.cmd
           & cmd /c smoke-windows.cmd

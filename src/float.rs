@@ -197,14 +197,7 @@ impl_float!(
     u32,
     f64_to_f32,
     v,
-    {
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
-        )]
-        let converted = v as f32;
-        converted
-    },
+    { f64_to_f32(v) },
     f64::from,
     libm::sqrtf,
     libm::sinf,
@@ -336,11 +329,7 @@ mod tests {
 
     fn check_rounding(b: u64) {
         let value = f64::from_bits(b);
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
-        )]
-        let expected = value as f32;
+        let expected = super::f64_to_f32(value);
         let actual = <f32 as Float>::from_f64(value);
         if expected.is_nan() {
             assert!(actual.is_nan(), "{b:#x}");
