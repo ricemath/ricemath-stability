@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -38,6 +38,8 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+require_tool gfortran
+require_tool fpm
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -325,6 +327,20 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Fortran: module and test dispatch are generated from the C header (fortran/)"
+python3 -I fortran/gen_fortran.py --check
+step "Fortran: fpm tests, and the example with the output of fortran/README.md"
+bash fortran/run.sh test
+bash fortran/run.sh run --example column | grep -E '^(Euler load|Error):' > target/capi/fortran.actual
+awk '
+  $0 == "<!-- expected output of fortran/example/column.f90 -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; marked = 0; next }
+  output && $0 == "```" { exit }
+  output { print }
+' fortran/README.md > target/capi/fortran.expected
+test -s target/capi/fortran.expected
+diff -u target/capi/fortran.expected target/capi/fortran.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
