@@ -104,10 +104,10 @@ jobs:
           flags=()
           if [ "$RUNNER_OS" = Linux ]; then flags=(-ldl -lpthread -lm); fi
           cc -std=c99 -Wall -Wextra -Werror -I "$package/include" capi/tests/smoke.c \
-            "$package/lib/$STATIC" "${flags[@]}" -o smoke-static
+            "$package/lib/$STATIC" ${flags[@]+"${flags[@]}"} -o smoke-static
           ./smoke-static
           cc -std=c99 -Wall -Wextra -Werror -I "$package/include" capi/tests/smoke.c \
-            "$package/lib/$SHARED" "${flags[@]}" -o smoke-shared
+            "$package/lib/$SHARED" ${flags[@]+"${flags[@]}"} -o smoke-shared
           LD_LIBRARY_PATH="$PWD/$package/lib" DYLD_LIBRARY_PATH="$PWD/$package/lib" ./smoke-shared
       - name: Smoke test the extracted Windows libraries
         if: runner.os == 'Windows'
