@@ -1,0 +1,272 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -gnaty-
+A -gnatys
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U euler_tests%b		euler_tests.adb		bf3c1435 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_reader%s	fixture_reader.adb	fixture_reader.ali
+Z interfaces%s		interfac.ads		interfac.ali
+W replay%s		replay.adb		replay.ali
+W ricemath_stability%s	ricemath_stability.adb	ricemath_stability.ali
+W ricemath_stability.euler%s  ricemath_stability-euler.adb  ricemath_stability-euler.ali
+W ricemath_stability.float_helpers%s  ricemath_stability-float_helpers.adb  ricemath_stability-float_helpers.ali
+
+U euler_tests%s		euler_tests.ads		4289c2f1 BN EE NE OO PK GE
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D alignment_tests.ads	20261215100758 15f46fa5 alignment_tests%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D beamcolumn_tests.ads	20261215100758 500c6736 beamcolumn_tests%s
+D euler_tests.ads	20261215100758 7d3eb775 euler_tests%s
+D euler_tests.adb	20261215100758 4544efa7 euler_tests%b
+D fixture_reader.ads	20261215100758 d8914f54 fixture_reader%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D johnson_tests.ads	20261215100946 6ef17581 johnson_tests%s
+D replay.ads		20261215100758 a44d4f21 replay%s
+D replay.adb		20261215101021 83548f2a replay%b
+D ricemath_stability.ads  20261215100758 4bd97ab6 ricemath_stability%s
+D ricemath_stability-euler.ads  20261215100758 2cfd1652 ricemath_stability.euler%s
+D ricemath_stability-euler.adb  20261215100758 08a55c36 ricemath_stability.euler%b
+D ricemath_stability-float_helpers.ads  20261215100758 3598c778 ricemath_stability.float_helpers%s
+D ricemath_stability-float_helpers.adb  20261215100758 4d6cb39e ricemath_stability.float_helpers%b
+D secant_tests.ads	20261215100758 38da0e80 secant_tests%s
+D system.ads		20250523110204 14286b0f system%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c Z s b [euler_tests standard 5 9 none]
+X 1 ada.ads
+16K9*Ada 20e8 39|1r6 12r24
+X 7 a-numeri.ads
+16K13*Numerics 35e17 39|1r10 12r28
+X 14 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 39|1w19 12r37
+53V13 Sqrt 39|134s43[12]
+X 27 aunit.ads
+34K9*AUnit 48e10 38|1r6 8r30 39|2r6 2r28 144r30
+X 28 aunit-assertions.ads
+44K15*Assertions 155e21 39|2w12 2r34
+48U14*Assert 39|52s7 53s7 60s7 65s7 97s10 99s10 124s7 126s7 136s7 137s7 139s7
+. 142s7
+X 32 aunit-test_cases.ads
+39K15*Test_Cases 121e21 38|1w12 8r36 39|144r36
+41H9*Test_Case<31|44R9> 119e14 38|8r47 39|144r47
+X 38 euler_tests.ads
+4F9 Real 39|10r47 11r55 12r67 13r43 15r44 17r51 20r10 21r49 27r19 57r37 58r32
+. 58r47 60r44 96r10 107r27 108r27 109r23 131r24 132r24 133r24 134r24 141r13
+. 141r63 142r44 148r17 150r17
+5k9*Euler_Tests 4z9 9l5 9e16 39|7b14 158l5 158t16
+8U14*Run 8=19 39|144b14 157l8 157t11
+8c19 T<32|41R9> 39|144b19 145r28
+X 39 euler_tests.adb
+10K12 E[49|5] 15r57 16r12 17r64 18r12 24r11 30r15 32r15 34r15 57r20 63r23
+. 86r12 87r12 88r12 89r12 90r12 97r18 107r38 108r38 112r19 113r23 115r25
+. 116r25 117r16 118r22 122r16 130r24 137r29
+11K12 H[51|7] 71r48 71r55 83r20 87r31 89r33
+12K12 Math[14|39] 134r38
+13K12 Runner[46|22] 22r54 49r24 50r9
+15V13 Foundation=16:14{49|9R9[10]} 36s15 91s12 92s12 93s12 94s12 99s18 130s36
+. 131s35 132s35 133s35
+15*25 Young{38|4F9}
+15*32 I{38|4F9}
+15*35 L{38|4F9}
+15*38 K_F{38|4F9}
+17V13 Step=18:14{49|9R9[10]} 38s15 81s16 109s34 121s16 124s18 126s18
+17*19 Young{38|4F9}
+17*26 I1{38|4F9}
+17*30 L1{38|4F9}
+17*34 N1{38|4F9}
+17*38 I2{38|4F9}
+17*42 L2{38|4F9}
+17*46 N2{38|4F9}
+19a4 Suffix{string} 48r42
+21A9 Numbers(38|4F9)<integer> 23r11 70r16 71r25 105r27 106r27
+22V13 Evaluate{46|24R12[13]} 22b13 22>23 44l8 44t16 50r39
+22r23 R{40|14R9} 27r25 29r34 31r37 33r37 35r37
+23a7 A{21A9} 26r16 27m10 30r29 30r36 30r43 32r31 32r38 34r36 34r43 36r27
+. 36r34 36r41 36r48 38r21 38r28 38r35 38r42 38r49 38r56 38r63
+24r7 V{49|9R9[10]} 30m10 32m10 34m10 36m10 38m10 40r14 41r58 43r21 43r37
+. 43r51
+26i11 I{integer} 27r13 27r33
+46U14 Rows 46b14 46>20 46>26 46>41 46>48 56l8 56t12 147s7 149s7 151s7 152s7
+. 153s7
+46a20 Path{string} 48r35 52r25
+46a26 Name{string} 50r28 55r15
+46i41 Count{natural} 53r28
+46i48 Errors{natural} 53r62
+47r7 Table{40|35R9} 50r21 52r15 52r65
+49r7 Stats{46|34R12[13]} 53r15 53r43 54r24 55r42
+57V13 V{38|4F9} 57>16 107s35 108s35 109s31 112s16 113s20 115s22 116s22 117s13
+. 118s19 121s13 122s13 124s15 126s15 131s32 132s32 133s32 137s15 137s26
+57r16 R{49|9R9[10]} 57r46
+58U14 Near 58b14 58>20 58>25 58>38 62l8 62t12 112s10 115s7 116s7 117s7 120s10
+. 140s7
+58*20 Got{38|4F9} 60r20
+58*25 Want{38|4F9} 60r26 60r63
+58*38 Factor{38|4F9} 60r35
+63U14 Bad 63b14 63>19 63>33 63>39 68l8 68t11 80s13 86s7 87s7 88s7 89s7 90s7
+. 91s7 92s7 93s7 94s7
+63r19 R{49|9R9[10]} 65r19 65r38 66r33
+63a33 Name{string} 67r36
+63a39 Reason{string} 67r50
+69U14 Inputs 69b14 102l8 102t14 154s7
+70a7 A{21A9} 76r16 78m13 79m13 81r22 81r29 81r36 81r43 81r50 81r57 81r64
+71a7 Bads{21A9} 77r19
+72a7 Names(string) 82r40
+74a7 Reason{string} 83r41 86r47 88r52 90r54 91r50 92r50 93r50
+76i11 I{integer} 79r16 82r20 82r47
+77*14 B{38|4F9} 79r22 83r33
+104U14 Properties 104b14 128l8 128t18 155s7
+105a7 Stresses{21A9} 111r21
+106a7 Splits{21A9} 119r20
+107*7 P{38|4F9} 115r13
+108*7 S{38|4F9} 116r13
+109*7 Base{38|4F9} 124r64 126r64
+111*11 Stress{38|4F9} 113r51 113r63
+119*11 Split{38|4F9} 121r34 122r49
+129U14 Foundation_Properties 129b14 143l8 143t29 156s7
+130r7 Zero{49|9R9[10]} 136r15 136r37 137r18
+131*7 Low{38|4F9} 139r23
+132*7 High{38|4F9} 139r15
+133*7 Long{38|4F9} 140r13 142r15
+134*7 Limit{38|4F9} 140r19 142r23
+X 40 fixture_reader.ads
+3K9*Fixture_Reader 39|3w6 22r27 29r10 31r13 33r13 35r13 47r24 48r9 52r39
+. 40|56e19
+12A9*Arg_Array(long_float)<integer>
+14R9*Row 39|22r42 40|29e14
+22a7*Args{12A9} 39|27r27
+35R9*Table 39|47r39 40|41e14
+36b7*Ok{boolean} 39|52r21
+46V13*Read_File{35R9} 39|48s24
+48V13*Name_Of{string} 39|29s25 31s28 33s28 35s28
+54V13*Reason_Of{string} 39|52s54
+X 46 replay.ads
+7K9*Replay 39|4w6 13r26 46|57e11
+22k12*For_Real 39|13r33 46|46e16
+24R12 Result 39|22r61[13]
+24b20 Success{boolean} 39|41m18[13]
+25i10 Length{integer} 39|41m36[13]
+31r16 Fault{48|20R9} 39|41m49[13]
+34R12 Report 39|49r31[13]
+35i10 Rows{natural} 39|53r21[13]
+35i16 Error_Rows{natural} 39|53r49[13]
+35i36 Failures{natural} 39|54r30[13]
+36i10 First_Failure{natural} 39|55r48[13]
+40V16 Run{34R12[39|13]} 39|50s16[13]
+X 48 ricemath_stability.ads
+5K9*Ricemath_Stability 39|5r6 6r6 10r21 11r21 14r8 48|48e23
+15n25*Invalid_Input{15E9} 39|65r53
+15n40*Not_Finite{15E9} 39|97r66 99r69
+20e16*Kind{15E9} 39|65r46 97r59 99r62
+46V13*Display{string} 39|66s24
+X 49 ricemath_stability-euler.ads
+5k28*Euler 39|5w25 10r40 49|43e29
+9R9 Result 39|15r59[10] 17r66[10] 24r13[10] 57r22[10] 63r25[10] 130r26[10]
+9b17 Success{boolean} 39|40r16[10] 65r21[10] 136r20[10]
+12*13 Value{38|4F9} 39|43r39[10] 57r48[10]
+13*13 Waves{38|4F9} 39|43r53[10] 136r42[10]
+14i13 Length{integer} 39|43r23[10]
+17r13 Fault{48|20R9} 39|41r60[10] 65r40[10] 66r35[10] 97r53[10] 99r56[10]
+22V13 Euler_Load{9R9[39|10]} 39|30s17[10] 86s14[10] 87s14[10] 88s14[10] 97s20[10]
+. 107s40[10] 115s27[10] 117s18[10] 122s18[10] 137s31[10]
+25V13 Euler_Stress{9R9[39|10]} 39|32s17[10] 89s14[10] 108s40[10] 112s21[10]
+. 116s27[10] 118s24[10]
+28V13 Euler_Slenderness{9R9[39|10]} 39|34s17[10] 90s14[10] 113s25[10]
+34V13 Euler_Load_Foundation{9R9[39|10]} 39|16r14[10]
+41V13 Stepped_Column_Factor{9R9[39|10]} 39|18r14[10]
+X 51 ricemath_stability-float_helpers.ads
+7k28*Float_Helpers 39|6w25 11r40 51|39e37
+33V13 Is_Finite{boolean} 39|83s22[11]
+37V13 Infinity{38|4F9} 39|71s57[11] 89s35[11]
+38V13 Nan{38|4F9} 39|71s50[11] 87s33[11]
+
