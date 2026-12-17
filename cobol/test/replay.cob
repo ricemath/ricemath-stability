@@ -41,8 +41,8 @@
        01 SINGLE PIC 9 VALUE 0.
        01 SEEN-TABLE.
           05 SEEN PIC 9 OCCURS RM-FUNCTION-COUNT VALUE 0.
-       01 COL-TABLE.
-          05 COL PIC X(256) OCCURS 10.
+       01 FLD-TABLE.
+          05 FLD PIC X(256) OCCURS 10.
        01 TOKEN PIC X(64).
        01 NAME PIC X(64).
        01 A64-AREA.
@@ -61,7 +61,7 @@
           COPY "ricemath-stability-detail.cpy".
        01 KNOWN PIC 9.
        01 OK PIC 9.
-       01 AT PIC 9(4).
+       01 OUT-AT PIC 9(4).
        01 Y COMP-2.
        01 EXPECT COMP-2.
        01 SCALE-V COMP-2.
@@ -107,8 +107,8 @@
            ELSE
                PERFORM UNTIL WS-STATUS NOT = "00"
                    READ CASE-FILE
-                       AT END CONTINUE
-                       NOT AT END
+                       OUT-AT END CONTINUE
+                       NOT OUT-AT END
                            IF CASE-LINE(1:1) NOT = "#"
                               AND CASE-LINE(1:8) NOT = "function"
                                PERFORM SPLIT-LINE
@@ -122,9 +122,9 @@
        SPLIT-LINE.
            MOVE 1 TO PTR
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 10
-               MOVE SPACES TO COL(I)
+               MOVE SPACES TO FLD(I)
                UNSTRING CASE-LINE DELIMITED BY X"09"
-                   INTO COL(I) WITH POINTER PTR
+                   INTO FLD(I) WITH POINTER PTR
                END-UNSTRING
            END-PERFORM.
 
@@ -132,9 +132,9 @@
            MOVE LOW-VALUES TO A64-BYTES A32-BYTES
            MOVE 1 TO PTR
            MOVE 0 TO N
-           PERFORM UNTIL PTR > 256 OR COL(4)(PTR:1) = SPACE
+           PERFORM UNTIL PTR > 256 OR FLD(4)(PTR:1) = SPACE
                MOVE SPACES TO TOKEN
-               UNSTRING COL(4) DELIMITED BY "," OR SPACE
+               UNSTRING FLD(4) DELIMITED BY "," OR SPACE
                    INTO TOKEN WITH POINTER PTR
                END-UNSTRING
                ADD 1 TO N
@@ -158,14 +158,14 @@
            END-PERFORM.
 
        REPLAY-ROW.
-           MOVE COL(1) TO NAME
+           MOVE FLD(1) TO NAME
            IF SINGLE = 1
                MOVE SPACES TO NAME
-               STRING FUNCTION TRIM(COL(1)) "_f32" DELIMITED BY SIZE
+               STRING FUNCTION TRIM(FLD(1)) "_f32" DELIMITED BY SIZE
                    INTO NAME
            END-IF
            PERFORM SET-ARGS
-           MOVE FUNCTION NUMVAL(COL(5)) TO AT
+           MOVE FUNCTION NUMVAL(FLD(5)) TO OUT-AT
            MOVE -7 TO O64(1) O64(2) O32(1) O32(2)
            CALL "RMDISPATCH" USING NAME A64-AREA A32-AREA O64-AREA
                O32-AREA RM-CODE RM-DETAIL KNOWN
@@ -179,7 +179,7 @@
                        MOVE 1 TO SEEN(N)
                    END-IF
                END-PERFORM
-               IF COL(6) NOT = "-"
+               IF FLD(6) NOT = "-"
                    PERFORM CHECK-ERROR
                ELSE
                    PERFORM CHECK-VALUE
@@ -188,7 +188,7 @@
            IF OK = 0
                ADD 1 TO FAILURES
                DISPLAY "failed: " FUNCTION TRIM(NAME) " "
-                   FUNCTION TRIM(COL(3)) " " FUNCTION TRIM(COL(4))
+                   FUNCTION TRIM(FLD(3)) " " FUNCTION TRIM(FLD(4))
                    " code " RM-CODE
            END-IF.
 
@@ -196,7 +196,7 @@
            CALL "rm_stability_error_kind" USING BY VALUE RM-CODE
                RETURNING RM-KIND
            END-CALL
-           MOVE COL(6) TO WANT
+           MOVE FLD(6) TO WANT
            EVALUATE TRUE
                WHEN WANT(1:13) = "InvalidInput:"
                    IF RM-KIND = RM-STABILITY-INVALID-INPUT
@@ -219,21 +219,21 @@
            END-IF.
 
        CHECK-VALUE.
-           MOVE FUNCTION NUMVAL-F(COL(7)) TO EXPECT
-           MOVE FUNCTION NUMVAL-F(COL(8)) TO SCALE-V
-           MOVE FUNCTION NUMVAL-F(COL(9)) TO K
+           MOVE FUNCTION NUMVAL-F(FLD(7)) TO EXPECT
+           MOVE FUNCTION NUMVAL-F(FLD(8)) TO SCALE-V
+           MOVE FUNCTION NUMVAL-F(FLD(9)) TO K
            IF SINGLE = 1
-               MOVE O32(AT + 1) TO Y
+               MOVE O32(OUT-AT + 1) TO Y
                COMPUTE BOUND = K * EPS32 * SCALE-V
            ELSE
-               MOVE O64(AT + 1) TO Y
+               MOVE O64(OUT-AT + 1) TO Y
                COMPUTE BOUND = K * EPS64 * SCALE-V
            END-IF
            COMPUTE DIFF = FUNCTION ABS(Y - EXPECT)
            IF RM-CODE = RM-STABILITY-OK AND DIFF <= BOUND
                MOVE 1 TO OK
-               IF COL(10) NOT = "-"
-                   MOVE FUNCTION NUMVAL-F(COL(10)) TO X
+               IF FLD(10) NOT = "-"
+                   MOVE FUNCTION NUMVAL-F(FLD(10)) TO X
                    COMPUTE DIFF = FUNCTION ABS(Y - X)
                    COMPUTE BOUND = BOUND + FUNCTION ABS(X - EXPECT)
                    IF DIFF > BOUND
