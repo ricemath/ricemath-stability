@@ -6,7 +6,7 @@ Authors@R: person("RiceMath", "Authors", role = c("aut", "cre"), email = "norepl
 Description: Elastic buckling values of pure mechanics: Euler loads, secant and Johnson
     stresses, effective length factors, torsional and lateral-torsional loads, plate
     coefficients and beam-column amplification. It calls the C library of this project.
-License: MIT + file LICENSE
+License: file LICENSE
 Encoding: UTF-8
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
