@@ -800,7 +800,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
 Run this from the repository root: `docs/excel-xll.md` is read relative to that
 folder. The Wine prefix stays in `target/xll/wine`; the DLL overrides disable
 Wine's .NET and HTML components. The harness includes
-[`docs.c`](https://github.com/ricemath/ricemath-stability/blob/main/excel-xll/tests/docs.c), checks that every registered Excel id
+[`docs.inc`](https://github.com/ricemath/ricemath-stability/blob/main/excel-xll/tests/docs.inc), checks that every registered Excel id
 has one function-table row, and compares the following block with results
 from the loaded XLL. Missing documentation or an altered example fails the
 harness; the first differing example line is printed with expected and found
