@@ -102,14 +102,14 @@ def names(text: str) -> str:
     short = [f[0].removeprefix("rm_stability_") for f in functions(text)]
     out = [NOTE, f"       01 RM-FUNCTION-COUNT CONSTANT AS {len(short)}.\n"]
     out.append("       01 RM-FUNCTION-NAMES.\n")
-    for item in short:
-        out.append(f'          05 FILLER PIC X(64) VALUE "{item}".\n')
+    out.extend(f'          05 FILLER PIC X(64) VALUE "{item}".\n' for item in short)
     out.append("       01 RM-FUNCTION-TABLE REDEFINES RM-FUNCTION-NAMES.\n")
     out.append("          05 RM-FUNCTION-NAME PIC X(64) OCCURS 136.\n")
     return "".join(out)
 
 
 def main() -> int:
+    """Write the generated COBOL files, or compare them when --check is given."""
     text = HEADER.read_text(encoding="utf-8")
     count = len(functions(text))
     files = {
