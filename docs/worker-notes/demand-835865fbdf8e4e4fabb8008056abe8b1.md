@@ -15,3 +15,4 @@ Writable caches resolved the environment failure: Go staticcheck and golangci-li
 Go tests with the race detector and benchmark checks pass. Gate continues through cross builds; release source remains unchanged.
 Go cross builds and standalone tests pass; WebAssembly replay passes all 3119 rows. Gate stopped at npm pack because its home cache is read-only; rerun with npm_config_cache under target/tool-cache as well.
 Third gate run uses writable Go and npm caches. No release changes have been added while rerunning verification.
+Final: npm cache override resolved packaging; WebAssembly npm tests and Python version-consistency tests pass. Gate now fails at the locked PyO3 build because python/pyo3/Cargo.lock retains 0.1.1 for both local packages. That file is outside the exact edit list; left it unchanged and wrote NEEDS_OWNER.json requesting the two local-version updates. No GATE GREEN claim.
