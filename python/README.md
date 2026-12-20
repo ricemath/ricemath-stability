@@ -1517,7 +1517,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md) has all details.
 
-- Unreleased: New plain-language pages explain each function. This page has a section for each function.
+- 0.1.2 (2026-12-14): New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - 0.1.1 (2026-12-11): first release of `pyrmathstability` on PyPI. It has every function for 64-bit and 32-bit floats.
 
 ## Help

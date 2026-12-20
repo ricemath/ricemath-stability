@@ -1096,6 +1096,13 @@ The books and papers that name these methods are Timoshenko and Gere, *Theory of
 
 The newest release is first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md) has all notes.
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `euler_load_batch`, `euler_stress_batch` and `euler_slenderness_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel and `batch_force_scalar` is a test hook. Slices of different lengths give the error `BatchError`.
+- New feature `simd`, off by default. With it, the batch functions use AVX2 or NEON when the processor has it. The results are the same.
+- No change to the other functions or their results.
+
 ### 0.1.1 (2026-12-08)
 
 - `ricemath-stability` 0.1.1 on crates.io. It has the same functions as 0.1.0.

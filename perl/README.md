@@ -1,4 +1,4 @@
-# Math::RiceMath::Stability v0.1.1
+# Math::RiceMath::Stability v0.1.2
 
 Calculate elastic column loads, beam moments and plate buckling stresses.
 Use consistent units.

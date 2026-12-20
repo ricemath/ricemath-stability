@@ -445,8 +445,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not install
   cp target/release/libricemath_stability_capi.so python/pyrmathstability/_lib/
   for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" python/; done
   ( cd python && maturin build --quiet --release --offline --target-dir ../target/pyo3-build --out ../target/wheels )
-  set -- target/wheels/pyrmathstability-0.1.1-cp311-abi3-*.whl
-  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.1-cp311-abi3-*.whl in target/wheels"
+  set -- target/wheels/pyrmathstability-0.1.2-cp311-abi3-*.whl
+  [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.2-cp311-abi3-*.whl in target/wheels"
   WHEEL="$1"
   python3 -m zipfile -l "$WHEEL" > target/wheels/contents.txt
   grep -q 'pyrmathstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \
@@ -528,9 +528,9 @@ cp -R perl "$PERL_DIST_TMP/perl"
   make distcheck
   make dist
 )
-tar -xzf "$PERL_DIST_TMP/perl/Math-RiceMath-Stability-v0.1.1.tar.gz" -C "$PERL_UNPACK_TMP"
+tar -xzf "$PERL_DIST_TMP/perl/Math-RiceMath-Stability-v0.1.2.tar.gz" -C "$PERL_UNPACK_TMP"
 (
-  cd "$PERL_UNPACK_TMP/Math-RiceMath-Stability-v0.1.1"
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Stability-v0.1.2"
   unset RICEMATH_STABILITY_RESULTS
   export RICEMATH_STABILITY_LIB="$PERL_NATIVE"
   perl Makefile.PL
