@@ -14,7 +14,7 @@ use version                   ();
 use Math::RiceMath::Stability ();
 
 # Given a CPAN version, when checked, then it is strict and matches this release.
-is( $Math::RiceMath::Stability::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::Stability::VERSION, 'v0.1.2', 'release version' );
 ok( version::is_strict($Math::RiceMath::Stability::VERSION), 'strict version' );
 
 # Given each platform, when names are selected, then native suffixes and order match.

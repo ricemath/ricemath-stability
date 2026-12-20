@@ -37,7 +37,7 @@ pkg('load', 'ricemath-stability');
 ```
 
 `build_pkg(out_dir, mex_file)` returns
-`out_dir/ricemath-stability-0.1.1.tar.gz`. It stages everything under `out_dir`
+`out_dir/ricemath-stability-0.1.2.tar.gz`. It stages everything under `out_dir`
 and removes its staging directory on return, including on failure. Use a scratch
 directory outside the checkout. The archive includes the helper and gateway
 source from `matlab/src`, the generated namespace, the built MEX, `DESCRIPTION`,
@@ -821,7 +821,7 @@ Printed result:
 
 - **Call:** `v = ricemath.stability.version()`. It has one output.
 - **Inputs:** none.
-- **Result:** a character vector with the version of the C library, for example `0.1.1`.
+- **Result:** a character vector with the version of the C library, for example `0.1.2`.
 - **Errors:** none that you can correct.
 - **Method:** it returns the version string of the C library.
 

@@ -7,7 +7,7 @@ use Symbol         qw(qualify_to_ref);
 use File::Basename ();
 use File::Spec;
 use Math::RiceMath::Stability::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 
 # Discovery is lazy: importing the module does not require a native library.
@@ -167,7 +167,7 @@ Math::RiceMath::Stability - Elastic buckling and stability formulas for columns,
 
 =head1 VERSION
 
-This document describes version v0.1.1 of Math::RiceMath::Stability.
+This document describes version v0.1.2 of Math::RiceMath::Stability.
 
 =head1 SYNOPSIS
 

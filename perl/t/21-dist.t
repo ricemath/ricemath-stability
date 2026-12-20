@@ -68,7 +68,7 @@ command( $^X, 'Makefile.PL' );
 my $check = command( $executable, 'distcheck' );
 unlike( $check, qr/(?:Not\ in\ MANIFEST|No\ such\ file)/xms, 'distcheck reports no missing files' );
 command( $executable, 'distmeta' );
-my $metadata  = CPAN::Meta->load_file('Math-RiceMath-Stability-v0.1.1/META.json');
+my $metadata  = CPAN::Meta->load_file('Math-RiceMath-Stability-v0.1.2/META.json');
 my $data      = $metadata->as_struct;
 my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'META.json validates against meta-spec 2' )
@@ -92,7 +92,7 @@ is( $data->{resources},
 command( $executable, 'dist' );
 
 # Given the tarball, when read, then it includes the checked example and both tests.
-my @archives = glob 'Math-RiceMath-Stability-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-Stability-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was built' );
 my $archive = Archive::Tar->new;
 ok( $archive->read( $archives[0], 1 ), 'distribution tarball can be read' );

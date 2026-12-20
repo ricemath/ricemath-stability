@@ -9,7 +9,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathstability"
-version = "0.1.1"
+version = "0.1.2"
 description = "Python functions that calculate when columns, beams and plates buckle: loads, stresses and moments."
 keywords = ["buckling", "stability", "column", "beam", "plate", "euler", "structural-engineering", "mechanics", "engineering"]
 readme = "README.md"
