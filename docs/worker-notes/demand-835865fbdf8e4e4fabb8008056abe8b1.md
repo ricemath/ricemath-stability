@@ -9,3 +9,4 @@ The optional reverse-diff audit cannot use the shortened git output in this envi
 Standard workspace tests and all 86 core doctests pass. SIMD unit and batch parity checks pass; the gate continues through the remaining SIMD and no_std checks.
 SIMD tests and doctests, rustdoc, microcontroller no_std builds, and C smoke tests pass. Fortran replay passed 3119 rows; the gate is now checking Go.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/tool-cache; no source workaround.
+Rerun continues with writable tool caches; no source changes since the release edits. Waiting for the gate result.
