@@ -11,3 +11,6 @@ SIMD tests and doctests, rustdoc, microcontroller no_std builds, and C smoke tes
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/tool-cache; no source workaround.
 Rerun continues with writable tool caches; no source changes since the release edits. Waiting for the gate result.
 - 2026-12-20T18:06:35Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, README.md, capi/Cargo.toml, capi/src/lib.rs, docs/matlab.md, docs/perl.md, docs/python-wheels.md, docs/worker-notes/demand-835865fbdf8e4e4fabb8008056abe8b1.md, go/CHANGELOG.md, go/INSTALL.md.
+Writable caches resolved the environment failure: Go staticcheck and golangci-lint report zero issues. Gate proceeds through Go tests and the remaining bindings.
+Go tests with the race detector and benchmark checks pass. Gate continues through cross builds; release source remains unchanged.
+Go cross builds and standalone tests pass; WebAssembly replay passes all 3119 rows. Gate stopped at npm pack because its home cache is read-only; rerun with npm_config_cache under target/tool-cache as well.
