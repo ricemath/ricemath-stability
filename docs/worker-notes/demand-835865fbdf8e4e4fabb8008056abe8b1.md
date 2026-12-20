@@ -6,3 +6,5 @@ Applied all 33 version edits and removed only the root guard; focused metadata/s
 Reviewed the release diff against original base b33dfd2f; automated reverse-diff audit needs narrower replacements because it also rewrites an unchanged version substring. Gate remains in progress.
 The optional reverse-diff audit cannot use the shortened git output in this environment; direct diff review and focused metadata checks pass. Rust tests including version_is_set and batch parity pass so far; waiting for remaining gate stages.
 - 2026-12-20T18:03:32Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, README.md, capi/Cargo.toml, capi/src/lib.rs, docs/matlab.md, docs/perl.md, docs/python-wheels.md, docs/worker-notes/demand-835865fbdf8e4e4fabb8008056abe8b1.md, go/CHANGELOG.md, go/INSTALL.md.
+Standard workspace tests and all 86 core doctests pass. SIMD unit and batch parity checks pass; the gate continues through the remaining SIMD and no_std checks.
+SIMD tests and doctests, rustdoc, microcontroller no_std builds, and C smoke tests pass. Fortran replay passed 3119 rows; the gate is now checking Go.
