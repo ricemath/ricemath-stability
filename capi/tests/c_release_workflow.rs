@@ -116,11 +116,25 @@ fn platform_workflows_use_local_pinned_templates_and_stability_replay() {
         assert!(!text.contains("pyrmathroots"));
     }
     let release = fs::read_to_string(root.join(".github/workflows/release-ci.yml")).unwrap();
-    for required in ["  native:", "  musl:", "  emulated:", "windows-11-arm", "s390x-unknown-linux-gnu", "tags: ['v*']"] {
+    for required in [
+        "  native:",
+        "  musl:",
+        "  emulated:",
+        "windows-11-arm",
+        "s390x-unknown-linux-gnu",
+        "tags: ['v*']",
+    ] {
         assert!(release.contains(required), "missing {required}");
     }
     let wheels = fs::read_to_string(root.join(".github/workflows/wheels.yml")).unwrap();
-    for required in ["manylinux2014_i686", "musllinux_1_2_aarch64", "windows-arm64", "test_replay.py", "test_pyo3_wheel.py", "fixture_results.tsv"] {
+    for required in [
+        "manylinux2014_i686",
+        "musllinux_1_2_aarch64",
+        "windows-arm64",
+        "test_replay.py",
+        "test_pyo3_wheel.py",
+        "fixture_results.tsv",
+    ] {
         assert!(wheels.contains(required), "missing {required}");
     }
     assert!(!wheels.contains("--features catalog"));
