@@ -23,6 +23,8 @@ final class Native {
 
     private Native() {}
 
+    // FFM requires native access; the header defines the ABI used at this boundary.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_stability_capi");
         var failures = new ArrayList<Throwable>();
@@ -59,6 +61,8 @@ final class Native {
         throw error;
     }
 
+    // FFM requires native access; the header defines the ABI used at this boundary.
+    @SuppressWarnings("restricted")
     static MethodHandle handle(String name, FunctionDescriptor descriptor) {
         return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find("rm_stability_" + key).orElseThrow(
@@ -97,6 +101,8 @@ final class Native {
         }
     }
 
+    // FFM requires native access; the header defines the ABI used at this boundary.
+    @SuppressWarnings("restricted")
     static Object utility(String name, boolean argument, int code, boolean string) {
         var result = string ? ValueLayout.ADDRESS : ValueLayout.JAVA_INT;
         var descriptor = argument ? FunctionDescriptor.of(result, ValueLayout.JAVA_INT) : FunctionDescriptor.of(result);

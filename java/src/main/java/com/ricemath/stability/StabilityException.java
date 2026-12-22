@@ -25,15 +25,25 @@ public final class StabilityException extends RuntimeException {
         UNKNOWN_ERROR,
     }
 
+    /** Copied kind detail. */
     private final Kind kind;
+    /** Copied position detail. */
     private final int position;
+    /** Copied set detail. */
     private final int set;
+    /** Copied expected detail. */
     private final long expected;
+    /** Copied found detail. */
     private final long found;
+    /** Copied index detail. */
     private final long index;
+    /** Copied expectedValue detail. */
     private final double expectedValue;
+    /** Copied foundValue detail. */
     private final double foundValue;
+    /** Copied field detail. */
     private final String field;
+    /** Copied reason detail. */
     private final String reason;
 
     StabilityException(int status, MemorySegment detail) {
