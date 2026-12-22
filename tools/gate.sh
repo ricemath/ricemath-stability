@@ -316,6 +316,7 @@ case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) JAVA_NATIVE="$PWD/target/release/ricemath_stability_capi.dll" ;;
 esac
 java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.InfrastructureTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/stability/*.java
 
 step "C library: C99 smoke test"
