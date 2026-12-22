@@ -20,8 +20,15 @@ import pytest
 verify = TestCase().assertTrue
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PLATFORMS = (
-    "linux-x86_64", "linux-aarch64", "linux-i686", "musllinux-x86_64", "musllinux-aarch64",
-    "macos-x86_64", "macos-arm64", "windows-x64", "windows-arm64",
+    "linux-x86_64",
+    "linux-aarch64",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
 )
 
 
