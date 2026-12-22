@@ -791,7 +791,7 @@ These Rust batch functions have no entry in the C header.
 
 ## Release notes
 
-0.1.0: Java 22 Foreign Function and Memory bindings for every function in the C header.
+0.1.2: Java 22 Foreign Function and Memory bindings for every function in the C header.
 Both precisions, paired records and detailed unchecked errors are supported.
 
 ---

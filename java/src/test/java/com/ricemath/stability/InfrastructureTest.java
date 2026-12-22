@@ -70,13 +70,12 @@ public final class InfrastructureTest {
     private static void loader(Path directory, Path nativeFile, String classpath) throws Exception {
         String missing = directory.resolve("absent").toString();
         String probe = InfrastructureTest.class.getName();
-        for (var command : List.of(
-            java(classpath, nativeFile.toString(), missing, probe),
-            java(classpath, missing, missing, probe),
-            java(classpath, null, nativeFile.getParent().toString(), probe))) {
-            command.add("probe");
-            run(command, nativeFile.toString(), true);
-        }
+        var property = java(classpath, nativeFile.toString(), missing, probe);
+        property.add("probe");
+        run(property, missing, true);
+        var environment = java(classpath, missing, missing, probe);
+        environment.add("probe");
+        run(environment, nativeFile.toString(), true);
         // The path-only case has no environment fallback.
         var pathOnly = java(classpath, null, nativeFile.getParent().toString(), probe);
         pathOnly.add("probe");
