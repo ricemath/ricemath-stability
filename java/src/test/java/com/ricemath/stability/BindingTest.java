@@ -106,8 +106,13 @@ public final class BindingTest {
                     if (expected.startsWith("InvalidInput:")) {
                         check(error.kind() == StabilityException.Kind.INVALID_INPUT, line);
                         check(error.field().equals(expected.substring(13)), line);
-                    } else check(error.kind() == (expected.equals("NotConverged")
-                        ? StabilityException.Kind.NOT_CONVERGED : StabilityException.Kind.NOT_FINITE), line);
+                    } else {
+                        check(error.kind() == (expected.equals("NotConverged")
+                            ? StabilityException.Kind.NOT_CONVERGED : StabilityException.Kind.NOT_FINITE), line);
+                        if (expected.equals("NotConverged")) {
+                            check(error.set() == 2, "missing convergence steps: " + line);
+                        }
+                    }
                 }
                 count++;
             }
