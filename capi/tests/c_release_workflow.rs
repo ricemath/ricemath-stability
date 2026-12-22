@@ -139,6 +139,12 @@ fn platform_workflows_use_local_pinned_templates_and_stability_replay() {
     }
     assert!(!wheels.contains("--features catalog"));
     assert!(!wheels.contains("wheel_replay.py"));
+}
+
+#[test]
+fn all_workflows_use_pinned_actions_and_portable_targets() {
+    // Given every workflow, when inspected, then actions are pinned and retired options are absent.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for entry in fs::read_dir(root.join(".github/workflows")).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|ext| ext == "yml") {
