@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in java javac javadoc jar c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -306,6 +306,17 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-stability-capi
 mkdir -p target/capi
+step "Java: compile for Java 22, replay, header coverage, errors, threads and user example"
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/stability/*.java java/src/test/java/com/ricemath/stability/*.java
+JAVA_NATIVE="$PWD/target/release/libricemath_stability_capi.so"
+case "$(uname -s)" in
+  Darwin) JAVA_NATIVE="$PWD/target/release/libricemath_stability_capi.dylib" ;;
+  MINGW*|MSYS*|CYGWIN*) JAVA_NATIVE="$PWD/target/release/ricemath_stability_capi.dll" ;;
+esac
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.BindingTest
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/stability/*.java
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_stability_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
