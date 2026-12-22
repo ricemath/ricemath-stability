@@ -56,16 +56,32 @@ public final class BindingTest {
         System.out.println("coverage: " + count + " C declarations");
     }
 
+    private static double number(String value) {
+        return switch (value) {
+            case "nan" -> Double.NaN;
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(value);
+        };
+    }
+
     private static void replay(boolean single) throws Exception {
         int count = 0;
-        for (String line : Files.readAllLines(Path.of("tests/fixtures/" + (single ? "cases_f32.tsv" : "cases.tsv")))) {
+        var files = new java.util.ArrayList<Path>();
+        files.add(Path.of("tests/fixtures/" + (single ? "cases_f32.tsv" : "cases.tsv")));
+        try (var entries = Files.list(Path.of("tests/data"))) {
+            entries.filter(p -> p.toString().endsWith(".tsv"))
+                .filter(p -> p.toString().endsWith("_f32.tsv") == single).sorted().forEach(files::add);
+        }
+        for (Path file : files) {
+        for (String line : Files.readAllLines(file)) {
             if (line.startsWith("#") || line.startsWith("function")) continue;
             String[] c = line.split("\\t");
             String[] inputs = c[3].split(",");
             Object[] args = new Object[inputs.length];
             for (int i = 0; i < args.length; i++) {
-                if (single) args[i] = Float.valueOf(inputs[i]);
-                else args[i] = Double.valueOf(inputs[i]);
+                if (single) args[i] = (float) number(inputs[i]);
+                else args[i] = number(inputs[i]);
             }
             try {
                 Object result = method(c[0], args.length, single).invoke(null, args);
@@ -93,6 +109,7 @@ public final class BindingTest {
                 } else check(error.kind() == StabilityException.Kind.NOT_FINITE, line);
             }
             count++;
+        }
         }
         check(count > 600, "empty replay");
         System.out.println((single ? "f32" : "f64") + " replay: " + count);

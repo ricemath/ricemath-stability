@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in java javac javadoc jar c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -307,6 +307,7 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-stability-capi
 mkdir -p target/capi
 step "Java: compile for Java 22, replay, header coverage, errors, threads and user example"
+for java_tool in java javac javadoc jar; do require_tool "$java_tool"; done
 mkdir -p target/java/classes target/java/javadoc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/stability/*.java java/src/test/java/com/ricemath/stability/*.java
 JAVA_NATIVE="$PWD/target/release/libricemath_stability_capi.so"
