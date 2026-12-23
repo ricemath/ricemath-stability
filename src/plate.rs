@@ -469,15 +469,19 @@ fn plate_critical_stress_uncertainty<T: Float>(
         2.0 * s / t,
         -2.0 * s / b,
     ];
-    let warning = positive_warning([k_t, e_t, t_t, b_t], [u_k, u_e, u_t, u_b], ["k", "e", "t", "b"])
-        .or_else(|| {
-            range_warning(
-                [nu_t],
-                [u_nu],
-                ["nu"],
-                [(-0.999_999_999_999_999_9, 0.5, false)],
-            )
-        });
+    let warning = positive_warning(
+        [k_t, e_t, t_t, b_t],
+        [u_k, u_e, u_t, u_b],
+        ["k", "e", "t", "b"],
+    )
+    .or_else(|| {
+        range_warning(
+            [nu_t],
+            [u_nu],
+            ["nu"],
+            [(-0.999_999_999_999_999_9, 0.5, false)],
+        )
+    });
     covariance.finish(value, gradient, warning, full_gradient)
 }
 
@@ -505,7 +509,19 @@ pub fn plate_critical_stress_u<T: Float>(
     t: Measured<T>,
     b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    plate_critical_stress_uncertainty([k.value(), e.value(), nu.value(), t.value(), b.value()], [k.std_dev(), e.std_dev(), nu.std_dev(), t.std_dev(), b.std_dev()], None, false).map(|p| p.output)
+    plate_critical_stress_uncertainty(
+        [k.value(), e.value(), nu.value(), t.value(), b.value()],
+        [
+            k.std_dev(),
+            e.std_dev(),
+            nu.std_dev(),
+            t.std_dev(),
+            b.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty and the full gradient for [`plate_critical_stress`].

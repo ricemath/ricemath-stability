@@ -285,7 +285,27 @@ pub fn torsional_load_u<T: Float>(
     l_z: Measured<T>,
     r0: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    torsional_load_uncertainty([e.value(), g.value(), j.value(), cw.value(), l_z.value(), r0.value()], [e.std_dev(), g.std_dev(), j.std_dev(), cw.std_dev(), l_z.std_dev(), r0.std_dev()], None, false).map(|p| p.output)
+    torsional_load_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            j.value(),
+            cw.value(),
+            l_z.value(),
+            r0.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            l_z.std_dev(),
+            r0.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty and the full gradient for [`torsional_load`].

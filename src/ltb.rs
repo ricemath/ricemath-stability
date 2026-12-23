@@ -399,7 +399,31 @@ pub fn ltb_moment_u<T: Float>(
     k: Measured<T>,
     kw: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    ltb_moment_uncertainty([e.value(), g.value(), iy.value(), j.value(), cw.value(), l.value(), k.value(), kw.value()], [e.std_dev(), g.std_dev(), iy.std_dev(), j.std_dev(), cw.std_dev(), l.std_dev(), k.std_dev(), kw.std_dev()], None, false).map(|p| p.output)
+    ltb_moment_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            iy.value(),
+            j.value(),
+            cw.value(),
+            l.value(),
+            k.value(),
+            kw.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            iy.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            l.std_dev(),
+            k.std_dev(),
+            kw.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty and the full gradient for [`ltb_moment`].
@@ -452,7 +476,27 @@ pub fn ltb_length_u<T: Float>(
     cw: Measured<T>,
     m: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    ltb_length_uncertainty([e.value(), g.value(), iy.value(), j.value(), cw.value(), m.value()], [e.std_dev(), g.std_dev(), iy.std_dev(), j.std_dev(), cw.std_dev(), m.std_dev()], None, false).map(|p| p.output)
+    ltb_length_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            iy.value(),
+            j.value(),
+            cw.value(),
+            m.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            iy.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            m.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty and the full gradient for [`ltb_length`].
@@ -506,7 +550,29 @@ pub fn ltb_moment_monosymmetric_u<T: Float>(
     beta_x: Measured<T>,
     l: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    ltb_moment_monosymmetric_uncertainty([e.value(), g.value(), iy.value(), j.value(), cw.value(), beta_x.value(), l.value()], [e.std_dev(), g.std_dev(), iy.std_dev(), j.std_dev(), cw.std_dev(), beta_x.std_dev(), l.std_dev()], None, false).map(|p| p.output)
+    ltb_moment_monosymmetric_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            iy.value(),
+            j.value(),
+            cw.value(),
+            beta_x.value(),
+            l.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            iy.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            beta_x.std_dev(),
+            l.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty and the full gradient for [`ltb_moment_monosymmetric`].
