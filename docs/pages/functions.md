@@ -133,6 +133,7 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **More detail:** Say that you pick a stress, for example the yield stress. This function tells you how slim a column must be before the Euler stress falls to that stress. The formula is `slenderness = pi * sqrt(e / stress)`. The code takes the two square roots one at a time, so `e / stress` cannot overflow. A doc test shows that [euler_stress](#euler_stress) of the result gives back the stress, within 1e-12.
 
 **How it fits:** It is the reverse of [euler_stress](#euler_stress). [johnson_transition](#johnson_transition) is a close relative: it gives the slenderness where the Johnson parabola meets the Euler curve.
+
 ### euler_load_batch
 
 **In plain words:** Runs `euler_load` on each lane of three slices. Each lane has the same bits as the single call. Use it for many inputs at once.
@@ -256,6 +257,7 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **More detail:** The Rankine-Gordon formula blends the two limits in one smooth curve: `1 / sigma = 1 / yield_stress + 1 / euler_stress`. The result is always below both limits. A slenderness of 0 gives the yield stress. For yield stress 250, `e` = 200 000 and slenderness 100, the function gives 110.30, while the Euler stress is 197.39. The code writes it as `yield_stress / (1 + yield_stress / e * (slenderness / pi)^2)`.
 
 **How it fits:** Use it in place of [johnson_stress](#johnson_stress) when you want one formula for all lengths with no switch point. [euler_stress](#euler_stress) gives its second limit.
+
 ## Frame columns (effective length)
 
 ### k_braced
@@ -285,6 +287,7 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **More detail:** In a frame that can sway, the top of the column moves sideways when it buckles. The column then behaves as if it were longer than it is, so `K` is above 1. The inputs `ga` and `gb` have the same meaning as for [k_braced](#k_braced), and the same limits for fixed and pinned ends. The code solves the sway equation of the alignment chart by [bisection](https://en.wikipedia.org/wiki/Bisection_method). For `ga` = `gb` = 1, the result is 1.317.
 
 **How it fits:** Multiply the result by the real length, and pass that to `l_eff` of [euler_load](#euler_load). For a frame that cannot sway, use [k_braced](#k_braced).
+
 ## Twisting, and bending with twisting
 
 ### torsional_load
@@ -328,6 +331,7 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **More detail:** A section with no axis of symmetry couples bending about both axes with twisting. Its buckling load is the smallest root of a cubic equation in `P` that contains `px`, `py`, `pz`, the offsets `x0` and `y0` of the shear centre, and the polar radius `r0`. The code scales the equation by the smallest of the three loads and finds the root on [0, 1] by [bisection](https://en.wikipedia.org/wiki/Bisection_method). The offsets must be smaller than `r0`, as `(x0 / r0)^2 + (y0 / r0)^2` must be below 1. With zero offsets the answer is the smallest of `px`, `py` and `pz`; the doc test gives 3 for 3, 5 and 4.
 
 **How it fits:** Get `px` and `py` from [euler_load](#euler_load) and `pz` from [torsional_load](#torsional_load). With one axis of symmetry, [flexural_torsional_symmetric](#flexural_torsional_symmetric) is simpler.
+
 ## Beam sideways buckling
 
 ### ltb_moment
@@ -357,6 +361,7 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **More detail:** Say that the moment on the beam is fixed. This function gives the longest span between side supports for which the beam just starts to fall sideways. It solves the formula of [ltb_moment](#ltb_moment), with `k` = `kw` = 1, for the span. The equation is a quadratic in `pi^2 / l^2`, and the code uses a stable form of its root. A doc test shows that the span that [ltb_moment](#ltb_moment) gets from 3000 comes back as 3000, within 1e-9.
 
 **How it fits:** It is the reverse of [ltb_moment](#ltb_moment). A beam with a longer span than the result buckles sideways at the given moment.
+
 ## Plate buckling
 
 ### plate_k_compression
@@ -402,6 +407,7 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **More detail:** The stress along the length at which the plate buckles is `sigma = k * pi^2 * e / (12 * (1 - nu^2)) * (t / b)^2`. The thickness `t` and the width `b` matter most: a thin, wide plate buckles at a low stress. [Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) `nu` must be above -1 and at most 0.5. With `k` = 4, `e` = 200 000 MPa, `nu` = 0.3, `t` = 2 mm and `b` = 200 mm, the function gives 72.30 MPa.
 
 **How it fits:** Get `k` from [plate_k_compression](#plate_k_compression) or [plate_k_biaxial](#plate_k_biaxial) first.
+
 ## Beam-columns (bending and compression together)
 
 ### amplification_uniform_load
