@@ -67,6 +67,15 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
             (result.output.std_dev, result.gradient.to_vec())
         }};
     }
+    macro_rules! call_k {
+        ($function:path, $n:literal) => {{
+            let values: [f64; $n] = x.try_into().unwrap();
+            let deviations: [f64; $n] = u.try_into().unwrap();
+            let correlation = linked.then_some([[1.0; $n]; $n]);
+            let [k, _m] = $function(values, deviations, correlation).unwrap();
+            (k.output.std_dev, k.gradient.to_vec())
+        }};
+    }
     match name {
         "euler_load" => call!(euler::euler_load_propagate, 3),
         "euler_stress" => call!(euler::euler_stress_propagate, 2),
@@ -119,6 +128,18 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
         "ltb_moment_monosymmetric" => call!(ltb::ltb_moment_monosymmetric_propagate, 7),
         "torsional_load" => call!(torsional::torsional_load_propagate, 6),
         "plate_critical_stress" => call!(plate::plate_critical_stress_propagate, 5),
+        "tangent_modulus_stress" => call!(johnson::tangent_modulus_stress_propagate, 4),
+        "plate_k_compression_free_edge" => {
+            call!(plate::plate_k_compression_free_edge_propagate, 2)
+        }
+        "flexural_torsional_symmetric" => {
+            call!(torsional::flexural_torsional_symmetric_propagate, 3)
+        }
+        "flexural_torsional_load" => call!(torsional::flexural_torsional_load_propagate, 6),
+        // Two outputs `[k, m]`: the reference is `k`.
+        "plate_k_compression" => call_k!(plate::plate_k_compression_propagate, 1),
+        "plate_k_biaxial" => call_k!(plate::plate_k_biaxial_propagate, 2),
+        "plate_k_compression_clamped" => call_k!(plate::plate_k_compression_clamped_propagate, 1),
         _ => panic!("unexpected reference function: {name}"),
     }
 }
@@ -163,7 +184,7 @@ fn fifty_digit_derivatives_and_covariance() {
         );
         rows += 1;
     }
-    assert_eq!(rows, 134);
+    assert_eq!(rows, 162);
 }
 
 fn normal(seed: &mut u64) -> f64 {
