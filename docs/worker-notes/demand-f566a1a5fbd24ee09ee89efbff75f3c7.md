@@ -30,3 +30,5 @@ Gate rerun passes Go lint, race tests and cross builds using workspace caches; c
 npm cache redirect resolved packaging tests: all six pass, including packed-package examples. Gate is building Python bindings and then the remaining interface checks.
 Python binding tests pass (171 plus 9 installed-wheel tests); fresh oracle replays across C, Python, wasm, Go and cgo pass. Perl syntax, lint and initial replay tests pass; waiting for final interfaces.
 Perl passed 10693 tests and standalone packaging; MATLAB/Octave replay has zero differences for bound functions. Gate is checking Windows XLL and Office.js interfaces.
+Windows XLL harness has zero failures; Ada reports 28 passing tests and successful available proofs. Gate is at final Office.js type/lint/format checks.
+Finished: XDG_CACHE_HOME="$PWD/target/tool-cache" npm_config_cache="$PWD/target/npm-cache" nice -n 10 tools/gate.sh exited 0 with last line GATE GREEN. Five new Rust tests pass in 0.07 s, generators reproduce byte for byte, benchmark measured; no library source changes.
