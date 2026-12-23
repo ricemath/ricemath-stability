@@ -7,14 +7,14 @@ import re
 import runpy
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 import mpmath as mp
+from mpmath.ctx_mp_python import _mpf as MPFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 # mpmath constructs its numeric types dynamically; callbacks keep those values intact.
-ScalarFunction = Callable[[Any], Any]
-SeamRecorder = Callable[[str, Any, ScalarFunction, ScalarFunction], None]
+ScalarFunction = Callable[[MPFloat], MPFloat]
+SeamRecorder = Callable[[str, MPFloat, ScalarFunction, ScalarFunction], None]
 
 
 def inventory() -> list[tuple[str, str, str, str]]:
@@ -181,7 +181,7 @@ def seam_rows() -> list[str]:
     """Compute representative one-sided slopes in exact real arithmetic at 50 digits."""
     rows = []
 
-    def add(label: str, x: Any, left: ScalarFunction, right: ScalarFunction) -> None:
+    def add(label: str, x: MPFloat, left: ScalarFunction, right: ScalarFunction) -> None:
         step = right(x) - left(x)
         rows.append(
             f"| {label} | {mp.nstr(x, 14)} | {mp.nstr(step, 9)} | "
@@ -234,10 +234,10 @@ def seam_rows() -> list[str]:
         lambda a: (4 / a**2 + 1) ** 2 / (4 / a**2 + phi),
     )
 
-    def clamped(alpha: Any, mode: int) -> Any:
+    def clamped(alpha: MPFloat, mode: int) -> MPFloat:
         q = mode * mp.pi / (2 * alpha)
 
-        def residual(z: Any) -> Any:
+        def residual(z: MPFloat) -> MPFloat:
             r = mp.sqrt(z * z + 2 * q * q)
             return z * mp.sin(z) / r + mp.tanh(r) * mp.cos(z)
 
@@ -265,7 +265,7 @@ def moment_rows(add: SeamRecorder) -> None:
     for mid, label in ((False, "U end"), (True, "U mid")):
         factor = 6 if mid else 3
 
-        def moment_series(p: Any, *, mid: bool = mid, factor: int = factor) -> Any:
+        def moment_series(p: MPFloat, *, mid: bool = mid, factor: int = factor) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -276,7 +276,7 @@ def moment_rows(add: SeamRecorder) -> None:
                 / (mp.sin(u) / u)
             )
 
-        def moment_direct(p: Any, *, mid: bool = mid, factor: int = factor) -> Any:
+        def moment_direct(p: MPFloat, *, mid: bool = mid, factor: int = factor) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -287,7 +287,7 @@ def moment_rows(add: SeamRecorder) -> None:
         add(label, p0, moment_series, moment_direct)
     for uniform, label in ((True, "D uniform"), (False, "D point")):
 
-        def deflection_series(p: Any, *, uniform: bool = uniform) -> Any:
+        def deflection_series(p: MPFloat, *, uniform: bool = uniform) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             term = total = mp.mpf(1)
             for n in range(1, 17):
@@ -305,7 +305,7 @@ def moment_rows(add: SeamRecorder) -> None:
                 total += term
             return total / mp.cos(u)
 
-        def deflection_direct(p: Any, *, uniform: bool = uniform) -> Any:
+        def deflection_direct(p: MPFloat, *, uniform: bool = uniform) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 24 * (1 / mp.cos(u) - 1 - u * u / 2) / (5 * u**4)
@@ -320,7 +320,7 @@ def alignment_rows(add: SeamRecorder) -> None:
     """Compare the finite stability series at both switch surfaces."""
 
     # Match the finite 14-term series of alignment's fun_f/fun_g.
-    def f(v: Any, *, short: bool, is_f: bool) -> Any:
+    def f(v: MPFloat, *, short: bool, is_f: bool) -> MPFloat:
         if short:
             return sum(
                 (-1) ** (k - 1)
@@ -335,8 +335,8 @@ def alignment_rows(add: SeamRecorder) -> None:
         for component in (True, False):
 
             def value(
-                p: Any, *, side: bool, component: bool = component, switch: int = switch
-            ) -> Any:
+                p: MPFloat, *, side: bool, component: bool = component, switch: int = switch
+            ) -> MPFloat:
                 w = mp.pi * mp.sqrt(p)
                 return (
                     w
