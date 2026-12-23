@@ -22,6 +22,8 @@
 use crate::error::{Error, check_nonnegative, check_positive, finite};
 use crate::float::Float;
 
+/// Tells you the force at which a long, thin, straight column starts to bend sideways. You need it when you check that a column is not too slim for its load.
+///
 /// The Euler critical load `pi^2 E I / L_eff^2` of an ideal elastic column.
 ///
 /// `e` is the modulus of elasticity, `i` the second moment of area about the axis of bending,
@@ -49,6 +51,10 @@ use crate::float::Float;
 /// let p = euler_load(200e9_f64, 8e-6, 4.0).unwrap();
 /// assert!((p - 986_960.440_108_935_8).abs() < 1e-6);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`crate::k_braced`] or [`crate::k_sway`] first when the column is part of a frame, and pass `K` times the length as `l_eff`. Use [`euler_stress`] when you know the slenderness and not the section. The bending inputs of [`crate::torsional_load`] and the flexural-torsional functions come from this load. Method: [Euler's critical load](https://en.wikipedia.org/wiki/Euler%27s_critical_load).
 ///
 /// # See also
 ///
@@ -207,6 +213,8 @@ pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2
     }
 }
 
+/// Tells you the stress at which a column of a given slenderness starts to bend sideways. Use it when you know the slenderness and not the section.
+///
 /// The Euler critical stress `pi^2 E / lambda^2` for the slenderness `lambda = L_eff / r`.
 ///
 /// # Usage
@@ -232,6 +240,10 @@ pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2
 /// assert!((s - 197.392_088_021_787_2).abs() < 1e-11);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`euler_load`] when you know the section, and [`euler_slenderness`] for the reverse. The average stress that [`crate::secant_max_stress`] accepts stays below this stress. Method: [Euler's critical load](https://en.wikipedia.org/wiki/Euler%27s_critical_load), divided by the area.
+///
 /// # See also
 ///
 /// - [`euler_load`]: critical force from section properties.
@@ -251,6 +263,8 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
     finite(q * q * e)
 }
 
+/// Tells you how slim a column may be before a given stress makes it bend sideways. It is the reverse of `euler_stress`.
+///
 /// The slenderness `lambda = pi sqrt(E / sigma)` at which the Euler stress equals `stress`.
 ///
 /// # Usage
@@ -275,6 +289,10 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
 /// let back = euler_stress(200_000.0_f64, lambda).unwrap();
 /// assert!((back - 250.0).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// This is the reverse of [`euler_stress`]. [`crate::johnson_transition`] gives the slenderness where the Johnson parabola meets the Euler curve. Method: the [slenderness ratio](https://en.wikipedia.org/wiki/Slenderness_ratio) at which the Euler stress equals a given stress.
 ///
 /// # See also
 ///

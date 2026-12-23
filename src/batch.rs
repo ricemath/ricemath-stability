@@ -42,6 +42,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Tells you the name of the code that runs the batch functions: `scalar` or `avx2`.
+///
 /// The name of the kernel in use: `"avx2"`, `"neon"` or `"scalar"`.
 ///
 /// # Usage
@@ -54,6 +56,10 @@ impl core::error::Error for BatchError {}
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_stability::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// It names the code that runs [`crate::euler_load_batch`], [`crate::euler_stress_batch`] and [`crate::euler_slenderness_batch`]. [`crate::batch_force_scalar`] changes it for tests. The kernels use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions.
+///
 /// # See also
 ///
 /// [`euler_load_batch`](crate::euler_load_batch)
@@ -62,6 +68,8 @@ pub fn batch_kernel() -> &'static str {
     crate::simd::name().unwrap_or("scalar")
 }
 
+/// Forces the scalar batch code for tests when `on` is true. When it is false, the processor selects the code. Without `simd`, this has no effect.
+///
 /// Forces the scalar kernel (`true`) or lets the processor decide (`false`). A hook for tests.
 ///
 /// Without the feature `simd` it has no effect.
@@ -79,6 +87,10 @@ pub fn batch_kernel() -> &'static str {
 /// batch_force_scalar(false);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::batch_kernel`] shows the effect of this switch. It changes which code runs [`crate::euler_load_batch`] and the other two batch functions, and not their results.
+///
 /// # See also
 ///
 /// [`batch_kernel`]
@@ -95,6 +107,8 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
     }
 }
 
+/// Runs `euler_load` on each lane of three slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+///
 /// [`euler_load`](crate::euler_load) for each lane.
 ///
 /// # Usage
@@ -114,6 +128,10 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # How it fits
+///
+/// Use it in place of a loop over [`crate::euler_load`]. [`crate::batch_kernel`] tells you which code runs. The kernels use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions when the feature `simd` is on.
+///
 /// # See also
 ///
 /// [`euler_load`](crate::euler_load).
@@ -140,6 +158,8 @@ pub fn euler_load_batch<T: Float>(
     Ok(())
 }
 
+/// Runs `euler_stress` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+///
 /// [`euler_stress`](crate::euler_stress) for each lane.
 ///
 /// # Usage
@@ -158,6 +178,10 @@ pub fn euler_load_batch<T: Float>(
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # How it fits
+///
+/// Use it in place of a loop over [`crate::euler_stress`]. [`crate::batch_kernel`] tells you which code runs. The kernels use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions when the feature `simd` is on.
+///
 /// # See also
 ///
 /// [`euler_stress`](crate::euler_stress).
@@ -181,6 +205,8 @@ pub fn euler_stress_batch<T: Float>(
     Ok(())
 }
 
+/// Runs `euler_slenderness` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
+///
 /// [`euler_slenderness`](crate::euler_slenderness) for each lane.
 ///
 /// # Usage
@@ -199,6 +225,10 @@ pub fn euler_stress_batch<T: Float>(
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when a length differs from that of `e`. A lane error is in `out`.
+/// # How it fits
+///
+/// Use it in place of a loop over [`crate::euler_slenderness`]. [`crate::batch_kernel`] tells you which code runs. The kernels use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) instructions when the feature `simd` is on.
+///
 /// # See also
 ///
 /// [`euler_slenderness`](crate::euler_slenderness).

@@ -32,6 +32,8 @@ use crate::error::{Error, check_positive, finite, invalid};
 use crate::float::Float;
 use crate::solve::bisect;
 
+/// Tells you how long a column behaves, as a share of its real length, when the frame cannot sway. Use the answer with `euler_load`.
+///
 /// The effective length factor `K` of a braced (no-sway) frame column, in `(1/2, 1)`.
 ///
 /// With `x = pi / K` the alignment chart equation is
@@ -77,6 +79,10 @@ use crate::solve::bisect;
 /// assert!(k > 0.5 && k < 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Multiply the result by the length of the column and pass that as `l_eff` to [`crate::euler_load`]. For a frame that can sway, use [`k_sway`]. Method: the alignment chart equation, solved by [bisection](https://en.wikipedia.org/wiki/Bisection_method).
+///
 /// # See also
 ///
 /// - [`k_sway`]: effective length when sway is possible.
@@ -107,6 +113,8 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
     finite(T::PI / x)
 }
 
+/// Tells you how long a column behaves, as a share of its real length, when the frame can sway. The answer is more than 1.
+///
 /// The effective length factor `K` of a sway frame column, greater than 1.
 ///
 /// With `x = pi / K` the alignment chart equation is
@@ -150,6 +158,10 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// let k = k_sway(1.0_f64, 1.0).unwrap();
 /// assert!(k > 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Multiply the result by the length of the column and pass that as `l_eff` to [`crate::euler_load`]. For a frame that cannot sway, use [`k_braced`]. Method: the alignment chart equation, solved by [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///

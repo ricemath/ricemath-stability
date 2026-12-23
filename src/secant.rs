@@ -30,6 +30,8 @@ use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 use crate::solve::bisect;
 
+/// Tells you the largest stress in a column when the load does not push exactly on the centre line. Use it to see how much a small offset adds to the stress.
+///
 /// The largest compressive stress `sigma (1 + ecc sec(u))` of an eccentrically loaded pinned
 /// column, `u = (lambda / 2) sqrt(sigma / E)`.
 ///
@@ -65,6 +67,10 @@ use crate::solve::bisect;
 /// assert!(s > 2.0 * se);
 /// ```
 ///
+/// # How it fits
+///
+/// The average stress must stay below the Euler stress of [`crate::euler_stress`]. [`secant_yield_stress`] is the reverse: it finds the average stress that brings the largest stress to the yield stress. Method: the secant formula for an [eccentric load](https://en.wikipedia.org/wiki/Buckling) on a pinned column.
+///
 /// # See also
 ///
 /// - [`secant_yield_stress`]: inverse at first yield.
@@ -90,6 +96,8 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
     finite(sigma * (T::ONE + ecc / c))
 }
 
+/// Tells you the average stress at which an offset column first starts to yield (the material starts to deform for good). It is the reverse of `secant_max_stress`.
+///
 /// The average stress `sigma` at which the largest stress of the secant formula equals
 /// `yield_stress`: the root of `sigma (1 + ecc sec(u)) = yield_stress` below the Euler stress.
 ///
@@ -119,6 +127,10 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 /// let back = secant_max_stress(s, 200_000.0, 100.0, 0.25).unwrap();
 /// assert!((back - 250.0).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// This is the reverse of [`secant_max_stress`]. Compare it with [`crate::johnson_stress`] and [`crate::rankine_stress`], which give a failure stress with no offset. Method: [bisection](https://en.wikipedia.org/wiki/Bisection_method) on the secant relation.
 ///
 /// # See also
 ///

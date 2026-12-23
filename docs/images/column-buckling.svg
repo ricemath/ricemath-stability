@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" width="540" height="330" role="img" fill="none" stroke="currentColor" stroke-width="2" font-family="sans-serif" font-size="14">
+<title>A straight column and the same column bent by buckling</title>
+<desc>Two drawings side by side. On the left a straight pinned column carries a push P along its axis. On the right the same column has buckled into one half wave of a sine curve. The effective length L_eff is the distance between the points of zero bending. Illustration, not to scale.</desc>
+<g>
+<line x1="100" y1="60" x2="100" y2="270"/>
+<path d="M85 270 L100 250 L115 270 Z" stroke="#4a90d9"/>
+<line x1="80" y1="276" x2="120" y2="276"/>
+<path d="M85 60 L100 80 L115 60 Z" stroke="#4a90d9"/>
+<line x1="100" y1="20" x2="100" y2="56" stroke="#d98a2b" stroke-width="4"/>
+<path d="M92 44 L100 58 L108 44" stroke="#d98a2b" stroke-width="4"/>
+<text x="112" y="36" fill="currentColor" stroke="none">P (push)</text>
+<text x="40" y="170" fill="currentColor" stroke="none">straight</text>
+<path d="M400 62 C 330 120, 330 210, 400 268" stroke="#d9534f" stroke-width="3"/>
+<path d="M385 268 L400 248 L415 268 Z" stroke="#4a90d9"/>
+<line x1="380" y1="276" x2="420" y2="276"/>
+<path d="M385 62 L400 82 L415 62 Z" stroke="#4a90d9"/>
+<line x1="400" y1="20" x2="400" y2="56" stroke="#d98a2b" stroke-width="4"/>
+<path d="M392 44 L400 58 L408 44" stroke="#d98a2b" stroke-width="4"/>
+<line x1="400" y1="62" x2="400" y2="268" stroke-dasharray="5 5"/>
+<text x="412" y="36" fill="currentColor" stroke="none">P</text>
+<text x="400" y="298" fill="currentColor" stroke="none" text-anchor="middle">bent: buckled</text>
+<line x1="470" y1="62" x2="470" y2="268"/>
+<line x1="462" y1="62" x2="478" y2="62"/><line x1="462" y1="268" x2="478" y2="268"/>
+<text x="480" y="170" fill="currentColor" stroke="none">L_eff</text>
+</g>
+<text x="260" y="316" fill="currentColor" stroke="none" text-anchor="middle">L_eff: distance between the points of zero bending</text>
+</svg>

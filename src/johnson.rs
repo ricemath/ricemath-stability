@@ -31,6 +31,8 @@
 use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
+/// Tells you the slenderness where two column rules meet. Below it the column fails by yielding. Above it the column bends sideways.
+///
 /// The slenderness `lambda_t = pi sqrt(2 E / sy)` where the Johnson parabola meets the Euler
 /// curve.
 ///
@@ -63,6 +65,10 @@ use crate::float::Float;
 /// assert!((s - sy / 2.0).abs() <= 8.0 * f64::EPSILON * sy);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`johnson_stress`], which switches rule at this slenderness. [`crate::euler_slenderness`] is a close relative. Method: [Johnson's parabolic formula](https://en.wikipedia.org/wiki/Johnson%27s_parabolic_formula).
+///
 /// # See also
 ///
 /// - [`johnson_stress`]: stress on either side of the transition.
@@ -86,6 +92,8 @@ pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
     finite(T::PI * T::TWO.sqrt() * (e.sqrt() / yield_stress.sqrt()))
 }
 
+/// Tells you the failure stress of a column of a given slenderness, for short and long columns with one rule. Use it when a column may yield before it bends.
+///
 /// The Johnson compressive stress: the parabola `sy (1 - (lambda / lambda_t)^2 / 2)` up to
 /// `lambda_t`, and the Euler stress `pi^2 E / lambda^2` above it.
 ///
@@ -119,6 +127,10 @@ pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
 /// assert!(stress > 0.0 && stress < 250.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`johnson_transition`] gives the switch point. [`rankine_stress`] is another rule for the same task. [`crate::euler_stress`] is the rule for slim columns alone. Method: [Johnson's parabolic formula](https://en.wikipedia.org/wiki/Johnson%27s_parabolic_formula), joined to the Euler curve.
+///
 /// # See also
 ///
 /// - [`johnson_transition`]: transition slenderness.
@@ -146,6 +158,8 @@ pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result
     }
 }
 
+/// Tells you the failure stress of a column by a second rule. This rule blends yielding and sideways bending in one smooth curve.
+///
 /// The Rankine-Gordon stress `sy / (1 + sy lambda^2 / (pi^2 E))`.
 ///
 /// This is `1 / sy + 1 / sigma_euler` inverted, with `sigma_euler = pi^2 E / lambda^2`.
@@ -179,6 +193,10 @@ pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result
 /// let se = euler_stress(200_000.0_f64, 100.0).unwrap();
 /// assert!(s < 250.0 && s < se);
 /// ```
+///
+/// # How it fits
+///
+/// Use it in place of [`johnson_stress`] when you want one smooth formula with no switch point. [`crate::euler_stress`] gives its second limit. Method: the Rankine-Gordon formula (see [buckling](https://en.wikipedia.org/wiki/Buckling)).
 ///
 /// # See also
 ///
