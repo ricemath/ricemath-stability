@@ -4,7 +4,7 @@ Run from the repository root: python3 tools/oracle/gen_plain_api.py.
 The separate executable reads signatures using the same reader as the tests.
 """
 
-import os
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -14,8 +14,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> None:
     """Build a temporary capture executable and write its standard output."""
-    subprocess.run(["nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j", "2"],
-                   cwd=ROOT, check=True)
+    build = subprocess.check_output(["nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j", "2", "--message-format=json"], cwd=ROOT, text=True)
+    artifacts = [Path(f) for line in build.splitlines() if (row := json.loads(line)).get("reason") == "compiler-artifact" for f in row["filenames"]]
+    library = next(p for p in artifacts if p.name == "libricemath_stability.rlib")
+    search = [arg for p in sorted({p.parent for p in artifacts}) for arg in ("-L", f"dependency={p}")]
     support = ROOT / "tests/plain_api_support/mod.rs"
     fresh = ROOT / "tests/sverif/generated/fresh_points.tsv"
     source = f'''#[path = "{support}"] mod support;
@@ -34,14 +36,13 @@ fn main() {{
     assert!(counts.values().all(|n| *n == 3));
 }}
 '''
-    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     with tempfile.TemporaryDirectory() as directory:
         driver = Path(directory) / "capture.rs"
         driver.write_text(source, encoding="utf-8")
         executable = Path(directory) / "capture"
         subprocess.run(["rustc", "--edition=2024", str(driver), "--extern",
-                        f"ricemath_stability={target}/debug/libricemath_stability.rlib",
-                        "-L", f"dependency={target}/debug/deps", "-o", str(executable)],
+                        f"ricemath_stability={library}",
+                        *search, "-o", str(executable)],
                        cwd=ROOT, check=True)
         data = subprocess.check_output([str(executable)], cwd=ROOT, text=True)
     (ROOT / "tests/data/plain_api.txt").write_text(data, encoding="utf-8")
