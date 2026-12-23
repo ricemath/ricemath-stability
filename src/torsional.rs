@@ -223,8 +223,8 @@ pub fn flexural_torsional_load<T: Float>(
 }
 
 use crate::uncertain::{
-    Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, near_seam,
-    positive_warning, range_warning, seam_result, warning, Warning,
+    Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, near_seam,
+    positive_warning, range_warning, seam_result, warning,
 };
 
 fn unavailable<T>(reason: &'static str) -> Result<T, UncertainError> {
@@ -243,8 +243,12 @@ fn flexural_torsional_symmetric_uncertainty<T: Float>(
     let value = flexural_torsional_symmetric(load_y, load_z, h_t)?;
     let [py, pz, h] = values.map(Float::to_f64);
     let u_h = deviations[2];
-    let warn = positive_warning([load_y, load_z], [deviations[0], deviations[1]], ["py", "pz"])
-        .or_else(|| range_warning([h_t], [u_h], ["h"], [(0.0, 1.0, false)]));
+    let warn = positive_warning(
+        [load_y, load_z],
+        [deviations[0], deviations[1]],
+        ["py", "pz"],
+    )
+    .or_else(|| range_warning([h_t], [u_h], ["h"], [(0.0, 1.0, false)]));
     let c = 1.0 - h;
     let d = libm::sqrt((py - pz) * (py - pz) + 4.0 * c * py * pz);
     let n = 2.0 * py * pz;
@@ -361,14 +365,16 @@ fn decoupled_minimum<T: Float>(
     let p = value.to_f64();
     // Decoupled modes: the result is the smallest of the three loads, a corner at ties.
     // The root moves with x0^2 and y0^2, so its slope in x0, y0 and r0 is 0.
-    let loads = [px, py, pz];
     let mut unit = [[0.0; 6]; 3];
     for (i, row) in unit.iter_mut().enumerate() {
         if let Some(entry) = row.get_mut(i) {
             *entry = 1.0;
         }
     }
-    let own_index = loads.iter().position(|&x| x.to_bits() == p.to_bits()).unwrap_or(0);
+    let own_index = loads
+        .iter()
+        .position(|&x| x.to_bits() == p.to_bits())
+        .unwrap_or(0);
     let own = unit.get(own_index).copied().unwrap_or([0.0; 6]);
     let mut other: Option<[f64; 6]> = None;
     let mut widest = 0.0;
@@ -378,7 +384,7 @@ fn decoupled_minimum<T: Float>(
         }
         let (Some(&lj), Some(&li)) = (loads.get(j), loads.get(own_index)) else {
             continue;
-        }
+        };
         let mut difference = [0.0; 6];
         for ((d, a), b) in difference.iter_mut().zip(row).zip(&own) {
             *d = a - b;

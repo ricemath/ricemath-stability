@@ -57,7 +57,29 @@ fn plain_euler_fixtures() {
     common::replay::<f32, _>("euler_load", "-", replay);
 }
 
+/// The functions with two outputs `[k, m]`: the reference is `k`.
+fn reference_pair(name: &str, x: &[f64], u: &[f64], linked: bool) -> Option<(f64, Vec<f64>)> {
+    macro_rules! call_k {
+        ($function:path, $n:literal) => {{
+            let values: [f64; $n] = x.try_into().unwrap();
+            let deviations: [f64; $n] = u.try_into().unwrap();
+            let correlation = linked.then_some([[1.0; $n]; $n]);
+            let [k, _m] = $function(values, deviations, correlation).unwrap();
+            Some((k.output.std_dev, k.gradient.to_vec()))
+        }};
+    }
+    match name {
+        "plate_k_compression" => call_k!(plate::plate_k_compression_propagate, 1),
+        "plate_k_biaxial" => call_k!(plate::plate_k_biaxial_propagate, 2),
+        "plate_k_compression_clamped" => call_k!(plate::plate_k_compression_clamped_propagate, 1),
+        _ => None,
+    }
+}
+
 fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f64>) {
+    if let Some(pair) = reference_pair(name, x, u, linked) {
+        return pair;
+    }
     macro_rules! call {
         ($function:path, $n:literal) => {{
             let values: [f64; $n] = x.try_into().unwrap();
@@ -65,15 +87,6 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
             let correlation = linked.then_some([[1.0; $n]; $n]);
             let result = $function(values, deviations, correlation).unwrap();
             (result.output.std_dev, result.gradient.to_vec())
-        }};
-    }
-    macro_rules! call_k {
-        ($function:path, $n:literal) => {{
-            let values: [f64; $n] = x.try_into().unwrap();
-            let deviations: [f64; $n] = u.try_into().unwrap();
-            let correlation = linked.then_some([[1.0; $n]; $n]);
-            let [k, _m] = $function(values, deviations, correlation).unwrap();
-            (k.output.std_dev, k.gradient.to_vec())
         }};
     }
     match name {
@@ -136,10 +149,6 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
             call!(torsional::flexural_torsional_symmetric_propagate, 3)
         }
         "flexural_torsional_load" => call!(torsional::flexural_torsional_load_propagate, 6),
-        // Two outputs `[k, m]`: the reference is `k`.
-        "plate_k_compression" => call_k!(plate::plate_k_compression_propagate, 1),
-        "plate_k_biaxial" => call_k!(plate::plate_k_biaxial_propagate, 2),
-        "plate_k_compression_clamped" => call_k!(plate::plate_k_compression_clamped_propagate, 1),
         _ => panic!("unexpected reference function: {name}"),
     }
 }

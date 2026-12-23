@@ -96,7 +96,7 @@ fn monte_carlo(values: &[f64], deviations: &[f64], f: impl Fn(&[f64]) -> f64) ->
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
-        (state >> 11) as f64 / (1_u64 << 53) as f64
+        f64::from(u32::try_from(state >> 32).unwrap_or(0)) / 4_294_967_296.0
     };
     let (mut sum, mut square, count) = (0.0, 0.0, 40_000_u32);
     for _ in 0..count {
@@ -216,7 +216,7 @@ fn mode_crossing_is_a_corner_for_k_and_a_jump_for_m() {
         let alpha = 1.0 + 0.005 * f64::from(step);
         let [_, m1] = plate::plate_k_compression_clamped::<f64>(alpha).unwrap();
         let [_, m2] = plate::plate_k_compression_clamped::<f64>(alpha + 0.005).unwrap();
-        if m1 != m2 {
+        if m1.to_bits() != m2.to_bits() {
             let c = alpha + 0.0025;
             let r = plate::plate_k_compression_clamped_u(m(c, 0.02)).unwrap();
             assert!(r.m.is_err() && r.k.unwrap().warning.is_some());
