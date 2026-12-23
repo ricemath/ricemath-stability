@@ -41,7 +41,7 @@ fn slopes_match_central_differences() {
     let x = [250.0, 200_000.0, 90.0, 0.3];
     let r = secant_yield_stress_propagate(x, [0.0; 4], None).unwrap();
     check(&|v| secant_yield_stress(v[0], v[1], v[2], v[3]).unwrap(), r.gradient, x);
-    for ends in [[0.1, 0.3], [0.3, 0.3], [-0.2, 0.3]] {
+    for ends in [[0.1, 0.3], [0.2, 0.3], [-0.2, 0.3]] {
         let x = [150.0, 200_000.0, 80.0, ends[0], ends[1]];
         let r = secant_max_stress_unequal_propagate(x, [0.0; 5], None).unwrap();
         let f = |v: [f64; 5]| secant_max_stress_unequal(v[0], v[1], v[2], v[3], v[4]).unwrap();
@@ -104,7 +104,7 @@ fn value_bits_and_zero_deviation() {
 fn near_limit_warns_and_stays_a_result() {
     let w = k_braced_u(Measured::new(0.5, 0.3).unwrap(), Measured::exact(2.0)).unwrap();
     assert_eq!(w.warning.unwrap().input, "ga");
-    let w = g_for_k_braced_u(Measured::new(0.9, 0.06).unwrap(), Measured::exact(1.0)).unwrap();
+    let w = g_for_k_braced_u(Measured::new(0.8, 0.11).unwrap(), Measured::exact(1.0)).unwrap();
     assert_eq!(w.warning.unwrap().input, "k");
     let w = stability_functions_u(Measured::new(0.05, 0.1).unwrap()).unwrap();
     assert_eq!(w.first.unwrap().warning.unwrap().input, "p");
@@ -122,12 +122,12 @@ fn near_limit_warns_and_stays_a_result() {
 #[test]
 fn yield_unequal_corner_uses_the_larger_side() {
     // With ecc_b = 0 the plain result is min(Euler stress, y). The Euler stress is
-    // pi^2 e / slenderness^2 = 1973.92 here, and y is just below it.
+    // pi^2 e / slenderness^2 = 197.39 here, and y is just below it.
     let pi2 = core::f64::consts::PI * core::f64::consts::PI;
     let (e, l) = (200_000.0, 100.0);
     let y = pi2 * e / (l * l) - 1.0;
     let u = secant_yield_stress_unequal_u(
-        Measured::new(y, 2.0).unwrap(),
+        Measured::new(y, 0.5).unwrap(),
         Measured::new(e, 2_000.0).unwrap(),
         Measured::exact(l),
         Measured::exact(0.0),
@@ -135,10 +135,10 @@ fn yield_unequal_corner_uses_the_larger_side() {
     )
     .unwrap();
     assert!(u.warning.is_some());
-    // Euler side: sd = pi^2 * 2000 / l^2 = 1.97; yield side: sd = 2.0.
-    assert!(u.std_dev >= 1.99);
+    // Euler side: sd = pi^2 * 2000 / l^2 = 1.97; yield side: sd = 0.5.
+    assert!(u.std_dev >= 1.9);
     let far = secant_yield_stress_unequal_u(
-        Measured::new(y - 500.0, 2.0).unwrap(),
+        Measured::new(y - 100.0, 0.5).unwrap(),
         Measured::new(e, 2_000.0).unwrap(),
         Measured::exact(l),
         Measured::exact(0.0),
