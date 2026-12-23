@@ -42,7 +42,7 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// Tells you the name of the code that runs the batch functions: `scalar` or `avx2`.
+/// Tells you the name of the code that runs the batch functions: `scalar`, `avx2` or `neon`.
 ///
 /// The name of the kernel in use: `"avx2"`, `"neon"` or `"scalar"`.
 ///
