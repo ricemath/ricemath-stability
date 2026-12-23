@@ -5,3 +5,4 @@ Reproduced all reported failures; corrected callback types, dynamic numeric anno
 All reported tools now pass: pyright, vulture, refurb and repository-configured ruff check/format. Regenerated uncertainty page is unchanged; full gate is running.
 Plain API tests also pass without default features (5 tests, 0.07 s). Repeated generation is byte-identical; gate has passed Rust/C/Wasm replay and is checking platform and language bindings.
 Gate stopped at Go staticcheck because its default external cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/gate-cache; completed checks passed.
+Gate rerun has reached Go static analysis with the writable cache; no code failure reported. Waiting for the remaining binding checks.
