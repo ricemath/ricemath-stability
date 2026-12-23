@@ -210,6 +210,9 @@ internal static class Program
         Check(e.Kind == StabilityErrorKind.InvalidInput, "kind");
         Check(e.Field == "l_eff", "field " + e.Field);
         Check(e.Position == 2, "position " + e.Position);
+        Check(e.Reason == "must be finite and greater than 0", "reason text " + e.Reason);
+        Check(e.Kind + ": " + e.Field + ": " + e.Reason == "InvalidInput: l_eff: must be finite and greater than 0", "example line");
+        Check(Stability.EulerLoad(200000.0, 1e6, 3000.0).ToString("F6", CultureInfo.InvariantCulture) == "219324.542246", "example value");
         Check(e.Reason.Length > 0 && e.Message.Contains("l_eff", StringComparison.Ordinal), "reason");
         StabilityException f = Assert<StabilityException>(() => Stability.EulerLoad(double.NaN, 1.0, 1.0));
         Check(f.Kind is StabilityErrorKind.InvalidInput or StabilityErrorKind.NotFinite, "NaN kind");
