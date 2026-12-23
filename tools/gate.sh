@@ -344,6 +344,14 @@ JAVA_SEP=':'
 case "$JAVA_OS" in windows) JAVA_SEP=';' ;; esac
 env -u RICEMATH_STABILITY_LIB java --enable-native-access=ALL-UNNAMED -cp "$JAVA_JAR$JAVA_SEP""target/java/jar-test" com.ricemath.stability.BindingTest
 
+step "C#: restore with no package source, build with warnings as errors, format check, replay, header coverage, errors and threads"
+require_tool dotnet
+dotnet restore csharp/tests/RiceMath.Stability.Tests.csproj --configfile csharp/nuget.config
+dotnet build csharp/tests/RiceMath.Stability.Tests.csproj --no-restore -nologo -warnaserror
+dotnet format csharp/src/RiceMath.Stability.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Stability.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_STABILITY_LIB="$JAVA_NATIVE" dotnet target/csharp/RiceMath.Stability.Tests/bin/Debug/net10.0/RiceMath.Stability.Tests.dll
+
 step "Java: pom.xml is well formed, has the Maven Central fields and the version of Cargo.toml; maven.yml publishes only on a v* tag"
 python3 -I - <<'PY'
 import re
