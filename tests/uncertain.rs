@@ -1,7 +1,7 @@
 //! Uncertainty contracts and plain Euler fixture replay.
 mod common;
 use ricemath_stability::{
-    Error, Float, beamcolumn, euler, johnson,
+    Error, Float, beamcolumn, euler, johnson, ltb, plate, torsional,
     uncertain::{Measured, UncertainError, WarningKind},
 };
 
@@ -114,6 +114,11 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
         "johnson_stress" => call!(johnson::johnson_stress_propagate, 3),
         "rankine_stress" => call!(johnson::rankine_stress_propagate, 3),
         "tangent_modulus" => call!(johnson::tangent_modulus_propagate, 4),
+        "ltb_moment" => call!(ltb::ltb_moment_propagate, 8),
+        "ltb_length" => call!(ltb::ltb_length_propagate, 6),
+        "ltb_moment_monosymmetric" => call!(ltb::ltb_moment_monosymmetric_propagate, 7),
+        "torsional_load" => call!(torsional::torsional_load_propagate, 6),
+        "plate_critical_stress" => call!(plate::plate_critical_stress_propagate, 5),
         _ => panic!("unexpected reference function: {name}"),
     }
 }
@@ -158,7 +163,7 @@ fn fifty_digit_derivatives_and_covariance() {
         );
         rows += 1;
     }
-    assert_eq!(rows, 112);
+    assert_eq!(rows, 134);
 }
 
 fn normal(seed: &mut u64) -> f64 {

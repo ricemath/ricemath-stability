@@ -145,6 +145,53 @@ POINTS.update(
 )
 
 
+def ltb_moment(e, g, iy, j, cw, length, k, kw):
+    """Return the elastic critical moment of a doubly symmetric beam, uniform moment."""
+    return mp.pi / (k * length) * mp.sqrt(e * iy * (g * j + mp.pi**2 * e * cw / (kw * length) ** 2))
+
+
+def ltb_length(e, g, iy, j, cw, m):
+    """Return the span at which the critical moment is m: the root of a quadratic in u = pi^2/l^2."""
+    a, b, c = e * iy * e * cw, e * iy * g * j, -(m**2)
+    u = (-b + mp.sqrt(b * b - 4 * a * c)) / (2 * a)
+    return mp.pi / mp.sqrt(u)
+
+
+def ltb_mono(e, g, iy, j, cw, beta, length):
+    """Return the monosymmetric critical moment, the larger root of the lateral buckling quadratic."""
+    py = mp.pi**2 * e * iy / length**2
+    a = beta / 2
+    return py * (a + mp.sqrt(a * a + cw / iy + g * j / py))
+
+
+FUNCTIONS.update(
+    {
+        "ltb_moment": ltb_moment,
+        "ltb_length": ltb_length,
+        "ltb_moment_monosymmetric": ltb_mono,
+        "torsional_load": lambda e, g, j, cw, lz, r0: (g * j + mp.pi**2 * e * cw / lz**2) / r0**2,
+        "plate_critical_stress": lambda k, e, nu, t, b: k
+        * mp.pi**2
+        * e
+        / (12 * (1 - nu**2))
+        * (t / b) ** 2,
+    }
+)
+POINTS.update(
+    {
+        "ltb_moment": [(200000, 80000, 1e6, 1e4, 1e10, 3000, 1, 1), (7, 3, 2, 1, 5, 4, 0.7, 0.5)],
+        "ltb_length": [(200000, 80000, 1e6, 1e4, 1e10, 1e8), (7, 3, 2, 1, 5, 2)],
+        "ltb_moment_monosymmetric": [
+            (200000, 80000, 1e6, 1e4, 1e10, 50, 3000),
+            (200000, 80000, 1e6, 1e4, 1e10, -50, 3000),
+            (7, 3, 2, 1, 5, 0.5, 4),
+        ],
+        "torsional_load": [(200000, 80000, 1e4, 1e10, 3000, 50), (7, 3, 2, 5, 4, 1.5)],
+        "plate_critical_stress": [(4, 200000, 0.3, 10, 200), (6.97, 7, -0.2, 3, 5)],
+    }
+)
+
+
 def serial(sequence: Sequence[Num]) -> str:
     """Join numbers with 50 digits, comma separated."""
     return ",".join(mp.nstr(v, 50) for v in sequence)
