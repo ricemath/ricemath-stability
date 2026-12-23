@@ -128,6 +128,8 @@ internal static class Program
     {
         var files = new List<string> { Path.Combine(root, "tests", "fixtures", single ? "cases_f32.tsv" : "cases.tsv") };
         files.AddRange(Directory.GetFiles(Path.Combine(root, "tests", "data"), "*.tsv")
+            // uncertain_reference.tsv is not a plain table; tests/uncertain.rs replays it.
+            .Where(p => Path.GetFileName(p) != "uncertain_reference.tsv")
             .Where(p => p.EndsWith("_f32.tsv", StringComparison.Ordinal) == single).OrderBy(p => p, StringComparer.Ordinal));
         return files.SelectMany(File.ReadAllLines)
             .Where(l => !l.StartsWith('#') && !l.StartsWith("function", StringComparison.Ordinal))
