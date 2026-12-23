@@ -472,6 +472,21 @@ pub extern "C" fn rm_stability_error_kind_name(code: i32) -> *const c_char {
     .as_ptr()
 }
 
+/// A static text for a measured-output note: 0 none, kind + 256 * (input position + 1).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_stability_note_text(note: i32) -> *const c_char {
+    let named = note >> 8 > 0;
+    match (note & 255, note >= 0, named) {
+        (0, true, false) => c"no report",
+        (1, true, false) => c"near_limit",
+        (1, true, true) => c"near_limit at a named input",
+        (2, true, false) => c"unavailable",
+        (2, true, true) => c"unavailable at a named input",
+        _ => c"unknown note",
+    }
+    .as_ptr()
+}
+
 /// The static version string of the core.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stability_version() -> *const c_char {
