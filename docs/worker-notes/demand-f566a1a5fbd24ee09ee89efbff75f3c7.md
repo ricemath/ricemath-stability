@@ -18,3 +18,4 @@ All five final compatibility/table tests pass in 0.07 s; regenerated pins and sc
 Final workspace tests pass, including the expanded compatibility tests. Gate continues through C examples, bindings and no_std/platform checks; no implementation files were changed.
 Gate found the old batch-table checker also counted the three new scalar rows. Used code-formatted scalar names to distinguish the tables; rerunning the benchmark document check and full gate.
 Batch benchmark document check now passes (two tests, timing ignored). Final gate rerun is using the corrected page; compatibility test suite remains five passing tests under 0.1 s.
+Gate passed SIMD and ARM64 batch tests and reached no_std host tests. Generated compatibility outputs reproduce exactly; waiting for remaining binding checks.
