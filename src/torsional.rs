@@ -221,3 +221,94 @@ pub fn flexural_torsional_load<T: Float>(
     let f = |t: T| (t - xr) * (t - yr) * (t - zr) - t * t * (a * (t - yr) + b * (t - xr));
     finite(bisect(f, T::ZERO, T::ONE)? * m)
 }
+
+use crate::uncertain::{
+    Covariance, Measured, Propagated, Uncertain, UncertainError, positive_warning, range_warning,
+};
+
+fn torsional_load_uncertainty<T: Float>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let names = ["e", "g", "j", "cw", "l_z", "r0"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e_t, g_t, j_t, cw_t, l_t, r_t] = values;
+    let value = torsional_load(e_t, g_t, j_t, cw_t, l_t, r_t)?;
+    let [e, g, j, cw, lz, r0] = values.map(Float::to_f64);
+    let [u_e, u_g, u_j, u_cw, u_l, u_r] = deviations;
+    let pi = <f64 as Float>::PI;
+    let q2 = (pi / lz) * (pi / lz);
+    let p = value.to_f64();
+    let r2 = r0 * r0;
+    let gradient = [
+        q2 * cw / r2,
+        j / r2,
+        g / r2,
+        q2 * e / r2,
+        -2.0 * q2 * e * cw / (lz * r2),
+        -2.0 * p / r0,
+    ];
+    // `cw` has a closed limit at 0; the other inputs are positive.
+    let warning = positive_warning(
+        [e_t, g_t, j_t, l_t, r_t],
+        [u_e, u_g, u_j, u_l, u_r],
+        ["e", "g", "j", "l_z", "r0"],
+    )
+    .or_else(|| range_warning([cw_t], [u_cw], ["cw"], [(0.0, f64::INFINITY, false)]));
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+/// First-order uncertainty for [`torsional_load`].
+///
+/// # Usage
+/// Moduli share one stress unit; section constants and lengths use one consistent length unit. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`torsional_load`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{torsional::torsional_load_u, uncertain::Measured};
+/// assert!(torsional_load_u(Measured::exact(2e5_f32), Measured::exact(8e4), Measured::exact(1e4), Measured::exact(1e10), Measured::exact(3000.0), Measured::exact(50.0)).is_ok());
+/// ```
+pub fn torsional_load_u<T: Float>(
+    e: Measured<T>,
+    g: Measured<T>,
+    j: Measured<T>,
+    cw: Measured<T>,
+    l_z: Measured<T>,
+    r0: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    torsional_load_uncertainty([e.value(), g.value(), j.value(), cw.value(), l_z.value(), r0.value()], [e.std_dev(), g.std_dev(), j.std_dev(), cw.std_dev(), l_z.std_dev(), r0.std_dev()], None, false).map(|p| p.output)
+}
+
+/// First-order uncertainty and the full gradient for [`torsional_load`].
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (symmetric, diagonal 1, positive semidefinite). The gradient holds the
+/// partial derivative of every input, also of an exact input.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`torsional_load_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::torsional::torsional_load_propagate;
+/// assert!(torsional_load_propagate([2e5_f32, 8e4, 1e4, 1e10, 3000.0, 50.0], [0.0_f32; 6], None).is_ok());
+/// ```
+pub fn torsional_load_propagate<T: Float>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    torsional_load_uncertainty(values, deviations, correlation, true)
+}

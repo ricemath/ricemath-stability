@@ -445,6 +445,94 @@ fn free_edge_f<T: Float>(alpha: T, nu: T, k: T) -> Result<T, Error> {
     ))
 }
 
+use crate::uncertain::{
+    Covariance, Measured, Propagated, Uncertain, UncertainError, positive_warning, range_warning,
+};
+
+fn plate_critical_stress_uncertainty<T: Float>(
+    values: [T; 5],
+    deviations: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let names = ["k", "e", "nu", "t", "b"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [k_t, e_t, nu_t, t_t, b_t] = values;
+    let value = plate_critical_stress(k_t, e_t, nu_t, t_t, b_t)?;
+    let [k, e, nu, t, b] = values.map(Float::to_f64);
+    let [u_k, u_e, u_nu, u_t, u_b] = deviations;
+    let s = value.to_f64();
+    let gradient = [
+        s / k,
+        s / e,
+        s * 2.0 * nu / (1.0 - nu * nu),
+        2.0 * s / t,
+        -2.0 * s / b,
+    ];
+    let warning = positive_warning([k_t, e_t, t_t, b_t], [u_k, u_e, u_t, u_b], ["k", "e", "t", "b"])
+        .or_else(|| {
+            range_warning(
+                [nu_t],
+                [u_nu],
+                ["nu"],
+                [(-0.999_999_999_999_999_9, 0.5, false)],
+            )
+        });
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+/// First-order uncertainty for [`plate_critical_stress`].
+///
+/// # Usage
+/// `e` and the result are stresses; `t` and `b` are lengths; `k` and `nu` are dimensionless. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_critical_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{plate::plate_critical_stress_u, uncertain::Measured};
+/// assert!(plate_critical_stress_u(Measured::exact(4.0_f32), Measured::exact(2e5), Measured::exact(0.3), Measured::exact(10.0), Measured::exact(200.0)).is_ok());
+/// ```
+pub fn plate_critical_stress_u<T: Float>(
+    k: Measured<T>,
+    e: Measured<T>,
+    nu: Measured<T>,
+    t: Measured<T>,
+    b: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    plate_critical_stress_uncertainty([k.value(), e.value(), nu.value(), t.value(), b.value()], [k.std_dev(), e.std_dev(), nu.std_dev(), t.std_dev(), b.std_dev()], None, false).map(|p| p.output)
+}
+
+/// First-order uncertainty and the full gradient for [`plate_critical_stress`].
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (symmetric, diagonal 1, positive semidefinite). The gradient holds the
+/// partial derivative of every input, also of an exact input.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_critical_stress_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::plate::plate_critical_stress_propagate;
+/// assert!(plate_critical_stress_propagate([4.0_f32, 2e5, 0.3, 10.0, 200.0], [0.0_f32; 5], None).is_ok());
+/// ```
+pub fn plate_critical_stress_propagate<T: Float>(
+    values: [T; 5],
+    deviations: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    plate_critical_stress_uncertainty(values, deviations, correlation, true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::smaller;
