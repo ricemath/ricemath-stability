@@ -59,6 +59,89 @@ POINTS = {
 }
 
 
+def _u(p: mp.mpf, scale: mp.mpf = mp.mpf(1)) -> mp.mpf:
+    """Argument u = scale * (pi / 2) sqrt(p) of the trigonometric closed forms."""
+    return scale * mp.pi / 2 * mp.sqrt(p)
+
+
+def end_moments(p: mp.mpf, beta: mp.mpf) -> mp.mpf:
+    """Closed form for the branch where the largest moment is inside the span."""
+    u = _u(p)
+    return mp.sqrt(beta**2 - 2 * beta * mp.cos(2 * u) + 1) / mp.sin(2 * u)
+
+
+def johnson(sy: mp.mpf, e: mp.mpf, lam: mp.mpf) -> mp.mpf:
+    """Parabola up to the transition slenderness, Euler above it."""
+    lt = mp.pi * mp.sqrt(2 * e / sy)
+    return sy * (1 - (lam / lt) ** 2 / 2) if lam <= lt else mp.pi**2 * e / lam**2
+
+
+def tangent(e: mp.mpf, s02: mp.mpf, n: mp.mpf, sigma: mp.mpf) -> mp.mpf:
+    """Tangent modulus of the Ramberg-Osgood curve."""
+    return e / (1 + mp.mpf("0.002") * n * (e / s02) * (sigma / s02) ** (n - 1))
+
+
+def fixed_end(p: mp.mpf) -> mp.mpf:
+    """Fixed-end moment amplification at the end, uniform load."""
+    u = _u(p)
+    return 3 * (mp.sin(u) - u * mp.cos(u)) / (u**2 * mp.sin(u))
+
+
+def fixed_mid(p: mp.mpf) -> mp.mpf:
+    """Fixed-end moment amplification at mid-span, uniform load."""
+    u = _u(p)
+    return 6 * (u - mp.sin(u)) / (u**2 * mp.sin(u))
+
+
+def tan_ratio(p: mp.mpf, scale: mp.mpf) -> mp.mpf:
+    """Deflection ratio 3 (tan u - u) / u^3."""
+    u = _u(p, scale)
+    return 3 * (mp.tan(u) - u) / u**3
+
+
+HALF = mp.mpf(1) / 2
+BEAM = {
+    "amplification_uniform_load": lambda p: 2 * (mp.sec(_u(p)) - 1) / _u(p) ** 2,
+    "amplification_point_load": lambda p: mp.tan(_u(p)) / _u(p),
+    "amplification_end_moments": end_moments,
+    "amplification_fixed_uniform_end": fixed_end,
+    "amplification_fixed_uniform_mid": fixed_mid,
+    "amplification_fixed_point_load": lambda p: mp.tan(_u(p, HALF)) / _u(p, HALF),
+    "deflection_amplification_uniform_load": lambda p: 24
+    * (mp.sec(_u(p)) - 1 - _u(p) ** 2 / 2)
+    / (5 * _u(p) ** 4),
+    "deflection_amplification_point_load": lambda p: tan_ratio(p, mp.mpf(1)),
+    "deflection_amplification_fixed_uniform_load": lambda p: tan_ratio(p, HALF),
+    "deflection_amplification_fixed_point_load": lambda p: tan_ratio(p, HALF),
+}
+FUNCTIONS.update(BEAM)
+FUNCTIONS.update(
+    {
+        "johnson_transition": lambda sy, e: mp.pi * mp.sqrt(2 * e / sy),
+        "johnson_stress": johnson,
+        "rankine_stress": lambda sy, e, lam: sy / (1 + sy * lam**2 / (mp.pi**2 * e)),
+        "tangent_modulus": tangent,
+    }
+)
+POINTS.update(
+    {
+        name: [(0.05,), (0.3,), (0.9,)]
+        for name in BEAM
+        if "fixed" not in name and name != "amplification_end_moments"
+    }
+)
+POINTS.update({name: [(0.2,), (2.5,), (3.5,)] for name in BEAM if "fixed" in name})
+POINTS["amplification_end_moments"] = [(0.3, 0.5), (0.6, 0.2), (0.7, -0.5)]
+POINTS.update(
+    {
+        "johnson_transition": [(250, 200000), (7, 3)],
+        "johnson_stress": [(250, 200000, 50), (250, 200000, 200), (1, 1, 2), (1, 1, 10)],
+        "rankine_stress": [(250, 200000, 50), (7, 3, 2)],
+        "tangent_modulus": [(200000, 250, 5, 100), (7, 3, 2, 1), (200000, 250, 10, 200)],
+    }
+)
+
+
 def serial(sequence: Sequence[mp.mpf]) -> str:
     """Join numbers with 50 digits, comma separated."""
     return ",".join(mp.nstr(v, 50) for v in sequence)
