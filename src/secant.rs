@@ -391,7 +391,9 @@ fn secant_max_stress_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_max_stress`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{secant::secant_max_stress_u, uncertain::Measured};
 /// assert!(secant_max_stress_u(Measured::exact(0.5_f32), Measured::exact(200.0_f32), Measured::exact(2.0_f32), Measured::exact(0.1_f32)).is_ok());
@@ -415,7 +417,9 @@ pub fn secant_max_stress_u<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_max_stress`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::secant::secant_max_stress_propagate;
 /// assert!(secant_max_stress_propagate([0.5_f32, 200.0_f32, 2.0_f32, 0.1_f32], [0.0_f32; 4], None).is_ok());
@@ -464,7 +468,9 @@ fn secant_yield_stress_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_yield_stress`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{secant::secant_yield_stress_u, uncertain::Measured};
 /// assert!(secant_yield_stress_u(Measured::exact(250.0_f32), Measured::exact(200000.0_f32), Measured::exact(100.0_f32), Measured::exact(0.1_f32)).is_ok());
@@ -488,7 +494,9 @@ pub fn secant_yield_stress_u<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_yield_stress`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::secant::secant_yield_stress_propagate;
 /// assert!(secant_yield_stress_propagate([250.0_f32, 200000.0_f32, 100.0_f32, 0.1_f32], [0.0_f32; 4], None).is_ok());
@@ -554,7 +562,9 @@ fn secant_max_stress_unequal_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_max_stress_unequal`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{secant::secant_max_stress_unequal_u, uncertain::Measured};
 /// assert!(secant_max_stress_unequal_u(Measured::exact(100.0_f32), Measured::exact(200000.0_f32), Measured::exact(50.0_f32), Measured::exact(0.1_f32), Measured::exact(0.2_f32)).is_ok());
@@ -579,7 +589,9 @@ pub fn secant_max_stress_unequal_u<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_max_stress_unequal`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::secant::secant_max_stress_unequal_propagate;
 /// assert!(secant_max_stress_unequal_propagate([100.0_f32, 200000.0_f32, 50.0_f32, 0.1_f32, 0.2_f32], [0.0_f32; 5], None).is_ok());
@@ -672,7 +684,9 @@ fn secant_yield_stress_unequal_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_yield_stress_unequal`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{secant::secant_yield_stress_unequal_u, uncertain::Measured};
 /// assert!(secant_yield_stress_unequal_u(Measured::exact(250.0_f32), Measured::exact(200000.0_f32), Measured::exact(50.0_f32), Measured::exact(0.1_f32), Measured::exact(0.2_f32)).is_ok());
@@ -697,7 +711,9 @@ pub fn secant_yield_stress_unequal_u<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`secant_yield_stress_unequal`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::secant::secant_yield_stress_unequal_propagate;
 /// assert!(secant_yield_stress_unequal_propagate([250.0_f32, 200000.0_f32, 50.0_f32, 0.1_f32, 0.2_f32], [0.0_f32; 5], None).is_ok());

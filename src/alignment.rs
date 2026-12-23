@@ -475,7 +475,9 @@ fn k_braced_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`k_braced`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{alignment::k_braced_u, uncertain::Measured};
 /// assert!(k_braced_u(Measured::exact(1.0_f32), Measured::exact(2.0_f32)).is_ok());
@@ -500,7 +502,9 @@ pub fn k_braced_u<T: Float>(ga: Measured<T>, gb: Measured<T>) -> Result<Uncertai
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`k_braced`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::alignment::k_braced_propagate;
 /// assert!(k_braced_propagate([1.0_f32, 2.0_f32], [0.0_f32; 2], None).is_ok());
@@ -553,7 +557,9 @@ fn k_sway_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`k_sway`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{alignment::k_sway_u, uncertain::Measured};
 /// assert!(k_sway_u(Measured::exact(1.0_f32), Measured::exact(2.0_f32)).is_ok());
@@ -578,7 +584,9 @@ pub fn k_sway_u<T: Float>(ga: Measured<T>, gb: Measured<T>) -> Result<Uncertain<
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`k_sway`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::alignment::k_sway_propagate;
 /// assert!(k_sway_propagate([1.0_f32, 2.0_f32], [0.0_f32; 2], None).is_ok());
@@ -637,7 +645,9 @@ fn g_for_k_braced_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`g_for_k_braced`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{alignment::g_for_k_braced_u, uncertain::Measured};
 /// assert!(g_for_k_braced_u(Measured::exact(0.8_f32), Measured::exact(1.0_f32)).is_ok());
@@ -662,7 +672,9 @@ pub fn g_for_k_braced_u<T: Float>(k: Measured<T>, gb: Measured<T>) -> Result<Unc
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`g_for_k_braced`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::alignment::g_for_k_braced_propagate;
 /// assert!(g_for_k_braced_propagate([0.8_f32, 1.0_f32], [0.0_f32; 2], None).is_ok());
@@ -715,7 +727,9 @@ fn g_for_k_sway_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`g_for_k_sway`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{alignment::g_for_k_sway_u, uncertain::Measured};
 /// assert!(g_for_k_sway_u(Measured::exact(1.5_f32), Measured::exact(1.0_f32)).is_ok());
@@ -740,7 +754,9 @@ pub fn g_for_k_sway_u<T: Float>(k: Measured<T>, gb: Measured<T>) -> Result<Uncer
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`g_for_k_sway`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::alignment::g_for_k_sway_propagate;
 /// assert!(g_for_k_sway_propagate([1.5_f32, 1.0_f32], [0.0_f32; 2], None).is_ok());
@@ -842,7 +858,9 @@ fn stability_functions_uncertainty<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`stability_functions`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::{alignment::stability_functions_u, uncertain::Measured};
 /// assert!(stability_functions_u(Measured::exact(1.0_f32)).is_ok());
@@ -875,7 +893,9 @@ pub fn stability_functions_u<T: Float>(
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use `f64` evaluation and return the final rounded result in `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`stability_functions`]: the plain call.
+/// # Examples
 /// ```
 /// use ricemath_stability::alignment::stability_functions_propagate;
 /// assert!(stability_functions_propagate([1.0_f32], [0.0_f32], None).is_ok());
