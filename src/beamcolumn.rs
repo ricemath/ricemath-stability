@@ -468,7 +468,7 @@ fn deflection_ratio<T: Float>(u: T, uniform: bool) -> Result<T, Error> {
 // ---- uncertainty (`_u`, `_propagate`) -------------------------------------------------------
 use crate::dual::{Dual, cos_d, rest_sinc_d, sinc_d, sinc_minus_cos_d};
 use crate::uncertain::{
-    Covariance, Propagated, Uncertain, UncertainError, Unavailable, Measured, near_seam,
+    Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, near_seam,
     range_warning, seam_result,
 };
 
@@ -599,7 +599,14 @@ fn amplification_end_moments_uncertainty<T: Float>(
         } else {
             0.0
         };
-        return seam_result(&covariance, value, [active, [0.0; 2]], step, "beta", full_gradient);
+        return seam_result(
+            &covariance,
+            value,
+            [active, [0.0; 2]],
+            step,
+            "beta",
+            full_gradient,
+        );
     }
     let gradient = if g > 0.0 {
         end_moments_gradient(pf, bf).ok_or_else(|| {
@@ -628,8 +635,17 @@ fn amplification_end_moments_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::amplification_end_moments_u, uncertain::Measured};
 /// assert!(amplification_end_moments_u(Measured::exact(0.25_f32), Measured::exact(0.5)).is_ok());
 /// ```
-pub fn amplification_end_moments_u<T: Float>(p: Measured<T>, beta: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    amplification_end_moments_uncertainty([p.value(), beta.value()], [p.std_dev(), beta.std_dev()], None, false).map(|r| r.output)
+pub fn amplification_end_moments_u<T: Float>(
+    p: Measured<T>,
+    beta: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    amplification_end_moments_uncertainty(
+        [p.value(), beta.value()],
+        [p.std_dev(), beta.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`amplification_end_moments`] with the full gradient.
@@ -671,8 +687,11 @@ pub fn amplification_end_moments_propagate<T: Float>(
 /// use ricemath_stability::{beamcolumn::amplification_uniform_load_u, uncertain::Measured};
 /// assert!(amplification_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn amplification_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    amplification_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn amplification_uniform_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    amplification_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`amplification_uniform_load`] with the full gradient.
@@ -733,7 +752,9 @@ fn amplification_uniform_load_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::amplification_point_load_u, uncertain::Measured};
 /// assert!(amplification_point_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn amplification_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn amplification_point_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     amplification_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
 }
 
@@ -795,8 +816,11 @@ fn amplification_point_load_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::amplification_fixed_uniform_end_u, uncertain::Measured};
 /// assert!(amplification_fixed_uniform_end_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn amplification_fixed_uniform_end_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    amplification_fixed_uniform_end_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn amplification_fixed_uniform_end_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    amplification_fixed_uniform_end_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`amplification_fixed_uniform_end`] with the full gradient.
@@ -857,8 +881,11 @@ fn amplification_fixed_uniform_end_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::amplification_fixed_uniform_mid_u, uncertain::Measured};
 /// assert!(amplification_fixed_uniform_mid_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn amplification_fixed_uniform_mid_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    amplification_fixed_uniform_mid_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn amplification_fixed_uniform_mid_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    amplification_fixed_uniform_mid_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`amplification_fixed_uniform_mid`] with the full gradient.
@@ -919,8 +946,11 @@ fn amplification_fixed_uniform_mid_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::amplification_fixed_point_load_u, uncertain::Measured};
 /// assert!(amplification_fixed_point_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn amplification_fixed_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    amplification_fixed_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn amplification_fixed_point_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    amplification_fixed_point_load_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`amplification_fixed_point_load`] with the full gradient.
@@ -981,8 +1011,11 @@ fn amplification_fixed_point_load_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::deflection_amplification_uniform_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn deflection_amplification_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    deflection_amplification_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn deflection_amplification_uniform_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`deflection_amplification_uniform_load`] with the full gradient.
@@ -1043,8 +1076,11 @@ fn deflection_amplification_uniform_load_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::deflection_amplification_point_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_point_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn deflection_amplification_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    deflection_amplification_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn deflection_amplification_point_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_point_load_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`deflection_amplification_point_load`] with the full gradient.
@@ -1105,8 +1141,11 @@ fn deflection_amplification_point_load_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::deflection_amplification_fixed_uniform_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_fixed_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    deflection_amplification_fixed_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_fixed_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`deflection_amplification_fixed_uniform_load`] with the full gradient.
@@ -1167,8 +1206,11 @@ fn deflection_amplification_fixed_uniform_load_uncertainty<T: Float>(
 /// use ricemath_stability::{beamcolumn::deflection_amplification_fixed_point_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_fixed_point_load_u(Measured::exact(0.25_f32)).is_ok());
 /// ```
-pub fn deflection_amplification_fixed_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    deflection_amplification_fixed_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+pub fn deflection_amplification_fixed_point_load_u<T: Float>(
+    p: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_fixed_point_load_uncertainty([p.value()], [p.std_dev()], None, false)
+        .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`deflection_amplification_fixed_point_load`] with the full gradient.

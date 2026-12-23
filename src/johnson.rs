@@ -377,9 +377,8 @@ fn johnson_stress_uncertainty<T: Float>(
         -sy * sy * l / (2.0 * PI2 * e),
     ];
     let euler = [0.0, PI2 / (l * l), -2.0 * PI2 * e / (l * l * l)];
-    let warning = positive_warning([sy_t, e_t], [u_sy, u_e], ["yield_stress", "e"]).or_else(|| {
-        range_warning([l_t], [u_l], ["slenderness"], [(0.0, f64::INFINITY, false)])
-    });
+    let warning = positive_warning([sy_t, e_t], [u_sy, u_e], ["yield_stress", "e"])
+        .or_else(|| range_warning([l_t], [u_l], ["slenderness"], [(0.0, f64::INFINITY, false)]));
     if near_seam(&covariance, l - lt, [lt / (2.0 * sy), -lt / (2.0 * e), 1.0]) {
         if euler.iter().any(|g| !g.is_finite()) {
             return Err(UncertainError::Unavailable(Unavailable {
@@ -415,9 +414,8 @@ fn rankine_stress_uncertainty<T: Float>(
     let [u_sy, u_e, u_l] = deviations;
     let d = 1.0 + sy * l * l / (PI2 * e);
     let d2 = d * d;
-    let warning = positive_warning([sy_t, e_t], [u_sy, u_e], ["yield_stress", "e"]).or_else(|| {
-        range_warning([l_t], [u_l], ["slenderness"], [(0.0, f64::INFINITY, false)])
-    });
+    let warning = positive_warning([sy_t, e_t], [u_sy, u_e], ["yield_stress", "e"])
+        .or_else(|| range_warning([l_t], [u_l], ["slenderness"], [(0.0, f64::INFINITY, false)]));
     covariance.finish(
         value,
         [
@@ -493,8 +491,17 @@ fn tangent_modulus_uncertainty<T: Float>(
 /// use ricemath_stability::{johnson::johnson_transition_u, uncertain::Measured};
 /// assert!(johnson_transition_u(Measured::exact(250.0_f32), Measured::exact(200_000.0)).is_ok());
 /// ```
-pub fn johnson_transition_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    johnson_transition_uncertainty([yield_stress.value(), e.value()], [yield_stress.std_dev(), e.std_dev()], None, false).map(|r| r.output)
+pub fn johnson_transition_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    johnson_transition_uncertainty(
+        [yield_stress.value(), e.value()],
+        [yield_stress.std_dev(), e.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`johnson_transition`] with the full gradient.
@@ -536,8 +543,18 @@ pub fn johnson_transition_propagate<T: Float>(
 /// use ricemath_stability::{johnson::johnson_stress_u, uncertain::Measured};
 /// assert!(johnson_stress_u(Measured::exact(250.0_f32), Measured::exact(200_000.0), Measured::exact(50.0)).is_ok());
 /// ```
-pub fn johnson_stress_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    johnson_stress_uncertainty([yield_stress.value(), e.value(), slenderness.value()], [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev()], None, false).map(|r| r.output)
+pub fn johnson_stress_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    johnson_stress_uncertainty(
+        [yield_stress.value(), e.value(), slenderness.value()],
+        [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`johnson_stress`] with the full gradient.
@@ -579,8 +596,18 @@ pub fn johnson_stress_propagate<T: Float>(
 /// use ricemath_stability::{johnson::rankine_stress_u, uncertain::Measured};
 /// assert!(rankine_stress_u(Measured::exact(250.0_f32), Measured::exact(200_000.0), Measured::exact(50.0)).is_ok());
 /// ```
-pub fn rankine_stress_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    rankine_stress_uncertainty([yield_stress.value(), e.value(), slenderness.value()], [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev()], None, false).map(|r| r.output)
+pub fn rankine_stress_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    rankine_stress_uncertainty(
+        [yield_stress.value(), e.value(), slenderness.value()],
+        [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`rankine_stress`] with the full gradient.
@@ -622,8 +649,24 @@ pub fn rankine_stress_propagate<T: Float>(
 /// use ricemath_stability::{johnson::tangent_modulus_u, uncertain::Measured};
 /// assert!(tangent_modulus_u(Measured::exact(200_000.0_f32), Measured::exact(250.0), Measured::exact(10.0), Measured::exact(100.0)).is_ok());
 /// ```
-pub fn tangent_modulus_u<T: Float>(e: Measured<T>, sigma_02: Measured<T>, n: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    tangent_modulus_uncertainty([e.value(), sigma_02.value(), n.value(), sigma.value()], [e.std_dev(), sigma_02.std_dev(), n.std_dev(), sigma.std_dev()], None, false).map(|r| r.output)
+pub fn tangent_modulus_u<T: Float>(
+    e: Measured<T>,
+    sigma_02: Measured<T>,
+    n: Measured<T>,
+    sigma: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    tangent_modulus_uncertainty(
+        [e.value(), sigma_02.value(), n.value(), sigma.value()],
+        [
+            e.std_dev(),
+            sigma_02.std_dev(),
+            n.std_dev(),
+            sigma.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|r| r.output)
 }
 
 /// First-order uncertainty for [`tangent_modulus`] with the full gradient.

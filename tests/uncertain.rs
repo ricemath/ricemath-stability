@@ -85,13 +85,30 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
         }
         "amplification_uniform_load" => call!(beamcolumn::amplification_uniform_load_propagate, 1),
         "amplification_point_load" => call!(beamcolumn::amplification_point_load_propagate, 1),
-        "amplification_fixed_uniform_end" => call!(beamcolumn::amplification_fixed_uniform_end_propagate, 1),
-        "amplification_fixed_uniform_mid" => call!(beamcolumn::amplification_fixed_uniform_mid_propagate, 1),
-        "amplification_fixed_point_load" => call!(beamcolumn::amplification_fixed_point_load_propagate, 1),
-        "deflection_amplification_uniform_load" => call!(beamcolumn::deflection_amplification_uniform_load_propagate, 1),
-        "deflection_amplification_point_load" => call!(beamcolumn::deflection_amplification_point_load_propagate, 1),
-        "deflection_amplification_fixed_uniform_load" => call!(beamcolumn::deflection_amplification_fixed_uniform_load_propagate, 1),
-        "deflection_amplification_fixed_point_load" => call!(beamcolumn::deflection_amplification_fixed_point_load_propagate, 1),
+        "amplification_fixed_uniform_end" => {
+            call!(beamcolumn::amplification_fixed_uniform_end_propagate, 1)
+        }
+        "amplification_fixed_uniform_mid" => {
+            call!(beamcolumn::amplification_fixed_uniform_mid_propagate, 1)
+        }
+        "amplification_fixed_point_load" => {
+            call!(beamcolumn::amplification_fixed_point_load_propagate, 1)
+        }
+        "deflection_amplification_uniform_load" => call!(
+            beamcolumn::deflection_amplification_uniform_load_propagate,
+            1
+        ),
+        "deflection_amplification_point_load" => {
+            call!(beamcolumn::deflection_amplification_point_load_propagate, 1)
+        }
+        "deflection_amplification_fixed_uniform_load" => call!(
+            beamcolumn::deflection_amplification_fixed_uniform_load_propagate,
+            1
+        ),
+        "deflection_amplification_fixed_point_load" => call!(
+            beamcolumn::deflection_amplification_fixed_point_load_propagate,
+            1
+        ),
         "amplification_end_moments" => call!(beamcolumn::amplification_end_moments_propagate, 2),
         "johnson_transition" => call!(johnson::johnson_transition_propagate, 2),
         "johnson_stress" => call!(johnson::johnson_stress_propagate, 3),

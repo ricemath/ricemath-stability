@@ -357,6 +357,8 @@ pub(crate) fn seam_result<T: Float, const N: usize>(
     full_gradient: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
     let [a, b] = sides;
+    // Two formulas that meet exactly differ by rounding noise only: that is no step.
+    let step = if step <= 1e-12 * value.to_f64().abs() { 0.0 } else { step };
     let (ua, ub) = (covariance.deviation(a), covariance.deviation(b));
     let (chosen, u) = if ua >= ub { (a, ua) } else { (b, ub) };
     if !step.is_finite() || step > 0.01 * u {
