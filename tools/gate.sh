@@ -399,11 +399,9 @@ assert meta.find("n:dependencies/n:group/n:dependency", ns) is None, "the packag
 for need in ("README.md", "runtimes/" + native, "lib/net10.0/RiceMath.Stability.dll", "lib/net10.0/RiceMath.Stability.xml"):
     assert need in names, "missing in the package: " + need
 PY
-export NUGET_PACKAGES="$PWD/target/csharp/nuget-cache"
-env -u RICEMATH_STABILITY_LIB dotnet restore csharp/replay/RiceMath.Stability.Replay.csproj --configfile csharp/nuget.config --source "$CS_PKG" -p:PackageVersion="$CS_VERSION"
+env -u RICEMATH_STABILITY_LIB dotnet restore csharp/replay/RiceMath.Stability.Replay.csproj --configfile csharp/nuget.config --source "$CS_PKG" --packages target/csharp/nuget-cache -p:PackageVersion="$CS_VERSION"
 env -u RICEMATH_STABILITY_LIB dotnet build csharp/replay/RiceMath.Stability.Replay.csproj --no-restore -nologo -warnaserror -p:PackageVersion="$CS_VERSION"
 env -u RICEMATH_STABILITY_LIB dotnet target/csharp/RiceMath.Stability.Replay/bin/Debug/net10.0/RiceMath.Stability.Replay.dll
-unset NUGET_PACKAGES
 
 step "Java: pom.xml is well formed, has the Maven Central fields and the version of Cargo.toml; maven.yml publishes only on a v* tag"
 python3 -I - <<'PY'
