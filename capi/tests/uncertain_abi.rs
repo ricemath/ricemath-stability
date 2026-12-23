@@ -16,7 +16,13 @@ fn compile(cc: &str, std: &str, src: &str, out: &str) {
     let exe = dir.join(out);
     let mut cmd = Command::new(cc);
     cmd.current_dir(root())
-        .args([&format!("-std={std}"), "-Wall", "-Wextra", "-Wpedantic", "-Werror"])
+        .args([
+            &format!("-std={std}"),
+            "-Wall",
+            "-Wextra",
+            "-Wpedantic",
+            "-Werror",
+        ])
         .args(["-I", "capi/include", "-I", "capi/tests/c", src, "-o"])
         .arg(&exe);
     assert!(cmd.status().unwrap().success(), "compile {src}");
@@ -45,9 +51,13 @@ fn headers_coexist_in_c_and_cpp_in_either_order() {
 
 #[test]
 fn exports_in_both_headers_and_release_ships_both() {
-    let both = read("capi/include/ricemath_stability.h") + &read("capi/include/ricemath_stability_uncertain.h");
+    let both = read("capi/include/ricemath_stability.h")
+        + &read("capi/include/ricemath_stability_uncertain.h");
     let lib = read("capi/src/lib.rs");
-    for line in lib.lines().filter(|l| l.starts_with("pub extern \"C\" fn rm_stability_")) {
+    for line in lib
+        .lines()
+        .filter(|l| l.starts_with("pub extern \"C\" fn rm_stability_"))
+    {
         let name = line.split("fn ").nth(1).unwrap().split('(').next().unwrap();
         assert!(both.contains(&format!("{name}(")), "{name}");
     }
@@ -57,7 +67,12 @@ fn exports_in_both_headers_and_release_ships_both() {
 
 #[test]
 fn note_text_distinguishes_notes() {
-    let t = |n: i32| unsafe { std::ffi::CStr::from_ptr(ricemath_stability_capi::rm_stability_note_text(n)) }.to_str().unwrap().to_owned();
+    let t = |n: i32| {
+        unsafe { std::ffi::CStr::from_ptr(ricemath_stability_capi::rm_stability_note_text(n)) }
+            .to_str()
+            .unwrap()
+            .to_owned()
+    };
     assert_eq!(t(0), "no report");
     assert_eq!(t(1), "near_limit");
     assert_eq!(t(2), "unavailable");
