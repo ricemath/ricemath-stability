@@ -5,12 +5,15 @@ Run: python3 tools/oracle/gen_uncertainty_scope.py. No library calls are made.
 
 import re
 import runpy
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf as MPFloat
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
+ScalarFunction = Callable[[MPFloat], MPFloat]
+SeamRecorder = Callable[[str, MPFloat, ScalarFunction, ScalarFunction], None]
 
 
 def inventory() -> list[tuple[str, str, str, str]]:
@@ -18,7 +21,7 @@ def inventory() -> list[tuple[str, str, str, str]]:
     return [
         (p.stem, m[1], m[0], str(text[: m.start()].count("\n") + 1))
         for p in sorted((ROOT / "src").glob("*.rs"))
-        for text in [p.read_text()]
+        for text in (p.read_text(),)
         for m in re.finditer(r"^pub fn (\w+)[^{]+", text, re.MULTILINE)
     ]
 
@@ -177,7 +180,7 @@ def seam_rows() -> list[str]:
     """Compute representative one-sided slopes in exact real arithmetic at 50 digits."""
     rows = []
 
-    def add(label: str, x: mp.mpf, left: object, right: object) -> None:
+    def add(label: str, x: MPFloat, left: ScalarFunction, right: ScalarFunction) -> None:
         step = right(x) - left(x)
         rows.append(
             f"| {label} | {mp.nstr(x, 14)} | {mp.nstr(step, 9)} | "
@@ -196,7 +199,7 @@ def seam_rows() -> list[str]:
     add(
         "E: beta, p=0.25 (also unequal secant amplification)",
         mp.mpf(0),
-        lambda _v: mp.mpf(1),
+        lambda _v: MPFloat(1),
         lambda v: mp.sqrt((1 - v) ** 2 + 2 * v),
     )
     add(
@@ -205,7 +208,7 @@ def seam_rows() -> list[str]:
         lambda v: 1 / (mp.sqrt(v * v / 4 + 1) - v / 2),
         lambda v: v / 2 + mp.sqrt(v * v / 4 + 1),
     )
-    add("R: py, uncoupled pz=1", mp.mpf(1), lambda v: v, lambda _v: mp.mpf(1))
+    add("R: py, uncoupled pz=1", mp.mpf(1), lambda v: v, lambda _v: MPFloat(1))
     add(
         "P: alpha, modes 1 and 2",
         mp.sqrt(2),
@@ -230,10 +233,10 @@ def seam_rows() -> list[str]:
         lambda a: (4 / a**2 + 1) ** 2 / (4 / a**2 + phi),
     )
 
-    def clamped(alpha: mp.mpf, mode: int) -> mp.mpf:
+    def clamped(alpha: MPFloat, mode: int) -> MPFloat:
         q = mode * mp.pi / (2 * alpha)
 
-        def residual(z: mp.mpf) -> mp.mpf:
+        def residual(z: MPFloat) -> MPFloat:
             r = mp.sqrt(z * z + 2 * q * q)
             return z * mp.sin(z) / r + mp.tanh(r) * mp.cos(z)
 
@@ -255,13 +258,13 @@ def seam_rows() -> list[str]:
     return rows
 
 
-def moment_rows(add: object) -> None:
+def moment_rows(add: SeamRecorder) -> None:
     """Compare the two branches of moment and deflection switches."""
     p0 = 4 / mp.pi**2
-    for mid, label in [(False, "U end"), (True, "U mid")]:
+    for mid, label in ((False, "U end"), (True, "U mid")):
         factor = 6 if mid else 3
 
-        def series(p: mp.mpf, *, mid: bool = mid, factor: int = factor) -> mp.mpf:
+        def moment_series(p: MPFloat, *, mid: bool = mid, factor: int = factor) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -272,7 +275,7 @@ def moment_rows(add: object) -> None:
                 / (mp.sin(u) / u)
             )
 
-        def direct(p: mp.mpf, *, mid: bool = mid, factor: int = factor) -> mp.mpf:
+        def moment_direct(p: MPFloat, *, mid: bool = mid, factor: int = factor) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -280,10 +283,10 @@ def moment_rows(add: object) -> None:
                 / (u * u * mp.sin(u))
             )
 
-        add(label, p0, series, direct)
-    for uniform, label in [(True, "D uniform"), (False, "D point")]:
+        add(label, p0, moment_series, moment_direct)
+    for uniform, label in ((True, "D uniform"), (False, "D point")):
 
-        def series(p: mp.mpf, *, uniform: bool = uniform) -> mp.mpf:
+        def deflection_series(p: MPFloat, *, uniform: bool = uniform) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             term = total = mp.mpf(1)
             for n in range(1, 17):
@@ -301,7 +304,7 @@ def moment_rows(add: object) -> None:
                 total += term
             return total / mp.cos(u)
 
-        def direct(p: mp.mpf, *, uniform: bool = uniform) -> mp.mpf:
+        def deflection_direct(p: MPFloat, *, uniform: bool = uniform) -> MPFloat:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 24 * (1 / mp.cos(u) - 1 - u * u / 2) / (5 * u**4)
@@ -309,14 +312,14 @@ def moment_rows(add: object) -> None:
                 else 3 * (mp.tan(u) - u) / u**3
             )
 
-        add(label, p0, series, direct)
+        add(label, p0, deflection_series, deflection_direct)
 
 
-def alignment_rows(add: object) -> None:
+def alignment_rows(add: SeamRecorder) -> None:
     """Compare the finite stability series at both switch surfaces."""
 
     # Match the finite 14-term series of alignment's fun_f/fun_g.
-    def f(v: mp.mpf, *, short: bool, is_f: bool) -> mp.mpf:
+    def f(v: MPFloat, *, short: bool, is_f: bool) -> MPFloat:
         if short:
             return sum(
                 (-1) ** (k - 1)
@@ -331,8 +334,8 @@ def alignment_rows(add: object) -> None:
         for component in (True, False):
 
             def value(
-                p: mp.mpf, *, side: bool, component: bool = component, switch: int = switch
-            ) -> mp.mpf:
+                p: MPFloat, *, side: bool, component: bool = component, switch: int = switch
+            ) -> MPFloat:
                 w = mp.pi * mp.sqrt(p)
                 return (
                     w
@@ -534,4 +537,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
