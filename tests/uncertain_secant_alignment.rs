@@ -27,9 +27,9 @@ fn slope<const N: usize>(f: &dyn Fn([f64; N]) -> f64, x: [f64; N], i: usize) -> 
 }
 
 fn check<const N: usize>(f: &dyn Fn([f64; N]) -> f64, g: [f64; N], x: [f64; N]) {
-    for i in 0..N {
+    for (i, gi) in g.iter().enumerate() {
         let fd = slope(f, x, i);
-        assert!(close(g[i], fd, 2e-5), "input {i}: {} against {fd}", g[i]);
+        assert!(close(*gi, fd, 2e-5), "input {i}: {} against {fd}", gi);
     }
 }
 

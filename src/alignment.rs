@@ -458,8 +458,7 @@ fn k_braced_uncertainty<T: Float>(
     let gradient = k_slopes(
         x,
         r_x,
-        r_a * gbv * 0.25 + r_b * 0.5,
-        r_a * gav * 0.25 + r_b * 0.5,
+        [r_a * gbv * 0.25 + r_b * 0.5, r_a * gav * 0.25 + r_b * 0.5],
     )?;
     let warn = positive_inputs_warning(v, d, names);
     covariance.finish(value, gradient, warn, full_gradient)
