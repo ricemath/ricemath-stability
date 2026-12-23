@@ -23,3 +23,4 @@ Gate passed SIMD and ARM64 batch tests and reached no_std host tests. Generated 
 Gate passed no_std tests, microcontroller builds, Java coverage/replay/thread checks and Fortran replay (3119 rows, zero failures); now checking Go and remaining bindings.
 Go staticcheck was blocked by a read-only default cache outside the checkout. Rerunning the unchanged gate with XDG_CACHE_HOME under target/tool-cache, a writable cache location.
 - 2026-12-23T10:03:54Z launcher: no commit for 60 s; 859 s elapsed. Files changed so far: benches/plain_calls.rs, docs/benchmarks.md, docs/uncertainty-scope.md, docs/worker-notes/demand-f566a1a5fbd24ee09ee89efbff75f3c7.md, tests/data/plain_api.txt, tests/plain_api_support/mod.rs, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py, tools/oracle/gen_uncertainty_scope.py.
+Gate rerun with writable XDG cache has repeated all preceding checks successfully and reached Go lint without the previous cache error.
