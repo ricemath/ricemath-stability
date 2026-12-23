@@ -370,6 +370,526 @@ pub fn stability_functions<T: Float>(p: T) -> Result<[T; 2], Error> {
     Ok([finite(w * fun_f(w) / den)?, finite(w * fun_g(w) / den)?])
 }
 
+use crate::uncertain::{
+    Covariance, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
+    warning,
+};
+
+/// First-order uncertainty of both outputs of [`stability_functions`].
+/// Each field is available or carries a reason.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[must_use]
+pub struct StabilityFunctionsUncertain<T> {
+    /// First output of [`stability_functions`].
+    pub first: Field<T>,
+    /// Second output of [`stability_functions`].
+    pub second: Field<T>,
+}
+
+fn no_slope() -> UncertainError {
+    UncertainError::Unavailable(Unavailable {
+        reason: "the root has no finite single slope",
+    })
+}
+
+/// First input whose two-standard-deviation interval reaches a positive-input limit.
+fn positive_inputs_warning<const N: usize>(
+    values: [f64; N],
+    deviations: [f64; N],
+    names: [&'static str; N],
+) -> Option<Warning> {
+    values
+        .iter()
+        .zip(deviations)
+        .zip(names)
+        .find_map(|((&v, u), input)| (u > 0.0 && v - 2.0 * u <= 0.0).then(|| warning(input)))
+}
+
+/// Warning when the output value reaches the boundary `value = 0` inside two standard deviations.
+fn output_boundary_warning<const N: usize>(
+    value: f64,
+    gradient: [f64; N],
+    deviations: [f64; N],
+    names: [&'static str; N],
+    covariance: &Covariance<N>,
+) -> Option<Warning> {
+    let sd = covariance.deviation(gradient);
+    if sd > 0.0 && value - 2.0 * sd <= 0.0 {
+        let mut top = (0.0, names.first().copied().unwrap_or(""));
+        for ((g, u), name) in gradient.iter().zip(deviations).zip(names) {
+            if (g * u).abs() > top.0 {
+                top = ((g * u).abs(), name);
+            }
+        }
+        Some(warning(top.1))
+    } else {
+        None
+    }
+}
+
+/// Implicit slopes `dk/dga`, `dk/dgb` of `k = pi / x` where `R(x; ga, gb) = 0`.
+fn k_slopes(x: f64, r_x: f64, r_ga: f64, r_gb: f64) -> Result<[f64; 2], UncertainError> {
+    let pi = <f64 as Float>::PI;
+    if !(r_x != 0.0 && r_x.is_finite()) {
+        return Err(no_slope());
+    }
+    Ok([pi / (x * x) * r_ga / r_x, pi / (x * x) * r_gb / r_x])
+}
+
+fn k_braced_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["ga", "gb"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [ga, gb] = values;
+    let value = k_braced(ga, gb)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [gav, gbv] = v;
+    let k = k_braced(gav, gbv)?;
+    let x = <f64 as Float>::PI / k;
+    let (s, c) = (Float::sin(x), Float::cos(x));
+    let (a, b) = (gav * gbv * 0.25, (gav + gbv) * 0.5);
+    let r_x = a * (3.0 * x * x * s + x * x * x * c) + b * (s - x * c + x * x * s) + s - x * c;
+    let (r_a, r_b) = (x * x * x * s, x * s - x * x * c);
+    let gradient = k_slopes(
+        x,
+        r_x,
+        r_a * gbv * 0.25 + r_b * 0.5,
+        r_a * gav * 0.25 + r_b * 0.5,
+    )?;
+    let warn = positive_inputs_warning(v, d, names);
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`k_braced`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{alignment::k_braced_u, uncertain::Measured};
+/// assert!(k_braced_u(Measured::exact(1.0_f32), Measured::exact(2.0_f32)).is_ok());
+/// ```
+pub fn k_braced_u<T: Float>(ga: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    k_braced_uncertainty(
+        [ga.value(), gb.value()],
+        [ga.std_dev(), gb.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`k_braced`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::alignment::k_braced_propagate;
+/// assert!(k_braced_propagate([1.0_f32, 2.0_f32], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn k_braced_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    k_braced_uncertainty(values, deviations, correlation, true)
+}
+
+fn k_sway_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["ga", "gb"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [ga, gb] = values;
+    let value = k_sway(ga, gb)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [gav, gbv] = v;
+    let k = k_sway(gav, gbv)?;
+    let x = <f64 as Float>::PI / k;
+    let (s, c) = (Float::sin(x), Float::cos(x));
+    let (prod, sum) = (gav * gbv, gav + gbv);
+    let sc = s / x;
+    let sc_x = if x < 1e-3 {
+        -x / 3.0 + x * x * x / 30.0
+    } else {
+        (x * c - s) / (x * x)
+    };
+    let r_x = 2.0 * prod * x * sc + (prod * x * x - 36.0) * sc_x + 6.0 * sum * s;
+    let (r_prod, r_sum) = (x * s, -6.0 * c);
+    let gradient = k_slopes(x, r_x, r_prod * gbv + r_sum, r_prod * gav + r_sum)?;
+    let warn = positive_inputs_warning(v, d, names);
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`k_sway`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{alignment::k_sway_u, uncertain::Measured};
+/// assert!(k_sway_u(Measured::exact(1.0_f32), Measured::exact(2.0_f32)).is_ok());
+/// ```
+pub fn k_sway_u<T: Float>(ga: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    k_sway_uncertainty(
+        [ga.value(), gb.value()],
+        [ga.std_dev(), gb.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`k_sway`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::alignment::k_sway_propagate;
+/// assert!(k_sway_propagate([1.0_f32, 2.0_f32], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn k_sway_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    k_sway_uncertainty(values, deviations, correlation, true)
+}
+
+fn g_for_k_braced_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["k", "gb"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [k, gb] = values;
+    let value = g_for_k_braced(k, gb)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [kv, gbv] = v;
+    let ga = g_for_k_braced(kv, gbv)?;
+    let x = <f64 as Float>::PI / kv;
+    let (s, c) = (Float::sin(x), Float::cos(x));
+    let ct = x * c / s;
+    let one_ct = 1.0 - ct;
+    let one_ct_x = -(c / s - x / (s * s));
+    let t = Float::tan(x * 0.5);
+    let sec2 = 1.0 + t * t;
+    let den = gbv * 0.25 * x * x + 0.5 * one_ct;
+    let num_x = -2.0 * (0.5 * x * sec2 - t) / (x * x) - gbv * 0.5 * one_ct_x;
+    let den_x = gbv * 0.5 * x + 0.5 * one_ct_x;
+    let ga_k = (num_x - ga * den_x) / den * (-x / kv);
+    let ga_gb = (-0.5 * one_ct - ga * 0.25 * x * x) / den;
+    let gradient = [ga_k, ga_gb];
+    let warn = if d[0] > 0.0 && (kv - 2.0 * d[0] <= 0.5 || kv + 2.0 * d[0] >= 1.0) {
+        Some(warning("k"))
+    } else {
+        positive_inputs_warning([gbv], [d[1]], ["gb"])
+    }
+    .or_else(|| output_boundary_warning(ga, gradient, d, names, &covariance));
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`g_for_k_braced`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{alignment::g_for_k_braced_u, uncertain::Measured};
+/// assert!(g_for_k_braced_u(Measured::exact(0.8_f32), Measured::exact(1.0_f32)).is_ok());
+/// ```
+pub fn g_for_k_braced_u<T: Float>(k: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    g_for_k_braced_uncertainty(
+        [k.value(), gb.value()],
+        [k.std_dev(), gb.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`g_for_k_braced`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::alignment::g_for_k_braced_propagate;
+/// assert!(g_for_k_braced_propagate([0.8_f32, 1.0_f32], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn g_for_k_braced_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    g_for_k_braced_uncertainty(values, deviations, correlation, true)
+}
+
+fn g_for_k_sway_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["k", "gb"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [k, gb] = values;
+    let value = g_for_k_sway(k, gb)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [kv, gbv] = v;
+    let ga = g_for_k_sway(kv, gbv)?;
+    let x = <f64 as Float>::PI / kv;
+    let (s, c) = (Float::sin(x), Float::cos(x));
+    let ct = x * c / s;
+    let ct_x = c / s - x / (s * s);
+    let den = gbv * x * x - 6.0 * ct;
+    let ga_x = (6.0 * gbv * ct_x - ga * (2.0 * gbv * x - 6.0 * ct_x)) / den;
+    let gradient = [ga_x * (-x / kv), (6.0 * ct - ga * x * x) / den];
+    let warn = if d[0] > 0.0 && kv - 2.0 * d[0] <= 1.0 {
+        Some(warning("k"))
+    } else {
+        positive_inputs_warning([gbv], [d[1]], ["gb"])
+    }
+    .or_else(|| output_boundary_warning(ga, gradient, d, names, &covariance));
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`g_for_k_sway`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{alignment::g_for_k_sway_u, uncertain::Measured};
+/// assert!(g_for_k_sway_u(Measured::exact(1.5_f32), Measured::exact(1.0_f32)).is_ok());
+/// ```
+pub fn g_for_k_sway_u<T: Float>(k: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    g_for_k_sway_uncertainty(
+        [k.value(), gb.value()],
+        [k.std_dev(), gb.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`g_for_k_sway`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::alignment::g_for_k_sway_propagate;
+/// assert!(g_for_k_sway_propagate([1.5_f32, 1.0_f32], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn g_for_k_sway_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    g_for_k_sway_uncertainty(values, deviations, correlation, true)
+}
+
+/// Slopes of the two outputs of `stability_functions` in `p`, for `p > 0` or the limit at 0.
+fn stability_slopes(p: f64) -> [f64; 2] {
+    let pi = <f64 as Float>::PI;
+    let z = pi * pi * p;
+    if z <= 4.0 {
+        // Series in z = w^2 (w = pi sqrt(p)): c1 = 4 f(z) / (S(z) f(z/4)), c2 = 4 g(z) / (S(z) f(z/4)).
+        let (mut f, mut df, mut g, mut dg) = (0.0, 0.0, 0.0, 0.0);
+        let (mut ff, mut dff, mut sv, mut dsv) = (0.0, 0.0, 0.0, 0.0);
+        let (mut pz, mut pq, mut pz_prev, mut pq_prev) = (1.0, 1.0, 1.0, 1.0);
+        let (mut fact_prev, mut sign) = (1.0, 1.0);
+        for n in 1..=16_u32 {
+            let nf = f64::from(n);
+            let fact = fact_prev * f64::from(2 * n) * f64::from(2 * n + 1);
+            let a = sign * 2.0 * nf / fact;
+            let b = sign / fact;
+            let s_k = sign / fact_prev;
+            f += a * pz;
+            g += b * pz;
+            ff += a * pq;
+            sv += s_k * pq;
+            if n > 1 {
+                df += a * (nf - 1.0) * pz_prev;
+                dg += b * (nf - 1.0) * pz_prev;
+                dff += a * (nf - 1.0) * pq_prev * 0.25;
+                dsv += s_k * (nf - 1.0) * pq_prev * 0.25;
+            }
+            pz_prev = pz;
+            pq_prev = pq;
+            pz *= z;
+            pq *= z * 0.25;
+            fact_prev = fact;
+            sign = -sign;
+        }
+        let q = sv * ff;
+        let dq = dsv * ff + sv * dff;
+        let (c1, c2) = (4.0 * f / q, 4.0 * g / q);
+        return [
+            pi * pi * (4.0 * df - c1 * dq) / q,
+            pi * pi * (4.0 * dg - c2 * dq) / q,
+        ];
+    }
+    let w = pi * Float::sqrt(p);
+    let h = 0.5 * w;
+    let (sh, ch) = (Float::sin(h), Float::cos(h));
+    let (fw, fh) = (Float::sin(w) - w * Float::cos(w), sh - h * ch);
+    let (gw, half_sin) = (w - Float::sin(w), Float::sin(0.5 * w));
+    let den = 4.0 * sh * fh;
+    let dden = 2.0 * (ch * fh + h * sh * sh);
+    let n1 = w * fw;
+    let n2 = w * gw;
+    let dn1 = fw + w * w * Float::sin(w);
+    let dn2 = gw + w * 2.0 * half_sin * half_sin;
+    let dw_dp = pi * pi / (2.0 * w);
+    [
+        (dn1 - n1 / den * dden) / den * dw_dp,
+        (dn2 - n2 / den * dden) / den * dw_dp,
+    ]
+}
+
+fn stability_functions_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<[Result<Propagated<T, 1>, UncertainError>; 2], UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let [first, second] = stability_functions(p)?;
+    let pv = p.to_f64();
+    let sd = deviations.first().copied().map_or(0.0, Float::to_f64);
+    let warn = (sd > 0.0 && (pv - 2.0 * sd < 0.0 || pv + 2.0 * sd >= 4.0)).then(|| warning("p"));
+    let [d1, d2] = stability_slopes(pv);
+    Ok([
+        covariance.finish(first, [d1], warn, full_gradient),
+        covariance.finish(second, [d2], warn, full_gradient),
+    ])
+}
+
+/// First-order uncertainty for both outputs of [`stability_functions`].
+///
+/// # Usage
+/// The input follows the plain call. A two-standard-deviation interval leaving `[0, 4)` warns.
+/// # Errors
+/// Plain input errors or invalid standard deviations. A field is unavailable with a reason
+/// when its slope is not finite.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{alignment::stability_functions_u, uncertain::Measured};
+/// assert!(stability_functions_u(Measured::exact(1.0_f32)).is_ok());
+/// ```
+pub fn stability_functions_u<T: Float>(
+    p: Measured<T>,
+) -> Result<StabilityFunctionsUncertain<T>, UncertainError> {
+    let field = |r: Result<Propagated<T, 1>, UncertainError>| -> Field<T> {
+        match r {
+            Ok(done) => Ok(done.output),
+            Err(UncertainError::Unavailable(u)) => Err(u),
+            Err(_) => Err(Unavailable {
+                reason: "the standard deviation is not available",
+            }),
+        }
+    };
+    let [first, second] = stability_functions_uncertainty([p.value()], [p.std_dev()], None, false)?;
+    Ok(StabilityFunctionsUncertain {
+        first: field(first),
+        second: field(second),
+    })
+}
+
+/// First-order uncertainty for both outputs of [`stability_functions`] with the full gradient.
+///
+/// # Usage
+/// The input follows the plain call. A two-standard-deviation interval leaving `[0, 4)` warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::alignment::stability_functions_propagate;
+/// assert!(stability_functions_propagate([1.0_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn stability_functions_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<[Propagated<T, 1>; 2], UncertainError> {
+    let [first, second] =
+        stability_functions_uncertainty(values, deviations, correlation, true)?;
+    Ok([first?, second?])
+}
+
 #[cfg(test)]
 mod mutant_tests {
     use super::positive_k;
