@@ -161,9 +161,9 @@ impl<const N: usize> Covariance<N> {
         Ok(Propagated { output: Uncertain { value, std_dev, warning }, gradient: rounded })
     }
 }
-pub(crate) fn warning(input: &'static str) -> Option<Warning> { Some(Warning { kind: WarningKind::NearLimit, input }) }
+pub(crate) fn warning(input: &'static str) -> Warning { Warning { kind: WarningKind::NearLimit, input } }
 pub(crate) fn positive_warning<T: Float, const N: usize>(values: [T; N], deviations: [T; N], names: [&'static str; N]) -> Option<Warning> {
     values.iter().zip(deviations).zip(names).find_map(|((&v, u), input)| {
-        if u > T::ZERO && v.to_f64() - 2.0 * u.to_f64() <= 0.0 { warning(input) } else { None }
+        if u > T::ZERO && v.to_f64() - 2.0 * u.to_f64() <= 0.0 { Some(warning(input)) } else { None }
     })
 }

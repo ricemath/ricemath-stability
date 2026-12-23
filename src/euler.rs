@@ -369,3 +369,194 @@ mod tests {
         );
     }
 }
+
+use crate::uncertain::{Covariance, Measured, Propagated, Uncertain, UncertainError, positive_warning};
+
+/// First-order uncertainty for [`euler_load`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_load_u, uncertain::Measured};
+/// assert!(euler_load_u(Measured::exact(200.0_f32), Measured::exact(3.0_f32), Measured::exact(2.0_f32)).is_ok());
+/// ```
+pub fn euler_load_u<T: Float>(e: Measured<T>, i: Measured<T>, l_eff: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    euler_load_propagate([e.value(), i.value(), l_eff.value()], [e.std_dev(), i.std_dev(), l_eff.std_dev()], None).map(|p| p.output)
+}
+
+/// First-order uncertainty for [`euler_load`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_load_propagate, uncertain::Measured};
+/// assert!(euler_load_propagate([200.0_f32, 3.0_f32, 2.0_f32], [0.0_f32; 3], None).is_ok());
+/// ```
+pub fn euler_load_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError> {
+    let names = ["e", "i", "l_eff"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e, i, l_eff] = values;
+    let value = euler_load(e, i, l_eff)?;
+    let [e, i, l_eff] = values.map(Float::to_f64);
+    let y = euler_load(e, i, l_eff)?;
+    let gradient = [y / e, y / i, -2.0 * y / l_eff];
+    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+}
+
+/// First-order uncertainty for [`euler_stress`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_stress_u, uncertain::Measured};
+/// assert!(euler_stress_u(Measured::exact(200.0_f32), Measured::exact(100.0_f32)).is_ok());
+/// ```
+pub fn euler_stress_u<T: Float>(e: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    euler_stress_propagate([e.value(), slenderness.value()], [e.std_dev(), slenderness.std_dev()], None).map(|p| p.output)
+}
+
+/// First-order uncertainty for [`euler_stress`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_stress_propagate, uncertain::Measured};
+/// assert!(euler_stress_propagate([200.0_f32, 100.0_f32], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn euler_stress_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["e", "slenderness"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e, slenderness] = values;
+    let value = euler_stress(e, slenderness)?;
+    let [e, slenderness] = values.map(Float::to_f64);
+    let y = euler_stress(e, slenderness)?;
+    let gradient = [y / e, -2.0 * y / slenderness];
+    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+}
+
+/// First-order uncertainty for [`euler_slenderness`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_slenderness_u, uncertain::Measured};
+/// assert!(euler_slenderness_u(Measured::exact(200.0_f32), Measured::exact(100.0_f32)).is_ok());
+/// ```
+pub fn euler_slenderness_u<T: Float>(e: Measured<T>, stress: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    euler_slenderness_propagate([e.value(), stress.value()], [e.std_dev(), stress.std_dev()], None).map(|p| p.output)
+}
+
+/// First-order uncertainty for [`euler_slenderness`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_slenderness_propagate, uncertain::Measured};
+/// assert!(euler_slenderness_propagate([200.0_f32, 100.0_f32], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn euler_slenderness_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["e", "stress"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e, stress] = values;
+    let value = euler_slenderness(e, stress)?;
+    let [e, stress] = values.map(Float::to_f64);
+    let y = euler_slenderness(e, stress)?;
+    let gradient = [y / (2.0 * e), -y / (2.0 * stress)];
+    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+}
+
+/// First-order uncertainty for [`stepped_column_factor`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::stepped_column_factor_u, uncertain::Measured};
+/// assert!(stepped_column_factor_u(Measured::exact(200.0_f32), Measured::exact(3.0_f32), Measured::exact(1.0_f32), Measured::exact(1.0_f32), Measured::exact(3.0_f32), Measured::exact(2.0_f32), Measured::exact(1.0_f32)).is_ok());
+/// ```
+pub fn stepped_column_factor_u<T: Float>(e: Measured<T>, i1: Measured<T>, l1: Measured<T>, n1: Measured<T>, i2: Measured<T>, l2: Measured<T>, n2: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    stepped_column_factor_propagate([e.value(), i1.value(), l1.value(), n1.value(), i2.value(), l2.value(), n2.value()], [e.std_dev(), i1.std_dev(), l1.std_dev(), n1.std_dev(), i2.std_dev(), l2.std_dev(), n2.std_dev()], None).map(|p| p.output)
+}
+
+/// First-order uncertainty for [`stepped_column_factor`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching zero warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::stepped_column_factor_propagate, uncertain::Measured};
+/// assert!(stepped_column_factor_propagate([200.0_f32, 3.0_f32, 1.0_f32, 1.0_f32, 3.0_f32, 2.0_f32, 1.0_f32], [0.0_f32; 7], None).is_ok());
+/// ```
+pub fn stepped_column_factor_propagate<T: Float>(values: [T; 7], deviations: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<Propagated<T, 7>, UncertainError> {
+    let names = ["e", "i1", "l1", "n1", "i2", "l2", "n2"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e, i1, l1, n1, i2, l2, n2] = values;
+    let value = stepped_column_factor(e, i1, l1, n1, i2, l2, n2)?;
+    let [e, i1, l1, n1, i2, l2, n2] = values.map(Float::to_f64);
+    let y = stepped_column_factor(e, i1, l1, n1, i2, l2, n2)?;
+    let a = libm::sqrt(y * n1 / (e * i1)) * l1;
+    let b = libm::sqrt(y * n2 / (e * i2)) * l2;
+    let wa = a / (libm::sin(a) * libm::cos(a));
+    let wb = b / (libm::sin(b) * libm::cos(b));
+    // Implicit derivative of log(n2*r*tan(a)*tan(b)/n1) = 0.
+    let scale = -y / (wa + wb);
+    let gradient = [scale * -(wa + wb) / e, scale * -(wa + 1.0) / i1,
+        scale * 2.0 * wa / l1, scale * (wa - 1.0) / n1,
+        scale * (1.0 - wb) / i2, scale * 2.0 * wb / l2,
+        scale * (wb + 1.0) / n2];
+    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+}

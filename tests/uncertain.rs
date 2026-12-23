@@ -6,7 +6,7 @@ use ricemath_stability::{Error, Float, euler, uncertain::{Measured, UncertainErr
 fn measured_contract_and_euler_exactness() {
     assert!(matches!(Measured::new(1.0, -1.0), Err(UncertainError::BadStdDev { input: "" })));
     assert!(Measured::new(f64::NAN, 0.0).is_ok());
-    let e = Measured::new(200_000.0, 100.0).unwrap();
+    let e = Measured::new(200_000.0_f64, 100.0).unwrap();
     let i = Measured::exact(8.0);
     let l = Measured::new(4.0, 0.01).unwrap();
     let result = euler::euler_load_u(e, i, l).unwrap();
