@@ -216,6 +216,123 @@ POINTS.update(
 )
 
 
+def _root(function: Callable[[Num], Num], low: Num, high: Num) -> Num:
+    """Return the root of `function` between two bracketing points."""
+    return mp.findroot(function, (low, high), solver="illinois", verify=False)
+
+
+def tangent_stress(e: Num, s02: Num, n: Num, lam: Num) -> Num:
+    """Return the tangent modulus buckling stress: the root of s/e + a (s/s02)^n = (pi/lam)^2."""
+    target = (mp.pi / lam) ** 2
+    a = mp.mpf("0.002") * n
+    upper = min(target * e, s02 * (target / a) ** (1 / n))
+    return _root(lambda s: s / e + a * (s / s02) ** n - target, 0, upper)
+
+
+def plate_comp(alpha: Num) -> Num:
+    """Return the simply supported coefficient: the smaller of the two neighbouring modes."""
+    m0 = max(int(mp.floor(alpha)), 1)
+    return min((m / alpha + alpha / m) ** 2 for m in (m0, m0 + 1))
+
+
+def plate_biax(alpha: Num, phi: Num) -> Num:
+    """Return the coefficient under a cross stress `phi`: the smaller of two neighbouring modes."""
+    x = alpha * mp.sqrt(max(1 - 2 * phi, 0))
+    m0 = max(int(mp.floor(x)), 1)
+
+    def mode(m: int) -> Num:
+        mu = (m / alpha) ** 2
+        return (mu + 1) ** 2 / (mu + phi) if mu + phi > 0 else mp.inf
+
+    return min(mode(m0), mode(m0 + 1))
+
+
+def clamped_mode(alpha: Num, m: int) -> Num:
+    """Return the clamped unloaded edge coefficient of mode `m`."""
+    q = mp.pi * m / (2 * alpha)
+
+    def residual(z: Num) -> Num:
+        r = mp.sqrt(z * z + 2 * q * q)
+        return -(z / r * mp.sin(z) + mp.tanh(r) * mp.cos(z))
+
+    z = _root(residual, mp.pi / 2, mp.pi)
+    return (2 / mp.pi * (z * z / q + q)) ** 2
+
+
+def plate_clamped(alpha: Num) -> Num:
+    """Return the smallest clamped coefficient over the modes near alpha/m = 0.66."""
+    centre = max(int(mp.floor(alpha / mp.mpf("0.66"))), 1)
+    return min(clamped_mode(alpha, m) for m in range(max(centre - 3, 1), centre + 4))
+
+
+def plate_free(alpha: Num, nu: Num) -> Num:
+    """Return the free edge coefficient: the lowest root on the 64 step search."""
+    q = mp.pi / alpha
+
+    def residual(k: Num) -> Num:
+        s = mp.pi * mp.sqrt(k)
+        a = mp.sqrt(s * q + q * q)
+        b = mp.sqrt(max(s * q - q * q, 0))
+        u = a * a - nu * q * q
+        v = b * b + nu * q * q
+        return b * u * u * mp.tanh(a) * mp.cos(b) - a * v * v * mp.sin(b)
+
+    low = 1 / alpha**2
+    high = (alpha + 1 / alpha) ** 2
+    ratio = (high / low) ** (mp.mpf(1) / 64)
+    previous = low * ratio
+    for step in range(2, 65):
+        current = high if step == 64 else previous * ratio
+        if residual(previous) * residual(current) < 0:
+            return _root(residual, previous, current)
+        previous = current
+    raise ValueError("no root in the search interval")
+
+
+def flex_sym(py: Num, pz: Num, h: Num) -> Num:
+    """Return the symmetric flexural torsional load."""
+    d = mp.sqrt((py - pz) ** 2 + 4 * (1 - h) * py * pz)
+    return 2 * py * pz / (py + pz + d)
+
+
+def flex_load(px: Num, py: Num, pz: Num, x0: Num, y0: Num, r0: Num) -> Num:
+    """Return the lowest root of the coupled flexural torsional cubic."""
+    a = (x0 / r0) ** 2
+    b = (y0 / r0) ** 2
+
+    def cubic(p: Num) -> Num:
+        return (p - px) * (p - py) * (p - pz) - p * p * (a * (p - py) + b * (p - px))
+
+    return _root(cubic, 0, min(px, py, pz))
+
+
+FUNCTIONS.update(
+    {
+        "tangent_modulus_stress": tangent_stress,
+        "plate_k_compression": plate_comp,
+        "plate_k_biaxial": plate_biax,
+        "plate_k_compression_clamped": plate_clamped,
+        "plate_k_compression_free_edge": plate_free,
+        "flexural_torsional_symmetric": flex_sym,
+        "flexural_torsional_load": flex_load,
+    }
+)
+POINTS.update(
+    {
+        "tangent_modulus_stress": [(200000, 250, 10, 50), (7, 3, 2, 4)],
+        "plate_k_compression": [(1.3,), (3.7,)],
+        "plate_k_biaxial": [(1.3, 0.3), (3.7, -0.5)],
+        "plate_k_compression_clamped": [(2.0,), (5.3,)],
+        "plate_k_compression_free_edge": [(20, 0.3), (2.5, 0.2)],
+        "flexural_torsional_symmetric": [(100, 150, 0.8), (7, 3, 0.5)],
+        "flexural_torsional_load": [
+            (100, 150, 200, 10, 5, 50),
+            (7, 3, 5, 0.5, 0.3, 4),
+        ],
+    }
+)
+
+
 def serial(sequence: Sequence[Num]) -> str:
     """Join numbers with 50 digits, comma separated."""
     return ",".join(mp.nstr(v, 50) for v in sequence)
