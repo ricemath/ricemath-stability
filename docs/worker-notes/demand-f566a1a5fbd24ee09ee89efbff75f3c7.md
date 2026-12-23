@@ -14,3 +14,5 @@ Strict lint and page checks now pass. Pins cover all 40 scalar functions (240 re
 Added negative table tests for a missing row and missing decision; all generated outputs reproduce byte for byte. Gate has passed strict lint and is exercising the full workspace.
 Expanded table check caught an overbroad signature scan: a sealed internal vector trait was treated as public Float. Restricted scanning to the public trait indentation and regenerated pins; library source remains unchanged.
 Corrected public-trait scan and reran focused tests; final gate is progressing through the existing repository checks. Page standard and whitespace checks pass.
+All five final compatibility/table tests pass in 0.07 s; regenerated pins and scope page remain reproducible. Full gate has passed workspace tests through structural verification and continues into bindings and platform checks.
+Final workspace tests pass, including the expanded compatibility tests. Gate continues through C examples, bindings and no_std/platform checks; no implementation files were changed.
