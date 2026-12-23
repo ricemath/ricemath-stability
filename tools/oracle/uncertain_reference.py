@@ -20,7 +20,9 @@ mp.mp.dps = 50
 def stepped(*args: Num) -> Num:
     """First root of the segment matching equation; args are e, i1, l1, n1, i2, l2, n2."""
     e, i1, l1, n1, i2, l2, n2 = args
-    hi = min(mp.pi**2 * e * i1 / (4 * l1 * l1 * n1), mp.pi**2 * e * i2 / (4 * l2 * l2 * n2))
+    hi = min(
+        mp.pi**2 * e * i1 / (4 * l1 * l1 * n1), mp.pi**2 * e * i2 / (4 * l2 * l2 * n2)
+    )
     ratio = mp.sqrt(n1 * i2 / (n2 * i1))
 
     def residual(load: Num) -> Num:
@@ -36,7 +38,8 @@ def foundation(e: Num, inertia: Num, length: Num, support: Num) -> Num:
     root = (support * length**4 / (mp.pi**4 * e * inertia)) ** mp.mpf(".25")
     candidate = max(1, int(mp.floor(root)))
     return min(
-        mp.pi**2 * e * inertia * m * m / length**2 + support * length**2 / (mp.pi**2 * m * m)
+        mp.pi**2 * e * inertia * m * m / length**2
+        + support * length**2 / (mp.pi**2 * m * m)
         for m in (candidate, candidate + 1)
     )
 
@@ -104,15 +107,17 @@ def tan_ratio(p: Num, scale: Num) -> Num:
 ONE = mp.mpf(1)
 HALF = mp.mpf(1) / 2
 BEAM = {
-    "amplification_uniform_load": lambda p: 2 * (mp.sec(_u(p, ONE)) - 1) / _u(p, ONE) ** 2,
+    "amplification_uniform_load": lambda p: (
+        2 * (mp.sec(_u(p, ONE)) - 1) / _u(p, ONE) ** 2
+    ),
     "amplification_point_load": lambda p: mp.tan(_u(p, ONE)) / _u(p, ONE),
     "amplification_end_moments": end_moments,
     "amplification_fixed_uniform_end": fixed_end,
     "amplification_fixed_uniform_mid": fixed_mid,
     "amplification_fixed_point_load": lambda p: mp.tan(_u(p, HALF)) / _u(p, HALF),
-    "deflection_amplification_uniform_load": lambda p: 24
-    * (mp.sec(_u(p, ONE)) - 1 - _u(p, ONE) ** 2 / 2)
-    / (5 * _u(p, ONE) ** 4),
+    "deflection_amplification_uniform_load": lambda p: (
+        24 * (mp.sec(_u(p, ONE)) - 1 - _u(p, ONE) ** 2 / 2) / (5 * _u(p, ONE) ** 4)
+    ),
     "deflection_amplification_point_load": lambda p: tan_ratio(p, ONE),
     "deflection_amplification_fixed_uniform_load": lambda p: tan_ratio(p, HALF),
     "deflection_amplification_fixed_point_load": lambda p: tan_ratio(p, HALF),
@@ -138,30 +143,48 @@ POINTS["amplification_end_moments"] = [(0.3, 0.5), (0.6, 0.2), (0.7, -0.5)]
 POINTS.update(
     {
         "johnson_transition": [(250, 200000), (7, 3)],
-        "johnson_stress": [(250, 200000, 50), (250, 200000, 200), (1, 1, 2), (1, 1, 10)],
+        "johnson_stress": [
+            (250, 200000, 50),
+            (250, 200000, 200),
+            (1, 1, 2),
+            (1, 1, 10),
+        ],
         "rankine_stress": [(250, 200000, 50), (7, 3, 2)],
-        "tangent_modulus": [(200000, 250, 5, 100), (7, 3, 2, 1), (200000, 250, 10, 200)],
+        "tangent_modulus": [
+            (200000, 250, 5, 100),
+            (7, 3, 2, 1),
+            (200000, 250, 10, 200),
+        ],
     }
 )
 
 
-def ltb_moment(e, g, iy, j, cw, length, k, kw):
-    """Return the elastic critical moment of a doubly symmetric beam, uniform moment."""
-    return mp.pi / (k * length) * mp.sqrt(e * iy * (g * j + mp.pi**2 * e * cw / (kw * length) ** 2))
+def ltb_moment(*args: Num) -> Num:
+    """Return the elastic critical moment; args e, g, iy, j, cw, l, k, kw."""
+    e, g, iy, j, cw, span, k, kw = args
+    warping = mp.pi**2 * e * cw / (kw * span) ** 2
+    return mp.pi / (k * span) * mp.sqrt(e * iy * (g * j + warping))
 
 
-def ltb_length(e, g, iy, j, cw, m):
-    """Return the span at which the critical moment is m: the root of a quadratic in u = pi^2/l^2."""
+def ltb_length(*args: Num) -> Num:
+    """Return the span of a given moment: the root of a quadratic in u = pi^2/l^2."""
+    e, g, iy, j, cw, m = args
     a, b, c = e * iy * e * cw, e * iy * g * j, -(m**2)
     u = (-b + mp.sqrt(b * b - 4 * a * c)) / (2 * a)
     return mp.pi / mp.sqrt(u)
 
 
-def ltb_mono(e, g, iy, j, cw, beta, length):
-    """Return the monosymmetric critical moment, the larger root of the lateral buckling quadratic."""
-    py = mp.pi**2 * e * iy / length**2
+def ltb_mono(*args: Num) -> Num:
+    """Return the monosymmetric critical moment; args e, g, iy, j, cw, beta, l."""
+    e, g, iy, j, cw, beta, span = args
+    py = mp.pi**2 * e * iy / span**2
     a = beta / 2
     return py * (a + mp.sqrt(a * a + cw / iy + g * j / py))
+
+
+def plate_stress(k: Num, e: Num, nu: Num, t: Num, b: Num) -> Num:
+    """Return the elastic critical plate stress."""
+    return k * mp.pi**2 * e / (12 * (1 - nu**2)) * (t / b) ** 2
 
 
 FUNCTIONS.update(
@@ -169,17 +192,18 @@ FUNCTIONS.update(
         "ltb_moment": ltb_moment,
         "ltb_length": ltb_length,
         "ltb_moment_monosymmetric": ltb_mono,
-        "torsional_load": lambda e, g, j, cw, lz, r0: (g * j + mp.pi**2 * e * cw / lz**2) / r0**2,
-        "plate_critical_stress": lambda k, e, nu, t, b: k
-        * mp.pi**2
-        * e
-        / (12 * (1 - nu**2))
-        * (t / b) ** 2,
+        "torsional_load": lambda e, g, j, cw, lz, r0: (
+            (g * j + mp.pi**2 * e * cw / lz**2) / r0**2
+        ),
+        "plate_critical_stress": plate_stress,
     }
 )
 POINTS.update(
     {
-        "ltb_moment": [(200000, 80000, 1e6, 1e4, 1e10, 3000, 1, 1), (7, 3, 2, 1, 5, 4, 0.7, 0.5)],
+        "ltb_moment": [
+            (200000, 80000, 1e6, 1e4, 1e10, 3000, 1, 1),
+            (7, 3, 2, 1, 5, 4, 0.7, 0.5),
+        ],
         "ltb_length": [(200000, 80000, 1e6, 1e4, 1e10, 1e8), (7, 3, 2, 1, 5, 2)],
         "ltb_moment_monosymmetric": [
             (200000, 80000, 1e6, 1e4, 1e10, 50, 3000),
