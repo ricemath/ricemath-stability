@@ -673,7 +673,7 @@ fn secant_yield_stress_unequal_uncertainty<T: Float>(
     let mut warn =
         range_warning(v, d, names, [1, 1, 1, 0, 0]).or_else(|| ends_warning(a, b, d[3], d[4]));
     let pi2 = <f64 as Float>::PI * <f64 as Float>::PI;
-    if b == 0.0 || a == -b {
+    if b == 0.0 || a + b == 0.0 {
         // The plain call returns min(Euler stress, y / (1 + b)): a corner where they meet.
         // The value is continuous there, so the step is 0 and the larger side gives std_dev.
         let (va, vb) = (yv / (1.0 + b), pi2 * ev / (l * l));

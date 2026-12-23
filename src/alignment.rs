@@ -428,12 +428,12 @@ fn output_boundary_warning<const N: usize>(
 }
 
 /// Implicit slopes `dk/dga`, `dk/dgb` of `k = pi / x` where `R(x; ga, gb) = 0`.
-fn k_slopes(x: f64, r_x: f64, r_ga: f64, r_gb: f64) -> Result<[f64; 2], UncertainError> {
+fn k_slopes(x: f64, r_x: f64, r_g: [f64; 2]) -> Result<[f64; 2], UncertainError> {
     let pi = <f64 as Float>::PI;
     if !(r_x != 0.0 && r_x.is_finite()) {
         return Err(no_slope());
     }
-    Ok([pi / (x * x) * r_ga / r_x, pi / (x * x) * r_gb / r_x])
+    Ok([pi / (x * x) * r_g[0] / r_x, pi / (x * x) * r_g[1] / r_x])
 }
 
 fn k_braced_uncertainty<T: Float>(
@@ -452,7 +452,7 @@ fn k_braced_uncertainty<T: Float>(
     let k = k_braced(gav, gbv)?;
     let x = <f64 as Float>::PI / k;
     let (s, c) = (Float::sin(x), Float::cos(x));
-    let (a, b) = (gav * gbv * 0.25, (gav + gbv) * 0.5);
+    let (a, b) = (gav * gbv * 0.25, f64::midpoint(gav, gbv));
     let r_x = a * (3.0 * x * x * s + x * x * x * c) + b * (s - x * c + x * x * s) + s - x * c;
     let (r_a, r_b) = (x * x * x * s, x * s - x * x * c);
     let gradient = k_slopes(
@@ -545,7 +545,7 @@ fn k_sway_uncertainty<T: Float>(
     };
     let r_x = 2.0 * prod * x * sc + (prod * x * x - 36.0) * sc_x + 6.0 * sum * s;
     let (r_prod, r_sum) = (x * s, -6.0 * c);
-    let gradient = k_slopes(x, r_x, r_prod * gbv + r_sum, r_prod * gav + r_sum)?;
+    let gradient = k_slopes(x, r_x, [r_prod * gbv + r_sum, r_prod * gav + r_sum])?;
     let warn = positive_inputs_warning(v, d, names);
     covariance.finish(value, gradient, warn, full_gradient)
 }
@@ -789,7 +789,7 @@ fn stability_slopes(p: f64) -> [f64; 2] {
         // Series in z = w^2 (w = pi sqrt(p)): c1 = 4 f(z) / (S(z) f(z/4)), c2 = 4 g(z) / (S(z) f(z/4)).
         let (mut f, mut df, mut g, mut dg) = (0.0, 0.0, 0.0, 0.0);
         let (mut ff, mut dff, mut sv, mut dsv) = (0.0, 0.0, 0.0, 0.0);
-        let (mut pz, mut pq, mut pz_prev, mut pq_prev) = (1.0, 1.0, 1.0, 1.0);
+        let (mut pz, mut pq, mut last_pz, mut last_pq_before) = (1.0, 1.0, 1.0, 1.0);
         let (mut fact_prev, mut sign) = (1.0, 1.0);
         for n in 1..=16_u32 {
             let nf = f64::from(n);
@@ -802,13 +802,13 @@ fn stability_slopes(p: f64) -> [f64; 2] {
             ff += a * pq;
             sv += s_k * pq;
             if n > 1 {
-                df += a * (nf - 1.0) * pz_prev;
-                dg += b * (nf - 1.0) * pz_prev;
-                dff += a * (nf - 1.0) * pq_prev * 0.25;
-                dsv += s_k * (nf - 1.0) * pq_prev * 0.25;
+                df += a * (nf - 1.0) * last_pz;
+                dg += b * (nf - 1.0) * last_pz;
+                dff += a * (nf - 1.0) * last_pq_before * 0.25;
+                dsv += s_k * (nf - 1.0) * last_pq_before * 0.25;
             }
-            pz_prev = pz;
-            pq_prev = pq;
+            last_pz = pz;
+            last_pq_before = pq;
             pz *= z;
             pq *= z * 0.25;
             fact_prev = fact;
@@ -828,15 +828,15 @@ fn stability_slopes(p: f64) -> [f64; 2] {
     let (fw, fh) = (Float::sin(w) - w * Float::cos(w), sh - h * ch);
     let (gw, half_sin) = (w - Float::sin(w), Float::sin(0.5 * w));
     let den = 4.0 * sh * fh;
-    let dden = 2.0 * (ch * fh + h * sh * sh);
+    let den_slope = 2.0 * (ch * fh + h * sh * sh);
     let n1 = w * fw;
     let n2 = w * gw;
     let dn1 = fw + w * w * Float::sin(w);
     let dn2 = gw + w * 2.0 * half_sin * half_sin;
     let dw_dp = pi * pi / (2.0 * w);
     [
-        (dn1 - n1 / den * dden) / den * dw_dp,
-        (dn2 - n2 / den * dden) / den * dw_dp,
+        (dn1 - n1 / den * den_slope) / den * dw_dp,
+        (dn2 - n2 / den * den_slope) / den * dw_dp,
     ]
 }
 
