@@ -24,7 +24,6 @@ rust	euler	pubfnstepped_column_factor<T:Float>(e:T,i1:T,l1:T,n1:T,i2:T,l2:T,n2:T
 rust	euler	pubfneuler_load_foundation<T:Float>(e:T,i:T,l:T,k_f:T)->Result<[T;2],Error>
 rust	euler	pubfneuler_stress<T:Float>(e:T,slenderness:T)->Result<T,Error>
 rust	euler	pubfneuler_slenderness<T:Float>(e:T,stress:T)->Result<T,Error>
-rust	float	fnvector(op:Op,a:&[Self],b:&[Self],c:&[Self],out:&mut[Self])->bool
 rust	float	fnfrom_f64(v:f64)->Self
 rust	float	fnfrom_u32(v:u32)->Self
 rust	float	fnto_f64(self)->f64

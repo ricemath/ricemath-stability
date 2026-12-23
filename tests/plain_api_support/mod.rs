@@ -74,9 +74,7 @@ pub(crate) fn signatures() -> Vec<String> {
         while let Some(line) = lines.next() {
             if line.starts_with("pub fn ")
                 || line.starts_with("pub use ")
-                || (module == "float"
-                    && line.trim_start().starts_with("fn ")
-                    && line.ends_with(';'))
+                || (module == "float" && line.starts_with("    fn ") && line.ends_with(';'))
             {
                 let end = if line.starts_with("pub fn ") {
                     '{'

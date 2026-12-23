@@ -12,3 +12,5 @@ Gate passes Clippy, fixtures, specs and page checks; strict Python lint baseline
 Refactored generators to pass the full strict Ruff configuration without new lint exceptions; regenerated outputs and restarted focused tests plus gate.
 Strict lint and page checks now pass. Pins cover all 40 scalar functions (240 result rows), 89 Rust signatures/re-exports and 83 C functions; table validation now also checks C and Float helpers.
 Added negative table tests for a missing row and missing decision; all generated outputs reproduce byte for byte. Gate has passed strict lint and is exercising the full workspace.
+Expanded table check caught an overbroad signature scan: a sealed internal vector trait was treated as public Float. Restricted scanning to the public trait indentation and regenerated pins; library source remains unchanged.
+Corrected public-trait scan and reran focused tests; final gate is progressing through the existing repository checks. Page standard and whitespace checks pass.
