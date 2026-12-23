@@ -104,11 +104,19 @@ At a domain boundary there is no numeric result on the invalid side: step and tw
 | `tangent_modulus_u` | In scope | e,sigma_02 > 0; n > 1; sigma >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | sigma=0 branch, T; power evaluated in f64. [source](../src/johnson.rs#L669) |
 | `tangent_modulus_propagate` | In scope | e,sigma_02 > 0; n > 1; sigma >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | sigma=0 branch, T; power evaluated in f64. [source](../src/johnson.rs#L707) |
 | `ltb_moment` | In scope | e,g,iy,j,l,k,kw > 0; cw >= 0 | Smooth; cw=0 endpoint. [source](../src/ltb.rs#L89) |
+| `ltb_moment_u` | In scope | e,g,iy,j,l,k,kw > 0; cw >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; cw=0 endpoint. [source](../src/ltb.rs#L392) |
+| `ltb_moment_propagate` | In scope | e,g,iy,j,l,k,kw > 0; cw >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; cw=0 endpoint. [source](../src/ltb.rs#L446) |
 | `ltb_length` | In scope | e,g,iy,j,m > 0; cw >= 0 | Smooth; cw=0 endpoint. [source](../src/ltb.rs#L152) |
+| `ltb_length_u` | In scope | e,g,iy,j,m > 0; cw >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; cw=0 endpoint. [source](../src/ltb.rs#L471) |
+| `ltb_length_propagate` | In scope | e,g,iy,j,m > 0; cw >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; cw=0 endpoint. [source](../src/ltb.rs#L519) |
 | `ltb_moment_monosymmetric` | In scope | e,g,iy,j,l > 0; cw >= 0; beta_x real | Rationalized formula at beta_x=0, L. [source](../src/ltb.rs#L202) |
+| `ltb_moment_monosymmetric_u` | In scope | e,g,iy,j,l > 0; cw >= 0; beta_x real; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Rationalized formula at beta_x=0, L. [source](../src/ltb.rs#L544) |
+| `ltb_moment_monosymmetric_propagate` | In scope | e,g,iy,j,l > 0; cw >= 0; beta_x real; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Rationalized formula at beta_x=0, L. [source](../src/ltb.rs#L595) |
 | `plate_k_compression` | In scope | alpha > 0 | floor(alpha), max(1) candidate switches S0; mode crossings P. [source](../src/plate.rs#L89) |
 | `plate_k_biaxial` | In scope | alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0 | max(1-2phi,0) at phi=0.5 and floor of its scaled root (S0); invalid candidate denominator at zero; selected mode crossings B. [source](../src/plate.rs#L154) |
 | `plate_critical_stress` | In scope | k,e,t,b > 0; -1 < nu <= 0.5 | Smooth; no interior seam. [source](../src/plate.rs#L216) |
+| `plate_critical_stress_u` | In scope | k,e,t,b > 0; -1 < nu <= 0.5; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/plate.rs#L505) |
+| `plate_critical_stress_propagate` | In scope | k,e,t,b > 0; -1 < nu <= 0.5; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/plate.rs#L544) |
 | `plate_k_compression_clamped` | In scope | alpha > 0; floor(alpha/0.6)+1 < 2/epsilon(T) | floor(alpha/0.7), floor(alpha/0.6)+1, max(1), search window 256 (S0 if minimizer retained); mode crossings C; larger modes return NotConverged. [source](../src/plate.rs#L312) |
 | `plate_k_compression_free_edge` | In scope | alpha > 0; 0 <= nu <= 0.5; root must be bracketed by the 64-step search | Search cells in k from alpha^-2 to (alpha+alpha^-1)²; residual clamp sq-q²=0 is below searched cells. Cell sign and exact-zero branches S0 on a fixed root; root loss gives an error, not a finite jump. [source](../src/plate.rs#L400) |
 | `secant_max_stress` | In scope | 0 <= sigma < pi²e/slenderness²; e,slenderness > 0; ecc >= 0 | No interior seam; the inverse endpoint fallback is S0. [source](../src/secant.rs#L86) |
@@ -124,6 +132,8 @@ At a domain boundary there is no numeric result on the invalid side: step and tw
 | `secant_yield_stress_unequal_u` | In scope | yield_stress > 0; e,slenderness > 0; ecc_b >= 0; abs(ecc_a) <= ecc_b; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Minimum root bound at yield_stress=Euler stress (S0); equal ends, ecc_b=0, ecc_a=-ecc_b limits; beta=cos(2u) interior/end maximum, E; inverse follows the same surface. [source](../src/secant.rs#L754) |
 | `secant_yield_stress_unequal_propagate` | In scope | yield_stress > 0; e,slenderness > 0; ecc_b >= 0; abs(ecc_a) <= ecc_b; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Minimum root bound at yield_stress=Euler stress (S0); equal ends, ecc_b=0, ecc_a=-ecc_b limits; beta=cos(2u) interior/end maximum, E; inverse follows the same surface. [source](../src/secant.rs#L799) |
 | `torsional_load` | In scope | e,g,j,l_z,r0 > 0; cw >= 0 | Smooth; cw=0 endpoint. [source](../src/torsional.rs#L72) |
+| `torsional_load_u` | In scope | e,g,j,l_z,r0 > 0; cw >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; cw=0 endpoint. [source](../src/torsional.rs#L280) |
+| `torsional_load_propagate` | In scope | e,g,j,l_z,r0 > 0; cw >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; cw=0 endpoint. [source](../src/torsional.rs#L328) |
 | `flexural_torsional_symmetric` | In scope | py,pz > 0; 0 < h <= 1 | At h=1 result=min(py,pz); repeated-root seam R at py=pz. [source](../src/torsional.rs#L132) |
 | `flexural_torsional_load` | In scope | px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0² | Scaling minimum changes when two loads match (S0); decoupled lowest eigenvalue crossings R. [source](../src/torsional.rs#L198) |
 | `Float::from_f64` | Not in scope: arithmetic trait helper | Trait contract | [source](../src/float.rs) |
