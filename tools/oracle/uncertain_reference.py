@@ -286,7 +286,8 @@ def plate_free(alpha: Num, nu: Num) -> Num:
         if residual(previous) * residual(current) < 0:
             return _root(residual, previous, current)
         previous = current
-    raise ValueError("no root in the search interval")
+    message = "no root in the search interval"
+    raise ValueError(message)
 
 
 def flex_sym(py: Num, pz: Num, h: Num) -> Num:
@@ -295,8 +296,9 @@ def flex_sym(py: Num, pz: Num, h: Num) -> Num:
     return 2 * py * pz / (py + pz + d)
 
 
-def flex_load(px: Num, py: Num, pz: Num, x0: Num, y0: Num, r0: Num) -> Num:
+def flex_load(*args: Num) -> Num:
     """Return the lowest root of the coupled flexural torsional cubic."""
+    px, py, pz, x0, y0, r0 = args
     a = (x0 / r0) ** 2
     b = (y0 / r0) ** 2
 
