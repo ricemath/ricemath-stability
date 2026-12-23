@@ -488,7 +488,7 @@ fn tangent_modulus_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`johnson_transition`]: the plain function.
 /// # Examples
@@ -519,7 +519,7 @@ pub fn johnson_transition_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`johnson_transition`]: the plain function.
 /// # Examples
@@ -544,7 +544,7 @@ pub fn johnson_transition_propagate<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`johnson_stress`]: the plain function.
 /// # Examples
@@ -576,7 +576,7 @@ pub fn johnson_stress_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`johnson_stress`]: the plain function.
 /// # Examples
@@ -601,7 +601,7 @@ pub fn johnson_stress_propagate<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`rankine_stress`]: the plain function.
 /// # Examples
@@ -633,7 +633,7 @@ pub fn rankine_stress_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`rankine_stress`]: the plain function.
 /// # Examples
@@ -658,7 +658,7 @@ pub fn rankine_stress_propagate<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`tangent_modulus`]: the plain function.
 /// # Examples
@@ -696,7 +696,7 @@ pub fn tangent_modulus_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`tangent_modulus`]: the plain function.
 /// # Examples

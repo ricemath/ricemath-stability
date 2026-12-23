@@ -646,7 +646,7 @@ fn amplification_end_moments_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_end_moments`]: the plain function.
 /// # Examples
@@ -677,7 +677,7 @@ pub fn amplification_end_moments_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_end_moments`]: the plain function.
 /// # Examples
@@ -702,7 +702,7 @@ pub fn amplification_end_moments_propagate<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_uniform_load`]: the plain function.
 /// # Examples
@@ -727,7 +727,7 @@ pub fn amplification_uniform_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_uniform_load`]: the plain function.
 /// # Examples
@@ -771,7 +771,7 @@ fn amplification_uniform_load_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_point_load`]: the plain function.
 /// # Examples
@@ -795,7 +795,7 @@ pub fn amplification_point_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_point_load`]: the plain function.
 /// # Examples
@@ -839,7 +839,7 @@ fn amplification_point_load_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_fixed_uniform_end`]: the plain function.
 /// # Examples
@@ -864,7 +864,7 @@ pub fn amplification_fixed_uniform_end_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_fixed_uniform_end`]: the plain function.
 /// # Examples
@@ -908,7 +908,7 @@ fn amplification_fixed_uniform_end_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_fixed_uniform_mid`]: the plain function.
 /// # Examples
@@ -933,7 +933,7 @@ pub fn amplification_fixed_uniform_mid_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_fixed_uniform_mid`]: the plain function.
 /// # Examples
@@ -977,7 +977,7 @@ fn amplification_fixed_uniform_mid_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_fixed_point_load`]: the plain function.
 /// # Examples
@@ -1002,7 +1002,7 @@ pub fn amplification_fixed_point_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`amplification_fixed_point_load`]: the plain function.
 /// # Examples
@@ -1046,7 +1046,7 @@ fn amplification_fixed_point_load_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_uniform_load`]: the plain function.
 /// # Examples
@@ -1071,7 +1071,7 @@ pub fn deflection_amplification_uniform_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_uniform_load`]: the plain function.
 /// # Examples
@@ -1115,7 +1115,7 @@ fn deflection_amplification_uniform_load_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_point_load`]: the plain function.
 /// # Examples
@@ -1140,7 +1140,7 @@ pub fn deflection_amplification_point_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_point_load`]: the plain function.
 /// # Examples
@@ -1184,7 +1184,7 @@ fn deflection_amplification_point_load_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_fixed_uniform_load`]: the plain function.
 /// # Examples
@@ -1209,7 +1209,7 @@ pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_fixed_uniform_load`]: the plain function.
 /// # Examples
@@ -1253,7 +1253,7 @@ fn deflection_amplification_fixed_uniform_load_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives and covariance use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_fixed_point_load`]: the plain function.
 /// # Examples
@@ -1278,7 +1278,7 @@ pub fn deflection_amplification_fixed_point_load_u<T: Float>(
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
-/// The value has the bits of the plain result; derivatives use `f64` evaluation and round once to `T`.
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
 /// - [`deflection_amplification_fixed_point_load`]: the plain function.
 /// # Examples

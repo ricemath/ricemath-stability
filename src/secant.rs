@@ -395,7 +395,7 @@ fn secant_max_stress_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_max_stress`]: the plain call.
 /// # Examples
@@ -432,7 +432,7 @@ pub fn secant_max_stress_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_max_stress`]: the plain call.
 /// # Examples
@@ -483,7 +483,7 @@ fn secant_yield_stress_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_yield_stress`]: the plain call.
 /// # Examples
@@ -525,7 +525,7 @@ pub fn secant_yield_stress_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_yield_stress`]: the plain call.
 /// # Examples
@@ -597,7 +597,7 @@ fn secant_max_stress_unequal_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_max_stress_unequal`]: the plain call.
 /// # Examples
@@ -642,7 +642,7 @@ pub fn secant_max_stress_unequal_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_max_stress_unequal`]: the plain call.
 /// # Examples
@@ -743,7 +743,7 @@ fn secant_yield_stress_unequal_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_yield_stress_unequal`]: the plain call.
 /// # Examples
@@ -788,7 +788,7 @@ pub fn secant_yield_stress_unequal_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`secant_yield_stress_unequal`]: the plain call.
 /// # Examples

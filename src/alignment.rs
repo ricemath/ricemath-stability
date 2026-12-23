@@ -473,7 +473,7 @@ fn k_braced_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`k_braced`]: the plain call.
 /// # Examples
@@ -503,7 +503,7 @@ pub fn k_braced_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`k_braced`]: the plain call.
 /// # Examples
@@ -558,7 +558,7 @@ fn k_sway_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`k_sway`]: the plain call.
 /// # Examples
@@ -588,7 +588,7 @@ pub fn k_sway_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`k_sway`]: the plain call.
 /// # Examples
@@ -649,7 +649,7 @@ fn g_for_k_braced_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`g_for_k_braced`]: the plain call.
 /// # Examples
@@ -679,7 +679,7 @@ pub fn g_for_k_braced_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`g_for_k_braced`]: the plain call.
 /// # Examples
@@ -734,7 +734,7 @@ fn g_for_k_sway_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`g_for_k_sway`]: the plain call.
 /// # Examples
@@ -764,7 +764,7 @@ pub fn g_for_k_sway_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`g_for_k_sway`]: the plain call.
 /// # Examples
@@ -868,7 +868,7 @@ fn stability_functions_uncertainty<T: Float>(
 /// when its slope is not finite.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`stability_functions`]: the plain call.
 /// # Examples
@@ -903,7 +903,7 @@ pub fn stability_functions_u<T: Float>(
 /// Plain input errors, invalid standard deviations or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # See also
 /// - [`stability_functions`]: the plain call.
 /// # Examples
