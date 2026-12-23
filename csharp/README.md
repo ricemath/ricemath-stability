@@ -16,6 +16,19 @@ You need the .NET 10 SDK or later. The assembly is `RiceMath.Stability`. Add it 
 dotnet add package RiceMath.Stability --version 0.1.2
 ```
 
+The package holds the C library for these platforms, built by `.github/workflows/nuget.yml` on real runners:
+
+| rid | Platform |
+| --- | --- |
+| `linux-x64` | Linux, x86-64 |
+| `linux-arm64` | Linux, ARM64 |
+| `osx-x64` | macOS, Intel |
+| `osx-arm64` | macOS, Apple silicon |
+| `win-x64` | Windows, x86-64 |
+| `win-arm64` | Windows, ARM64 |
+
+Every platform of this list is built. For any other platform, build the C library yourself and set `RICEMATH_STABILITY_LIB`.
+
 The assembly calls the C library `ricemath_stability_capi`. The loader looks for it in this order:
 
 1. The file that the environment variable `RICEMATH_STABILITY_LIB` names (a full path).
