@@ -195,7 +195,7 @@ func cholesky[T Float](c *covariance, corr [][]T) error {
 			}
 		}
 	}
-	return c, nil
+	return nil
 }
 
 // deviation is the square root of g' C g; exact inputs add nothing.
