@@ -560,3 +560,106 @@ pub fn stepped_column_factor_propagate<T: Float>(values: [T; 7], deviations: [T;
         scale * (wb + 1.0) / n2];
     covariance.finish(value, gradient, positive_warning(values, deviations, names))
 }
+
+/// Independently available foundation load and half-wave number.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FoundationUncertain<T> {
+    /// Critical load; a continuous corner can give a near-limit warning.
+    pub load: crate::uncertain::Field<T>,
+    /// Half-wave number; unavailable near a mode crossing.
+    pub mode: crate::uncertain::Field<T>,
+}
+/// Foundation outputs together with their full input gradients.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FoundationPropagated<T> {
+    /// Critical load and gradient in `[e, i, l, k_f]` order.
+    pub load: Result<Propagated<T, 4>, crate::uncertain::Unavailable>,
+    /// Half-wave number and gradient, or its jump reason.
+    pub mode: Result<Propagated<T, 4>, crate::uncertain::Unavailable>,
+}
+
+/// Uncertain critical load and mode of [`euler_load_foundation`].
+///
+/// # Usage
+/// Inputs have the plain units and domains. Each output is available separately.
+/// Near a mode crossing, the load uses the largest full-side uncertainty and warns;
+/// the integer mode is unavailable. Input intervals reaching zero warn by input name.
+/// # Errors
+/// Plain input errors, bad standard deviations, or no available output.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves plain bits; `f64` derivative and covariance
+/// evaluation rounds once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{euler::euler_load_foundation_u, uncertain::Measured};
+/// let result = euler_load_foundation_u(Measured::exact(200.0_f32),
+///     Measured::exact(3.0), Measured::exact(2.0), Measured::exact(0.0)).unwrap();
+/// assert_eq!(result.mode.unwrap().value, 1.0);
+/// ```
+pub fn euler_load_foundation_u<T: Float>(e: Measured<T>, i: Measured<T>, l: Measured<T>, k_f: Measured<T>) -> Result<FoundationUncertain<T>, UncertainError> {
+    let values = [e.value(), i.value(), l.value(), k_f.value()];
+    let deviations = [e.std_dev(), i.std_dev(), l.std_dev(), k_f.std_dev()];
+    if deviations.iter().all(|u| *u == T::ZERO) {
+        let [load, mode] = euler_load_foundation(e.value(), i.value(), l.value(), k_f.value())?;
+        let exact = |value| Ok(Uncertain { value, std_dev: T::ZERO, warning: None });
+        return Ok(FoundationUncertain { load: exact(load), mode: exact(mode) });
+    }
+    let result = euler_load_foundation_propagate(values, deviations, None)?;
+    Ok(FoundationUncertain { load: result.load.map(|p| p.output), mode: result.mode.map(|p| p.output) })
+}
+
+/// Full-gradient uncertainty for [`euler_load_foundation`].
+///
+/// # Usage
+/// Arrays follow `[e, i, l, k_f]`; correlations are optional. Load and mode
+/// remain independent fields. An exact point on a mode crossing has no unique gradient.
+/// # Errors
+/// Plain input errors, invalid deviations/correlations, or no available output.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves plain bits; `f64` derivative and covariance
+/// evaluation rounds once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::euler::euler_load_foundation_propagate;
+/// assert!(euler_load_foundation_propagate([200.0_f32, 3.0, 2.0, 0.0], [0.0; 4], None).is_ok());
+/// ```
+pub fn euler_load_foundation_propagate<T: Float>(values: [T; 4], deviations: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<FoundationPropagated<T>, UncertainError> {
+    use crate::uncertain::{Unavailable, warning};
+    let names = ["e", "i", "l", "k_f"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [et, it, lt, kt] = values;
+    let [load, mode] = euler_load_foundation(et, it, lt, kt)?;
+    let [e, i, l, k_f] = values.map(Float::to_f64);
+    let pi2 = core::f64::consts::PI * core::f64::consts::PI;
+    let scale = (l * l / pi2) * (l * l / pi2) / (e * i);
+    let z = k_f * scale;
+    let dz = [-z / e, -z / i, 4.0 * z / l, scale];
+    let uz = covariance.deviation(dz);
+    let boundary_index = |z: f64| (libm::sqrt(1.0 + 4.0 * libm::sqrt(z.max(0.0))) - 1.0) * 0.5;
+    let lower = boundary_index(z - 2.0 * uz);
+    let upper = boundary_index(z + 2.0 * uz);
+    let low_mode = if lower <= libm::floor(lower) { lower.max(1.0) } else { libm::floor(lower) + 1.0 };
+    let high_mode = (libm::floor(upper) + 1.0).max(1.0);
+    let gradient_at = |m: f64| {
+        let q2 = pi2 * m * m / (l * l);
+        let base = q2 * e * i;
+        let support = k_f / q2;
+        [q2 * i, q2 * e, 2.0 * (support - base) / l, 1.0 / q2]
+    };
+    let mut gradient = gradient_at(mode.to_f64());
+    let mut notice = positive_warning(values, deviations, names);
+    let crossing = low_mode < high_mode;
+    let unavailable = Unavailable { reason: "k_f mode crossing has a discontinuous half-wave number" };
+    if crossing {
+        if deviations.iter().all(|u| *u == T::ZERO) { return Err(UncertainError::Unavailable(Unavailable { reason: "k_f mode crossing has no unique load gradient" })); }
+        // For t=m², ||a*t+b/t||² is convex. Thus the largest covariance
+        // norm over every intervening side occurs at one of the two extreme modes.
+        let left = gradient_at(low_mode);
+        let right = gradient_at(high_mode);
+        gradient = if covariance.deviation(left) >= covariance.deviation(right) { left } else { right };
+        notice = Some(warning("k_f mode crossing"));
+    }
+    let result = covariance.finish(load, gradient, notice)?;
+    let mode = if crossing { Err(unavailable) } else { Ok(covariance.finish(mode, [0.0; 4], notice)?) };
+    Ok(FoundationPropagated { load: Ok(result), mode })
+}
