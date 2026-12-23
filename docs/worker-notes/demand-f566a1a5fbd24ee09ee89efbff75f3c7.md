@@ -6,3 +6,4 @@ All reported tools now pass: pyright, vulture, refurb and repository-configured 
 Plain API tests also pass without default features (5 tests, 0.07 s). Repeated generation is byte-identical; gate has passed Rust/C/Wasm replay and is checking platform and language bindings.
 Gate stopped at Go staticcheck because its default external cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in target/gate-cache; completed checks passed.
 Gate rerun has reached Go static analysis with the writable cache; no code failure reported. Waiting for the remaining binding checks.
+Writable XDG cache resolved staticcheck; Go and Wasm replay pass. npm pack encountered another read-only default cache; rerunning with npm_config_cache in target/npm-cache as well.
