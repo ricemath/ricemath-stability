@@ -319,6 +319,79 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" 
 java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.InfrastructureTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/stability/*.java
 
+step "Java: jar for this platform, replay from the jar with no library property and no library path"
+case "$(uname -s)" in
+  Linux) JAVA_OS=linux ;;
+  Darwin) JAVA_OS=macos ;;
+  MINGW*|MSYS*|CYGWIN*) JAVA_OS=windows ;;
+  *) fail "no Java platform name for $(uname -s)" ;;
+esac
+case "$(uname -m)" in
+  x86_64|amd64) JAVA_ARCH=x86_64 ;;
+  aarch64|arm64) JAVA_ARCH=aarch64 ;;
+  *) fail "no Java platform name for $(uname -m)" ;;
+esac
+JAVA_PLATFORM="$JAVA_OS-$JAVA_ARCH"
+JAVA_FILE="$(basename "$JAVA_NATIVE")"
+JAVA_JAR="$PWD/target/java/ricemath-stability-gate.jar"
+mkdir -p "target/java/jar-main" "target/java/jar-test" "target/java/jar-native/native/$JAVA_PLATFORM"
+cp "$JAVA_NATIVE" "target/java/jar-native/native/$JAVA_PLATFORM/$JAVA_FILE"
+javac --release 22 -Xlint:all -Werror -d target/java/jar-main java/src/main/java/com/ricemath/stability/*.java
+jar --create --file "$JAVA_JAR" -C target/java/jar-main . -C target/java/jar-native native
+jar --list --file "$JAVA_JAR" | grep -qx "native/$JAVA_PLATFORM/$JAVA_FILE"
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_JAR" -d target/java/jar-test java/src/test/java/com/ricemath/stability/BindingTest.java
+JAVA_SEP=':'
+case "$JAVA_OS" in windows) JAVA_SEP=';' ;; esac
+env -u RICEMATH_STABILITY_LIB java --enable-native-access=ALL-UNNAMED -cp "$JAVA_JAR$JAVA_SEP""target/java/jar-test" com.ricemath.stability.BindingTest
+
+step "Java: pom.xml is well formed, has the Maven Central fields and the version of Cargo.toml; maven.yml publishes only on a v* tag"
+python3 -I - <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def text(path):
+    node = root.find(path, ns)
+    return node.text.strip() if node is not None and node.text else ""
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml", encoding="utf-8").read(), re.M).group(1)
+errors = []
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url",
+             "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    if not text(path):
+        errors.append("pom.xml misses " + path)
+if text("m:groupId") != "com.ricemath" or text("m:artifactId") != "ricemath-stability":
+    errors.append("pom.xml coordinates differ")
+if text("m:version") != cargo:
+    errors.append(f"pom.xml version {text('m:version')} differs from Cargo.toml {cargo}")
+if root.find("m:dependencies", ns) is not None:
+    errors.append("pom.xml has a dependency")
+names = {n.text for n in root.findall("m:licenses/m:license/m:name", ns)}
+if not any("MIT" in n for n in names) or not any("Apache" in n for n in names):
+    errors.append("pom.xml misses a licence")
+plugins = {n.text for n in root.iter("{%s}artifactId" % ns["m"])}
+for plugin in ("maven-source-plugin", "maven-javadoc-plugin"):
+    if plugin not in plugins:
+        errors.append("pom.xml misses " + plugin)
+flow = open(".github/workflows/maven.yml", encoding="utf-8").read()
+if "tags: ['v*']" not in flow:
+    errors.append("maven.yml: the push trigger is not the v* tag only")
+if re.search(r"^\s*(?:-\s+)?uses:\s*ricemath/", flow, re.M):
+    errors.append("maven.yml: a uses: line names a workflow of another repository")
+if "environment: maven-central" not in flow:
+    errors.append("maven.yml: the publish job has no environment maven-central")
+if len(re.findall(r"^\s+if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs/tags/v'\)$", flow, re.M)) != 1:
+    errors.append("maven.yml: the publish job must be the only job with the v* tag condition")
+for line in flow.splitlines():
+    match = re.match(r"^\s*(?:-\s+)?uses:\s*(\S+)", line)
+    if match and not re.fullmatch(r"[^@]+@[0-9a-f]{40}", match.group(1)):
+        errors.append("maven.yml: no full commit id: " + line.strip())
+for error in errors:
+    print("ERROR: " + error, file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_stability_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
