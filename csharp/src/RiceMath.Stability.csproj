@@ -20,6 +20,6 @@
   </ItemGroup>
   <!-- NativeRoot is a folder with <rid>/native/<library file>; the pack puts it in runtimes/. -->
   <ItemGroup Condition="'$(NativeRoot)' != ''">
-    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>
