@@ -7,12 +7,13 @@ import re
 import runpy
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
-from mpmath.ctx_mp_python import _mpf as MPFloat
 
 ROOT = Path(__file__).resolve().parents[2]
 # mpmath constructs its numeric types dynamically; callbacks keep those values intact.
+MPFloat = Any
 ScalarFunction = Callable[[MPFloat], MPFloat]
 SeamRecorder = Callable[[str, MPFloat, ScalarFunction, ScalarFunction], None]
 
