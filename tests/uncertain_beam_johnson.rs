@@ -104,7 +104,7 @@ fn near_limit_names_the_input() {
         "yield_stress"
     );
     assert_eq!(
-        j::tangent_modulus_u(ex(2e5), ex(250.0), m(1.5, 0.2), ex(100.0))
+        j::tangent_modulus_u(ex(2e5), ex(250.0), m(1.5, 0.3), ex(100.0))
             .unwrap()
             .warning
             .unwrap()

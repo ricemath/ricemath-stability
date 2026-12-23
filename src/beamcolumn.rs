@@ -599,11 +599,30 @@ fn amplification_end_moments_uncertainty<T: Float>(
         } else {
             0.0
         };
+        // The branch touches the value 1 without a slope change at the seam, so the first-order
+        // slope can vanish there. The window is the largest departure from 1 on the active side
+        // within two standard deviations of the seam quantity.
+        let g_gradient = [-4.0 * c.v * c.d, 1.0];
+        let reach = if g_gradient[0] == 0.0 {
+            0.0
+        } else {
+            2.0 * covariance.deviation(g_gradient) / g_gradient[0].abs()
+        };
+        let window = [pf - reach, pf + reach]
+            .into_iter()
+            .filter(|q| *q > 0.0 && *q < 1.0)
+            .filter(|q| {
+                let cq = cos_d(zp(*q, KP)).v;
+                bf - (2.0 * cq * cq - 1.0) > 0.0
+            })
+            .map(|q| (end_moments_active(Dual::con(q), Dual::con(bf)).v - 1.0).abs())
+            .fold(0.0, f64::max);
         return seam_result(
             &covariance,
             value,
             [active, [0.0; 2]],
             step,
+            window,
             "beta",
             full_gradient,
         );
