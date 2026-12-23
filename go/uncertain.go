@@ -157,14 +157,23 @@ func newCovariance[T Float](devs []T, corr [][]T, names []string) (*covariance, 
 			return nil, bad("must be square and match the inputs")
 		}
 	}
-	// A Cholesky factor also supports singular positive semidefinite matrices.
+	if err := cholesky(c, corr); err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+// cholesky fills the factor of a square matrix; it also supports singular
+// positive semidefinite matrices.
+func cholesky[T Float](c *covariance, corr [][]T) error {
+	bad := func(r string) error { return &BadCorrelationError{Reason: r} }
 	for i, row := range corr {
 		if row[i] != 1 {
-			return nil, bad("must have diagonal 1")
+			return bad("must have diagonal 1")
 		}
 		for j, v := range row {
 			if !isFinite(v) || abs(v) > 1 || corr[j][i] != v {
-				return nil, bad("must be finite and symmetric")
+				return bad("must be finite and symmetric")
 			}
 		}
 		for j := 0; j <= i; j++ {
@@ -176,13 +185,13 @@ func newCovariance[T Float](devs []T, corr [][]T, names []string) (*covariance, 
 			switch {
 			case i == j:
 				if r < 0 {
-					return nil, bad("must be positive semidefinite")
+					return bad("must be positive semidefinite")
 				}
 				c.factor[i][j] = math.Sqrt(r)
 			case pivot > 0:
 				c.factor[i][j] = r / pivot
 			case r != 0:
-				return nil, bad("must be positive semidefinite")
+				return bad("must be positive semidefinite")
 			}
 		}
 	}
