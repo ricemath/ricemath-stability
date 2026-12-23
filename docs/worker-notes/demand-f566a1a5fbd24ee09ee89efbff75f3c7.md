@@ -29,3 +29,4 @@ Go lint, race and cross-build checks pass; wasm replay passes 3119 equal-bit row
 Gate rerun passes Go lint, race tests and cross builds using workspace caches; continuing to the npm and remaining binding checks. No further source edits.
 npm cache redirect resolved packaging tests: all six pass, including packed-package examples. Gate is building Python bindings and then the remaining interface checks.
 Python binding tests pass (171 plus 9 installed-wheel tests); fresh oracle replays across C, Python, wasm, Go and cgo pass. Perl syntax, lint and initial replay tests pass; waiting for final interfaces.
+Perl passed 10693 tests and standalone packaging; MATLAB/Octave replay has zero differences for bound functions. Gate is checking Windows XLL and Office.js interfaces.
