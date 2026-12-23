@@ -446,8 +446,479 @@ fn free_edge_f<T: Float>(alpha: T, nu: T, k: T) -> Result<T, Error> {
 }
 
 use crate::uncertain::{
-    Covariance, Measured, Propagated, Uncertain, UncertainError, positive_warning, range_warning,
+    Covariance, Field, Measured, Propagated, Uncertain, Unavailable, UncertainError, Warning,
+    near_seam, positive_warning, range_warning, seam_result,
 };
+
+/// First-order uncertainty of both outputs `[k, m]` of a plate coefficient function.
+/// Each field is available or carries a reason.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[must_use]
+pub struct PlateKUncertain<T> {
+    /// The coefficient `k` with its standard deviation.
+    pub k: Field<T>,
+    /// The half-wave number `m` (a whole number: a jump at a mode crossing).
+    pub m: Field<T>,
+}
+
+type Pair<T, const N: usize> = [Result<Propagated<T, N>, UncertainError>; 2];
+
+fn field<T, const N: usize>(r: Result<Propagated<T, N>, UncertainError>) -> Field<T> {
+    match r {
+        Ok(done) => Ok(done.output),
+        Err(UncertainError::Unavailable(u)) => Err(u),
+        Err(_) => Err(Unavailable {
+            reason: "the standard deviation is not available",
+        }),
+    }
+}
+
+fn pair_fields<T, const N: usize>(pair: Pair<T, N>) -> PlateKUncertain<T> {
+    let [k, m] = pair;
+    PlateKUncertain {
+        k: field(k),
+        m: field(m),
+    }
+}
+
+fn pair_propagated<T, const N: usize>(
+    pair: Result<Pair<T, N>, UncertainError>,
+) -> Result<[Propagated<T, N>; 2], UncertainError> {
+    let [k, m] = pair?;
+    Ok([k?, m?])
+}
+
+/// `k` and `m` from the gradient of the selected mode. At a mode crossing within two standard
+/// deviations `k` is continuous with a slope change (a corner, step 0) and `m` jumps by one, so
+/// `m` is unavailable. Away from a crossing `m` is constant: standard deviation 0.
+fn k_and_m<T: Float, const N: usize>(
+    covariance: &Covariance<N>,
+    plain: [T; 2],
+    own: [f64; N],
+    crossing: Option<[f64; N]>,
+    warning: Option<Warning>,
+    full_gradient: bool,
+) -> Pair<T, N> {
+    let [k, m] = plain;
+    let k_result = match crossing {
+        Some(other) => seam_result(
+            covariance,
+            k,
+            [own, other],
+            0.0,
+            0.0,
+            "alpha",
+            full_gradient,
+        ),
+        None => covariance.finish(k, own, warning, full_gradient),
+    };
+    let m_result = if crossing.is_some() {
+        Err(UncertainError::Unavailable(Unavailable {
+            reason: "m: the half-wave number jumps within two standard deviations of a mode crossing",
+        }))
+    } else {
+        covariance.finish(m, [0.0; N], warning, full_gradient)
+    };
+    [k_result, m_result]
+}
+
+/// The mode next to the selected one in the pair of candidates `m0 = max(floor(x), 1)`, `m0 + 1`.
+fn other_mode(selected: f64, x: f64) -> f64 {
+    if selected == libm::floor(x).max(1.0) + 1.0 {
+        selected - 1.0
+    } else {
+        selected + 1.0
+    }
+}
+
+fn compression_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Pair<T, 1>, UncertainError> {
+    let covariance = Covariance::new(deviations, correlation, ["alpha"])?;
+    let [alpha_t] = values;
+    let plain = plate_k_compression(alpha_t)?;
+    let alpha = alpha_t.to_f64();
+    let candidate = |m: f64| {
+        let v = m / alpha + alpha / m;
+        (v * v, [2.0 * v * (1.0 / m - m / (alpha * alpha))])
+    };
+    let selected = plain[1].to_f64();
+    let (k_own, own) = candidate(selected);
+    let (k_other, other) = candidate(other_mode(selected, alpha));
+    let crossing = near_seam(&covariance, k_own - k_other, [own[0] - other[0]]).then_some(other);
+    let warning = positive_warning(values, deviations, ["alpha"]);
+    Ok(k_and_m(&covariance, plain, own, crossing, warning, full_gradient))
+}
+
+/// First-order uncertainty for both outputs of [`plate_k_compression`].
+///
+/// # Usage
+/// `alpha` is the aspect ratio. Two neighbouring half-wave numbers give the same `k` at
+/// `alpha = sqrt(m (m + 1))`: `k` has a corner there (the result carries the `near_limit` warning
+/// and the larger of the two one-sided standard deviations) and `m` jumps, so `m` is unavailable
+/// within two standard deviations of a crossing. Elsewhere `m` has standard deviation 0.
+/// # Errors
+/// Plain input errors or invalid standard deviations. A field is unavailable with a reason.
+/// # Arithmetic
+/// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_compression`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{plate::plate_k_compression_u, uncertain::Measured};
+/// assert!(plate_k_compression_u(Measured::exact(1.0_f32)).is_ok());
+/// ```
+pub fn plate_k_compression_u<T: Float>(
+    alpha: Measured<T>,
+) -> Result<PlateKUncertain<T>, UncertainError> {
+    compression_uncertainty([alpha.value()], [alpha.std_dev()], None, false).map(pair_fields)
+}
+
+/// First-order uncertainty for both outputs of [`plate_k_compression`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations and an optional correlation matrix. The gradient
+/// holds the partial derivative of every input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; `m` unavailable at a mode crossing.
+/// # Arithmetic
+/// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_compression_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::plate::plate_k_compression_propagate;
+/// assert!(plate_k_compression_propagate([1.0_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn plate_k_compression_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<[Propagated<T, 1>; 2], UncertainError> {
+    pair_propagated(compression_uncertainty(
+        values,
+        deviations,
+        correlation,
+        true,
+    ))
+}
+
+fn biaxial_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Pair<T, 2>, UncertainError> {
+    let names = ["alpha", "phi"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [alpha_t, phi_t] = values;
+    let plain = plate_k_biaxial(alpha_t, phi_t)?;
+    let [alpha, phi] = values.map(Float::to_f64);
+    let candidate = |m: f64| -> Option<(f64, [f64; 2])> {
+        let mu = (m / alpha) * (m / alpha);
+        let den = mu + phi;
+        if den <= 0.0 {
+            return None;
+        }
+        let s = mu + 1.0;
+        let dk_dmu = s * (mu + 2.0 * phi - 1.0) / (den * den);
+        Some((s * s / den, [dk_dmu * (-2.0 * mu / alpha), -s * s / (den * den)]))
+    };
+    let selected = plain[1].to_f64();
+    let x = alpha * libm::sqrt((1.0 - 2.0 * phi).max(0.0));
+    let (k_own, own) = candidate(selected).ok_or(UncertainError::Unavailable(Unavailable {
+        reason: "alpha: the selected mode has a zero denominator",
+    }))?;
+    let crossing = candidate(other_mode(selected, x)).and_then(|(k_other, other)| {
+        near_seam(
+            &covariance,
+            k_own - k_other,
+            [own[0] - other[0], own[1] - other[1]],
+        )
+        .then_some(other)
+    });
+    let warning = positive_warning([alpha_t], [deviations[0]], ["alpha"]).or_else(|| {
+        range_warning(
+            [phi_t],
+            [deviations[1]],
+            ["phi"],
+            [(f64::NEG_INFINITY, 2.0, false)],
+        )
+    });
+    Ok(k_and_m(&covariance, plain, own, crossing, warning, full_gradient))
+}
+
+/// First-order uncertainty for both outputs of [`plate_k_biaxial`].
+///
+/// # Usage
+/// `alpha` is the aspect ratio and `phi` the stress ratio. At a crossing of two neighbouring
+/// half-wave numbers `k` has a corner (the `near_limit` warning, the larger one-sided standard
+/// deviation) and `m` jumps, so `m` is unavailable within two standard deviations of it. A
+/// two-standard-deviation interval of `phi` above 2 gives the `near_limit` warning.
+/// # Errors
+/// Plain input errors or invalid standard deviations. A field is unavailable with a reason.
+/// # Arithmetic
+/// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_biaxial`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{plate::plate_k_biaxial_u, uncertain::Measured};
+/// assert!(plate_k_biaxial_u(Measured::exact(1.0_f32), Measured::exact(0.5)).is_ok());
+/// ```
+pub fn plate_k_biaxial_u<T: Float>(
+    alpha: Measured<T>,
+    phi: Measured<T>,
+) -> Result<PlateKUncertain<T>, UncertainError> {
+    biaxial_uncertainty(
+        [alpha.value(), phi.value()],
+        [alpha.std_dev(), phi.std_dev()],
+        None,
+        false,
+    )
+    .map(pair_fields)
+}
+
+/// First-order uncertainty for both outputs of [`plate_k_biaxial`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; `m` unavailable at a mode crossing.
+/// # Arithmetic
+/// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_biaxial_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::plate::plate_k_biaxial_propagate;
+/// assert!(plate_k_biaxial_propagate([1.0_f32, 0.5], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn plate_k_biaxial_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<[Propagated<T, 2>; 2], UncertainError> {
+    pair_propagated(biaxial_uncertainty(values, deviations, correlation, true))
+}
+
+/// The root `z` of the clamped-edge eigen-equation at `q`, in f64.
+fn clamped_z(q: f64) -> Result<f64, Error> {
+    crate::solve::bisect(
+        |z: f64| {
+            let r = libm::hypot(z, core::f64::consts::SQRT_2 * q);
+            -(z / r * libm::sin(z) + libm::tanh(r) * libm::cos(z))
+        },
+        core::f64::consts::FRAC_PI_2,
+        core::f64::consts::PI,
+    )
+}
+
+/// `k_m(alpha)` and its slope in `alpha` for the clamped-edge mode `m`, from the implicit
+/// derivative of `H(z, q) = z/r sin z + tanh(r) cos z = 0` with `r = sqrt(z^2 + 2 q^2)`.
+fn clamped_k_slope(alpha: f64, m: f64) -> Result<(f64, f64), Error> {
+    let pi = core::f64::consts::PI;
+    let q = m * pi / (2.0 * alpha);
+    let z = clamped_z(q)?;
+    let r = libm::hypot(z, core::f64::consts::SQRT_2 * q);
+    let (sin_z, cos_z, th) = (libm::sin(z), libm::cos(z), libm::tanh(r));
+    let sech2 = 1.0 - th * th;
+    let h_z = 2.0 * q * q / (r * r * r) * sin_z + (z / r) * cos_z * (1.0 + sech2) - th * sin_z;
+    let h_q = -2.0 * z * q / (r * r * r) * sin_z + sech2 * (2.0 * q / r) * cos_z;
+    let z_q = -h_q / h_z;
+    let v = (2.0 / pi) * (z * z / q + q);
+    let v_q = (2.0 / pi) * (2.0 * z * z_q / q - z * z / (q * q) + 1.0);
+    Ok((v * v, 2.0 * v * v_q * (-q / alpha)))
+}
+
+fn clamped_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Pair<T, 1>, UncertainError> {
+    let covariance = Covariance::new(deviations, correlation, ["alpha"])?;
+    let [alpha_t] = values;
+    let plain = plate_k_compression_clamped(alpha_t)?;
+    let alpha = alpha_t.to_f64();
+    let selected = plain[1].to_f64();
+    let (k_own, slope) = clamped_k_slope(alpha, selected)?;
+    let own = [slope];
+    let mut crossing: Option<[f64; 1]> = None;
+    if deviations[0] > T::ZERO {
+        let mut widest = 0.0;
+        for other_m in [selected - 1.0, selected + 1.0] {
+            if other_m < 1.0 {
+                continue;
+            }
+            let (k_other, slope_other) = clamped_k_slope(alpha, other_m)?;
+            if near_seam(&covariance, k_own - k_other, [slope - slope_other]) {
+                let width = covariance.deviation([slope_other]);
+                if crossing.is_none() || width > widest {
+                    widest = width;
+                    crossing = Some([slope_other]);
+                }
+            }
+        }
+    }
+    let warning = positive_warning(values, deviations, ["alpha"]);
+    Ok(k_and_m(&covariance, plain, own, crossing, warning, full_gradient))
+}
+
+/// First-order uncertainty for both outputs of [`plate_k_compression_clamped`].
+///
+/// # Usage
+/// Derivatives use the implicit derivative of the eigen-equation of each mode, not of the root
+/// search. At a crossing of two neighbouring modes `k` has a corner (the `near_limit` warning,
+/// the larger one-sided standard deviation) and `m` jumps, so `m` is unavailable within two
+/// standard deviations of it. Elsewhere `m` has standard deviation 0.
+/// # Errors
+/// Plain input errors or invalid standard deviations. A field is unavailable with a reason.
+/// # Arithmetic
+/// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_compression_clamped`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{plate::plate_k_compression_clamped_u, uncertain::Measured};
+/// assert!(plate_k_compression_clamped_u(Measured::exact(1.0_f32)).is_ok());
+/// ```
+pub fn plate_k_compression_clamped_u<T: Float>(
+    alpha: Measured<T>,
+) -> Result<PlateKUncertain<T>, UncertainError> {
+    clamped_uncertainty([alpha.value()], [alpha.std_dev()], None, false).map(pair_fields)
+}
+
+/// First-order uncertainty for both outputs of [`plate_k_compression_clamped`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations and an optional correlation matrix. The gradient
+/// holds the partial derivative of every input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; `m` unavailable at a mode crossing.
+/// # Arithmetic
+/// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_compression_clamped_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::plate::plate_k_compression_clamped_propagate;
+/// assert!(plate_k_compression_clamped_propagate([1.0_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn plate_k_compression_clamped_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<[Propagated<T, 1>; 2], UncertainError> {
+    pair_propagated(clamped_uncertainty(
+        values,
+        deviations,
+        correlation,
+        true,
+    ))
+}
+
+fn free_edge_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let covariance = Covariance::new(deviations, correlation, ["alpha", "nu"])?;
+    let [alpha_t, nu_t] = values;
+    let value = plate_k_compression_free_edge(alpha_t, nu_t)?;
+    let [alpha, nu] = values.map(Float::to_f64);
+    let pi = core::f64::consts::PI;
+    let k = value.to_f64();
+    let q = pi / alpha;
+    let s = pi * libm::sqrt(k);
+    let a = libm::sqrt(s * q + q * q);
+    let b = libm::sqrt(s * q - q * q);
+    let (u, v) = (a * a - nu * q * q, b * b + nu * q * q);
+    let t = libm::tanh(a);
+    let sech2 = 1.0 - t * t;
+    let (sin_b, cos_b) = (libm::sin(b), libm::cos(b));
+    // Residual F(a, b, q, nu) = b u^2 tanh(a) cos(b) - a v^2 sin(b); a, b depend on (k, q).
+    let f_a = b * cos_b * (4.0 * a * u * t + u * u * sech2) - v * v * sin_b;
+    let f_b = u * u * t * (cos_b - b * sin_b) - 4.0 * a * b * v * sin_b - a * v * v * cos_b;
+    let f_q = -4.0 * nu * q * (u * b * t * cos_b + a * v * sin_b);
+    let f_nu = -2.0 * q * q * (u * b * t * cos_b + a * v * sin_b);
+    let s_k = s / (2.0 * k);
+    let f_k = f_a * q * s_k / (2.0 * a) + f_b * q * s_k / (2.0 * b);
+    let f_alpha =
+        (f_a * (s + 2.0 * q) / (2.0 * a) + f_b * (s - 2.0 * q) / (2.0 * b) + f_q) * (-q / alpha);
+    let warning = positive_warning([alpha_t], [deviations[0]], ["alpha"])
+        .or_else(|| range_warning([nu_t], [deviations[1]], ["nu"], [(0.0, 0.5, false)]));
+    covariance.finish(
+        value,
+        [-f_alpha / f_k, -f_nu / f_k],
+        warning,
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`plate_k_compression_free_edge`].
+///
+/// # Usage
+/// `k` is the lowest root of the eigen-equation; the derivative is the implicit derivative of that
+/// equation at the root, never a derivative of the search. The root has no seam: a lost root is an
+/// error of the plain call. A two-standard-deviation interval of `nu` outside `[0, 1/2]` gives
+/// the `near_limit` warning.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_compression_free_edge`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{plate::plate_k_compression_free_edge_u, uncertain::Measured};
+/// assert!(plate_k_compression_free_edge_u(Measured::exact(1.0_f32), Measured::exact(0.3)).is_ok());
+/// ```
+pub fn plate_k_compression_free_edge_u<T: Float>(
+    alpha: Measured<T>,
+    nu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    free_edge_uncertainty(
+        [alpha.value(), nu.value()],
+        [alpha.std_dev(), nu.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`plate_k_compression_free_edge`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix. The gradient holds the partial derivative of every input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`plate_k_compression_free_edge_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::plate::plate_k_compression_free_edge_propagate;
+/// assert!(plate_k_compression_free_edge_propagate([1.0_f32, 0.3], [0.0_f32; 2], None).is_ok());
+/// ```
+pub fn plate_k_compression_free_edge_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    free_edge_uncertainty(values, deviations, correlation, true)
+}
 
 fn plate_critical_stress_uncertainty<T: Float>(
     values: [T; 5],
