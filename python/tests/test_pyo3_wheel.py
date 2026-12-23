@@ -19,8 +19,17 @@ import pytest
 
 verify = TestCase().assertTrue
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PLATFORMS = ("linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-arm64", "windows-amd64")
-MATURIN_ACTION = "PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b"
+PLATFORMS = (
+    "linux-x86_64",
+    "linux-aarch64",
+    "linux-i686",
+    "musllinux-x86_64",
+    "musllinux-aarch64",
+    "macos-x86_64",
+    "macos-arm64",
+    "windows-x64",
+    "windows-arm64",
+)
 
 
 def wheel_path() -> pathlib.Path:
@@ -72,12 +81,12 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
 
 
 def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag_only() -> None:
-    """Given wheels.yml, it builds with maturin-action on five platforms.
+    """Given wheels.yml, it builds with the maturin module on nine platforms.
 
     It publishes on py-v* tags only.
     """
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    verify(MATURIN_ACTION in text)
+    verify("python -m maturin build --release --locked" in text)
     verify("cibuildwheel" not in text)
     for platform in PLATFORMS:
         verify(f"name: {platform}," in text, f"platform {platform} is missing")
