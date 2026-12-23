@@ -711,3 +711,105 @@ pub fn tangent_modulus_propagate<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     tangent_modulus_uncertainty(values, deviations, correlation, true)
 }
+
+fn tangent_modulus_stress_uncertainty<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let names = ["e", "sigma_02", "n", "slenderness"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e_t, proof_t, n_t, l_t] = values;
+    let value = tangent_modulus_stress(e_t, proof_t, n_t, l_t)?;
+    let [e, proof, n, l] = values.map(Float::to_f64);
+    let [u_e, u_proof, u_n, u_l] = deviations;
+    let warning =
+        positive_warning([e_t, proof_t], [u_e, u_proof], ["e", "sigma_02"]).or_else(|| {
+            range_warning(
+                [n_t, l_t],
+                [u_n, u_l],
+                ["n", "slenderness"],
+                [(1.0, f64::INFINITY, false), (0.0, f64::INFINITY, false)],
+            )
+        });
+    // Implicit derivative of F(s; e, s02, n, l) = s/e + 0.002 n (s/s02)^n - (pi/l)^2 = 0:
+    // ds/dx = -F_x / F_s, taken at the root s (the value, not the loop).
+    let s = value.to_f64();
+    let r = s / proof;
+    let rn = libm::pow(r, n);
+    let p = 0.002 * n * rn;
+    let f_s = 1.0 / e + n * p / s;
+    let f_x = [
+        -s / (e * e),
+        -n * p / proof,
+        0.002 * rn + p * libm::log(r),
+        2.0 * PI2 / (l * l * l),
+    ];
+    covariance.finish(value, f_x.map(|f| -f / f_s), warning, full_gradient)
+}
+
+/// First-order uncertainty for [`tangent_modulus_stress`].
+///
+/// # Usage
+/// Stresses share one unit; `n` and `slenderness` are dimensionless. The root is smooth in every
+/// input: the derivative is the implicit derivative of the equation that is solved, not of the
+/// bisection loop. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`tangent_modulus_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{johnson::tangent_modulus_stress_u, uncertain::Measured};
+/// assert!(tangent_modulus_stress_u(Measured::exact(200_000.0_f32), Measured::exact(250.0), Measured::exact(10.0), Measured::exact(50.0)).is_ok());
+/// ```
+pub fn tangent_modulus_stress_u<T: Float>(
+    e: Measured<T>,
+    sigma_02: Measured<T>,
+    n: Measured<T>,
+    slenderness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    tangent_modulus_stress_uncertainty(
+        [e.value(), sigma_02.value(), n.value(), slenderness.value()],
+        [
+            e.std_dev(),
+            sigma_02.std_dev(),
+            n.std_dev(),
+            slenderness.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|r| r.output)
+}
+
+/// First-order uncertainty for [`tangent_modulus_stress`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`tangent_modulus_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::johnson::tangent_modulus_stress_propagate;
+/// assert!(tangent_modulus_stress_propagate([200_000.0_f32, 250.0, 10.0, 50.0], [0.0; 4], None).is_ok());
+/// ```
+pub fn tangent_modulus_stress_propagate<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    tangent_modulus_stress_uncertainty(values, deviations, correlation, true)
+}
