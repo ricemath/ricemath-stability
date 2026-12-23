@@ -356,7 +356,7 @@ fn displays_invalid_deviations_and_unused_slopes() {
         "correlation matrix is invalid"
     );
     let e = Measured::exact(1e-310_f64);
-    let i = Measured::new(1e100, 1e90).unwrap();
+    let i = Measured::new(1e110, 1e100).unwrap();
     let length = Measured::exact(1e-100);
     assert!(euler::euler_load_u(e, i, length).is_ok());
     assert!(matches!(

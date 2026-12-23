@@ -181,14 +181,14 @@ impl<const N: usize> Covariance<N> {
                     }
                     let pivot = factor.get(j).and_then(|r| r.get(j)).copied().unwrap_or(0.0);
                     let entry = if i == j {
-                        if residual < -64.0 * f64::EPSILON {
+                        if residual < 0.0 {
                             return Err(bad("must be positive semidefinite"));
                         }
                         libm::sqrt(residual.max(0.0))
                     } else if pivot > 0.0 {
                         residual / pivot
                     } else {
-                        if residual.abs() > 64.0 * f64::EPSILON {
+                        if residual.abs() > 0.0 {
                             return Err(bad("must be positive semidefinite"));
                         }
                         0.0
@@ -275,3 +275,6 @@ pub(crate) fn positive_warning<T: Float, const N: usize>(
             }
         })
 }
+
+impl core::error::Error for UncertainError {}
+impl core::error::Error for Unavailable {}
