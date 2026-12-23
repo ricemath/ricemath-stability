@@ -94,7 +94,17 @@ pub(crate) fn signatures() -> Vec<String> {
                     .unwrap()
                     .split_whitespace()
                     .collect::<String>();
-                result.push(format!("rust\t{module}\t{signature}"));
+                if let Some((prefix, members)) = signature.split_once("::{") {
+                    for member in members
+                        .trim_end_matches('}')
+                        .split(',')
+                        .filter(|m| !m.is_empty())
+                    {
+                        result.push(format!("rust\t{module}\t{prefix}::{member}"));
+                    }
+                } else {
+                    result.push(format!("rust\t{module}\t{signature}"));
+                }
             }
         }
     }

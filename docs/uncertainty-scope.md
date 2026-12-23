@@ -112,7 +112,7 @@ The following are right value minus left value and derivatives with respect to t
 | P: alpha, modes 1 and 2 | 1.4142135623731 | 0.0 | 2.12132034356 | -2.12132034356 | corner |
 | F: k_f; e=i=l=1, modes 1 and 2 | 389.63636413601 | 0.0 | 0.101321183642 | 0.0253302959106 | corner |
 | B: alpha, phi=0.2, modes 1 and 2 | 1.8832073967967 | -5.34552942e-51 | 0.525581443367 | -0.76306402982 | corner |
-| C: alpha, modes 1 and 2 | 0.93486247164716 | -1.15696874e-29 | 7.21956307075 | -7.24653743244 | corner (coefficient); jump (mode) |
+| C: alpha, modes 1 and 2 | 0.93486247164716 | 0.0 | 7.21956307075 | -7.24653743244 | corner (coefficient); jump (mode) |
 | U end | 0.40528473456935 | -9.31833884e-42 | 0.201249413315 | 0.201249413315 | corner |
 | U mid | 0.40528473456935 | -5.17704884e-43 | 0.359341232338 | 0.359341232338 | corner |
 | D uniform | 0.40528473456935 | -1.19154985e-41 | 2.83777868168 | 2.83777868168 | corner |
@@ -121,6 +121,94 @@ The following are right value minus left value and derivatives with respect to t
 | A: component 1, switch 1 | 0.10132118364234 | 1.55917058e-33 | 0.350246084654 | 0.350246084654 | corner |
 | A: component 0, switch 4 | 0.40528473456935 | -4.15832493e-32 | -1.47387152228 | -1.47387152228 | corner |
 | A: component 1, switch 4 | 0.40528473456935 | -2.60422536e-32 | 0.426496899746 | 0.426496899746 | corner |
+
+### C binding inventory
+
+| Function | Decision | Input limits | Seams and source |
+|---|---|---|---|
+| `rm_stability_euler_load` | In scope | e,i,l_eff > 0 | Same numeric seams as `euler_load`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_load_f32` | In scope | e,i,l_eff > 0 | Same numeric seams as `euler_load`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_stress` | In scope | e,slenderness > 0 | Same numeric seams as `euler_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_stress_f32` | In scope | e,slenderness > 0 | Same numeric seams as `euler_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_slenderness` | In scope | e,stress > 0 | Same numeric seams as `euler_slenderness`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_slenderness_f32` | In scope | e,stress > 0 | Same numeric seams as `euler_slenderness`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_max_stress` | In scope | 0 <= sigma < pi²e/slenderness²; e,slenderness > 0; ecc >= 0 | Same numeric seams as `secant_max_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_max_stress_f32` | In scope | 0 <= sigma < pi²e/slenderness²; e,slenderness > 0; ecc >= 0 | Same numeric seams as `secant_max_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_yield_stress` | In scope | yield_stress > 0; e,slenderness > 0; ecc > 0 | Same numeric seams as `secant_yield_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_yield_stress_f32` | In scope | yield_stress > 0; e,slenderness > 0; ecc > 0 | Same numeric seams as `secant_yield_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_johnson_transition` | In scope | yield_stress,e > 0 | Same numeric seams as `johnson_transition`; caller-owned outputs and optional detail. |
+| `rm_stability_johnson_transition_f32` | In scope | yield_stress,e > 0 | Same numeric seams as `johnson_transition`; caller-owned outputs and optional detail. |
+| `rm_stability_johnson_stress` | In scope | yield_stress,e > 0; slenderness >= 0 | Same numeric seams as `johnson_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_johnson_stress_f32` | In scope | yield_stress,e > 0; slenderness >= 0 | Same numeric seams as `johnson_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_rankine_stress` | In scope | yield_stress,e > 0; slenderness >= 0 | Same numeric seams as `rankine_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_rankine_stress_f32` | In scope | yield_stress,e > 0; slenderness >= 0 | Same numeric seams as `rankine_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_k_braced` | In scope | ga,gb > 0 | Same numeric seams as `k_braced`; caller-owned outputs and optional detail. |
+| `rm_stability_k_braced_f32` | In scope | ga,gb > 0 | Same numeric seams as `k_braced`; caller-owned outputs and optional detail. |
+| `rm_stability_k_sway` | In scope | ga,gb > 0 | Same numeric seams as `k_sway`; caller-owned outputs and optional detail. |
+| `rm_stability_k_sway_f32` | In scope | ga,gb > 0 | Same numeric seams as `k_sway`; caller-owned outputs and optional detail. |
+| `rm_stability_torsional_load` | In scope | e,g,j,l_z,r0 > 0; cw >= 0 | Same numeric seams as `torsional_load`; caller-owned outputs and optional detail. |
+| `rm_stability_torsional_load_f32` | In scope | e,g,j,l_z,r0 > 0; cw >= 0 | Same numeric seams as `torsional_load`; caller-owned outputs and optional detail. |
+| `rm_stability_flexural_torsional_symmetric` | In scope | py,pz > 0; 0 < h <= 1 | Same numeric seams as `flexural_torsional_symmetric`; caller-owned outputs and optional detail. |
+| `rm_stability_flexural_torsional_symmetric_f32` | In scope | py,pz > 0; 0 < h <= 1 | Same numeric seams as `flexural_torsional_symmetric`; caller-owned outputs and optional detail. |
+| `rm_stability_flexural_torsional_load` | In scope | px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0² | Same numeric seams as `flexural_torsional_load`; caller-owned outputs and optional detail. |
+| `rm_stability_flexural_torsional_load_f32` | In scope | px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0² | Same numeric seams as `flexural_torsional_load`; caller-owned outputs and optional detail. |
+| `rm_stability_ltb_moment` | In scope | e,g,iy,j,l,k,kw > 0; cw >= 0 | Same numeric seams as `ltb_moment`; caller-owned outputs and optional detail. |
+| `rm_stability_ltb_moment_f32` | In scope | e,g,iy,j,l,k,kw > 0; cw >= 0 | Same numeric seams as `ltb_moment`; caller-owned outputs and optional detail. |
+| `rm_stability_ltb_length` | In scope | e,g,iy,j,m > 0; cw >= 0 | Same numeric seams as `ltb_length`; caller-owned outputs and optional detail. |
+| `rm_stability_ltb_length_f32` | In scope | e,g,iy,j,m > 0; cw >= 0 | Same numeric seams as `ltb_length`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_compression` | In scope | alpha > 0 | Same numeric seams as `plate_k_compression`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_compression_f32` | In scope | alpha > 0 | Same numeric seams as `plate_k_compression`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_biaxial` | In scope | alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0 | Same numeric seams as `plate_k_biaxial`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_biaxial_f32` | In scope | alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0 | Same numeric seams as `plate_k_biaxial`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_critical_stress` | In scope | k,e,t,b > 0; -1 < nu <= 0.5 | Same numeric seams as `plate_critical_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_critical_stress_f32` | In scope | k,e,t,b > 0; -1 < nu <= 0.5 | Same numeric seams as `plate_critical_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_uniform_load` | In scope | 0 <= p < 1 | Same numeric seams as `amplification_uniform_load`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_uniform_load_f32` | In scope | 0 <= p < 1 | Same numeric seams as `amplification_uniform_load`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_point_load` | In scope | 0 <= p < 1 | Same numeric seams as `amplification_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_point_load_f32` | In scope | 0 <= p < 1 | Same numeric seams as `amplification_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_end_moments` | In scope | 0 <= p < 1; -1 <= beta <= 1 | Same numeric seams as `amplification_end_moments`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_end_moments_f32` | In scope | 0 <= p < 1; -1 <= beta <= 1 | Same numeric seams as `amplification_end_moments`; caller-owned outputs and optional detail. |
+| `rm_stability_error_kind` | Not in scope: batch, integer, version or error helper | C pointer contract | [header](../capi/include/ricemath_stability.h) |
+| `rm_stability_error_kind_name` | Not in scope: batch, integer, version or error helper | C pointer contract | [header](../capi/include/ricemath_stability.h) |
+| `rm_stability_version` | Not in scope: batch, integer, version or error helper | C pointer contract | [header](../capi/include/ricemath_stability.h) |
+| `rm_stability_stepped_column_factor` | In scope | e,i1,l1,n1,i2,l2,n2 > 0 | Same numeric seams as `stepped_column_factor`; caller-owned outputs and optional detail. |
+| `rm_stability_stepped_column_factor_f32` | In scope | e,i1,l1,n1,i2,l2,n2 > 0 | Same numeric seams as `stepped_column_factor`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_load_foundation` | In scope | e,i,l > 0; k_f >= 0 | Same numeric seams as `euler_load_foundation`; caller-owned outputs and optional detail. |
+| `rm_stability_euler_load_foundation_f32` | In scope | e,i,l > 0; k_f >= 0 | Same numeric seams as `euler_load_foundation`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_max_stress_unequal` | In scope | 0 <= sigma < pi²e/slenderness²; e,slenderness > 0; ecc_b >= 0; abs(ecc_a) <= ecc_b | Same numeric seams as `secant_max_stress_unequal`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_max_stress_unequal_f32` | In scope | 0 <= sigma < pi²e/slenderness²; e,slenderness > 0; ecc_b >= 0; abs(ecc_a) <= ecc_b | Same numeric seams as `secant_max_stress_unequal`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_yield_stress_unequal` | In scope | yield_stress > 0; e,slenderness > 0; ecc_b >= 0; abs(ecc_a) <= ecc_b | Same numeric seams as `secant_yield_stress_unequal`; caller-owned outputs and optional detail. |
+| `rm_stability_secant_yield_stress_unequal_f32` | In scope | yield_stress > 0; e,slenderness > 0; ecc_b >= 0; abs(ecc_a) <= ecc_b | Same numeric seams as `secant_yield_stress_unequal`; caller-owned outputs and optional detail. |
+| `rm_stability_g_for_k_braced` | In scope | 0.5 < k < 1; gb > 0; computed ga finite and > 0 | Same numeric seams as `g_for_k_braced`; caller-owned outputs and optional detail. |
+| `rm_stability_g_for_k_braced_f32` | In scope | 0.5 < k < 1; gb > 0; computed ga finite and > 0 | Same numeric seams as `g_for_k_braced`; caller-owned outputs and optional detail. |
+| `rm_stability_g_for_k_sway` | In scope | k > 1; gb > 0; computed ga finite and > 0 | Same numeric seams as `g_for_k_sway`; caller-owned outputs and optional detail. |
+| `rm_stability_g_for_k_sway_f32` | In scope | k > 1; gb > 0; computed ga finite and > 0 | Same numeric seams as `g_for_k_sway`; caller-owned outputs and optional detail. |
+| `rm_stability_stability_functions` | In scope | 0 <= p < 4 | Same numeric seams as `stability_functions`; caller-owned outputs and optional detail. |
+| `rm_stability_stability_functions_f32` | In scope | 0 <= p < 4 | Same numeric seams as `stability_functions`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_fixed_uniform_end` | In scope | 0 <= p < 4 | Same numeric seams as `amplification_fixed_uniform_end`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_fixed_uniform_end_f32` | In scope | 0 <= p < 4 | Same numeric seams as `amplification_fixed_uniform_end`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_fixed_uniform_mid` | In scope | 0 <= p < 4 | Same numeric seams as `amplification_fixed_uniform_mid`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_fixed_uniform_mid_f32` | In scope | 0 <= p < 4 | Same numeric seams as `amplification_fixed_uniform_mid`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_fixed_point_load` | In scope | 0 <= p < 4 | Same numeric seams as `amplification_fixed_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_amplification_fixed_point_load_f32` | In scope | 0 <= p < 4 | Same numeric seams as `amplification_fixed_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_uniform_load` | In scope | 0 <= p < 1 | Same numeric seams as `deflection_amplification_uniform_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_uniform_load_f32` | In scope | 0 <= p < 1 | Same numeric seams as `deflection_amplification_uniform_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_point_load` | In scope | 0 <= p < 1 | Same numeric seams as `deflection_amplification_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_point_load_f32` | In scope | 0 <= p < 1 | Same numeric seams as `deflection_amplification_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_fixed_uniform_load` | In scope | 0 <= p < 4 | Same numeric seams as `deflection_amplification_fixed_uniform_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_fixed_uniform_load_f32` | In scope | 0 <= p < 4 | Same numeric seams as `deflection_amplification_fixed_uniform_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_fixed_point_load` | In scope | 0 <= p < 4 | Same numeric seams as `deflection_amplification_fixed_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_deflection_amplification_fixed_point_load_f32` | In scope | 0 <= p < 4 | Same numeric seams as `deflection_amplification_fixed_point_load`; caller-owned outputs and optional detail. |
+| `rm_stability_tangent_modulus` | In scope | e,sigma_02 > 0; n > 1; sigma >= 0 | Same numeric seams as `tangent_modulus`; caller-owned outputs and optional detail. |
+| `rm_stability_tangent_modulus_f32` | In scope | e,sigma_02 > 0; n > 1; sigma >= 0 | Same numeric seams as `tangent_modulus`; caller-owned outputs and optional detail. |
+| `rm_stability_tangent_modulus_stress` | In scope | e,sigma_02,slenderness > 0; n > 1 | Same numeric seams as `tangent_modulus_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_tangent_modulus_stress_f32` | In scope | e,sigma_02,slenderness > 0; n > 1 | Same numeric seams as `tangent_modulus_stress`; caller-owned outputs and optional detail. |
+| `rm_stability_ltb_moment_monosymmetric` | In scope | e,g,iy,j,l > 0; cw >= 0; beta_x real | Same numeric seams as `ltb_moment_monosymmetric`; caller-owned outputs and optional detail. |
+| `rm_stability_ltb_moment_monosymmetric_f32` | In scope | e,g,iy,j,l > 0; cw >= 0; beta_x real | Same numeric seams as `ltb_moment_monosymmetric`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_compression_clamped` | In scope | alpha > 0; floor(alpha/0.6)+1 < 2/epsilon(T) | Same numeric seams as `plate_k_compression_clamped`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_compression_clamped_f32` | In scope | alpha > 0; floor(alpha/0.6)+1 < 2/epsilon(T) | Same numeric seams as `plate_k_compression_clamped`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_compression_free_edge` | In scope | alpha > 0; 0 <= nu <= 0.5; root must be bracketed by the 64-step search | Same numeric seams as `plate_k_compression_free_edge`; caller-owned outputs and optional detail. |
+| `rm_stability_plate_k_compression_free_edge_f32` | In scope | alpha > 0; 0 <= nu <= 0.5; root must be bracketed by the 64-step search | Same numeric seams as `plate_k_compression_free_edge`; caller-owned outputs and optional detail. |
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

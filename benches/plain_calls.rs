@@ -1,4 +1,4 @@
-//! Manual scalar timings: cargo test --release --bench plain_calls -- --ignored --nocapture.
+//! Manual scalar timings: `cargo test --release --bench plain_calls -- --ignored --nocapture`.
 use core::hint::black_box;
 use ricemath_stability::{euler_load, euler_slenderness, euler_stress};
 use std::io::{self, Write};

@@ -219,7 +219,7 @@ def seam_rows() -> list[str]:
             r = mp.sqrt(z * z + 2 * q * q)
             return z * mp.sin(z) / r + mp.tanh(r) * mp.cos(z)
 
-        z = mp.findroot(residual, (mp.pi / 2, mp.pi), solver="bisect")
+        z = mp.findroot(residual, (mp.pi / 2, mp.pi), solver="bisect", maxsteps=200)
         return (2 / mp.pi * (z * z / q + q)) ** 2
 
     alpha = mp.findroot(
@@ -397,6 +397,27 @@ def main() -> None:
         "|---|---:|---:|---:|---:|---|",
     ]
     lines += seam_rows()
+    lines += [
+        "",
+        "### C binding inventory",
+        "",
+        "| Function | Decision | Input limits | Seams and source |",
+        "|---|---|---|---|",
+    ]
+    header = (ROOT / "capi/include/ricemath_stability.h").read_text()
+    modules = {name: module for module, name, _, _ in functions}
+    for cname in re.findall(r"^.*?\b(rm_stability_\w+)\([^;]+;", header, re.MULTILINE):
+        name = cname.removeprefix("rm_stability_").removesuffix("_f32")
+        if name in modules and modules[name] != "batch":
+            limits, seams = details(name, modules[name])
+            lines.append(
+                f"| `{cname}` | In scope | {limits} | Same numeric seams as `{name}`; caller-owned outputs and optional detail. |"
+            )
+        else:
+            lines.append(
+                f"| `{cname}` | Not in scope: batch, integer, version or error helper | C pointer contract | [header](../capi/include/ricemath_stability.h) |"
+            )
+
     lines += ["", page["FOOTER"], ""]
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(lines))
 

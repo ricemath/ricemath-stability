@@ -32,6 +32,27 @@ fn verify(data: &str, current: &[String]) {
         }
     }
     assert!(!counts.is_empty(), "no result pins");
+    for signature in data
+        .lines()
+        .filter(|l| l.starts_with("rust\t") && l.contains("pubfn") && l.contains("<T:Float>"))
+    {
+        if signature.contains("batch") {
+            continue;
+        }
+        let name = signature
+            .split("pubfn")
+            .nth(1)
+            .unwrap()
+            .split('<')
+            .next()
+            .unwrap();
+        for precision in ["f32", "f64"] {
+            assert!(
+                counts.contains_key(&(name, precision)),
+                "missing result pins: {name} {precision}"
+            );
+        }
+    }
     for ((name, precision), inputs) in counts {
         assert!(
             inputs.len() >= 3,
@@ -89,7 +110,7 @@ fn uncertainty_table_covers_public_functions() {
 }
 
 #[test]
-fn independent_euler_replay() {
+fn independent_fixture_replay() {
     for (name, method) in common::PLAN {
         common::replay::<f64, _>(name, method, |c| {
             plain_api_support::call(
