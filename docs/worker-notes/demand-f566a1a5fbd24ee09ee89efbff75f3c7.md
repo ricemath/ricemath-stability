@@ -16,3 +16,5 @@ Expanded table check caught an overbroad signature scan: a sealed internal vecto
 Corrected public-trait scan and reran focused tests; final gate is progressing through the existing repository checks. Page standard and whitespace checks pass.
 All five final compatibility/table tests pass in 0.07 s; regenerated pins and scope page remain reproducible. Full gate has passed workspace tests through structural verification and continues into bindings and platform checks.
 Final workspace tests pass, including the expanded compatibility tests. Gate continues through C examples, bindings and no_std/platform checks; no implementation files were changed.
+Gate found the old batch-table checker also counted the three new scalar rows. Used code-formatted scalar names to distinguish the tables; rerunning the benchmark document check and full gate.
+Batch benchmark document check now passes (two tests, timing ignored). Final gate rerun is using the corrected page; compatibility test suite remains five passing tests under 0.1 s.

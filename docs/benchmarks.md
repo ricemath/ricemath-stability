@@ -90,6 +90,6 @@ clock speed and are not performance guarantees. The ordinary gate leaves timing 
 
 | Function | f64 ns/call | f32 ns/call |
 |---|---:|---:|
-| euler_load | 19.937 | 13.450 |
-| euler_stress | 13.166 | 8.891 |
-| euler_slenderness | 12.104 | 9.814 |
+| `euler_load` | 19.937 | 13.450 |
+| `euler_stress` | 13.166 | 8.891 |
+| `euler_slenderness` | 12.104 | 9.814 |
