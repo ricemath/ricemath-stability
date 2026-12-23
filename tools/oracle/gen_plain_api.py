@@ -14,23 +14,53 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main() -> None:
     """Build a temporary capture executable and write its standard output."""
-    build = subprocess.check_output(["nice", "-n", "10", "cargo", "build", "--offline", "--locked", "-j", "2", "--message-format=json"], cwd=ROOT, text=True)
-    artifacts = [Path(f) for line in build.splitlines() if (row := json.loads(line)).get("reason") == "compiler-artifact" for f in row["filenames"]]
+    build = subprocess.check_output(
+        [
+            "nice",
+            "-n",
+            "10",
+            "cargo",
+            "build",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--message-format=json",
+        ],
+        cwd=ROOT,
+        text=True,
+    )
+    artifacts = [
+        Path(f)
+        for line in build.splitlines()
+        if (row := json.loads(line)).get("reason") == "compiler-artifact"
+        for f in row["filenames"]
+    ]
     library = next(p for p in artifacts if p.name == "libricemath_stability.rlib")
-    search = [arg for p in sorted({p.parent for p in artifacts}) for arg in ("-L", f"dependency={p}")]
+    search = [
+        arg
+        for p in sorted({p.parent for p in artifacts})
+        for arg in ("-L", f"dependency={p}")
+    ]
     support = ROOT / "tests/plain_api_support/mod.rs"
     candidates = []
-    for line in (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines():
+    for line in (
+        (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+    ):
         fields = line.split("\t")
         if len(fields) == 7 and fields[1] in {"f32", "f64"} and fields[2] == "0":
             candidates.append((fields[0], fields[1], fields[3]))
-    paths = [*sorted((ROOT / "tests/fixtures").glob("*.tsv")),
-             *sorted((ROOT / "tests/data").glob("*.tsv"))]
+    paths = [
+        *sorted((ROOT / "tests/fixtures").glob("*.tsv")),
+        *sorted((ROOT / "tests/data").glob("*.tsv")),
+    ]
     for path in paths:
         for line in path.read_text().splitlines():
             fields = line.split("\t")
             if len(fields) == 10 and fields[4:6] == ["0", "-"]:
-                candidates.append((fields[0], "f32" if "f32" in path.stem else "f64", fields[3]))
+                candidates.append(
+                    (fields[0], "f32" if "f32" in path.stem else "f64", fields[3])
+                )
     points = "\n".join("\t".join(row) for row in dict.fromkeys(candidates))
     source = f'''#[path = "{support}"] mod support;
 fn main() {{
@@ -51,10 +81,20 @@ fn main() {{
         driver = Path(directory) / "capture.rs"
         driver.write_text(source, encoding="utf-8")
         executable = Path(directory) / "capture"
-        subprocess.run(["rustc", "--edition=2024", str(driver), "--extern",
-                        f"ricemath_stability={library}",
-                        *search, "-o", str(executable)],
-                       cwd=ROOT, check=True)
+        subprocess.run(
+            [
+                "rustc",
+                "--edition=2024",
+                str(driver),
+                "--extern",
+                f"ricemath_stability={library}",
+                *search,
+                "-o",
+                str(executable),
+            ],
+            cwd=ROOT,
+            check=True,
+        )
         data = subprocess.check_output([str(executable)], cwd=ROOT, text=True)
     (ROOT / "tests/data/plain_api.txt").write_text(data, encoding="utf-8")
 

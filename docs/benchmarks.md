@@ -69,3 +69,27 @@ nice -n 10 cargo test --offline --locked -j 2 --bench batch
 `measured_table_covers_every_case` checks all 18 rows and their three positive times.
 `readme_explains_simd` checks the feature instructions and the result-bit statement.
 Both checks run in `tools/gate.sh`. The timing test stays ignored unless requested.
+
+## Plain scalar calls before uncertainty support
+
+Measured the unchanged scalar implementation with rustc 1.100.1, Cargo release profile,
+default `std`, no target CPU flags and no added dependency.
+The three Euler calls are the baseline used by the existing batch benchmark; usage
+telemetry is unavailable, so this selection is a representative baseline rather than
+a measured popularity ranking.
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls -- --ignored --nocapture --test-threads=1
+```
+
+Each value is the median of five samples, each with 1,000,000 calls. Inputs and returned
+results pass through `black_box`; validation and call overhead are included.
+Inputs are E=200000, I=100, length=3000 for load, slenderness=100 for stress,
+and stress=250 for slenderness. Units must be consistent. Times vary with load and
+clock speed and are not performance guarantees. The ordinary gate leaves timing ignored.
+
+| Function | f64 ns/call | f32 ns/call |
+|---|---:|---:|
+| euler_load | 19.937 | 13.450 |
+| euler_stress | 13.166 | 8.891 |
+| euler_slenderness | 12.104 | 9.814 |

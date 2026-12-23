@@ -61,30 +61,52 @@ dispatch! {
 
 pub(crate) fn signatures() -> Vec<String> {
     let mut result = Vec::new();
-    let mut paths: Vec<_> = std::fs::read_dir("src").unwrap()
-        .map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "rs")).collect();
+    let mut paths: Vec<_> = std::fs::read_dir("src")
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "rs"))
+        .collect();
     paths.sort();
     for path in paths {
         let text = std::fs::read_to_string(&path).unwrap();
         let module = path.file_stem().unwrap().to_str().unwrap();
         let mut lines = text.lines();
         while let Some(line) = lines.next() {
-            if line.starts_with("pub fn ") || line.starts_with("pub use ") ||
-                (module == "float" && line.trim_start().starts_with("fn ") && line.ends_with(';')) {
-                let end = if line.starts_with("pub fn ") { '{' } else { ';' };
+            if line.starts_with("pub fn ")
+                || line.starts_with("pub use ")
+                || (module == "float"
+                    && line.trim_start().starts_with("fn ")
+                    && line.ends_with(';'))
+            {
+                let end = if line.starts_with("pub fn ") {
+                    '{'
+                } else {
+                    ';'
+                };
                 let mut signature = line.to_string();
                 while !signature.contains(end) {
                     signature.push(' ');
                     signature.push_str(lines.next().unwrap());
                 }
-                let signature = signature.split(end).next().unwrap().split_whitespace().collect::<String>();
+                let signature = signature
+                    .split(end)
+                    .next()
+                    .unwrap()
+                    .split_whitespace()
+                    .collect::<String>();
                 result.push(format!("rust\t{module}\t{signature}"));
             }
         }
     }
     let header = std::fs::read_to_string("capi/include/ricemath_stability.h").unwrap();
-    for line in header.lines().filter(|l| l.contains("rm_stability_") && l.ends_with(");")) {
-        result.push(format!("c\t{}", line.split_whitespace().collect::<String>()));
+    for line in header
+        .lines()
+        .filter(|l| l.contains("rm_stability_") && l.ends_with(");"))
+    {
+        result.push(format!(
+            "c\t{}",
+            line.split_whitespace().collect::<String>()
+        ));
     }
     result
 }
@@ -92,10 +114,18 @@ pub(crate) fn signatures() -> Vec<String> {
 pub(crate) fn bits(precision: &str, function: &str, inputs: &str) -> String {
     let args: Vec<f64> = inputs.split(',').map(|v| v.parse().unwrap()).collect();
     let result: Vec<String> = if precision == "f64" {
-        call::<f64>(function, &args).unwrap().iter().map(|v| format!("{:016x}", v.to_bits())).collect()
+        call::<f64>(function, &args)
+            .unwrap()
+            .iter()
+            .map(|v| format!("{:016x}", v.to_bits()))
+            .collect()
     } else {
         let args: Vec<_> = args.into_iter().map(<f32 as Float>::from_f64).collect();
-        call::<f32>(function, &args).unwrap().iter().map(|v| format!("{:08x}", v.to_bits())).collect()
+        call::<f32>(function, &args)
+            .unwrap()
+            .iter()
+            .map(|v| format!("{:08x}", v.to_bits()))
+            .collect()
     };
     result.join(",")
 }

@@ -6,3 +6,4 @@ Inspected the full public surface, existing fresh-point dispatcher, page checker
 Added read-only signature/result tests, mutation rejection checks, table coverage check and explicit compatibility capture generator; initial compile is running before generated pins exist.
 Initial test failed on absent pins as intended. Fixed capture linking to use Cargo-reported artifact paths rather than assuming a deps folder; added manual scalar timing harness.
 - 2026-12-23T09:54:08Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: benches/plain_calls.rs, docs/worker-notes/demand-f566a1a5fbd24ee09ee89efbff75f3c7.md, tests/data/plain_api.txt, tests/plain_api_support/mod.rs, tests/plain_api_unchanged.rs, tools/oracle/gen_plain_api.py.
+Generated compatibility bits from three distinct existing input tuples per function and precision; scalar benchmark completed in 0.39 s. Writing source-linked domains and mpmath seam calculations, then checking focused tests.
