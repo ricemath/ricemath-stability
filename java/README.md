@@ -6,25 +6,49 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 ## Install
 
-Use JDK 22 or later. No Java package dependency is needed.
-Download the [Java sources](https://github.com/ricemath/ricemath-stability/tree/main/java)
-and the C library for your platform. Compile the package from the repository root:
+Use JDK 22 or later. Add one dependency. The jar holds the C library for each
+platform, so you install no C library.
 
-```sh
-javac --release 22 -d classes java/src/main/java/com/ricemath/stability/*.java
-jar --create --file ricemath-stability.jar -C classes .
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-stability</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-The native file is `libricemath_stability_capi.so` on Linux,
-`libricemath_stability_capi.dylib` on macOS, or `ricemath_stability_capi.dll` on Windows.
-Set `-Dricemath.stability.lib` to its absolute path when you run Java.
-The loader tries that property, then `RICEMATH_STABILITY_LIB`, then a native resource
-in the jar, then `java.library.path` and the system library path.
-A jar resource uses `/com/ricemath/stability/native/<os>-<arch>/<filename>`;
-`<os>` is the lowercase `os.name` with spaces changed to hyphens, and `<arch>` is `os.arch`.
-A resource is extracted to a private temporary directory for loading.
-If loading fails, the error names the property and the expected native file.
-Use a C library with the same architecture as the JVM.
+Gradle (Groovy):
+
+```groovy
+implementation 'com.ricemath:ricemath-stability:0.1.2'
+```
+
+Gradle (Kotlin):
+
+```kotlin
+implementation("com.ricemath:ricemath-stability:0.1.2")
+```
+
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+Platforms in the jar:
+
+| Platform | Jar entry |
+|---|---|
+| Linux, x86_64 | `native/linux-x86_64/libricemath_stability_capi.so` |
+| Linux, aarch64 | `native/linux-aarch64/libricemath_stability_capi.so` |
+| macOS, x86_64 | `native/macos-x86_64/libricemath_stability_capi.dylib` |
+| macOS, aarch64 | `native/macos-aarch64/libricemath_stability_capi.dylib` |
+| Windows, x86_64 | `native/windows-x86_64/ricemath_stability_capi.dll` |
+
+The loader tries the property `-Dricemath.stability.lib` (an absolute path), then
+`RICEMATH_STABILITY_LIB`, then the jar entry `native/<os>-<arch>/<file>`, then
+`java.library.path` and the system library path.
+A jar entry is written to a private temporary folder of the process, loaded, and removed at the end.
+If the jar holds no library for your platform, the error names the platform and the property
+`ricemath.stability.lib`. Then set the property to a C library of the same architecture as the JVM.
 
 ## Example
 
@@ -52,7 +76,7 @@ Compile and run it on Linux:
 
 ```sh
 javac --release 22 -cp ricemath-stability.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib=/absolute/path/libricemath_stability_capi.so -cp ricemath-stability.jar:. Example
+java --enable-native-access=ALL-UNNAMED -cp ricemath-stability.jar:. Example
 ```
 
 On Windows, use `;` instead of `:` in the class path.
