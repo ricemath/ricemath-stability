@@ -10,3 +10,4 @@ Writable XDG cache resolved staticcheck; Go and Wasm replay pass. npm pack encou
 Final gate rerun is in progress with both tool caches kept inside target/. No library source or generated page changes were needed.
 Gate continues through language bindings using writable caches; generator lint fixes and byte-identical scope regeneration remain verified.
 Gate passed Go, Wasm, npm examples and Python (171 passed, 2 skipped); wheel and remaining bindings continue.
+Wheel tests and fresh oracle replays pass, as do Perl checks and standalone distribution tests. Gate has reached MATLAB/Octave checks.
