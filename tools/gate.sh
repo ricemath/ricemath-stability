@@ -352,6 +352,57 @@ dotnet format csharp/src/RiceMath.Stability.csproj --verify-no-changes --no-rest
 dotnet format csharp/tests/RiceMath.Stability.Tests.csproj --verify-no-changes --no-restore
 RICEMATH_STABILITY_LIB="$JAVA_NATIVE" dotnet target/csharp/RiceMath.Stability.Tests/bin/Debug/net10.0/RiceMath.Stability.Tests.dll
 
+step "C#: pack the NuGet package with the C library of this platform, then replay from the package with no library variable"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+CS_RID=linux-x64
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) CS_RID=osx-arm64 ;;
+  Darwin-*) CS_RID=osx-x64 ;;
+  Linux-aarch64) CS_RID=linux-arm64 ;;
+  MINGW*|MSYS*|CYGWIN*) CS_RID=win-x64 ;;
+esac
+grep -q "<Version>$CS_VERSION</Version>" csharp/src/RiceMath.Stability.csproj || fail "csharp/src/RiceMath.Stability.csproj Version is not $CS_VERSION of Cargo.toml"
+CS_STAGE="$PWD/target/csharp/native-stage"
+CS_PKG="$PWD/target/nuget"
+rm -rf "$CS_STAGE" "$CS_PKG" "$PWD/target/csharp/nuget-cache" "$PWD/target/csharp/RiceMath.Stability.Replay"
+mkdir -p "$CS_STAGE/$CS_RID/native" "$CS_PKG"
+cp "$JAVA_NATIVE" "$CS_STAGE/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.Stability.csproj -nologo -warnaserror -c Release -p:NativeRoot="$CS_STAGE" -o "$CS_PKG"
+CS_NUPKG="$CS_PKG/RiceMath.Stability.$CS_VERSION.nupkg"
+test -f "$CS_NUPKG" || fail "the package $CS_NUPKG was not made: the version is not that of Cargo.toml"
+python3 -I - "$CS_NUPKG" "$CS_VERSION" "$CS_RID/native/$(basename "$JAVA_NATIVE")" <<'PY'
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+
+path, version, native = sys.argv[1:4]
+with zipfile.ZipFile(path) as package:
+    names = package.namelist()
+    spec = ET.fromstring(package.read([n for n in names if n.endswith(".nuspec")][0]))
+ns = {"n": spec.tag.split("}")[0].strip("{")}
+meta = spec.find("n:metadata", ns)
+
+
+def field(name):
+    node = meta.find("n:" + name, ns)
+    return node.text if node is not None else None
+
+
+assert field("id") == "RiceMath.Stability", field("id")
+assert field("version") == version, (field("version"), version)
+assert field("license") == "MIT OR Apache-2.0", field("license")
+assert field("readme") == "README.md", field("readme")
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", field("projectUrl")
+repo = meta.find("n:repository", ns)
+assert repo is not None and repo.get("url"), "repository field is missing"
+assert meta.find("n:dependencies/n:group/n:dependency", ns) is None, "the package has a dependency"
+for need in ("README.md", "runtimes/" + native, "lib/net10.0/RiceMath.Stability.dll", "lib/net10.0/RiceMath.Stability.xml"):
+    assert need in names, "missing in the package: " + need
+PY
+env -u RICEMATH_STABILITY_LIB dotnet restore csharp/replay/RiceMath.Stability.Replay.csproj --configfile csharp/nuget.config --source "$CS_PKG" --packages target/csharp/nuget-cache -p:PackageVersion="$CS_VERSION"
+env -u RICEMATH_STABILITY_LIB dotnet build csharp/replay/RiceMath.Stability.Replay.csproj --no-restore -nologo -warnaserror -p:PackageVersion="$CS_VERSION"
+env -u RICEMATH_STABILITY_LIB dotnet target/csharp/RiceMath.Stability.Replay/bin/Debug/net10.0/RiceMath.Stability.Replay.dll
+
 step "Java: pom.xml is well formed, has the Maven Central fields and the version of Cargo.toml; maven.yml publishes only on a v* tag"
 python3 -I - <<'PY'
 import re
