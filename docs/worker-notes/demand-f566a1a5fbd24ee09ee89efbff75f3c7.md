@@ -8,3 +8,4 @@ Gate stopped at Go staticcheck because its default external cache is read-only. 
 Gate rerun has reached Go static analysis with the writable cache; no code failure reported. Waiting for the remaining binding checks.
 Writable XDG cache resolved staticcheck; Go and Wasm replay pass. npm pack encountered another read-only default cache; rerunning with npm_config_cache in target/npm-cache as well.
 Final gate rerun is in progress with both tool caches kept inside target/. No library source or generated page changes were needed.
+Gate continues through language bindings using writable caches; generator lint fixes and byte-identical scope regeneration remain verified.
