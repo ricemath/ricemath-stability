@@ -1,3 +1,0 @@
-gate: accept the trailing slash NuGet adds to projectUrl
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
