@@ -82,8 +82,10 @@ public final class InfrastructureTest {
         run(pathOnly, null, true);
         // An invalid property must fall through to a library packed in the jar.
         Path jar = directory.resolve("native.jar");
-        String resource = "com/ricemath/stability/native/" + System.getProperty("os.name")
-            .toLowerCase(java.util.Locale.ROOT).replace(' ', '-') + "-" + System.getProperty("os.arch") + "/" + nativeFile.getFileName();
+        String resource = "native/" + Platform.name(System.getProperty("os.name"), System.getProperty("os.arch"))
+            + "/" + nativeFile.getFileName();
+        String text = Platform.missing("plan9-riscv64", "x.so");
+        check(text.contains("plan9-riscv64") && text.contains("ricemath.stability.lib"), "unsupported platform error");
         try (var output = new JarOutputStream(Files.newOutputStream(jar))) {
             output.putNextEntry(new JarEntry(resource));
             Files.copy(nativeFile, output);
