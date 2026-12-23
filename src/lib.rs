@@ -71,6 +71,7 @@ mod solve;
 
 pub mod euler;
 pub mod secant;
+pub mod uncertain;
 
 pub mod alignment;
 pub mod beamcolumn;

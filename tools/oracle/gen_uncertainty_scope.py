@@ -32,6 +32,10 @@ def details(name: str, module: str) -> tuple[str, str]:
     """Give source-derived domain restrictions and seam families for each function."""
     if module == "batch":
         return "", ""
+    if name.endswith(("_u", "_propagate")):
+        base = name.removesuffix("_u").removesuffix("_propagate")
+        domain, seams = details(base, module)
+        return domain + "; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1", seams
     domains = {
         "euler_load": ("e,i,l_eff > 0", "Smooth; no interior seam."),
         "euler_stress": ("e,slenderness > 0", "Smooth; no interior seam."),

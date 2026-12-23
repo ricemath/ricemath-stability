@@ -170,7 +170,7 @@ EXTRA = (
     "docs/c-api.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
     "docs/python.md", "docs/wasm.md", "spec/alignment.yaml", "spec/beamcolumn.yaml",
     "spec/euler.yaml", "spec/johnson.yaml", "spec/ltb.yaml", "spec/plate.yaml",
-    "spec/secant.yaml", "spec/torsional.yaml",
+    "spec/secant.yaml", "spec/torsional.yaml", "spec/uncertain.yaml", "spec/euler_uncertain.yaml",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000

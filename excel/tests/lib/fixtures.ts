@@ -56,7 +56,10 @@ export function fixtures(): Map<string, string[]> {
   const rows = new Map<string, string[]>();
   for (const folder of ["fixtures", "data"]) {
     const root = new URL(`../../../tests/${folder}/`, import.meta.url);
-    for (const file of readdirSync(root).filter((name) => name.endsWith(".tsv"))) {
+    for (const file of readdirSync(root).filter(
+      // tests/uncertain.rs replays uncertain_reference.tsv.
+      (name) => name.endsWith(".tsv") && name !== "uncertain_reference.tsv",
+    )) {
       const lines = readFileSync(new URL(file, root), "utf8")
         .trimEnd()
         .split("\n")

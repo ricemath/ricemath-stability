@@ -308,6 +308,502 @@ pub fn secant_yield_stress_unequal<T: Float>(
     finite(bisect(g, T::ZERO, hi)?)
 }
 
+use crate::uncertain::{
+    Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, warning,
+};
+
+fn no_slope() -> UncertainError {
+    UncertainError::Unavailable(Unavailable {
+        reason: "the root has no finite single slope",
+    })
+}
+
+/// Names the first input whose two-standard-deviation interval reaches its lower limit.
+/// `low` is 1 for "must be positive", 2 for "must not be negative" and 0 for no lower limit.
+fn range_warning<const N: usize>(
+    values: [f64; N],
+    deviations: [f64; N],
+    names: [&'static str; N],
+    low: [u8; N],
+) -> Option<Warning> {
+    values
+        .iter()
+        .zip(deviations)
+        .zip(names)
+        .zip(low)
+        .find_map(|(((&v, u), input), kind)| {
+            let edge = v - 2.0 * u;
+            let hit = match kind {
+                1 => edge <= 0.0,
+                2 => edge < 0.0,
+                _ => false,
+            };
+            (u > 0.0 && hit).then(|| warning(input))
+        })
+}
+
+/// The Euler-stress limit of `sigma`: its upper interval end reaches `u = pi / 2`.
+fn sigma_upper_warning(sigma: f64, e: f64, slenderness: f64, sd: f64) -> Option<Warning> {
+    let top = slenderness * 0.5 * Float::sqrt((sigma + 2.0 * sd) / e);
+    (sd > 0.0 && top >= <f64 as Float>::FRAC_PI_2).then(|| warning("sigma"))
+}
+
+/// The ends-eccentricity limits: `|ecc_a| <= ecc_b`.
+fn ends_warning(a: f64, b: f64, ua: f64, ub: f64) -> Option<Warning> {
+    if ua > 0.0 && a.abs() + 2.0 * ua > b {
+        Some(warning("ecc_a"))
+    } else if ub > 0.0 && b - 2.0 * ub < a.abs() {
+        Some(warning("ecc_b"))
+    } else {
+        None
+    }
+}
+
+fn secant_max_stress_uncertainty<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let names = ["sigma", "e", "slenderness", "ecc"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [sigma, e, slenderness, ecc] = values;
+    let value = secant_max_stress(sigma, e, slenderness, ecc)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [sg, ev, l, ec] = v;
+    let u = l * 0.5 * Float::sqrt(sg / ev);
+    let c = Float::cos(u);
+    let k = ec * Float::sin(u) * u / (c * c);
+    let gradient = [
+        1.0 + ec / c + 0.5 * k,
+        -0.5 * sg * k / ev,
+        sg * k / l,
+        sg / c,
+    ];
+    let warn =
+        sigma_upper_warning(sg, ev, l, d[0]).or_else(|| range_warning(v, d, names, [2, 1, 1, 2]));
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`secant_max_stress`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_max_stress`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::{secant::secant_max_stress_u, uncertain::Measured};
+/// assert!(secant_max_stress_u(Measured::exact(0.5_f32), Measured::exact(200.0_f32), Measured::exact(2.0_f32), Measured::exact(0.1_f32)).is_ok());
+/// ```
+pub fn secant_max_stress_u<T: Float>(
+    sigma: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+    ecc: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    secant_max_stress_uncertainty(
+        [sigma.value(), e.value(), slenderness.value(), ecc.value()],
+        [
+            sigma.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`secant_max_stress`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_max_stress`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::secant::secant_max_stress_propagate;
+/// assert!(secant_max_stress_propagate([0.5_f32, 200.0_f32, 2.0_f32, 0.1_f32], [0.0_f32; 4], None).is_ok());
+/// ```
+pub fn secant_max_stress_propagate<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    secant_max_stress_uncertainty(values, deviations, correlation, true)
+}
+fn secant_yield_stress_uncertainty<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let names = ["yield_stress", "e", "slenderness", "ecc"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [y, e, slenderness, ecc] = values;
+    let value = secant_yield_stress(y, e, slenderness, ecc)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [yv, ev, l, ec] = v;
+    // The solution s of g(s) = (s - y) cos(u) + s ecc = 0 has the implicit slope -g_p / g_s.
+    let s = secant_yield_stress(yv, ev, l, ec)?;
+    let u = l * 0.5 * Float::sqrt(s / ev);
+    let (c, sn) = (Float::cos(u), Float::sin(u));
+    let gs = c + (yv - s) * sn * u / (2.0 * s) + ec;
+    if !(gs > 0.0 && gs.is_finite()) {
+        return Err(no_slope());
+    }
+    let common = (s - yv) * sn * u;
+    let gradient = [c / gs, -common / (2.0 * ev) / gs, common / l / gs, -s / gs];
+    let warn = range_warning(v, d, names, [1, 1, 1, 1]);
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`secant_yield_stress`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_yield_stress`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::{secant::secant_yield_stress_u, uncertain::Measured};
+/// assert!(secant_yield_stress_u(Measured::exact(250.0_f32), Measured::exact(200000.0_f32), Measured::exact(100.0_f32), Measured::exact(0.1_f32)).is_ok());
+/// ```
+pub fn secant_yield_stress_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+    ecc: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    secant_yield_stress_uncertainty(
+        [
+            yield_stress.value(),
+            e.value(),
+            slenderness.value(),
+            ecc.value(),
+        ],
+        [
+            yield_stress.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`secant_yield_stress`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_yield_stress`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::secant::secant_yield_stress_propagate;
+/// assert!(secant_yield_stress_propagate([250.0_f32, 200000.0_f32, 100.0_f32, 0.1_f32], [0.0_f32; 4], None).is_ok());
+/// ```
+pub fn secant_yield_stress_propagate<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    secant_yield_stress_uncertainty(values, deviations, correlation, true)
+}
+/// Amplification `A(u, beta)` of the unequal-ends secant formula and its slopes in `u` and `beta`.
+/// The two branches meet with the same value and zero slope at `beta = cos(2u)`.
+fn amplification(u: f64, beta: f64) -> (f64, f64, f64) {
+    let (c, sn) = (Float::cos(u), Float::sin(u));
+    let cc = c * c - sn * sn;
+    if beta > cc {
+        let d = 2.0 * sn * c;
+        let h = Float::hypot((1.0 + beta) * sn, (1.0 - beta) * c);
+        let h_u = 2.0 * beta * d / h;
+        (
+            h / d,
+            h_u / d - 2.0 * h * cc / (d * d),
+            (beta - cc) / (h * d),
+        )
+    } else {
+        (1.0, 0.0, 0.0)
+    }
+}
+
+fn secant_max_stress_unequal_uncertainty<T: Float>(
+    values: [T; 5],
+    deviations: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let names = ["sigma", "e", "slenderness", "ecc_a", "ecc_b"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [sigma, e, slenderness, ecc_a, ecc_b] = values;
+    let value = secant_max_stress_unequal(sigma, e, slenderness, ecc_a, ecc_b)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [sg, ev, l, a, b] = v;
+    let u = l * 0.5 * Float::sqrt(sg / ev);
+    let beta = if b > 0.0 { a / b } else { 0.0 };
+    let (amp, amp_u, amp_b) = amplification(u, beta);
+    let gradient = [
+        1.0 + b * amp + 0.5 * b * amp_u * u,
+        -0.5 * sg * b * amp_u * u / ev,
+        sg * b * amp_u * u / l,
+        if b > 0.0 { sg * amp_b } else { 0.0 },
+        sg * (amp - beta * amp_b),
+    ];
+    let warn = sigma_upper_warning(sg, ev, l, d[0])
+        .or_else(|| range_warning(v, d, names, [2, 1, 1, 0, 0]))
+        .or_else(|| ends_warning(a, b, d[3], d[4]));
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`secant_max_stress_unequal`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_max_stress_unequal`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::{secant::secant_max_stress_unequal_u, uncertain::Measured};
+/// assert!(secant_max_stress_unequal_u(Measured::exact(100.0_f32), Measured::exact(200000.0_f32), Measured::exact(50.0_f32), Measured::exact(0.1_f32), Measured::exact(0.2_f32)).is_ok());
+/// ```
+pub fn secant_max_stress_unequal_u<T: Float>(
+    sigma: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+    ecc_a: Measured<T>,
+    ecc_b: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    secant_max_stress_unequal_uncertainty(
+        [
+            sigma.value(),
+            e.value(),
+            slenderness.value(),
+            ecc_a.value(),
+            ecc_b.value(),
+        ],
+        [
+            sigma.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc_a.std_dev(),
+            ecc_b.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`secant_max_stress_unequal`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_max_stress_unequal`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::secant::secant_max_stress_unequal_propagate;
+/// assert!(secant_max_stress_unequal_propagate([100.0_f32, 200000.0_f32, 50.0_f32, 0.1_f32, 0.2_f32], [0.0_f32; 5], None).is_ok());
+/// ```
+pub fn secant_max_stress_unequal_propagate<T: Float>(
+    values: [T; 5],
+    deviations: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    secant_max_stress_unequal_uncertainty(values, deviations, correlation, true)
+}
+fn secant_yield_stress_unequal_uncertainty<T: Float>(
+    values: [T; 5],
+    deviations: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let names = ["yield_stress", "e", "slenderness", "ecc_a", "ecc_b"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [y, e, slenderness, ecc_a, ecc_b] = values;
+    let value = secant_yield_stress_unequal(y, e, slenderness, ecc_a, ecc_b)?;
+    let v = values.map(Float::to_f64);
+    let d = deviations.map(Float::to_f64);
+    let [yv, ev, l, a, b] = v;
+    let mut warn =
+        range_warning(v, d, names, [1, 1, 1, 0, 0]).or_else(|| ends_warning(a, b, d[3], d[4]));
+    let pi2 = <f64 as Float>::PI * <f64 as Float>::PI;
+    if b == 0.0 || a + b == 0.0 {
+        // The plain call returns min(Euler stress, y / (1 + b)): a corner where they meet.
+        // The value is continuous there, so the step is 0 and the larger side gives std_dev.
+        let (va, vb) = (yv / (1.0 + b), pi2 * ev / (l * l));
+        let ga = [
+            1.0 / (1.0 + b),
+            0.0,
+            0.0,
+            0.0,
+            -yv / ((1.0 + b) * (1.0 + b)),
+        ];
+        let gb = [0.0, pi2 / (l * l), -2.0 * vb / l, 0.0, 0.0];
+        let gq = [-ga[0], gb[1], gb[2], 0.0, -ga[4]];
+        let gap = vb - va;
+        let sdq = covariance.deviation(gq);
+        let mut gradient = if gap < 0.0 { gb } else { ga };
+        if sdq > 0.0 && gap.abs() <= 2.0 * sdq {
+            gradient = if covariance.deviation(gb) > covariance.deviation(ga) {
+                gb
+            } else {
+                ga
+            };
+            let mut top = (0.0, names[0]);
+            for ((g, u), name) in gq.iter().zip(d).zip(names) {
+                if (g * u).abs() > top.0 {
+                    top = ((g * u).abs(), name);
+                }
+            }
+            warn = Some(warning(top.1));
+        }
+        return covariance.finish(value, gradient, warn, full_gradient);
+    }
+    // Implicit slope of the root s of g(s) = (s - y) F + s ecc_b H = 0.
+    let s = secant_yield_stress_unequal(yv, ev, l, a, b)?;
+    let u = l * 0.5 * Float::sqrt(s / ev);
+    let beta = a / b;
+    let (c, sn) = (Float::cos(u), Float::sin(u));
+    let cc = c * c - sn * sn;
+    let (f, f_u, h, h_u, h_b) = if beta > cc {
+        let h = Float::hypot((1.0 + beta) * sn, (1.0 - beta) * c);
+        let dd = 2.0 * sn * c;
+        (dd, 2.0 * cc, h, 2.0 * beta * dd / h, (beta - cc) / h)
+    } else {
+        (1.0, 0.0, 1.0, 0.0, 0.0)
+    };
+    let u_s = u / (2.0 * s);
+    let bracket = (s - yv) * f_u + s * b * h_u;
+    let gs = f + (s - yv) * f_u * u_s + b * h + s * b * h_u * u_s;
+    if !(gs > 0.0 && gs.is_finite()) {
+        return Err(no_slope());
+    }
+    let gradient = [
+        f / gs,
+        bracket * u / (2.0 * ev) / gs,
+        -bracket * u / l / gs,
+        -s * h_b / gs,
+        -s * (h - beta * h_b) / gs,
+    ];
+    covariance.finish(value, gradient, warn, full_gradient)
+}
+
+/// First-order uncertainty for [`secant_yield_stress_unequal`].
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns, and a corner of the Euler-stress limit warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_yield_stress_unequal`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::{secant::secant_yield_stress_unequal_u, uncertain::Measured};
+/// assert!(secant_yield_stress_unequal_u(Measured::exact(250.0_f32), Measured::exact(200000.0_f32), Measured::exact(50.0_f32), Measured::exact(0.1_f32), Measured::exact(0.2_f32)).is_ok());
+/// ```
+pub fn secant_yield_stress_unequal_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+    ecc_a: Measured<T>,
+    ecc_b: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    secant_yield_stress_unequal_uncertainty(
+        [
+            yield_stress.value(),
+            e.value(),
+            slenderness.value(),
+            ecc_a.value(),
+            ecc_b.value(),
+        ],
+        [
+            yield_stress.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc_a.std_dev(),
+            ecc_b.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty for [`secant_yield_stress_unequal`] with the full gradient.
+///
+/// # Usage
+/// Inputs follow the plain argument order and use the same units and nominal domain.
+/// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns, and a corner of the Euler-stress limit warns.
+/// # Errors
+/// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
+/// use `f64` evaluation and return the final rounded result in `T`.
+/// # See also
+/// - [`secant_yield_stress_unequal`]: the plain call.
+/// # Examples
+/// ```
+/// use ricemath_stability::secant::secant_yield_stress_unequal_propagate;
+/// assert!(secant_yield_stress_unequal_propagate([250.0_f32, 200000.0_f32, 50.0_f32, 0.1_f32, 0.2_f32], [0.0_f32; 5], None).is_ok());
+/// ```
+pub fn secant_yield_stress_unequal_propagate<T: Float>(
+    values: [T; 5],
+    deviations: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    secant_yield_stress_unequal_uncertainty(values, deviations, correlation, true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{secant_max_stress, secant_yield_stress};
