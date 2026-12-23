@@ -69,6 +69,7 @@ mod float;
 mod simd;
 mod solve;
 
+pub mod uncertain;
 pub mod euler;
 pub mod secant;
 
