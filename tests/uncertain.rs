@@ -164,11 +164,15 @@ fn fixed_seed_monte_carlo_five_functions() {
     let samples = [
         (
             "euler_load",
-            vec![200000.0, 8.0, 4.0],
+            vec![200_000.0, 8.0, 4.0],
             vec![10.0, 0.001, 0.0001],
         ),
-        ("euler_stress", vec![200000.0, 100.0], vec![10.0, 0.01]),
-        ("euler_slenderness", vec![200000.0, 100.0], vec![10.0, 0.01]),
+        ("euler_stress", vec![200_000.0, 100.0], vec![10.0, 0.01]),
+        (
+            "euler_slenderness",
+            vec![200_000.0, 100.0],
+            vec![10.0, 0.01],
+        ),
         (
             "stepped_column_factor",
             vec![200.0, 3.0, 1.0, 1.0, 3.0, 2.0, 1.0],
@@ -271,5 +275,160 @@ fn foundation_crossings_warn_and_only_mode_is_unavailable() {
                 assert!((reproduced - load.output.std_dev).abs() < 1e-12);
             }
         }
+    }
+}
+
+#[test]
+fn all_euler_limits_name_the_input_and_nominal_errors_survive() {
+    fn check<const N: usize>(
+        names: [&str; N],
+        values: [f64; N],
+        mut run: impl FnMut(
+            [f64; N],
+            [f64; N],
+        )
+            -> Result<ricemath_stability::uncertain::Uncertain<f64>, UncertainError>,
+    ) {
+        for (index, name) in names.iter().enumerate() {
+            let mut deviations = [0.0; N];
+            deviations[index] = values[index] * 0.6;
+            let result = run(values, deviations).unwrap();
+            assert_eq!(result.warning.unwrap().input, *name);
+            deviations[index] = f64::NAN;
+            assert!(
+                matches!(run(values, deviations), Err(UncertainError::BadStdDev { input }) if input == *name)
+            );
+            let mut invalid = values;
+            invalid[index] = -1.0;
+            assert!(
+                matches!(run(invalid, [0.0; N]), Err(UncertainError::Plain(Error::InvalidInput { name: input, .. })) if input == *name)
+            );
+        }
+    }
+    check(["e", "i", "l_eff"], [200.0, 3.0, 2.0], |v, u| {
+        euler::euler_load_propagate(v, u, None).map(|p| p.output)
+    });
+    check(["e", "slenderness"], [200.0, 3.0], |v, u| {
+        euler::euler_stress_propagate(v, u, None).map(|p| p.output)
+    });
+    check(["e", "stress"], [200.0, 3.0], |v, u| {
+        euler::euler_slenderness_propagate(v, u, None).map(|p| p.output)
+    });
+    check(
+        ["e", "i1", "l1", "n1", "i2", "l2", "n2"],
+        [200.0, 3.0, 1.0, 1.0, 3.0, 2.0, 1.0],
+        |v, u| euler::stepped_column_factor_propagate(v, u, None).map(|p| p.output),
+    );
+    check(["e", "i", "l", "k_f"], [200.0, 3.0, 2.0, 1.0], |v, u| {
+        euler::euler_load_foundation_propagate(v, u, None).map(|p| p.load.unwrap().output)
+    });
+}
+
+#[test]
+fn displays_invalid_deviations_and_unused_slopes() {
+    use ricemath_stability::uncertain::{Unavailable, Uncertain, Warning};
+    for bad in [-1.0, f64::NEG_INFINITY, f64::INFINITY, f64::NAN] {
+        let error = Measured::new(1.0, bad).unwrap_err();
+        assert_eq!(error.to_string(), "std_dev is negative, infinite or NaN");
+    }
+    let output = Uncertain {
+        value: 2.0,
+        std_dev: 0.1,
+        warning: Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "e",
+        }),
+    };
+    assert_eq!(output.to_string(), "2 +/- 0.1 (warning: near_limit: e)");
+    assert_eq!(
+        Unavailable { reason: "seam" }.to_string(),
+        "unavailable: seam"
+    );
+    assert_eq!(
+        UncertainError::BadStdDev { input: "e" }.to_string(),
+        "std_dev of input `e` is negative, infinite or NaN"
+    );
+    assert_eq!(
+        UncertainError::BadCorrelation {
+            reason: "is invalid"
+        }
+        .to_string(),
+        "correlation matrix is invalid"
+    );
+    let e = Measured::exact(1e-310_f64);
+    let i = Measured::new(1e100, 1e90).unwrap();
+    let length = Measured::exact(1e-100);
+    assert!(euler::euler_load_u(e, i, length).is_ok());
+    assert!(matches!(
+        euler::euler_load_propagate(
+            [e.value(), i.value(), length.value()],
+            [0.0, i.std_dev(), 0.0],
+            None
+        ),
+        Err(UncertainError::Unavailable(_))
+    ));
+}
+
+fn exact_replay<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
+    let result = match c.function.as_str() {
+        "euler_load" => euler::euler_load_u(
+            Measured::exact(c.arg(0)),
+            Measured::exact(c.arg(1)),
+            Measured::exact(c.arg(2)),
+        )
+        .map(|p| vec![p]),
+        "euler_stress" => {
+            euler::euler_stress_u(Measured::exact(c.arg(0)), Measured::exact(c.arg(1)))
+                .map(|p| vec![p])
+        }
+        "euler_slenderness" => {
+            euler::euler_slenderness_u(Measured::exact(c.arg(0)), Measured::exact(c.arg(1)))
+                .map(|p| vec![p])
+        }
+        "stepped_column_factor" => euler::stepped_column_factor_u(
+            Measured::exact(c.arg(0)),
+            Measured::exact(c.arg(1)),
+            Measured::exact(c.arg(2)),
+            Measured::exact(c.arg(3)),
+            Measured::exact(c.arg(4)),
+            Measured::exact(c.arg(5)),
+            Measured::exact(c.arg(6)),
+        )
+        .map(|p| vec![p]),
+        "euler_load_foundation" => euler::euler_load_foundation_u(
+            Measured::exact(c.arg(0)),
+            Measured::exact(c.arg(1)),
+            Measured::exact(c.arg(2)),
+            Measured::exact(c.arg(3)),
+        )
+        .map(|p| vec![p.load.unwrap(), p.mode.unwrap()]),
+        _ => panic!("unexpected Euler case"),
+    };
+    match result {
+        Ok(values) => Ok(values
+            .into_iter()
+            .map(|p| {
+                assert_eq!(p.std_dev, T::ZERO);
+                p.value
+            })
+            .collect()),
+        Err(UncertainError::Plain(error)) => Err(error),
+        Err(other) => panic!("unexpected uncertain error {other}"),
+    }
+}
+#[test]
+fn exact_uncertain_replays_every_euler_fixture_in_both_precisions() {
+    for (name, method) in common::PLAN.iter().filter(|(name, _)| {
+        [
+            "euler_load",
+            "euler_stress",
+            "euler_slenderness",
+            "stepped_column_factor",
+            "euler_load_foundation",
+        ]
+        .contains(name)
+    }) {
+        common::replay::<f32, _>(name, method, exact_replay);
+        common::replay::<f64, _>(name, method, exact_replay);
     }
 }

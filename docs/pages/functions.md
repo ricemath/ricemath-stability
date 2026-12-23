@@ -453,6 +453,40 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **How it fits:** Get `Pe` from [euler_load](#euler_load). For a load along the member, use [amplification_uniform_load](#amplification_uniform_load) or [amplification_point_load](#amplification_point_load).
 
 
+
+## Uncertainty in Rust
+
+The Euler functions also accept measured inputs. For example, the calls are:
+
+```rust
+use ricemath_stability::{euler_load, euler::euler_load_u, uncertain::Measured};
+let plain = euler_load(200_000.0_f64, 8.0, 4.0)?;
+let measured = euler_load_u(Measured::new(200_000.0_f64, 100.0)?,
+    Measured::exact(8.0), Measured::new(4.0, 0.01)?)?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Each result retains the plain value and adds a standard deviation in the same units.
+An interval of two standard deviations reaching an input limit gives `NearLimit`,
+with the input name. A nominal value outside its range still gives the plain error.
+`Measured::exact` gives zero input uncertainty. Standard deviations must be finite
+and nonnegative. Inputs are independent unless a `_propagate` call supplies a
+symmetric positive semidefinite correlation matrix with diagonal one.
+
+| Plain function | Uncertain form | Warnings and unavailable outputs |
+|---|---|---|
+| `euler_load` | `euler::euler_load_u` | Warns when `e`, `i`, or `l_eff` reaches zero within two standard deviations; no interior seam. |
+| `euler_stress` | `euler::euler_stress_u` | Warns when `e` or `slenderness` reaches zero; no interior seam. |
+| `euler_slenderness` | `euler::euler_slenderness_u` | Warns when `e` or `stress` reaches zero; no interior seam. |
+| `stepped_column_factor` | `euler::stepped_column_factor_u` | Warns at each positive input limit. Changing the root bracket bound is smooth. |
+| `euler_load_foundation` | `euler::euler_load_foundation_u` | Warns at input limits. Near a mode crossing, `load` uses the larger full-side uncertainty and warns; `mode` is unavailable with a reason. |
+
+Each form also has a `_propagate` form taking value and standard-deviation arrays
+in plain argument order, plus optional correlations, and returning the full gradient.
+The five Euler forms are available in Rust. Secant and alignment uncertainty forms
+are pending. Plain functions and their use are unchanged.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
