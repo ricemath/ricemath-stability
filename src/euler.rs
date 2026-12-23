@@ -383,7 +383,7 @@ use crate::uncertain::{
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::euler_load_u, uncertain::Measured};
@@ -412,7 +412,7 @@ pub fn euler_load_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::euler_load_propagate, uncertain::Measured};
@@ -456,7 +456,7 @@ fn euler_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::euler_stress_u, uncertain::Measured};
@@ -484,7 +484,7 @@ pub fn euler_stress_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::euler_stress_propagate, uncertain::Measured};
@@ -528,7 +528,7 @@ fn euler_stress_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::euler_slenderness_u, uncertain::Measured};
@@ -556,7 +556,7 @@ pub fn euler_slenderness_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::euler_slenderness_propagate, uncertain::Measured};
@@ -600,7 +600,7 @@ fn euler_slenderness_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::stepped_column_factor_u, uncertain::Measured};
@@ -649,7 +649,7 @@ pub fn stepped_column_factor_u<T: Float>(
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
-/// use `f64` evaluation and return the final rounded result in `T`.
+/// use f64 evaluation and return the final rounded result in `T`.
 /// # Example in `f32`
 /// ```
 /// use ricemath_stability::{euler::stepped_column_factor_propagate, uncertain::Measured};

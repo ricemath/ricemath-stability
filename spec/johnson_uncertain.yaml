@@ -1,0 +1,54 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: johnson_uncertain
+module: johnson
+status: implemented
+row: STAB-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS
+items: [johnson_transition_u, johnson_transition_propagate, johnson_stress_u, johnson_stress_propagate, rankine_stress_u, rankine_stress_propagate, tangent_modulus_u, tangent_modulus_propagate]
+signatures: |
+  pub fn johnson_transition_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn johnson_transition_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn johnson_stress_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn johnson_stress_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+  pub fn rankine_stress_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn rankine_stress_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+  pub fn tangent_modulus_u<T: Float>(e: Measured<T>, sigma_02: Measured<T>, n: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn tangent_modulus_propagate<T: Float>(values: [T; 4], deviations: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>
+summary: "measured inputs, independent output availability and first-order covariance propagation"
+fixture: cases.tsv euler_load
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; full implicit derivatives for roots"
+range_note: "p in [0, 1) or [0, 4); beta in [-1, 1]; stresses > 0; slenderness >= 0; n > 1"
+citations:
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Euler, L., the elastic column (1744; as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form (route S: the Rayleigh quotient E I int(y''^2) / int(y'^2) of the sine mode by mpmath.quad; the inverse by mpmath.findroot); bound k * eps * |o|"
+    test: tests/uncertain.rs
+  - route: X
+    what: "numpy float64 of the closed form, the x column"
+    test: tests/uncertain.rs
+  - route: P
+    what: "50-digit derivative replay; fixed-seed Monte Carlo for five functions; covariance, bits, limits and foundation mode crossings"
+    test: tests/uncertain.rs
+types: [f32, f64]
+
+uncertainty_contract: |
+  Measured::new does not validate the nominal value; negative/nonfinite std_dev is BadStdDev.
+  WarningKind::NearLimit and Warning identify two-standard-deviation input limit crossings.
+  UncertainError preserves Plain(Error); Unavailable identifies an output without a valid slope.
+  Field is Result<Uncertain, Unavailable>; Propagated includes all input derivatives.
+  Symmetric PSD correlation matrices with diagonal one include singular linked cases.
+  Seams (the end-moment branch, the Johnson parabola to Euler switch) are continuous corners: the larger side gradient is used with the near_limit warning.
+  tangent_modulus at sigma = 0 with n < 2 has an infinite slope in sigma: unavailable when sigma has a standard deviation.
+  tests/uncertain_beam_johnson.rs covers bits, warnings, corners and unavailable outputs.
+  Exact _u inputs bypass unused derivatives; _propagate requires every derivative to be finite.

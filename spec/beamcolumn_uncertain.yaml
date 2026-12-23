@@ -1,0 +1,66 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: beamcolumn_uncertain
+module: beamcolumn
+status: implemented
+row: STAB-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS
+items: [amplification_uniform_load_u, amplification_uniform_load_propagate, amplification_point_load_u, amplification_point_load_propagate, amplification_end_moments_u, amplification_end_moments_propagate, amplification_fixed_uniform_end_u, amplification_fixed_uniform_end_propagate, amplification_fixed_uniform_mid_u, amplification_fixed_uniform_mid_propagate, amplification_fixed_point_load_u, amplification_fixed_point_load_propagate, deflection_amplification_uniform_load_u, deflection_amplification_uniform_load_propagate, deflection_amplification_point_load_u, deflection_amplification_point_load_propagate, deflection_amplification_fixed_uniform_load_u, deflection_amplification_fixed_uniform_load_propagate, deflection_amplification_fixed_point_load_u, deflection_amplification_fixed_point_load_propagate]
+signatures: |
+  pub fn amplification_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn amplification_uniform_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn amplification_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn amplification_point_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn amplification_end_moments_u<T: Float>(p: Measured<T>, beta: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn amplification_end_moments_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+  pub fn amplification_fixed_uniform_end_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn amplification_fixed_uniform_end_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn amplification_fixed_uniform_mid_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn amplification_fixed_uniform_mid_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn amplification_fixed_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn amplification_fixed_point_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn deflection_amplification_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn deflection_amplification_uniform_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn deflection_amplification_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn deflection_amplification_point_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn deflection_amplification_fixed_uniform_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+  pub fn deflection_amplification_fixed_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn deflection_amplification_fixed_point_load_propagate<T: Float>(values: [T; 1], deviations: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>
+summary: "measured inputs, independent output availability and first-order covariance propagation"
+fixture: cases.tsv euler_load
+formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; full implicit derivatives for roots"
+range_note: "p in [0, 1) or [0, 4); beta in [-1, 1]; stresses > 0; slenderness >= 0; n > 1"
+citations:
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "Euler, L., the elastic column (1744; as cited in textbooks; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "scipy (BSD-3-Clause), scipy 1.18.1, numpy 2.5.5"
+    locator: "route X values only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form (route S: the Rayleigh quotient E I int(y''^2) / int(y'^2) of the sine mode by mpmath.quad; the inverse by mpmath.findroot); bound k * eps * |o|"
+    test: tests/uncertain.rs
+  - route: X
+    what: "numpy float64 of the closed form, the x column"
+    test: tests/uncertain.rs
+  - route: P
+    what: "50-digit derivative replay; fixed-seed Monte Carlo for five functions; covariance, bits, limits and foundation mode crossings"
+    test: tests/uncertain.rs
+types: [f32, f64]
+
+uncertainty_contract: |
+  Measured::new does not validate the nominal value; negative/nonfinite std_dev is BadStdDev.
+  WarningKind::NearLimit and Warning identify two-standard-deviation input limit crossings.
+  UncertainError preserves Plain(Error); Unavailable identifies an output without a valid slope.
+  Field is Result<Uncertain, Unavailable>; Propagated includes all input derivatives.
+  Symmetric PSD correlation matrices with diagonal one include singular linked cases.
+  Seams (the end-moment branch, the Johnson parabola to Euler switch) are continuous corners: the larger side gradient is used with the near_limit warning.
+  tangent_modulus at sigma = 0 with n < 2 has an infinite slope in sigma: unavailable when sigma has a standard deviation.
+  tests/uncertain_beam_johnson.rs covers bits, warnings, corners and unavailable outputs.
+  Exact _u inputs bypass unused derivatives; _propagate requires every derivative to be finite.

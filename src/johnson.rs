@@ -328,3 +328,386 @@ pub fn tangent_modulus_stress<T: Float>(
         hi,
     )
 }
+
+// ---- uncertainty (`_u`, `_propagate`) -------------------------------------------------------
+use crate::uncertain::{
+    Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, near_seam,
+    positive_warning, range_warning, seam_result,
+};
+
+const PI: f64 = core::f64::consts::PI;
+const PI2: f64 = PI * PI;
+
+fn johnson_transition_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["yield_stress", "e"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [sy, e] = values;
+    let value = johnson_transition(sy, e)?;
+    let [sy, e] = values.map(Float::to_f64);
+    let lt = PI * libm::sqrt(2.0 * e / sy);
+    covariance.finish(
+        value,
+        [-lt / (2.0 * sy), lt / (2.0 * e)],
+        positive_warning(values, deviations, names),
+        full_gradient,
+    )
+}
+
+fn johnson_stress_uncertainty<T: Float>(
+    values: [T; 3],
+    deviations: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let names = ["yield_stress", "e", "slenderness"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [sy_t, e_t, l_t] = values;
+    let value = johnson_stress(sy_t, e_t, l_t)?;
+    let [sy, e, l] = values.map(Float::to_f64);
+    let [u_sy, u_e, u_l] = deviations;
+    let lt = PI * libm::sqrt(2.0 * e / sy);
+    let parabola = [
+        1.0 - sy * l * l / (2.0 * PI2 * e),
+        sy * sy * l * l / (4.0 * PI2 * e * e),
+        -sy * sy * l / (2.0 * PI2 * e),
+    ];
+    let euler = [0.0, PI2 / (l * l), -2.0 * PI2 * e / (l * l * l)];
+    let warning = positive_warning([sy_t, e_t], [u_sy, u_e], ["yield_stress", "e"])
+        .or_else(|| range_warning([l_t], [u_l], ["slenderness"], [(0.0, f64::INFINITY, false)]));
+    if near_seam(&covariance, l - lt, [lt / (2.0 * sy), -lt / (2.0 * e), 1.0]) {
+        if euler.iter().any(|g| !g.is_finite()) {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "slenderness: the Euler side has no finite slope at slenderness 0",
+            }));
+        }
+        // Step of the output across the seam, where the two formulas meet.
+        let step = (sy - sy * sy * lt * lt / (4.0 * PI2 * e) - PI2 * e / (lt * lt)).abs();
+        return seam_result(
+            &covariance,
+            value,
+            [parabola, euler],
+            step,
+            0.0,
+            "slenderness",
+            full_gradient,
+        );
+    }
+    let gradient = if l <= lt { parabola } else { euler };
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+fn rankine_stress_uncertainty<T: Float>(
+    values: [T; 3],
+    deviations: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let names = ["yield_stress", "e", "slenderness"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [sy_t, e_t, l_t] = values;
+    let value = rankine_stress(sy_t, e_t, l_t)?;
+    let [sy, e, l] = values.map(Float::to_f64);
+    let [u_sy, u_e, u_l] = deviations;
+    let d = 1.0 + sy * l * l / (PI2 * e);
+    let d2 = d * d;
+    let warning = positive_warning([sy_t, e_t], [u_sy, u_e], ["yield_stress", "e"])
+        .or_else(|| range_warning([l_t], [u_l], ["slenderness"], [(0.0, f64::INFINITY, false)]));
+    covariance.finish(
+        value,
+        [
+            1.0 / d2,
+            sy * sy * l * l / (PI2 * e * e * d2),
+            -2.0 * sy * sy * l / (PI2 * e * d2),
+        ],
+        warning,
+        full_gradient,
+    )
+}
+
+fn tangent_modulus_uncertainty<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let names = ["e", "sigma_02", "n", "sigma"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e_t, proof_t, n_t, stress_t] = values;
+    let value = tangent_modulus(e_t, proof_t, n_t, stress_t)?;
+    let [e, proof, n, stress] = values.map(Float::to_f64);
+    let [u_e, u_proof, u_n, u_stress] = deviations;
+    let warning =
+        positive_warning([e_t, proof_t], [u_e, u_proof], ["e", "sigma_02"]).or_else(|| {
+            range_warning(
+                [n_t, stress_t],
+                [u_n, u_stress],
+                ["n", "sigma"],
+                [(1.0, f64::INFINITY, false), (0.0, f64::INFINITY, false)],
+            )
+        });
+    let gradient = if stress == 0.0 {
+        // B = 0 here: the slope in sigma is 0 for n > 2, finite for n = 2, infinite for n < 2.
+        let slope = if n > 2.0 {
+            0.0
+        } else if n < 2.0 {
+            if u_stress > T::ZERO || full_gradient {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "sigma: the slope in sigma is infinite at sigma = 0 for n < 2",
+                }));
+            }
+            0.0
+        } else {
+            -e * e * 0.004 / (proof * proof)
+        };
+        [1.0, 0.0, 0.0, slope]
+    } else {
+        let q = stress / proof;
+        let b = 0.002 * n * (e / proof) * libm::pow(q, n - 1.0);
+        let d2 = (1.0 + b) * (1.0 + b);
+        [
+            1.0 / d2,
+            e * n * b / (proof * d2),
+            -e * b * (1.0 / n + libm::log(q)) / d2,
+            -e * (n - 1.0) * b / (stress * d2),
+        ]
+    };
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+/// First-order uncertainty for [`johnson_transition`].
+///
+/// # Usage
+/// Stresses share one unit; the standard deviation has that unit. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`johnson_transition`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{johnson::johnson_transition_u, uncertain::Measured};
+/// assert!(johnson_transition_u(Measured::exact(250.0_f32), Measured::exact(200_000.0)).is_ok());
+/// ```
+pub fn johnson_transition_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    johnson_transition_uncertainty(
+        [yield_stress.value(), e.value()],
+        [yield_stress.std_dev(), e.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
+}
+
+/// First-order uncertainty for [`johnson_transition`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`johnson_transition`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::johnson::johnson_transition_propagate;
+/// assert!(johnson_transition_propagate([250.0_f32, 200_000.0], [0.0; 2], None).is_ok());
+/// ```
+pub fn johnson_transition_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    johnson_transition_uncertainty(values, deviations, correlation, true)
+}
+
+/// First-order uncertainty for [`johnson_stress`].
+///
+/// # Usage
+/// Stresses share one unit; slenderness is dimensionless. At the transition slenderness the formula changes from parabola to Euler with no step, so a nominal point within two standard deviations of it gives the `near_limit` warning with the larger of the two one-sided standard deviations. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`johnson_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{johnson::johnson_stress_u, uncertain::Measured};
+/// assert!(johnson_stress_u(Measured::exact(250.0_f32), Measured::exact(200_000.0), Measured::exact(50.0)).is_ok());
+/// ```
+pub fn johnson_stress_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    johnson_stress_uncertainty(
+        [yield_stress.value(), e.value(), slenderness.value()],
+        [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
+}
+
+/// First-order uncertainty for [`johnson_stress`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`johnson_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::johnson::johnson_stress_propagate;
+/// assert!(johnson_stress_propagate([250.0_f32, 200_000.0, 50.0], [0.0; 3], None).is_ok());
+/// ```
+pub fn johnson_stress_propagate<T: Float>(
+    values: [T; 3],
+    deviations: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    johnson_stress_uncertainty(values, deviations, correlation, true)
+}
+
+/// First-order uncertainty for [`rankine_stress`].
+///
+/// # Usage
+/// Stresses share one unit; slenderness is dimensionless. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`rankine_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{johnson::rankine_stress_u, uncertain::Measured};
+/// assert!(rankine_stress_u(Measured::exact(250.0_f32), Measured::exact(200_000.0), Measured::exact(50.0)).is_ok());
+/// ```
+pub fn rankine_stress_u<T: Float>(
+    yield_stress: Measured<T>,
+    e: Measured<T>,
+    slenderness: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    rankine_stress_uncertainty(
+        [yield_stress.value(), e.value(), slenderness.value()],
+        [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev()],
+        None,
+        false,
+    )
+    .map(|r| r.output)
+}
+
+/// First-order uncertainty for [`rankine_stress`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`rankine_stress`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::johnson::rankine_stress_propagate;
+/// assert!(rankine_stress_propagate([250.0_f32, 200_000.0, 50.0], [0.0; 3], None).is_ok());
+/// ```
+pub fn rankine_stress_propagate<T: Float>(
+    values: [T; 3],
+    deviations: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    rankine_stress_uncertainty(values, deviations, correlation, true)
+}
+
+/// First-order uncertainty for [`tangent_modulus`].
+///
+/// # Usage
+/// Stresses share one unit; `n` is dimensionless. At `sigma = 0` with `n < 2` the slope in `sigma` is infinite: the call is unavailable when `sigma` has a standard deviation. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`tangent_modulus`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{johnson::tangent_modulus_u, uncertain::Measured};
+/// assert!(tangent_modulus_u(Measured::exact(200_000.0_f32), Measured::exact(250.0), Measured::exact(10.0), Measured::exact(100.0)).is_ok());
+/// ```
+pub fn tangent_modulus_u<T: Float>(
+    e: Measured<T>,
+    sigma_02: Measured<T>,
+    n: Measured<T>,
+    sigma: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    tangent_modulus_uncertainty(
+        [e.value(), sigma_02.value(), n.value(), sigma.value()],
+        [
+            e.std_dev(),
+            sigma_02.std_dev(),
+            n.std_dev(),
+            sigma.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|r| r.output)
+}
+
+/// First-order uncertainty for [`tangent_modulus`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`tangent_modulus`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::johnson::tangent_modulus_propagate;
+/// assert!(tangent_modulus_propagate([200_000.0_f32, 250.0, 10.0, 100.0], [0.0; 4], None).is_ok());
+/// ```
+pub fn tangent_modulus_propagate<T: Float>(
+    values: [T; 4],
+    deviations: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    tangent_modulus_uncertainty(values, deviations, correlation, true)
+}

@@ -64,6 +64,7 @@
 #![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
 
 mod batch;
+mod dual;
 mod error;
 mod float;
 mod simd;

@@ -8,20 +8,22 @@ differences in the library. Run explicitly; tests only replay the resulting TSV.
 import platform
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
 
+Num: TypeAlias = Any
 ROOT = Path(__file__).resolve().parents[2]
 mp.mp.dps = 50
 
 
-def stepped(*args: mp.mpf) -> mp.mpf:
+def stepped(*args: Num) -> Num:
     """First root of the segment matching equation; args are e, i1, l1, n1, i2, l2, n2."""
     e, i1, l1, n1, i2, l2, n2 = args
     hi = min(mp.pi**2 * e * i1 / (4 * l1 * l1 * n1), mp.pi**2 * e * i2 / (4 * l2 * l2 * n2))
     ratio = mp.sqrt(n1 * i2 / (n2 * i1))
 
-    def residual(load: mp.mpf) -> mp.mpf:
+    def residual(load: Num) -> Num:
         a = mp.sqrt(load * n1 / (e * i1)) * l1
         b = mp.sqrt(load * n2 / (e * i2)) * l2
         return n1 * mp.cos(a) * mp.cos(b) - n2 * ratio * mp.sin(a) * mp.sin(b)
@@ -29,7 +31,7 @@ def stepped(*args: mp.mpf) -> mp.mpf:
     return mp.findroot(residual, (mp.mpf(0), hi), solver="bisect", maxsteps=1000)
 
 
-def foundation(e: mp.mpf, inertia: mp.mpf, length: mp.mpf, support: mp.mpf) -> mp.mpf:
+def foundation(e: Num, inertia: Num, length: Num, support: Num) -> Num:
     """Minimum over the two integer candidates of the stated mode formula."""
     root = (support * length**4 / (mp.pi**4 * e * inertia)) ** mp.mpf(".25")
     candidate = max(1, int(mp.floor(root)))
@@ -39,7 +41,7 @@ def foundation(e: mp.mpf, inertia: mp.mpf, length: mp.mpf, support: mp.mpf) -> m
     )
 
 
-FUNCTIONS: dict[str, Callable[..., mp.mpf]] = {
+FUNCTIONS: dict[str, Callable[..., Num]] = {
     "euler_load": lambda e, i, length: mp.pi**2 * e * i / length**2,
     "euler_stress": lambda e, slenderness: mp.pi**2 * e / slenderness**2,
     "euler_slenderness": lambda e, stress: mp.pi * mp.sqrt(e / stress),
@@ -59,7 +61,91 @@ POINTS = {
 }
 
 
-def serial(sequence: Sequence[mp.mpf]) -> str:
+def _u(p: Num, scale: Num) -> Num:
+    """Return u = scale * (pi / 2) sqrt(p), the argument of the closed forms."""
+    return scale * mp.pi / 2 * mp.sqrt(p)
+
+
+def end_moments(p: Num, beta: Num) -> Num:
+    """Return the closed form of the branch where the largest moment is in the span."""
+    u = _u(p, ONE)
+    return mp.sqrt(beta**2 - 2 * beta * mp.cos(2 * u) + 1) / mp.sin(2 * u)
+
+
+def johnson(sy: Num, e: Num, lam: Num) -> Num:
+    """Return the parabola up to the transition slenderness, Euler above it."""
+    lt = mp.pi * mp.sqrt(2 * e / sy)
+    return sy * (1 - (lam / lt) ** 2 / 2) if lam <= lt else mp.pi**2 * e / lam**2
+
+
+def tangent(e: Num, s02: Num, n: Num, sigma: Num) -> Num:
+    """Return the tangent modulus of the Ramberg-Osgood curve."""
+    return e / (1 + mp.mpf("0.002") * n * (e / s02) * (sigma / s02) ** (n - 1))
+
+
+def fixed_end(p: Num) -> Num:
+    """Return the fixed-end moment amplification at the end, uniform load."""
+    u = _u(p, ONE)
+    return 3 * (mp.sin(u) - u * mp.cos(u)) / (u**2 * mp.sin(u))
+
+
+def fixed_mid(p: Num) -> Num:
+    """Return the fixed-end moment amplification at mid-span, uniform load."""
+    u = _u(p, ONE)
+    return 6 * (u - mp.sin(u)) / (u**2 * mp.sin(u))
+
+
+def tan_ratio(p: Num, scale: Num) -> Num:
+    """Return the deflection ratio 3 (tan u - u) / u^3."""
+    u = _u(p, scale)
+    return 3 * (mp.tan(u) - u) / u**3
+
+
+ONE = mp.mpf(1)
+HALF = mp.mpf(1) / 2
+BEAM = {
+    "amplification_uniform_load": lambda p: 2 * (mp.sec(_u(p, ONE)) - 1) / _u(p, ONE) ** 2,
+    "amplification_point_load": lambda p: mp.tan(_u(p, ONE)) / _u(p, ONE),
+    "amplification_end_moments": end_moments,
+    "amplification_fixed_uniform_end": fixed_end,
+    "amplification_fixed_uniform_mid": fixed_mid,
+    "amplification_fixed_point_load": lambda p: mp.tan(_u(p, HALF)) / _u(p, HALF),
+    "deflection_amplification_uniform_load": lambda p: 24
+    * (mp.sec(_u(p, ONE)) - 1 - _u(p, ONE) ** 2 / 2)
+    / (5 * _u(p, ONE) ** 4),
+    "deflection_amplification_point_load": lambda p: tan_ratio(p, ONE),
+    "deflection_amplification_fixed_uniform_load": lambda p: tan_ratio(p, HALF),
+    "deflection_amplification_fixed_point_load": lambda p: tan_ratio(p, HALF),
+}
+FUNCTIONS.update(BEAM)
+FUNCTIONS.update(
+    {
+        "johnson_transition": lambda sy, e: mp.pi * mp.sqrt(2 * e / sy),
+        "johnson_stress": johnson,
+        "rankine_stress": lambda sy, e, lam: sy / (1 + sy * lam**2 / (mp.pi**2 * e)),
+        "tangent_modulus": tangent,
+    }
+)
+POINTS.update(
+    {
+        name: [(0.05,), (0.3,), (0.9,)]
+        for name in BEAM
+        if "fixed" not in name and name != "amplification_end_moments"
+    }
+)
+POINTS.update({name: [(0.2,), (2.5,), (3.5,)] for name in BEAM if "fixed" in name})
+POINTS["amplification_end_moments"] = [(0.3, 0.5), (0.6, 0.2), (0.7, -0.5)]
+POINTS.update(
+    {
+        "johnson_transition": [(250, 200000), (7, 3)],
+        "johnson_stress": [(250, 200000, 50), (250, 200000, 200), (1, 1, 2), (1, 1, 10)],
+        "rankine_stress": [(250, 200000, 50), (7, 3, 2)],
+        "tangent_modulus": [(200000, 250, 5, 100), (7, 3, 2, 1), (200000, 250, 10, 200)],
+    }
+)
+
+
+def serial(sequence: Sequence[Num]) -> str:
     """Join numbers with 50 digits, comma separated."""
     return ",".join(mp.nstr(v, 50) for v in sequence)
 
