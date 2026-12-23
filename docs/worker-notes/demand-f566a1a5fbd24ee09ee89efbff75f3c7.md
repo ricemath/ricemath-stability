@@ -26,3 +26,4 @@ Go staticcheck was blocked by a read-only default cache outside the checkout. Re
 Gate rerun with writable XDG cache has repeated all preceding checks successfully and reached Go lint without the previous cache error.
 Writable cache resolved the environment failure: Go staticcheck/golangci-lint report zero issues and race tests pass; cross-platform Go builds and remaining bindings are running.
 Go lint, race and cross-build checks pass; wasm replay passes 3119 equal-bit rows. npm pack encountered its own read-only default cache, so the next gate run also redirects npm_config_cache under target/.
+Gate rerun passes Go lint, race tests and cross builds using workspace caches; continuing to the npm and remaining binding checks. No further source edits.
