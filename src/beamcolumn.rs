@@ -649,7 +649,9 @@ fn amplification_end_moments_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_end_moments`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::amplification_end_moments_u, uncertain::Measured};
 /// assert!(amplification_end_moments_u(Measured::exact(0.25_f32), Measured::exact(0.5)).is_ok());
@@ -678,7 +680,9 @@ pub fn amplification_end_moments_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_end_moments`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_end_moments_propagate;
 /// assert!(amplification_end_moments_propagate([0.25_f32, 0.5], [0.0; 2], None).is_ok());
@@ -701,7 +705,9 @@ pub fn amplification_end_moments_propagate<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_uniform_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::amplification_uniform_load_u, uncertain::Measured};
 /// assert!(amplification_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -724,7 +730,9 @@ pub fn amplification_uniform_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_uniform_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_uniform_load_propagate;
 /// assert!(amplification_uniform_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -766,7 +774,9 @@ fn amplification_uniform_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::amplification_point_load_u, uncertain::Measured};
 /// assert!(amplification_point_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -788,7 +798,9 @@ pub fn amplification_point_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_point_load_propagate;
 /// assert!(amplification_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -830,7 +842,9 @@ fn amplification_point_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_fixed_uniform_end`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::amplification_fixed_uniform_end_u, uncertain::Measured};
 /// assert!(amplification_fixed_uniform_end_u(Measured::exact(0.25_f32)).is_ok());
@@ -853,7 +867,9 @@ pub fn amplification_fixed_uniform_end_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_fixed_uniform_end`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_uniform_end_propagate;
 /// assert!(amplification_fixed_uniform_end_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -895,7 +911,9 @@ fn amplification_fixed_uniform_end_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_fixed_uniform_mid`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::amplification_fixed_uniform_mid_u, uncertain::Measured};
 /// assert!(amplification_fixed_uniform_mid_u(Measured::exact(0.25_f32)).is_ok());
@@ -918,7 +936,9 @@ pub fn amplification_fixed_uniform_mid_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_fixed_uniform_mid`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_uniform_mid_propagate;
 /// assert!(amplification_fixed_uniform_mid_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -960,7 +980,9 @@ fn amplification_fixed_uniform_mid_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_fixed_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::amplification_fixed_point_load_u, uncertain::Measured};
 /// assert!(amplification_fixed_point_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -983,7 +1005,9 @@ pub fn amplification_fixed_point_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`amplification_fixed_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::amplification_fixed_point_load_propagate;
 /// assert!(amplification_fixed_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -1025,7 +1049,9 @@ fn amplification_fixed_point_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_uniform_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::deflection_amplification_uniform_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -1048,7 +1074,9 @@ pub fn deflection_amplification_uniform_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_uniform_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_uniform_load_propagate;
 /// assert!(deflection_amplification_uniform_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -1090,7 +1118,9 @@ fn deflection_amplification_uniform_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::deflection_amplification_point_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_point_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -1113,7 +1143,9 @@ pub fn deflection_amplification_point_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_point_load_propagate;
 /// assert!(deflection_amplification_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -1155,7 +1187,9 @@ fn deflection_amplification_point_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_fixed_uniform_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::deflection_amplification_fixed_uniform_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_fixed_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -1178,7 +1212,9 @@ pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_fixed_uniform_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_fixed_uniform_load_propagate;
 /// assert!(deflection_amplification_fixed_uniform_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
@@ -1220,7 +1256,9 @@ fn deflection_amplification_fixed_uniform_load_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_fixed_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{beamcolumn::deflection_amplification_fixed_point_load_u, uncertain::Measured};
 /// assert!(deflection_amplification_fixed_point_load_u(Measured::exact(0.25_f32)).is_ok());
@@ -1243,7 +1281,9 @@ pub fn deflection_amplification_fixed_point_load_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`deflection_amplification_fixed_point_load`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::beamcolumn::deflection_amplification_fixed_point_load_propagate;
 /// assert!(deflection_amplification_fixed_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());

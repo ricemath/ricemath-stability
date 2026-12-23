@@ -487,7 +487,9 @@ fn tangent_modulus_uncertainty<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`johnson_transition`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{johnson::johnson_transition_u, uncertain::Measured};
 /// assert!(johnson_transition_u(Measured::exact(250.0_f32), Measured::exact(200_000.0)).is_ok());
@@ -516,7 +518,9 @@ pub fn johnson_transition_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`johnson_transition`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::johnson::johnson_transition_propagate;
 /// assert!(johnson_transition_propagate([250.0_f32, 200_000.0], [0.0; 2], None).is_ok());
@@ -539,7 +543,9 @@ pub fn johnson_transition_propagate<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`johnson_stress`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{johnson::johnson_stress_u, uncertain::Measured};
 /// assert!(johnson_stress_u(Measured::exact(250.0_f32), Measured::exact(200_000.0), Measured::exact(50.0)).is_ok());
@@ -569,7 +575,9 @@ pub fn johnson_stress_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`johnson_stress`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::johnson::johnson_stress_propagate;
 /// assert!(johnson_stress_propagate([250.0_f32, 200_000.0, 50.0], [0.0; 3], None).is_ok());
@@ -592,7 +600,9 @@ pub fn johnson_stress_propagate<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`rankine_stress`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{johnson::rankine_stress_u, uncertain::Measured};
 /// assert!(rankine_stress_u(Measured::exact(250.0_f32), Measured::exact(200_000.0), Measured::exact(50.0)).is_ok());
@@ -622,7 +632,9 @@ pub fn rankine_stress_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`rankine_stress`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::johnson::rankine_stress_propagate;
 /// assert!(rankine_stress_propagate([250.0_f32, 200_000.0, 50.0], [0.0; 3], None).is_ok());
@@ -645,7 +657,9 @@ pub fn rankine_stress_propagate<T: Float>(
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`tangent_modulus`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::{johnson::tangent_modulus_u, uncertain::Measured};
 /// assert!(tangent_modulus_u(Measured::exact(200_000.0_f32), Measured::exact(250.0), Measured::exact(10.0), Measured::exact(100.0)).is_ok());
@@ -681,7 +695,9 @@ pub fn tangent_modulus_u<T: Float>(
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
-/// # Example in `f32`
+/// # See also
+/// - [`tangent_modulus`]: the plain function.
+/// # Examples
 /// ```
 /// use ricemath_stability::johnson::tangent_modulus_propagate;
 /// assert!(tangent_modulus_propagate([200_000.0_f32, 250.0, 10.0, 100.0], [0.0; 4], None).is_ok());
