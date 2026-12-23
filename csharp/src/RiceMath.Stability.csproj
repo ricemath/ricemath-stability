@@ -3,8 +3,23 @@
     <AssemblyName>RiceMath.Stability</AssemblyName>
     <RootNamespace>RiceMath.Stability</RootNamespace>
     <Version>0.1.2</Version>
+    <PackageId>RiceMath.Stability</PackageId>
+    <Authors>RiceMath</Authors>
+    <Description>Elastic stability functions of mechanics for columns, beams and plates, over the ricemath-stability C library. The package holds the C library for each platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-stability</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>stability;buckling;euler;column;beam;plate;mechanics</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeRoot is a folder with <rid>/native/<library file>; the pack puts it in runtimes/. -->
+  <ItemGroup Condition="'$(NativeRoot)' != ''">
+    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
   </ItemGroup>
 </Project>

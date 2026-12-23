@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The replay of csharp/tests, run against the package (not the source project). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
+    <AssemblyName>RiceMath.Stability.Replay</AssemblyName>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Stability" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>
