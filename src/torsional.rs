@@ -22,6 +22,8 @@ use crate::error::{Error, check_finite, check_nonnegative, check_positive, finit
 use crate::float::Float;
 use crate::solve::bisect;
 
+/// Tells you the force at which a thin open section, such as an angle or a channel, starts to twist along its length.
+///
 /// The pure torsional buckling load `(G J + pi^2 E C_w / l_z^2) / r0^2`.
 ///
 /// # Usage
@@ -50,6 +52,10 @@ use crate::solve::bisect;
 /// assert_eq!(p, 80_000.0 * 2.0 / 4.0 / 4.0); // N
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result as `pz` in [`flexural_torsional_symmetric`] or [`flexural_torsional_load`]. Get the bending loads from [`crate::euler_load`]. Method: [torsion](https://en.wikipedia.org/wiki/Torsion_%28mechanics%29) of an open section, with a warping term.
+///
 /// # See also
 ///
 /// - [`flexural_torsional_symmetric`]: coupled load for one axis of symmetry.
@@ -74,6 +80,8 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
     finite((g * j + q * q * e * cw) / r0 / r0)
 }
 
+/// Tells you the buckling force of a column that bends and twists together, when the section has one line of symmetry.
+///
 /// The smaller flexural-torsional buckling load of a section with one axis of symmetry.
 ///
 /// The load is the smaller root of `h P^2 - (Py + Pz) P + Py Pz = 0`, with
@@ -104,6 +112,10 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
 /// assert_eq!(p, 5.0); // kN, the common flexural and torsional load
 /// ```
 ///
+/// # How it fits
+///
+/// Get `py` from [`crate::euler_load`] and `pz` from [`torsional_load`]. For a section with no axis of symmetry, use [`flexural_torsional_load`]. Method: the smaller root of a quadratic equation, from [buckling](https://en.wikipedia.org/wiki/Buckling) theory.
+///
 /// # See also
 ///
 /// - [`torsional_load`]: computes the pure torsional input `pz`.
@@ -129,6 +141,8 @@ pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, E
     finite(T::TWO * (py / w) * pz)
 }
 
+/// Tells you the buckling force of a column that bends and twists together, when the section has no line of symmetry.
+///
 /// The smallest flexural-torsional buckling load of a section with no axis of symmetry.
 ///
 /// The load is the smallest root of
@@ -163,6 +177,10 @@ pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, E
 /// let p = flexural_torsional_load(3.0_f64, 5.0, 4.0, 0.0, 0.0, 2.0).unwrap();
 /// assert_eq!(p, 3.0); // kN, min(Px, Py, Pz) when the offsets vanish
 /// ```
+///
+/// # How it fits
+///
+/// Get `px` and `py` from [`crate::euler_load`] and `pz` from [`torsional_load`]. With one axis of symmetry, [`flexural_torsional_symmetric`] is simpler. Method: the lowest root of a cubic equation, found by [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 ///

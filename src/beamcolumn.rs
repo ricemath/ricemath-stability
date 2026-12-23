@@ -41,6 +41,8 @@
 use crate::error::{Error, check_finite, check_nonnegative, finite, invalid};
 use crate::float::Float;
 
+/// Tells you by how much a compression force makes the bending of a column grow, when the sideways load is spread along the column.
+///
 /// Exact uniform-load amplification `2 (sec(u) - 1) / u^2`, with
 /// `u = (pi / 2) sqrt(p)` and limit 1 at zero load.
 ///
@@ -68,6 +70,10 @@ use crate::float::Float;
 /// assert!(amplification_uniform_load(0.5_f64).unwrap() > 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the Euler load from [`crate::euler_load`] and divide the axial force by it to get `p`. For other load patterns use [`amplification_point_load`] or [`amplification_end_moments`]. Related: the [P-delta effect](https://en.wikipedia.org/wiki/P-delta_effect).
+///
 /// # See also
 ///
 /// - [`amplification_point_load`]: mid-span point loading.
@@ -88,6 +94,8 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
     finite(s * s / u.cos())
 }
 
+/// Tells you by how much a compression force makes the bending of a column grow, when one sideways load acts at mid-span.
+///
 /// Exact amplification `tan(u) / u` for a point load at mid-span, with
 /// `u = (pi / 2) sqrt(p)` and limit 1 at zero load.
 ///
@@ -114,6 +122,10 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
 /// assert!(amplification_point_load(0.5_f64).unwrap() > 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the Euler load from [`crate::euler_load`] and divide the axial force by it to get `p`. For other load patterns use [`amplification_uniform_load`] or [`amplification_end_moments`]. Related: the [P-delta effect](https://en.wikipedia.org/wiki/P-delta_effect).
+///
 /// # See also
 ///
 /// - [`amplification_uniform_load`]: uniform transverse loading.
@@ -132,6 +144,8 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
     finite(if u > T::ZERO { u.tan() / u } else { T::ONE })
 }
 
+/// Tells you by how much a compression force makes the bending of a column grow, when moments act at the two ends.
+///
 /// Exact amplification under end moments `M_A = beta M_B`, with `|M_B|` larger.
 ///
 /// For `u = (pi / 2) sqrt(p)`, the result is
@@ -161,6 +175,10 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 /// assert_eq!(amplification_end_moments(0.05_f64, -1.0).unwrap(), 1.0);
 /// assert!(amplification_end_moments(0.5_f64, 1.0).unwrap() > 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// Get the Euler load from [`crate::euler_load`] and divide the axial force by it to get `p`. For a load along the member use [`amplification_uniform_load`] or [`amplification_point_load`]. Related: the [P-delta effect](https://en.wikipedia.org/wiki/P-delta_effect).
 ///
 /// # See also
 ///

@@ -35,6 +35,8 @@
 use crate::error::{Error, check_nonnegative, check_positive, finite};
 use crate::float::Float;
 
+/// Tells you the bending moment at which a deep, narrow beam twists and falls sideways. You need it when a beam has no side support along its span.
+///
 /// The elastic critical moment of a doubly symmetric beam under uniform moment:
 /// `M_cr = (pi / (k l)) sqrt(e iy (g j + pi^2 e cw / (kw l)^2))`.
 ///
@@ -68,6 +70,10 @@ use crate::float::Float;
 /// assert!(m > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`ltb_length`] is the reverse for `k = kw = 1`. [`crate::torsional_load`] uses the same torsion and warping terms for a column. Method: elastic [lateral-torsional buckling](https://en.wikipedia.org/wiki/Buckling).
+///
 /// # See also
 ///
 /// - [`ltb_length`]: inverse span for unit effective length factors.
@@ -94,6 +100,8 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
     finite(q * (e * iy).sqrt() * (g * j + qw * qw * e * cw).sqrt())
 }
 
+/// Tells you how long a beam may span between side supports before a given moment makes it fall sideways. It is the reverse of `ltb_moment` with both factors at 1.
+///
 /// The span at which the uniform elastic critical moment equals `m`, for `k = kw = 1`:
 /// `l = (pi / m) sqrt(e iy) sqrt((g j + d) / 2)`,
 /// where `d = hypot(g j, 2 m sqrt(cw / iy))`.
@@ -125,6 +133,10 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 /// let span = ltb_length(2e5, 8e4, 1e6, 1e4, 1e10, m).unwrap();
 /// assert!((span - 3000.0).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// This is the reverse of [`ltb_moment`] for `k = kw = 1`. Method: the formula of [lateral-torsional buckling](https://en.wikipedia.org/wiki/Buckling), solved for the span.
 ///
 /// # See also
 ///

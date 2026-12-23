@@ -31,6 +31,8 @@
 use crate::error::{Error, check_finite, check_positive, finite, invalid};
 use crate::float::Float;
 
+/// Tells you the buckling coefficient of a flat rectangular plate that is pushed along its length. Use it before `plate_critical_stress`.
+///
 /// The buckling coefficient of a simply supported plate compressed along its length, and the
 /// half-wave number that gives it.
 ///
@@ -68,6 +70,10 @@ use crate::float::Float;
 /// assert!((m - 1.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass `k` to [`plate_critical_stress`]. When a stress also acts across the width, use [`plate_k_biaxial`]. Method: [plate buckling](https://en.wikipedia.org/wiki/Buckling) with simply supported edges.
+///
 /// # See also
 ///
 /// - [`plate_k_biaxial`]: additional transverse stress.
@@ -87,6 +93,8 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
     smaller(compression_k(m0, alpha), m0, compression_k(m1, alpha), m1)
 }
 
+/// Tells you the buckling coefficient of a flat plate that is pushed along its length and also pushed or pulled across its width.
+///
 /// The buckling coefficient of a simply supported plate under `sigma_y = phi * sigma_x`, and
 /// the half-wave number along the length.
 ///
@@ -127,6 +135,10 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
 /// assert!((k - 4.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass `k` to [`plate_critical_stress`]. With `phi = 0`, use [`plate_k_compression`]. Method: [plate buckling](https://en.wikipedia.org/wiki/Buckling) with simply supported edges and a cross stress.
+///
 /// # See also
 ///
 /// - [`plate_k_compression`]: uniaxial coefficient.
@@ -148,6 +160,8 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
     smaller(biaxial_k(m0, alpha, phi), m0, biaxial_k(m1, alpha, phi), m1)
 }
 
+/// Tells you the stress at which a flat plate starts to buckle, when you know its coefficient, material, thickness and width.
+///
 /// The critical longitudinal stress of a simply supported rectangular plate.
 ///
 /// ```text
@@ -182,6 +196,10 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 /// let s = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 2.0, 200.0).unwrap();
 /// assert!(s > 0.0 && s < 200_000.0);
 /// ```
+///
+/// # How it fits
+///
+/// Get `k` from [`plate_k_compression`] or [`plate_k_biaxial`] first. The formula uses [Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) `nu`. Method: the classic plate buckling formula.
 ///
 /// # See also
 ///

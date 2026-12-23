@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" role="img" fill="none" stroke="currentColor" stroke-width="2" font-family="sans-serif" font-size="13">
+<title>Failure stress against slenderness: Euler curve and Johnson parabola</title>
+<desc>A graph with slenderness from 0 to 250 across and stress from 0 to 260 up. The values use yield stress 250 and modulus 200000 in the same stress unit. A flat dashed line marks the yield stress. The Johnson parabola starts at the yield stress at slenderness 0 and falls to half the yield stress at the transition slenderness, about 125.7. After that the Euler curve continues the line. The dashed Euler curve alone would rise above the parabola for short columns. Curves follow the formulas in the library.</desc>
+<line x1="70" y1="300" x2="470" y2="300"/>
+<line x1="70" y1="300" x2="70" y2="30"/>
+<line x1="70" y1="50.0" x2="470" y2="50.0" stroke="#d98a2b" stroke-dasharray="6 4"/>
+<polyline points="210.8,45.1 215.6,61.6 220.4,76.6 225.2,90.2 230.0,102.6 234.8,113.9 239.6,124.3 244.4,133.9 249.2,142.6 254.0,150.7 258.8,158.2 263.6,165.2 268.4,171.6 273.2,177.6 278.0,183.2 282.8,188.4 287.6,193.3 292.4,197.8 297.2,202.1 302.0,206.1 306.8,209.9 311.6,213.4 316.4,216.8 321.2,219.9 326.0,222.9 330.8,225.7 335.6,228.4 340.4,230.9 345.2,233.3 350.0,235.5 354.8,237.7 359.6,239.7 364.4,241.7 369.2,243.6 374.0,245.3 378.8,247.0 383.6,248.6 388.4,250.2 393.2,251.6 398.0,253.0 402.8,254.4 407.6,255.7 412.4,256.9 417.2,258.1 422.0,259.2 426.8,260.3 431.6,261.4 436.4,262.4 441.2,263.3 446.0,264.3 450.8,265.2 455.6,266.0 460.4,266.8 465.2,267.6 470.0,268.4" stroke="#4a90d9" stroke-dasharray="3 4" stroke-width="1.5"/>
+<polyline points="70.0,50.0 78.0,50.2 86.0,50.8 94.0,51.8 102.0,53.2 110.0,54.9 118.0,57.1 126.0,59.7 134.0,62.7 142.0,66.0 150.0,69.8 158.0,73.9 166.0,78.5 174.0,83.4 182.0,88.8 190.0,94.5 198.0,100.7 206.0,107.2 214.0,114.1 222.0,121.4 230.0,129.2 238.0,137.3 246.0,145.8 254.0,154.7 262.0,164.0 270.0,173.7 271.1,175.0" stroke="#3aa66b" stroke-width="3"/>
+<polyline points="271.1,175.0 278.0,183.2 286.0,191.7 294.0,199.3 302.0,206.1 310.0,212.3 318.0,217.8 326.0,222.9 334.0,227.5 342.0,231.7 350.0,235.5 358.0,239.1 366.0,242.3 374.0,245.3 382.0,248.1 390.0,250.7 398.0,253.0 406.0,255.2 414.0,257.3 422.0,259.2 430.0,261.0 438.0,262.7 446.0,264.3 454.0,265.7 462.0,267.1 470.0,268.4" stroke="#4a90d9" stroke-width="3"/>
+<circle cx="271.1" cy="175.0" r="5" fill="#d9534f" stroke="#d9534f"/>
+<line x1="271.1" y1="300" x2="271.1" y2="175.0" stroke="#d9534f" stroke-dasharray="4 4"/>
+<g fill="currentColor" stroke="none">
+<text x="270.0" y="336" text-anchor="middle">slenderness (L_eff / r)</text>
+<text x="14" y="170.0" transform="rotate(-90 14 170.0)" text-anchor="middle">failure stress</text>
+<text x="474" y="54.0">yield 250</text>
+<text x="279.1" y="165.0">transition, about 125.7</text>
+<text x="279.1" y="181.0">stress is half of yield</text>
+<text x="82" y="150.0" fill="#3aa66b">Johnson parabola</text>
+<text x="350.0" y="195.0" fill="#4a90d9">Euler curve</text>
+<text x="64" y="316" text-anchor="middle">0</text>
+<text x="470.0" y="316" text-anchor="middle">250</text>
+<text x="271.1" y="316" text-anchor="middle">125.7</text>
+</g>
+</svg>
