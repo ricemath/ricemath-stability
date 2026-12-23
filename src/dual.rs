@@ -28,13 +28,6 @@ impl Dual {
             d: self.d / (2.0 * r),
         }
     }
-    /// Applies a function given as (value, derivative) at `self.v`.
-    pub(crate) fn lift(self, f: (f64, f64)) -> Self {
-        Self {
-            v: f.0,
-            d: f.1 * self.d,
-        }
-    }
 }
 impl Add for Dual {
     type Output = Self;
@@ -100,31 +93,26 @@ fn series(z: f64, k0: i32, c: impl Fn(i32) -> f64) -> (f64, f64) {
 fn sign(k: i32) -> f64 {
     if k % 2 == 0 { 1.0 } else { -1.0 }
 }
-/// `sin(u) / u` as a function of `z = u^2`, with its derivative.
-pub(crate) fn sinc(z: f64) -> (f64, f64) {
-    series(z, 0, |k| sign(k) / factorial(2 * k + 1))
-}
-/// `cos(u)` as a function of `z = u^2`, with its derivative.
-pub(crate) fn cosine(z: f64) -> (f64, f64) {
-    series(z, 0, |k| sign(k) / factorial(2 * k))
-}
-/// `(1 - sin(u) / u) / u^2`, with its derivative in `z`.
-pub(crate) fn rest_sinc(z: f64) -> (f64, f64) {
-    series(z, 1, |k| -sign(k) / factorial(2 * k + 1))
-}
-/// `(sin(u) / u - cos(u)) / u^2`, with its derivative in `z`.
-pub(crate) fn sinc_minus_cos(z: f64) -> (f64, f64) {
-    series(z, 1, |k| -sign(k) * f64::from(2 * k) / factorial(2 * k + 1))
-}
+/// Lifts `series` to a `Dual` in `z = u^2`: the derivative follows by the chain rule.
+/// `sin(u) / u`.
 pub(crate) fn sinc_d(z: Dual) -> Dual {
-    z.lift(sinc(z.v))
+    let (v, d) = series(z.v, 0, |k| sign(k) / factorial(2 * k + 1));
+    Dual { v, d: d * z.d }
 }
+/// `cos(u)`.
 pub(crate) fn cos_d(z: Dual) -> Dual {
-    z.lift(cosine(z.v))
+    let (v, d) = series(z.v, 0, |k| sign(k) / factorial(2 * k));
+    Dual { v, d: d * z.d }
 }
+/// `(1 - sin(u) / u) / u^2`.
 pub(crate) fn rest_sinc_d(z: Dual) -> Dual {
-    z.lift(rest_sinc(z.v))
+    let (v, d) = series(z.v, 1, |k| -sign(k) / factorial(2 * k + 1));
+    Dual { v, d: d * z.d }
 }
+/// `(sin(u) / u - cos(u)) / u^2`.
 pub(crate) fn sinc_minus_cos_d(z: Dual) -> Dual {
-    z.lift(sinc_minus_cos(z.v))
+    let (v, d) = series(z.v, 1, |k| {
+        -sign(k) * f64::from(2 * k) / factorial(2 * k + 1)
+    });
+    Dual { v, d: d * z.d }
 }
