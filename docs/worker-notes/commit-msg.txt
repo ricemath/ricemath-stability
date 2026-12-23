@@ -1,0 +1,3 @@
+STAB-UNCERTAIN-02: C# replay skips uncertain_reference.tsv by exact name
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
