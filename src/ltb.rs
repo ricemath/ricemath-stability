@@ -272,8 +272,8 @@ fn ltb_moment_uncertainty<T: Float>(
 ) -> Result<Propagated<T, 8>, UncertainError> {
     let names = ["e", "g", "iy", "j", "cw", "l", "k", "kw"];
     let covariance = Covariance::new(deviations, correlation, names)?;
-    let [e_t, g_t, iy_t, j_t, cw_t, l_t, k_t, kw_t] = values;
-    let value = ltb_moment(e_t, g_t, iy_t, j_t, cw_t, l_t, k_t, kw_t)?;
+    let [e_t, g_t, iy_t, j_t, cw_t, span_t, lat_t, warp_t] = values;
+    let value = ltb_moment(e_t, g_t, iy_t, j_t, cw_t, span_t, lat_t, warp_t)?;
     let [e, g, iy, j, cw, l, k, kw] = values.map(Float::to_f64);
     let pi = <f64 as Float>::PI;
     let qw2 = (pi / (kw * l)) * (pi / (kw * l));
@@ -308,12 +308,12 @@ fn ltb_length_uncertainty<T: Float>(
     let c = cw / iy;
     let gj = g * j;
     let d = libm::sqrt(gj * gj + 4.0 * m * m * c);
-    let p = 0.5 * (gj + d);
+    let p = f64::midpoint(gj, d);
     let len = value.to_f64();
     // d(ln P) for a change of gj, m and c; d^2 = gj^2 + 4 m^2 c.
     let lp = |dgj: f64, dm: f64, dc: f64| {
         let dd = (gj * dgj + 4.0 * m * c * dm + 2.0 * m * m * dc) / d;
-        0.5 * (dgj + dd) / p
+        f64::midpoint(dgj, dd) / p
     };
     let gradient = [
         len * 0.5 / e,
