@@ -392,6 +392,7 @@ fn johnson_stress_uncertainty<T: Float>(
             value,
             [parabola, euler],
             step,
+            0.0,
             "slenderness",
             full_gradient,
         );

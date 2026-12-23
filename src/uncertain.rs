@@ -347,18 +347,24 @@ pub(crate) fn near_seam<const N: usize>(
 }
 
 /// Result at a seam: the larger side gradient, scaled so that `std_dev = u + s`.
-/// A step `s` larger than `0.01 u` is a jump: the output is unavailable.
+/// A step `s` larger than `0.01 u` is a jump: the output is unavailable. The jump test uses the
+/// step at the seam alone; the reported `std_dev` adds the larger of the step and `window`.
 pub(crate) fn seam_result<T: Float, const N: usize>(
     covariance: &Covariance<N>,
     value: T,
     sides: [[f64; N]; 2],
     step: f64,
+    window: f64,
     seam: &'static str,
     full_gradient: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
     let [a, b] = sides;
     // Two formulas that meet exactly differ by rounding noise only: that is no step.
-    let step = if step <= 1e-12 * value.to_f64().abs() { 0.0 } else { step };
+    let step = if step <= 1e-12 * value.to_f64().abs() {
+        0.0
+    } else {
+        step
+    };
     let (ua, ub) = (covariance.deviation(a), covariance.deviation(b));
     let (chosen, u) = if ua >= ub { (a, ua) } else { (b, ub) };
     if !step.is_finite() || step > 0.01 * u {
@@ -366,6 +372,9 @@ pub(crate) fn seam_result<T: Float, const N: usize>(
             reason: "jump across a formula seam within two standard deviations",
         }));
     }
+    // `window` is how far the output moves from the other side within the two-deviation window
+    // when the two sides touch without a slope change; it never lowers the step.
+    let step = step.max(window);
     let factor = if u > 0.0 { (u + step) / u } else { 1.0 };
     covariance.finish(
         value,

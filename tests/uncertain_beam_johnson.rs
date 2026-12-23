@@ -37,7 +37,9 @@ fn value_bits_equal_plain_and_exact_inputs_give_zero() {
     let r = j::johnson_stress_u(m(250.0, 1.0), m(200_000.0, 100.0), m(50.0, 1.0)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        j::johnson_stress(250.0_f64, 200_000.0, 50.0).unwrap().to_bits()
+        j::johnson_stress(250.0_f64, 200_000.0, 50.0)
+            .unwrap()
+            .to_bits()
     );
     assert_eq!(
         j::rankine_stress_u(ex(250.0), ex(2e5), ex(50.0))
