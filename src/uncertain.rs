@@ -14,8 +14,18 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// Constructs an input. Its nominal domain is checked by the receiving function.
     ///
+    /// # Usage
+    /// Pass one nominal value and its standard deviation, in the units of the input.
     /// # Errors
     /// Returns `BadStdDev` for a negative or nonfinite standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_stability::uncertain::Measured;
+    /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
+    /// assert!(Measured::new(1.0_f64, -0.1).is_err());
+    /// ```
+    /// # See also
+    /// [`Measured::exact`]
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -23,6 +33,16 @@ impl<T: Float> Measured<T> {
         Ok(Self { value, std_dev })
     }
     /// Constructs an exact input; its nominal value is not validated here.
+    ///
+    /// # Usage
+    /// Use for an input with no uncertainty; the standard deviation is 0.
+    /// # Examples
+    /// ```
+    /// use ricemath_stability::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Measured::new`]
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -31,11 +51,31 @@ impl<T: Float> Measured<T> {
         }
     }
     /// The nominal input value.
+    ///
+    /// # Usage
+    /// Reads the nominal value back.
+    /// # Examples
+    /// ```
+    /// use ricemath_stability::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    /// # See also
+    /// [`Measured::std_dev`]
     #[must_use]
     pub fn value(self) -> T {
         self.value
     }
     /// The standard deviation, in input units.
+    ///
+    /// # Usage
+    /// Reads the standard deviation back.
+    /// # Examples
+    /// ```
+    /// use ricemath_stability::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Measured::value`]
     #[must_use]
     pub fn std_dev(self) -> T {
         self.std_dev
