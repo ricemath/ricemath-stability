@@ -9,3 +9,4 @@ Initial test failed on absent pins as intended. Fixed capture linking to use Car
 Generated compatibility bits from three distinct existing input tuples per function and precision; scalar benchmark completed in 0.39 s. Writing source-linked domains and mpmath seam calculations, then checking focused tests.
 Full gate reached Clippy and rejected a missing documentation backtick in the benchmark; fixed it, strengthened pin coverage and made re-export pins permit additions to grouped exports.
 Gate passes Clippy, fixtures, specs and page checks; strict Python lint baseline rejects the new generators. Refactoring them to satisfy existing lint rules without exceptions.
+Refactored generators to pass the full strict Ruff configuration without new lint exceptions; regenerated outputs and restarted focused tests plus gate.

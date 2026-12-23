@@ -24,7 +24,7 @@ def inventory() -> list[tuple[str, str, str, str]]:
 
 
 def details(name: str, module: str) -> tuple[str, str]:
-    "Give source-derived domain restrictions and seam families for each function."
+    """Give source-derived domain restrictions and seam families for each function."""
     if module == "batch":
         return "", ""
     domains = {
@@ -174,13 +174,15 @@ def details(name: str, module: str) -> tuple[str, str]:
 
 
 def seam_rows() -> list[str]:
-    "Compute representative one-sided slopes in exact real arithmetic at 50 digits."
+    """Compute representative one-sided slopes in exact real arithmetic at 50 digits."""
     rows = []
 
     def add(label: str, x: mp.mpf, left: object, right: object) -> None:
         step = right(x) - left(x)
         rows.append(
-            f"| {label} | {mp.nstr(x, 14)} | {mp.nstr(step, 9)} | {mp.nstr(mp.diff(left, x), 12)} | {mp.nstr(mp.diff(right, x), 12)} | {'corner' if abs(step) <= mp.mpf('0.0001') else 'jump'} |"
+            f"| {label} | {mp.nstr(x, 14)} | {mp.nstr(step, 9)} | "
+            f"{mp.nstr(mp.diff(left, x), 12)} | {mp.nstr(mp.diff(right, x), 12)} | "
+            f"{'corner' if abs(step) <= mp.mpf('0.0001') else 'jump'} |"
         )
 
     sy, e = mp.mpf(250), mp.mpf(200000)
@@ -243,7 +245,10 @@ def seam_rows() -> list[str]:
     delta = mp.mpf("1e-15")
     slopes = [(clamped(alpha + delta, m) - clamped(alpha - delta, m)) / (2 * delta) for m in (1, 2)]
     rows.append(
-        f"| C: alpha, modes 1 and 2 | {mp.nstr(alpha, 14)} | {mp.nstr(clamped(alpha, 2) - clamped(alpha, 1), 9)} | {mp.nstr(slopes[0], 12)} | {mp.nstr(slopes[1], 12)} | corner (coefficient); jump (mode) |"
+        f"| C: alpha, modes 1 and 2 | {mp.nstr(alpha, 14)} | "
+        f"{mp.nstr(clamped(alpha, 2) - clamped(alpha, 1), 9)} | "
+        f"{mp.nstr(slopes[0], 12)} | {mp.nstr(slopes[1], 12)} | "
+        "corner (coefficient); jump (mode) |"
     )
     moment_rows(add)
     alignment_rows(add)
@@ -344,7 +349,7 @@ def alignment_rows(add: object) -> None:
 
 
 def main() -> None:
-    "Write the public page with source links, limits, seam families and computed values."
+    """Write the public page with source links, limits, seam families and computed values."""
     page = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     functions = inventory()
     lines = [
@@ -415,7 +420,8 @@ def main() -> None:
             "Not in scope: batch arrays or dispatch helper" if module == "batch" else "In scope"
         )
         lines.append(
-            f"| `{name}` | {status} | {limits or 'Not applicable'} | {seams} [source](../src/{module}.rs#L{line}) |"
+            f"| `{name}` | {status} | {limits or 'Not applicable'} | {seams} "
+            f"[source](../src/{module}.rs#L{line}) |"
         )
     float_text = (ROOT / "src/float.rs").read_text()
     lines.extend(
@@ -514,11 +520,13 @@ def main() -> None:
         if name in modules and modules[name] != "batch":
             limits, seams = details(name, modules[name])
             lines.append(
-                f"| `{cname}` | In scope | {limits} | Same numeric seams as `{name}`; caller-owned outputs and optional detail. |"
+                f"| `{cname}` | In scope | {limits} | Same numeric seams as `{name}`; "
+                "caller-owned outputs and optional detail. |"
             )
         else:
             lines.append(
-                f"| `{cname}` | Not in scope: batch, integer, version or error helper | C pointer contract | [header](../capi/include/ricemath_stability.h) |"
+                f"| `{cname}` | Not in scope: batch, integer, version or error helper | "
+                "C pointer contract | [header](../capi/include/ricemath_stability.h) |"
             )
 
     lines += ["", page["FOOTER"], ""]

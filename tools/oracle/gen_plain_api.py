@@ -18,7 +18,8 @@ async def run(*args: str) -> str:
     process = await asyncio.create_subprocess_exec(*args, cwd=ROOT, stdout=asyncio.subprocess.PIPE)
     output, _ = await process.communicate()
     if process.returncode:
-        raise RuntimeError(f"capture command failed: {args[0]}, status {process.returncode}")
+        message = f"capture command failed: {args[0]}, status {process.returncode}"
+        raise RuntimeError(message)
     return output.decode()
 
 
@@ -28,7 +29,8 @@ async def main() -> None:
     cargo = shutil.which("cargo")
     rustc = shutil.which("rustc")
     if not nice or not cargo or not rustc:
-        raise RuntimeError("nice, cargo and rustc are required")
+        message = "nice, cargo and rustc are required"
+        raise RuntimeError(message)
     build = await run(
         nice,
         "-n",
