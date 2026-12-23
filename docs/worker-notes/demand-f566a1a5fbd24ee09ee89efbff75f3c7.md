@@ -10,3 +10,5 @@ Generated compatibility bits from three distinct existing input tuples per funct
 Full gate reached Clippy and rejected a missing documentation backtick in the benchmark; fixed it, strengthened pin coverage and made re-export pins permit additions to grouped exports.
 Gate passes Clippy, fixtures, specs and page checks; strict Python lint baseline rejects the new generators. Refactoring them to satisfy existing lint rules without exceptions.
 Refactored generators to pass the full strict Ruff configuration without new lint exceptions; regenerated outputs and restarted focused tests plus gate.
+Strict lint and page checks now pass. Pins cover all 40 scalar functions (240 result rows), 89 Rust signatures/re-exports and 83 C functions; table validation now also checks C and Float helpers.
+Added negative table tests for a missing row and missing decision; all generated outputs reproduce byte for byte. Gate has passed strict lint and is exercising the full workspace.
