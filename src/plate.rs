@@ -446,7 +446,7 @@ fn free_edge_f<T: Float>(alpha: T, nu: T, k: T) -> Result<T, Error> {
 }
 
 use crate::uncertain::{
-    Covariance, Field, Measured, Propagated, Uncertain, Unavailable, UncertainError, Warning,
+    Covariance, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning,
     near_seam, positive_warning, range_warning, seam_result,
 };
 
@@ -550,7 +550,14 @@ fn compression_uncertainty<T: Float>(
     let (k_other, other) = candidate(other_mode(selected, alpha));
     let crossing = near_seam(&covariance, k_own - k_other, [own[0] - other[0]]).then_some(other);
     let warning = positive_warning(values, deviations, ["alpha"]);
-    Ok(k_and_m(&covariance, plain, own, crossing, warning, full_gradient))
+    Ok(k_and_m(
+        &covariance,
+        plain,
+        own,
+        crossing,
+        warning,
+        full_gradient,
+    ))
 }
 
 /// First-order uncertainty for both outputs of [`plate_k_compression`].
@@ -626,7 +633,10 @@ fn biaxial_uncertainty<T: Float>(
         }
         let s = mu + 1.0;
         let dk_dmu = s * (mu + 2.0 * phi - 1.0) / (den * den);
-        Some((s * s / den, [dk_dmu * (-2.0 * mu / alpha), -s * s / (den * den)]))
+        Some((
+            s * s / den,
+            [dk_dmu * (-2.0 * mu / alpha), -s * s / (den * den)],
+        ))
     };
     let selected = plain[1].to_f64();
     let x = alpha * libm::sqrt((1.0 - 2.0 * phi).max(0.0));
@@ -649,7 +659,14 @@ fn biaxial_uncertainty<T: Float>(
             [(f64::NEG_INFINITY, 2.0, false)],
         )
     });
-    Ok(k_and_m(&covariance, plain, own, crossing, warning, full_gradient))
+    Ok(k_and_m(
+        &covariance,
+        plain,
+        own,
+        crossing,
+        warning,
+        full_gradient,
+    ))
 }
 
 /// First-order uncertainty for both outputs of [`plate_k_biaxial`].
@@ -768,7 +785,14 @@ fn clamped_uncertainty<T: Float>(
         }
     }
     let warning = positive_warning(values, deviations, ["alpha"]);
-    Ok(k_and_m(&covariance, plain, own, crossing, warning, full_gradient))
+    Ok(k_and_m(
+        &covariance,
+        plain,
+        own,
+        crossing,
+        warning,
+        full_gradient,
+    ))
 }
 
 /// First-order uncertainty for both outputs of [`plate_k_compression_clamped`].
@@ -817,12 +841,7 @@ pub fn plate_k_compression_clamped_propagate<T: Float>(
     deviations: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<[Propagated<T, 1>; 2], UncertainError> {
-    pair_propagated(clamped_uncertainty(
-        values,
-        deviations,
-        correlation,
-        true,
-    ))
+    pair_propagated(clamped_uncertainty(values, deviations, correlation, true))
 }
 
 fn free_edge_uncertainty<T: Float>(
@@ -856,12 +875,7 @@ fn free_edge_uncertainty<T: Float>(
         (f_a * (s + 2.0 * q) / (2.0 * a) + f_b * (s - 2.0 * q) / (2.0 * b) + f_q) * (-q / alpha);
     let warning = positive_warning([alpha_t], [deviations[0]], ["alpha"])
         .or_else(|| range_warning([nu_t], [deviations[1]], ["nu"], [(0.0, 0.5, false)]));
-    covariance.finish(
-        value,
-        [-f_alpha / f_k, -f_nu / f_k],
-        warning,
-        full_gradient,
-    )
+    covariance.finish(value, [-f_alpha / f_k, -f_nu / f_k], warning, full_gradient)
 }
 
 /// First-order uncertainty for [`plate_k_compression_free_edge`].

@@ -223,7 +223,7 @@ pub fn flexural_torsional_load<T: Float>(
 }
 
 use crate::uncertain::{
-    Covariance, Measured, Propagated, Uncertain, Unavailable, UncertainError, near_seam,
+    Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, near_seam,
     positive_warning, range_warning, seam_result, warning,
 };
 
@@ -279,7 +279,15 @@ fn flexural_torsional_symmetric_uncertainty<T: Float>(
         ([0.0, 1.0, h_slope], [1.0, 0.0, 0.0])
     };
     if near {
-        return seam_result(&covariance, value, [own, other], 0.0, 0.0, "py", full_gradient);
+        return seam_result(
+            &covariance,
+            value,
+            [own, other],
+            0.0,
+            0.0,
+            "py",
+            full_gradient,
+        );
     }
     covariance.finish(value, own, warn, full_gradient)
 }
@@ -405,7 +413,15 @@ fn flexural_torsional_load_uncertainty<T: Float>(
             }
         }
         return match other {
-            Some(side) => seam_result(&covariance, value, [own, side], 0.0, 0.0, "px", full_gradient),
+            Some(side) => seam_result(
+                &covariance,
+                value,
+                [own, side],
+                0.0,
+                0.0,
+                "px",
+                full_gradient,
+            ),
             None => covariance.finish(value, own, warn, full_gradient),
         };
     }
