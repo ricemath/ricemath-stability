@@ -464,3 +464,752 @@ fn deflection_ratio<T: Float>(u: T, uniform: bool) -> Result<T, Error> {
         finite(T::from_u32(3) * (u.tan() - u) / (u * z))
     }
 }
+
+// ---- uncertainty (`_u`, `_propagate`) -------------------------------------------------------
+use crate::dual::{Dual, cos_d, rest_sinc_d, sinc_d, sinc_minus_cos_d};
+use crate::uncertain::{
+    Covariance, Propagated, Uncertain, UncertainError, Unavailable, Measured, near_seam,
+    range_warning, seam_result,
+};
+
+/// `z = u^2 = (pi / 2)^2 p` for the pinned member and the fixed-end amplification.
+const KP: f64 = core::f64::consts::PI * core::f64::consts::PI / 4.0;
+/// `z = u^2 = (pi / 4)^2 p` for the fixed-end deflection amplification.
+const KF: f64 = core::f64::consts::PI * core::f64::consts::PI / 16.0;
+
+fn zp(p: f64, k: f64) -> Dual {
+    Dual::var(p).scale(k)
+}
+fn one() -> Dual {
+    Dual::con(1.0)
+}
+fn k_uniform(p: f64) -> Dual {
+    let z = zp(p, KP);
+    let s = sinc_d(z.scale(0.25));
+    s * s / cos_d(z)
+}
+fn k_point(p: f64) -> Dual {
+    let z = zp(p, KP);
+    sinc_d(z) / cos_d(z)
+}
+fn k_fixed_end(p: f64) -> Dual {
+    let z = zp(p, KP);
+    sinc_minus_cos_d(z).scale(3.0) / sinc_d(z)
+}
+fn k_fixed_mid(p: f64) -> Dual {
+    let z = zp(p, KP);
+    rest_sinc_d(z).scale(6.0) / sinc_d(z)
+}
+fn k_fixed_point(p: f64) -> Dual {
+    let h = zp(p, KP).scale(0.25);
+    sinc_d(h) / cos_d(h)
+}
+/// Deflection ratio of `z = u^2`: the convergent series for `u <= 1` (the same series as the
+/// plain function, differentiated term by term) and the closed forms above it.
+fn defl(z: Dual, uniform: bool) -> Dual {
+    if z.v <= 1.0 {
+        let (mut term, mut sum) = (one(), one());
+        for n in 1..=16_u32 {
+            let (num, den) = if uniform {
+                let m = f64::from(2 * n + 2);
+                let b = (m + 2.0) * (m + 1.0);
+                (b - 2.0, (m * (m - 1.0) - 2.0) * b)
+            } else {
+                let n = f64::from(n);
+                (n + 1.0, n * (2.0 * n + 2.0) * (2.0 * n + 3.0))
+            };
+            term = -(term * z).scale(num / den);
+            sum = sum + term;
+        }
+        sum / cos_d(z)
+    } else if uniform {
+        ((one() / cos_d(z) - one() - z.scale(0.5)).scale(24.0)) / (z * z).scale(5.0)
+    } else {
+        ((sinc_d(z) / cos_d(z) - one()).scale(3.0)) / z
+    }
+}
+fn k_defl_uniform(p: f64) -> Dual {
+    defl(zp(p, KP), true)
+}
+fn k_defl_point(p: f64) -> Dual {
+    defl(zp(p, KP), false)
+}
+fn k_defl_fixed(p: f64) -> Dual {
+    defl(zp(p, KF), false)
+}
+
+/// The end-moment formula of the branch where the largest moment is inside the span.
+fn end_moments_active(p: Dual, beta: Dual) -> Dual {
+    let z = p.scale(KP);
+    let (s, c) = (sinc_d(z), cos_d(z));
+    let diff = one() - beta;
+    let n = (diff * diff + beta.scale(4.0) * z * s * s).sqrt();
+    n / (z.sqrt() * s * c).scale(2.0)
+}
+/// Gradient of the active branch; `None` where it has no finite slope (`p = 0`, `beta < 1`).
+fn end_moments_gradient(p: f64, beta: f64) -> Option<[f64; 2]> {
+    let gradient = if p == 0.0 {
+        if beta != 1.0 {
+            return None;
+        }
+        [KP * 0.5, 0.5]
+    } else {
+        [
+            end_moments_active(Dual::var(p), Dual::con(beta)).d,
+            end_moments_active(Dual::con(p), Dual::var(beta)).d,
+        ]
+    };
+    gradient.iter().all(|g| g.is_finite()).then_some(gradient)
+}
+
+fn amplification_end_moments_uncertainty<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["p", "beta"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p, beta] = values;
+    let value = amplification_end_moments(p, beta)?;
+    let [pf, bf] = values.map(Float::to_f64);
+    let range = range_warning(
+        values,
+        deviations,
+        names,
+        [(0.0, 1.0, true), (-1.0, 1.0, false)],
+    );
+    // Seam quantity g = beta - cos(2u) = beta - (2 cos(u)^2 - 1); the branch is active for g > 0.
+    let c = cos_d(zp(pf, KP));
+    let g = bf - (2.0 * c.v * c.v - 1.0);
+    let seam_p = {
+        let q = libm::acos(bf) / core::f64::consts::PI;
+        q * q
+    };
+    if seam_p < 1.0 && near_seam(&covariance, g, [-4.0 * c.v * c.d, 1.0]) {
+        let unavailable = || {
+            UncertainError::Unavailable(Unavailable {
+                reason: "beta: the end-moment branch has no finite slope at p = 0",
+            })
+        };
+        let active = end_moments_gradient(pf, bf).ok_or_else(unavailable)?;
+        // Step of the output across the seam, evaluated where the two formulas meet.
+        let step = if seam_p > 0.0 {
+            (end_moments_active(Dual::con(seam_p), Dual::con(bf)).v - 1.0).abs()
+        } else {
+            0.0
+        };
+        return seam_result(&covariance, value, [active, [0.0; 2]], step, "beta", full_gradient);
+    }
+    let gradient = if g > 0.0 {
+        end_moments_gradient(pf, bf).ok_or_else(|| {
+            UncertainError::Unavailable(Unavailable {
+                reason: "beta: the end-moment branch has no finite slope at p = 0",
+            })
+        })?
+    } else {
+        [0.0; 2]
+    };
+    covariance.finish(value, gradient, range, full_gradient)
+}
+
+/// First-order uncertainty for [`amplification_end_moments`].
+///
+/// # Usage
+/// `p = P / P_e` and `beta` are dimensionless. The maximum moment moves from the end to the span where `beta = cos(2u)`; the result is continuous there, so a nominal point within two standard deviations of that seam gives the `near_limit` warning with the larger one-sided standard deviation. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::amplification_end_moments_u, uncertain::Measured};
+/// assert!(amplification_end_moments_u(Measured::exact(0.25_f32), Measured::exact(0.5)).is_ok());
+/// ```
+pub fn amplification_end_moments_u<T: Float>(p: Measured<T>, beta: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplification_end_moments_uncertainty([p.value(), beta.value()], [p.std_dev(), beta.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`amplification_end_moments`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_end_moments_propagate;
+/// assert!(amplification_end_moments_propagate([0.25_f32, 0.5], [0.0; 2], None).is_ok());
+/// ```
+pub fn amplification_end_moments_propagate<T: Float>(
+    values: [T; 2],
+    deviations: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    amplification_end_moments_uncertainty(values, deviations, correlation, true)
+}
+
+/// First-order uncertainty for [`amplification_uniform_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::amplification_uniform_load_u, uncertain::Measured};
+/// assert!(amplification_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn amplification_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplification_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`amplification_uniform_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_uniform_load_propagate;
+/// assert!(amplification_uniform_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn amplification_uniform_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    amplification_uniform_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn amplification_uniform_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = amplification_uniform_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_uniform(pf).d],
+        range_warning(values, deviations, names, [(0.0, 1.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`amplification_point_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::amplification_point_load_u, uncertain::Measured};
+/// assert!(amplification_point_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn amplification_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplification_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`amplification_point_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_point_load_propagate;
+/// assert!(amplification_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn amplification_point_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    amplification_point_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn amplification_point_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = amplification_point_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_point(pf).d],
+        range_warning(values, deviations, names, [(0.0, 1.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`amplification_fixed_uniform_end`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::amplification_fixed_uniform_end_u, uncertain::Measured};
+/// assert!(amplification_fixed_uniform_end_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn amplification_fixed_uniform_end_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplification_fixed_uniform_end_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`amplification_fixed_uniform_end`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_fixed_uniform_end_propagate;
+/// assert!(amplification_fixed_uniform_end_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn amplification_fixed_uniform_end_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    amplification_fixed_uniform_end_uncertainty(values, deviations, correlation, true)
+}
+
+fn amplification_fixed_uniform_end_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = amplification_fixed_uniform_end(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_fixed_end(pf).d],
+        range_warning(values, deviations, names, [(0.0, 4.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`amplification_fixed_uniform_mid`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::amplification_fixed_uniform_mid_u, uncertain::Measured};
+/// assert!(amplification_fixed_uniform_mid_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn amplification_fixed_uniform_mid_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplification_fixed_uniform_mid_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`amplification_fixed_uniform_mid`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_fixed_uniform_mid_propagate;
+/// assert!(amplification_fixed_uniform_mid_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn amplification_fixed_uniform_mid_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    amplification_fixed_uniform_mid_uncertainty(values, deviations, correlation, true)
+}
+
+fn amplification_fixed_uniform_mid_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = amplification_fixed_uniform_mid(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_fixed_mid(pf).d],
+        range_warning(values, deviations, names, [(0.0, 4.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`amplification_fixed_point_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::amplification_fixed_point_load_u, uncertain::Measured};
+/// assert!(amplification_fixed_point_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn amplification_fixed_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplification_fixed_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`amplification_fixed_point_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::amplification_fixed_point_load_propagate;
+/// assert!(amplification_fixed_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn amplification_fixed_point_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    amplification_fixed_point_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn amplification_fixed_point_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = amplification_fixed_point_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_fixed_point(pf).d],
+        range_warning(values, deviations, names, [(0.0, 4.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`deflection_amplification_uniform_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::deflection_amplification_uniform_load_u, uncertain::Measured};
+/// assert!(deflection_amplification_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn deflection_amplification_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`deflection_amplification_uniform_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::deflection_amplification_uniform_load_propagate;
+/// assert!(deflection_amplification_uniform_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn deflection_amplification_uniform_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    deflection_amplification_uniform_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn deflection_amplification_uniform_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = deflection_amplification_uniform_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_defl_uniform(pf).d],
+        range_warning(values, deviations, names, [(0.0, 1.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`deflection_amplification_point_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::deflection_amplification_point_load_u, uncertain::Measured};
+/// assert!(deflection_amplification_point_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn deflection_amplification_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`deflection_amplification_point_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::deflection_amplification_point_load_propagate;
+/// assert!(deflection_amplification_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn deflection_amplification_point_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    deflection_amplification_point_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn deflection_amplification_point_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = deflection_amplification_point_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_defl_point(pf).d],
+        range_warning(values, deviations, names, [(0.0, 1.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`deflection_amplification_fixed_uniform_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::deflection_amplification_fixed_uniform_load_u, uncertain::Measured};
+/// assert!(deflection_amplification_fixed_uniform_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_fixed_uniform_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`deflection_amplification_fixed_uniform_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::deflection_amplification_fixed_uniform_load_propagate;
+/// assert!(deflection_amplification_fixed_uniform_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn deflection_amplification_fixed_uniform_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    deflection_amplification_fixed_uniform_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn deflection_amplification_fixed_uniform_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = deflection_amplification_fixed_uniform_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_defl_fixed(pf).d],
+        range_warning(values, deviations, names, [(0.0, 4.0, true)]),
+        full_gradient,
+    )
+}
+
+/// First-order uncertainty for [`deflection_amplification_fixed_point_load`].
+///
+/// # Usage
+/// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::{beamcolumn::deflection_amplification_fixed_point_load_u, uncertain::Measured};
+/// assert!(deflection_amplification_fixed_point_load_u(Measured::exact(0.25_f32)).is_ok());
+/// ```
+pub fn deflection_amplification_fixed_point_load_u<T: Float>(p: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    deflection_amplification_fixed_point_load_uncertainty([p.value()], [p.std_dev()], None, false).map(|r| r.output)
+}
+
+/// First-order uncertainty for [`deflection_amplification_fixed_point_load`] with the full gradient.
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
+/// input, also of an exact input.
+/// # Errors
+/// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
+/// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives use `f64` and round once to `T`.
+/// # Example in `f32`
+/// ```
+/// use ricemath_stability::beamcolumn::deflection_amplification_fixed_point_load_propagate;
+/// assert!(deflection_amplification_fixed_point_load_propagate([0.25_f32], [0.0_f32], None).is_ok());
+/// ```
+pub fn deflection_amplification_fixed_point_load_propagate<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    deflection_amplification_fixed_point_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn deflection_amplification_fixed_point_load_uncertainty<T: Float>(
+    values: [T; 1],
+    deviations: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = ["p"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [p] = values;
+    let value = deflection_amplification_fixed_point_load(p)?;
+    let [pf] = values.map(Float::to_f64);
+    covariance.finish(
+        value,
+        [k_defl_fixed(pf).d],
+        range_warning(values, deviations, names, [(0.0, 4.0, true)]),
+        full_gradient,
+    )
+}
