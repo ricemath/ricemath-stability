@@ -480,6 +480,11 @@ symmetric positive semidefinite correlation matrix with diagonal one.
 | `euler_slenderness` | `euler::euler_slenderness_u` | Warns when `e` or `stress` reaches zero; no interior seam. |
 | `stepped_column_factor` | `euler::stepped_column_factor_u` | Warns at each positive input limit. Changing the root bracket bound is smooth. |
 | `euler_load_foundation` | `euler::euler_load_foundation_u` | Warns at input limits. Near a mode crossing, `load` uses the larger full-side uncertainty and warns; `mode` is unavailable with a reason. |
+| `ltb_moment` | `ltb::ltb_moment_u` | Warns when an input reaches zero within two standard deviations (`cw` at its limit 0); no seam. |
+| `ltb_length` | `ltb::ltb_length_u` | Warns at the same limits; no seam. |
+| `ltb_moment_monosymmetric` | `ltb::ltb_moment_monosymmetric_u` | Warns at the same limits; `beta_x` has no limit and the sign switch of the formula is smooth. |
+| `torsional_load` | `torsional::torsional_load_u` | Warns when an input reaches zero (`cw` at its limit 0); no seam. |
+| `plate_critical_stress` | `plate::plate_critical_stress_u` | Warns when `k`, `e`, `t` or `b` reaches zero, or `nu` reaches -1 or 0.5; no seam. |
 
 Each form also has a `_propagate` form taking value and standard-deviation arrays
 in plain argument order, plus optional correlations, and returning the full gradient.
