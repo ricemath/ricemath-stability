@@ -1,7 +1,7 @@
 //! Uncertainty contracts and plain Euler fixture replay.
 mod common;
 use ricemath_stability::{
-    Error, Float, euler,
+    Error, Float, beamcolumn, euler, johnson,
     uncertain::{Measured, UncertainError, WarningKind},
 };
 
@@ -83,6 +83,20 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
             .unwrap();
             (result.output.std_dev, result.gradient.to_vec())
         }
+        "amplification_uniform_load" => call!(beamcolumn::amplification_uniform_load_propagate, 1),
+        "amplification_point_load" => call!(beamcolumn::amplification_point_load_propagate, 1),
+        "amplification_fixed_uniform_end" => call!(beamcolumn::amplification_fixed_uniform_end_propagate, 1),
+        "amplification_fixed_uniform_mid" => call!(beamcolumn::amplification_fixed_uniform_mid_propagate, 1),
+        "amplification_fixed_point_load" => call!(beamcolumn::amplification_fixed_point_load_propagate, 1),
+        "deflection_amplification_uniform_load" => call!(beamcolumn::deflection_amplification_uniform_load_propagate, 1),
+        "deflection_amplification_point_load" => call!(beamcolumn::deflection_amplification_point_load_propagate, 1),
+        "deflection_amplification_fixed_uniform_load" => call!(beamcolumn::deflection_amplification_fixed_uniform_load_propagate, 1),
+        "deflection_amplification_fixed_point_load" => call!(beamcolumn::deflection_amplification_fixed_point_load_propagate, 1),
+        "amplification_end_moments" => call!(beamcolumn::amplification_end_moments_propagate, 2),
+        "johnson_transition" => call!(johnson::johnson_transition_propagate, 2),
+        "johnson_stress" => call!(johnson::johnson_stress_propagate, 3),
+        "rankine_stress" => call!(johnson::rankine_stress_propagate, 3),
+        "tangent_modulus" => call!(johnson::tangent_modulus_propagate, 4),
         _ => panic!("unexpected reference function: {name}"),
     }
 }
@@ -127,7 +141,7 @@ fn fifty_digit_derivatives_and_covariance() {
         );
         rows += 1;
     }
-    assert_eq!(rows, 30);
+    assert_eq!(rows, 112);
 }
 
 fn normal(seed: &mut u64) -> f64 {
