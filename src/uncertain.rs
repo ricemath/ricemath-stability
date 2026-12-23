@@ -316,5 +316,62 @@ pub(crate) fn positive_warning<T: Float, const N: usize>(
         })
 }
 
+/// Warns when an input with a standard deviation leaves `[low, high]` within two deviations.
+/// `open` marks an excluded upper limit.
+pub(crate) fn range_warning<T: Float, const N: usize>(
+    values: [T; N],
+    deviations: [T; N],
+    names: [&'static str; N],
+    limits: [(f64, f64, bool); N],
+) -> Option<Warning> {
+    for (((v, u), input), (low, high, open)) in
+        values.into_iter().zip(deviations).zip(names).zip(limits)
+    {
+        let (v, u) = (v.to_f64(), u.to_f64());
+        let upper = v + 2.0 * u;
+        if u > 0.0 && (v - 2.0 * u < low || upper > high || (open && upper >= high)) {
+            return Some(warning(input));
+        }
+    }
+    None
+}
+
+/// True when the seam quantity `g` lies within two of its own standard deviations of zero.
+pub(crate) fn near_seam<const N: usize>(
+    covariance: &Covariance<N>,
+    g: f64,
+    g_gradient: [f64; N],
+) -> bool {
+    let sigma = covariance.deviation(g_gradient);
+    sigma > 0.0 && g.abs() <= 2.0 * sigma
+}
+
+/// Result at a seam: the larger side gradient, scaled so that `std_dev = u + s`.
+/// A step `s` larger than `0.01 u` is a jump: the output is unavailable.
+pub(crate) fn seam_result<T: Float, const N: usize>(
+    covariance: &Covariance<N>,
+    value: T,
+    sides: [[f64; N]; 2],
+    step: f64,
+    seam: &'static str,
+    full_gradient: bool,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let [a, b] = sides;
+    let (ua, ub) = (covariance.deviation(a), covariance.deviation(b));
+    let (chosen, u) = if ua >= ub { (a, ua) } else { (b, ub) };
+    if !step.is_finite() || step > 0.01 * u {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "jump across a formula seam within two standard deviations",
+        }));
+    }
+    let factor = if u > 0.0 { (u + step) / u } else { 1.0 };
+    covariance.finish(
+        value,
+        chosen.map(|g| g * factor),
+        Some(warning(seam)),
+        full_gradient,
+    )
+}
+
 impl core::error::Error for UncertainError {}
 impl core::error::Error for Unavailable {}
