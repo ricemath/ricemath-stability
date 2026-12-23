@@ -50,6 +50,16 @@ At a domain boundary there is no numeric result on the invalid side: step and tw
 | `euler_load_foundation` | In scope | e,i,l > 0; k_f >= 0 | k_f=0 endpoint; floor(m_star) and max(1) candidate switches (S0); mode crossings F. [source](../src/euler.rs#L193) |
 | `euler_stress` | In scope | e,slenderness > 0 | Smooth; no interior seam. [source](../src/euler.rs#L259) |
 | `euler_slenderness` | In scope | e,stress > 0 | Smooth; no interior seam. [source](../src/euler.rs#L309) |
+| `euler_load_u` | In scope | e,i,l_eff > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/euler.rs#L390) |
+| `euler_load_propagate` | In scope | e,i,l_eff > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/euler.rs#L409) |
+| `euler_stress_u` | In scope | e,slenderness > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/euler.rs#L439) |
+| `euler_stress_propagate` | In scope | e,slenderness > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/euler.rs#L458) |
+| `euler_slenderness_u` | In scope | e,stress > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/euler.rs#L488) |
+| `euler_slenderness_propagate` | In scope | e,stress > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Smooth; no interior seam. [source](../src/euler.rs#L507) |
+| `stepped_column_factor_u` | In scope | e,i1,l1,n1,i2,l2,n2 > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Minimum of segment pole bounds changes at equal bounds; unique lowest root remains smooth (S0). [source](../src/euler.rs#L537) |
+| `stepped_column_factor_propagate` | In scope | e,i1,l1,n1,i2,l2,n2 > 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | Minimum of segment pole bounds changes at equal bounds; unique lowest root remains smooth (S0). [source](../src/euler.rs#L556) |
+| `euler_load_foundation_u` | In scope | e,i,l > 0; k_f >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | k_f=0 endpoint; floor(m_star) and max(1) candidate switches (S0); mode crossings F. [source](../src/euler.rs#L615) |
+| `euler_load_foundation_propagate` | In scope | e,i,l > 0; k_f >= 0; std_dev finite and >= 0; correlations symmetric PSD, diagonal 1 | k_f=0 endpoint; floor(m_star) and max(1) candidate switches (S0); mode crossings F. [source](../src/euler.rs#L642) |
 | `johnson_transition` | In scope | yield_stress,e > 0 | Finite/overflow fallback to reordered square roots (S0); threshold depends on float type. [source](../src/johnson.rs#L84) |
 | `johnson_stress` | In scope | yield_stress,e > 0; slenderness >= 0 | Parabola/Euler at lambda_t=pi sqrt(2e/yield_stress), J. [source](../src/johnson.rs#L147) |
 | `rankine_stress` | In scope | yield_stress,e > 0; slenderness >= 0 | Smooth; zero is a domain endpoint. [source](../src/johnson.rs#L213) |

@@ -1,7 +1,7 @@
 """Generate 50-digit uncertainty references from the Euler specifications.
 
 No Rust code is read or called. Gradients are mpmath numerical derivatives of
-spec/euler.yaml and spec/euler-extensions.yaml equations, not floating differences
+spec/euler.yaml and spec/stepped_column.yaml and spec/foundation.yaml equations, not floating differences
 in the library. Run explicitly; tests only replay the resulting TSV.
 """
 from pathlib import Path
