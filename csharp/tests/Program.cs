@@ -20,6 +20,13 @@ internal static class Program
     private static int Main()
     {
         string root = FindRoot();
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_STABILITY_LIB")))
+        {
+            string file = OperatingSystem.IsWindows() ? "ricemath_stability_capi.dll"
+                : OperatingSystem.IsMacOS() ? "libricemath_stability_capi.dylib" : "libricemath_stability_capi.so";
+            Environment.SetEnvironmentVariable("RICEMATH_STABILITY_LIB", Path.Combine(root, "target", "release", file));
+        }
+
         Run("header coverage", () => Coverage(root));
         Run("f64 replay", () => Replay(root, false));
         Run("f32 replay", () => Replay(root, true));
