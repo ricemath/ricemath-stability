@@ -24,7 +24,7 @@ def inventory() -> list[tuple[str, str, str, str]]:
 
 
 def details(name: str, module: str) -> tuple[str, str]:
-    """Give source-derived domain restrictions and seam families for each function."""
+    "Give source-derived domain restrictions and seam families for each function."
     if module == "batch":
         return "", ""
     domains = {
@@ -33,15 +33,21 @@ def details(name: str, module: str) -> tuple[str, str]:
         "euler_slenderness": ("e,stress > 0", "Smooth; no interior seam."),
         "stepped_column_factor": (
             "e,i1,l1,n1,i2,l2,n2 > 0",
-            "Minimum of segment pole bounds changes at equal bounds; unique lowest root remains smooth (S0).",
+            (
+                "Minimum of segment pole bounds changes at equal bounds; unique "
+                "lowest root remains smooth (S0)."
+            ),
         ),
         "euler_load_foundation": (
             "e,i,l > 0; k_f >= 0",
-            "k_f=0 endpoint; floor(m_star) and max(1) candidate switches (S0); mode crossings F.",
+            ("k_f=0 endpoint; floor(m_star) and max(1) candidate switches (S0); mode crossings F."),
         ),
         "johnson_transition": (
             "yield_stress,e > 0",
-            "Finite/overflow fallback to reordered square roots (S0); threshold depends on float type.",
+            (
+                "Finite/overflow fallback to reordered square roots (S0); threshold "
+                "depends on float type."
+            ),
         ),
         "johnson_stress": (
             "yield_stress,e > 0; slenderness >= 0",
@@ -83,7 +89,10 @@ def details(name: str, module: str) -> tuple[str, str]:
         ),
         "flexural_torsional_load": (
             "px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0²",
-            "Scaling minimum changes when two loads match (S0); decoupled lowest eigenvalue crossings R.",
+            (
+                "Scaling minimum changes when two loads match (S0); decoupled lowest "
+                "eigenvalue crossings R."
+            ),
         ),
         "ltb_moment": ("e,g,iy,j,l,k,kw > 0; cw >= 0", "Smooth; cw=0 endpoint."),
         "ltb_length": ("e,g,iy,j,m > 0; cw >= 0", "Smooth; cw=0 endpoint."),
@@ -97,7 +106,10 @@ def details(name: str, module: str) -> tuple[str, str]:
         ),
         "plate_k_biaxial": (
             "alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0",
-            "max(1-2phi,0) at phi=0.5 and floor of its scaled root (S0); invalid candidate denominator at zero; selected mode crossings B.",
+            (
+                "max(1-2phi,0) at phi=0.5 and floor of its scaled root (S0); invalid "
+                "candidate denominator at zero; selected mode crossings B."
+            ),
         ),
         "plate_critical_stress": (
             "k,e,t,b > 0; -1 < nu <= 0.5",
@@ -105,11 +117,19 @@ def details(name: str, module: str) -> tuple[str, str]:
         ),
         "plate_k_compression_clamped": (
             "alpha > 0; floor(alpha/0.6)+1 < 2/epsilon(T)",
-            "floor(alpha/0.7), floor(alpha/0.6)+1, max(1), search window 256 (S0 if minimizer retained); mode crossings C; larger modes return NotConverged.",
+            (
+                "floor(alpha/0.7), floor(alpha/0.6)+1, max(1), search window 256 (S0 "
+                "if minimizer retained); mode crossings C; larger modes return "
+                "NotConverged."
+            ),
         ),
         "plate_k_compression_free_edge": (
             "alpha > 0; 0 <= nu <= 0.5; root must be bracketed by the 64-step search",
-            "Search cells in k from alpha^-2 to (alpha+alpha^-1)²; residual clamp sq-q²=0 is below searched cells. Cell sign and exact-zero branches S0 on a fixed root; root loss gives an error, not a finite jump.",
+            (
+                "Search cells in k from alpha^-2 to (alpha+alpha^-1)²; residual clamp"
+                " sq-q²=0 is below searched cells. Cell sign and exact-zero branches "
+                "S0 on a fixed root; root loss gives an error, not a finite jump."
+            ),
         ),
     }
     if name in domains:
@@ -121,15 +141,14 @@ def details(name: str, module: str) -> tuple[str, str]:
             "yield_stress > 0" if inverse else "0 <= sigma < pi²e/slenderness²"
         ) + "; e,slenderness > 0; "
         domain += (
-            "ecc_b >= 0; abs(ecc_a) <= ecc_b"
-            if unequal
-            else ("ecc > 0" if inverse else "ecc >= 0")
+            "ecc_b >= 0; abs(ecc_a) <= ecc_b" if unequal else ("ecc > 0" if inverse else "ecc >= 0")
         )
-        seam = (
-            "Minimum root bound at yield_stress=Euler stress (S0); " if inverse else ""
-        )
+        seam = "Minimum root bound at yield_stress=Euler stress (S0); " if inverse else ""
         seam += (
-            "equal ends, ecc_b=0, ecc_a=-ecc_b limits; beta=cos(2u) interior/end maximum, E; inverse follows the same surface."
+            (
+                "equal ends, ecc_b=0, ecc_a=-ecc_b limits; beta=cos(2u) interior/end "
+                "maximum, E; inverse follows the same surface."
+            )
             if unequal
             else "No interior seam; the inverse endpoint fallback is S0."
         )
@@ -155,7 +174,7 @@ def details(name: str, module: str) -> tuple[str, str]:
 
 
 def seam_rows() -> list[str]:
-    """Compute representative one-sided slopes in exact real arithmetic at 50 digits."""
+    "Compute representative one-sided slopes in exact real arithmetic at 50 digits."
     rows = []
 
     def add(label: str, x: mp.mpf, left: object, right: object) -> None:
@@ -175,7 +194,7 @@ def seam_rows() -> list[str]:
     add(
         "E: beta, p=0.25 (also unequal secant amplification)",
         mp.mpf(0),
-        lambda v: mp.mpf(1),
+        lambda _v: mp.mpf(1),
         lambda v: mp.sqrt((1 - v) ** 2 + 2 * v),
     )
     add(
@@ -184,7 +203,7 @@ def seam_rows() -> list[str]:
         lambda v: 1 / (mp.sqrt(v * v / 4 + 1) - v / 2),
         lambda v: v / 2 + mp.sqrt(v * v / 4 + 1),
     )
-    add("R: py, uncoupled pz=1", mp.mpf(1), lambda v: v, lambda v: mp.mpf(1))
+    add("R: py, uncoupled pz=1", mp.mpf(1), lambda v: v, lambda _v: mp.mpf(1))
     add(
         "P: alpha, modes 1 and 2",
         mp.sqrt(2),
@@ -199,10 +218,7 @@ def seam_rows() -> list[str]:
     )
     phi = mp.mpf("0.2")
     alpha = mp.findroot(
-        lambda a: (
-            (1 / a**2 + 1) ** 2 / (1 / a**2 + phi)
-            - (4 / a**2 + 1) ** 2 / (4 / a**2 + phi)
-        ),
+        lambda a: (1 / a**2 + 1) ** 2 / (1 / a**2 + phi) - (4 / a**2 + 1) ** 2 / (4 / a**2 + phi),
         2,
     )
     add(
@@ -222,37 +238,36 @@ def seam_rows() -> list[str]:
         z = mp.findroot(residual, (mp.pi / 2, mp.pi), solver="bisect", maxsteps=200)
         return (2 / mp.pi * (z * z / q + q)) ** 2
 
-    alpha = mp.findroot(
-        lambda a: clamped(a, 1) - clamped(a, 2), (mp.mpf("0.9"), mp.mpf("1.1"))
-    )
+    alpha = mp.findroot(lambda a: clamped(a, 1) - clamped(a, 2), (mp.mpf("0.9"), mp.mpf("1.1")))
     # Implicit roots are evaluated at working precision; use finite differences for slopes.
     delta = mp.mpf("1e-15")
-    slopes = [
-        (clamped(alpha + delta, m) - clamped(alpha - delta, m)) / (2 * delta)
-        for m in (1, 2)
-    ]
+    slopes = [(clamped(alpha + delta, m) - clamped(alpha - delta, m)) / (2 * delta) for m in (1, 2)]
     rows.append(
         f"| C: alpha, modes 1 and 2 | {mp.nstr(alpha, 14)} | {mp.nstr(clamped(alpha, 2) - clamped(alpha, 1), 9)} | {mp.nstr(slopes[0], 12)} | {mp.nstr(slopes[1], 12)} | corner (coefficient); jump (mode) |"
     )
+    moment_rows(add)
+    alignment_rows(add)
+    return rows
+
+
+def moment_rows(add: object) -> None:
+    """Compare the two branches of moment and deflection switches."""
     p0 = 4 / mp.pi**2
     for mid, label in [(False, "U end"), (True, "U mid")]:
         factor = 6 if mid else 3
 
-        def series(p: mp.mpf, mid: bool = mid, factor: int = factor) -> mp.mpf:
+        def series(p: mp.mpf, *, mid: bool = mid, factor: int = factor) -> mp.mpf:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
                 * sum(
-                    (-1) ** n
-                    * (1 if mid else 2 * n + 2)
-                    * u ** (2 * n)
-                    / mp.factorial(2 * n + 3)
+                    (-1) ** n * (1 if mid else 2 * n + 2) * u ** (2 * n) / mp.factorial(2 * n + 3)
                     for n in range(17)
                 )
                 / (mp.sin(u) / u)
             )
 
-        def direct(p: mp.mpf, mid: bool = mid, factor: int = factor) -> mp.mpf:
+        def direct(p: mp.mpf, *, mid: bool = mid, factor: int = factor) -> mp.mpf:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -263,7 +278,7 @@ def seam_rows() -> list[str]:
         add(label, p0, series, direct)
     for uniform, label in [(True, "D uniform"), (False, "D point")]:
 
-        def series(p: mp.mpf, uniform: bool = uniform) -> mp.mpf:
+        def series(p: mp.mpf, *, uniform: bool = uniform) -> mp.mpf:
             u = mp.pi / 2 * mp.sqrt(p)
             term = total = mp.mpf(1)
             for n in range(1, 17):
@@ -281,7 +296,7 @@ def seam_rows() -> list[str]:
                 total += term
             return total / mp.cos(u)
 
-        def direct(p: mp.mpf, uniform: bool = uniform) -> mp.mpf:
+        def direct(p: mp.mpf, *, uniform: bool = uniform) -> mp.mpf:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 24 * (1 / mp.cos(u) - 1 - u * u / 2) / (5 * u**4)
@@ -291,8 +306,12 @@ def seam_rows() -> list[str]:
 
         add(label, p0, series, direct)
 
+
+def alignment_rows(add: object) -> None:
+    """Compare the finite stability series at both switch surfaces."""
+
     # Match the finite 14-term series of alignment's fun_f/fun_g.
-    def f(v: mp.mpf, short: bool, is_f: bool) -> mp.mpf:
+    def f(v: mp.mpf, *, short: bool, is_f: bool) -> mp.mpf:
         if short:
             return sum(
                 (-1) ** (k - 1)
@@ -307,30 +326,25 @@ def seam_rows() -> list[str]:
         for component in (True, False):
 
             def value(
-                p: mp.mpf, side: bool, component: bool = component, switch: int = switch
+                p: mp.mpf, *, side: bool, component: bool = component, switch: int = switch
             ) -> mp.mpf:
                 w = mp.pi * mp.sqrt(p)
                 return (
                     w
-                    * f(w, side if switch == 1 else False, component)
-                    / (
-                        4
-                        * mp.sin(w / 2)
-                        * f(w / 2, True if switch == 1 else side, True)
-                    )
+                    * f(w, short=side if switch == 1 else False, is_f=component)
+                    / (4 * mp.sin(w / 2) * f(w / 2, short=True if switch == 1 else side, is_f=True))
                 )
 
             add(
                 f"A: component {0 if component else 1}, switch {switch}",
                 switch / mp.pi**2,
-                lambda p: value(p, True),
-                lambda p: value(p, False),
+                lambda p: value(p, side=True),
+                lambda p: value(p, side=False),
             )
-    return rows
 
 
 def main() -> None:
-    """Write the public page with source links, limits, seam families and computed values."""
+    "Write the public page with source links, limits, seam families and computed values."
     page = runpy.run_path(str(ROOT / "tools/check_pages.py"))
     functions = inventory()
     lines = [
@@ -338,26 +352,59 @@ def main() -> None:
         "",
         page["LANGUAGES"],
         "",
-        "Plain calls keep their signatures and result bits. This inventory prepares a later uncertainty API.",
-        "A number or a small record of numbers is in scope. Arrays of observations, batch calls and helpers need a separate contract.",
+        (
+            "Plain calls keep their signatures and result bits. This inventory "
+            "prepares a later uncertainty API."
+        ),
+        (
+            "A number or a small record of numbers is in scope. Arrays of "
+            "observations, batch calls and helpers need a separate contract."
+        ),
         "",
         "Not in this language: " + ", ".join(page["root_functions"](ROOT)),
         "",
         "## Release notes",
         "",
-        "Added a source inventory and calculations for formula changes. No library behavior changes.",
+        (
+            "Added a source inventory and calculations for formula changes. No "
+            "library behavior changes."
+        ),
         "",
         "## Technical notes",
         "",
-        "Generated by `python3 tools/oracle/gen_uncertainty_scope.py`; do not edit by hand.",
+        ("Generated by `python3 tools/oracle/gen_uncertainty_scope.py`; do not edit by hand."),
         f"Computed with mpmath {mp.__version__}, 50 decimal digits; no external source text read.",
         "",
-        "All inputs must be finite. Bounds below are mathematical input domains; intermediate overflow, unrepresentable modes and failed brackets can still return an error.",
-        "All finite-precision outputs also have rounding steps. These ubiquitous steps are not physical regime changes; their size is at most a local ulp for smooth, well-conditioned expressions. No universal caller uncertainty is promised.",
+        (
+            "All inputs must be finite. Bounds below are mathematical input "
+            "domains; intermediate overflow, unrepresentable modes and failed "
+            "brackets can still return an error."
+        ),
+        (
+            "All finite-precision outputs also have rounding steps. These "
+            "ubiquitous steps are not physical regime changes; their size is at "
+            "most a local ulp for smooth, well-conditioned expressions. No "
+            "universal caller uncertainty is promised."
+        ),
         "",
-        "For classification only, use a typical output std_dev of 0.01 in the stated consistent units, hence a step threshold of 0.0001 (1%). This is an illustrative caller assumption, not a design value. Scale it with the caller's units and uncertainty.",
-        "A corner means step <= threshold; it includes smooth joins. A jump means a larger step. A mode component changes by 1, with slopes 0 on both sides, so every mode crossing is a jump under that assumption. The load/coefficient component is continuous and usually has a corner.",
-        "At a domain boundary there is no numeric result on the invalid side: step and two-sided slopes are undefined. Error boundaries must not be smoothed.",
+        (
+            "For classification only, use a typical output std_dev of 0.01 in the"
+            " stated consistent units, hence a step threshold of 0.0001 (1%). "
+            "This is an illustrative caller assumption, not a design value. Scale"
+            " it with the caller's units and uncertainty."
+        ),
+        (
+            "A corner means step <= threshold; it includes smooth joins. A jump "
+            "means a larger step. A mode component changes by 1, with slopes 0 on"
+            " both sides, so every mode crossing is a jump under that assumption."
+            " The load/coefficient component is continuous and usually has a "
+            "corner."
+        ),
+        (
+            "At a domain boundary there is no numeric result on the invalid side:"
+            " step and two-sided slopes are undefined. Error boundaries must not "
+            "be smoothed."
+        ),
         "",
         "| Function | Decision | Input limits | Seams and source |",
         "|---|---|---|---|",
@@ -365,35 +412,91 @@ def main() -> None:
     for module, name, _, line in functions:
         limits, seams = details(name, module)
         status = (
-            "Not in scope: batch arrays or dispatch helper"
-            if module == "batch"
-            else "In scope"
+            "Not in scope: batch arrays or dispatch helper" if module == "batch" else "In scope"
         )
         lines.append(
             f"| `{name}` | {status} | {limits or 'Not applicable'} | {seams} [source](../src/{module}.rs#L{line}) |"
         )
     float_text = (ROOT / "src/float.rs").read_text()
-    for name in re.findall(r"^    fn (\w+)[^;]+;", float_text, re.MULTILINE):
-        lines.append(
-            f"| `Float::{name}` | Not in scope: arithmetic trait helper | Trait contract | [source](../src/float.rs) |"
-        )
+    lines.extend(
+        f"| `Float::{name}` | Not in scope: arithmetic trait helper | "
+        "Trait contract | [source](../src/float.rs) |"
+        for name in re.findall(r"^    fn (\w+)[^;]+;", float_text, re.MULTILINE)
+    )
     lines += [
         "",
-        "The C f64 and f32 wrappers have the same numeric domains and decisions as their corresponding Rust functions; output pointers and error details are binding helpers. Their signatures are pinned separately.",
+        (
+            "The C f64 and f32 wrappers have the same numeric domains and "
+            "decisions as their corresponding Rust functions; output pointers and"
+            " error details are binding helpers. Their signatures are pinned "
+            "separately."
+        ),
         "",
         "### Seam families and one-sided slopes",
         "",
-        "P: for every integer m>=1, alpha=sqrt(m(m+1)); compare (m/alpha+alpha/m)² on the left with mode m+1 on the right. Slopes are their analytic alpha derivatives. F: k_f=pi⁴ e i m²(m+1)²/l⁴; slopes l²/(pi² m²) and l²/(pi²(m+1)²). These equations specify every crossing, not just the first.",
-        "B: solve K_m=K_(m+1), K_m=((m/alpha)²+1)²/((m/alpha)²+phi), retaining only positive denominators and candidates from the source. C: solve K_m=K_(m+1) with the clamped residual in the generator and the source candidate window. Implicit differentiation gives slopes -F_alpha/F_k for each branch. The table gives the first crossing as a reproducible example.",
-        "E: beta=cos(2u); the end maximum equals 1 and the interior maximum has zero beta derivative there. Secant stress multiplies by sigma*ecc_b and adds sigma; its inverse follows by implicit differentiation. Equal-end and opposite-end shortcuts are the same limits; Euler/yield minimum limits can have a corner. R: decoupled eigenvalue crossings reduce to minima; with coupling the avoided crossing is smooth.",
-        "S0: search-bound, candidate-window, normalization, clamp or algebraic rearrangement changes preserve the selected root/formula on both sides, step=0; both slopes equal the derivative of that root/formula. They are corners by the threshold rule. No empirical lookup table is present. Search failures and finite-type overflow have no numeric side to classify.",
-        "Z: at p=0, limiting right slopes are pi²*5/48 (uniform moment), pi²/12 (point moment), pi²/48 (fixed point moment). Fixed uniform end/mid slopes are pi²/60 and 7pi²/240. Deflection uniform/point slopes are 61pi²/600 and pi²/10; fixed deflections pi²/40. All endpoint steps are zero; left slopes are outside the domain.",
-        "T: at sigma=0 the step is zero; the right derivative is 0 for n>2, -0.004e²/sigma_02² for n=2, and negative infinity for 1<n<2. A linear uncertainty approximation fails near that singular slope. J is continuously differentiable but changes curvature.",
-        "L uses normalized py=c=1 below; the actual beta_x slopes at zero both equal py/2. A includes both helper switch surfaces. D fixed uses p four times the displayed point case and slopes one quarter as large. Finite series early termination contributes rounding-sized steps; the 50-digit table evaluates all source terms, not a float rounding simulation.",
+        (
+            "P: for every integer m>=1, alpha=sqrt(m(m+1)); compare "
+            "(m/alpha+alpha/m)² on the left with mode m+1 on the right. Slopes "
+            "are their analytic alpha derivatives. F: k_f=pi⁴ e i m²(m+1)²/l⁴; "
+            "slopes l²/(pi² m²) and l²/(pi²(m+1)²). These equations specify every"
+            " crossing, not just the first."
+        ),
+        (
+            "B: solve K_m=K_(m+1), K_m=((m/alpha)²+1)²/((m/alpha)²+phi), "
+            "retaining only positive denominators and candidates from the source."
+            " C: solve K_m=K_(m+1) with the clamped residual in the generator and"
+            " the source candidate window. Implicit differentiation gives slopes "
+            "-F_alpha/F_k for each branch. The table gives the first crossing as "
+            "a reproducible example."
+        ),
+        (
+            "E: beta=cos(2u); the end maximum equals 1 and the interior maximum "
+            "has zero beta derivative there. Secant stress multiplies by "
+            "sigma*ecc_b and adds sigma; its inverse follows by implicit "
+            "differentiation. Equal-end and opposite-end shortcuts are the same "
+            "limits; Euler/yield minimum limits can have a corner. R: decoupled "
+            "eigenvalue crossings reduce to minima; with coupling the avoided "
+            "crossing is smooth."
+        ),
+        (
+            "S0: search-bound, candidate-window, normalization, clamp or "
+            "algebraic rearrangement changes preserve the selected root/formula "
+            "on both sides, step=0; both slopes equal the derivative of that "
+            "root/formula. They are corners by the threshold rule. No empirical "
+            "lookup table is present. Search failures and finite-type overflow "
+            "have no numeric side to classify."
+        ),
+        (
+            "Z: at p=0, limiting right slopes are pi²*5/48 (uniform moment), "
+            "pi²/12 (point moment), pi²/48 (fixed point moment). Fixed uniform "
+            "end/mid slopes are pi²/60 and 7pi²/240. Deflection uniform/point "
+            "slopes are 61pi²/600 and pi²/10; fixed deflections pi²/40. All "
+            "endpoint steps are zero; left slopes are outside the domain."
+        ),
+        (
+            "T: at sigma=0 the step is zero; the right derivative is 0 for n>2, "
+            "-0.004e²/sigma_02² for n=2, and negative infinity for 1<n<2. A "
+            "linear uncertainty approximation fails near that singular slope. J "
+            "is continuously differentiable but changes curvature."
+        ),
+        (
+            "L uses normalized py=c=1 below; the actual beta_x slopes at zero "
+            "both equal py/2. A includes both helper switch surfaces. D fixed "
+            "uses p four times the displayed point case and slopes one quarter as"
+            " large. Finite series early termination contributes rounding-sized "
+            "steps; the 50-digit table evaluates all source terms, not a float "
+            "rounding simulation."
+        ),
         "",
-        "The following are right value minus left value and derivatives with respect to the named seam variable. Other inputs stay fixed. C slopes use centered differences of width 1e-15 at 50 digits; other slopes use mpmath differentiation. Nonzero tiny steps at series switches reflect finite truncation.",
+        (
+            "The following are right value minus left value and derivatives with "
+            "respect to the named seam variable. Other inputs stay fixed. C "
+            "slopes use centered differences of width 1e-15 at 50 digits; other "
+            "slopes use mpmath differentiation. Nonzero tiny steps at series "
+            "switches reflect finite truncation."
+        ),
         "",
-        "| Seam and held inputs | Location | Step | Left slope | Right slope | Classification |",
+        ("| Seam and held inputs | Location | Step | Left slope | Right slope | Classification |"),
         "|---|---:|---:|---:|---:|---|",
     ]
     lines += seam_rows()
