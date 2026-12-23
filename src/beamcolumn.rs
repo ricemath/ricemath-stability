@@ -548,8 +548,8 @@ fn end_moments_active(p: Dual, beta: Dual) -> Dual {
 }
 /// Gradient of the active branch; `None` where it has no finite slope (`p = 0`, `beta < 1`).
 fn end_moments_gradient(p: f64, beta: f64) -> Option<[f64; 2]> {
-    let gradient = if p == 0.0 {
-        if beta != 1.0 {
+    let gradient = if p <= 0.0 {
+        if beta < 1.0 {
             return None;
         }
         [KP * 0.5, 0.5]
@@ -628,11 +628,9 @@ fn amplification_end_moments_uncertainty<T: Float>(
         );
     }
     let gradient = if g > 0.0 {
-        end_moments_gradient(pf, bf).ok_or_else(|| {
-            UncertainError::Unavailable(Unavailable {
-                reason: "beta: the end-moment branch has no finite slope at p = 0",
-            })
-        })?
+        end_moments_gradient(pf, bf).ok_or(UncertainError::Unavailable(Unavailable {
+            reason: "beta: the end-moment branch has no finite slope at p = 0",
+        }))?
     } else {
         [0.0; 2]
     };

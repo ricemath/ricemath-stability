@@ -437,41 +437,43 @@ fn tangent_modulus_uncertainty<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let names = ["e", "sigma_02", "n", "sigma"];
     let covariance = Covariance::new(deviations, correlation, names)?;
-    let [e_t, s2_t, n_t, sg_t] = values;
-    let value = tangent_modulus(e_t, s2_t, n_t, sg_t)?;
-    let [e, s2, n, sg] = values.map(Float::to_f64);
-    let [u_e, u_s2, u_n, u_sg] = deviations;
-    let warning = positive_warning([e_t, s2_t], [u_e, u_s2], ["e", "sigma_02"]).or_else(|| {
-        range_warning(
-            [n_t, sg_t],
-            [u_n, u_sg],
-            ["n", "sigma"],
-            [(1.0, f64::INFINITY, false), (0.0, f64::INFINITY, false)],
-        )
-    });
-    let gradient = if sg == 0.0 {
+    let [e_t, proof_t, n_t, stress_t] = values;
+    let value = tangent_modulus(e_t, proof_t, n_t, stress_t)?;
+    let [e, proof, n, stress] = values.map(Float::to_f64);
+    let [u_e, u_proof, u_n, u_stress] = deviations;
+    let warning =
+        positive_warning([e_t, proof_t], [u_e, u_proof], ["e", "sigma_02"]).or_else(|| {
+            range_warning(
+                [n_t, stress_t],
+                [u_n, u_stress],
+                ["n", "sigma"],
+                [(1.0, f64::INFINITY, false), (0.0, f64::INFINITY, false)],
+            )
+        });
+    let gradient = if stress == 0.0 {
         // B = 0 here: the slope in sigma is 0 for n > 2, finite for n = 2, infinite for n < 2.
         let slope = if n > 2.0 {
             0.0
-        } else if n == 2.0 {
-            -e * e * 0.004 / (s2 * s2)
-        } else if u_sg > T::ZERO || full_gradient {
-            return Err(UncertainError::Unavailable(Unavailable {
-                reason: "sigma: the slope in sigma is infinite at sigma = 0 for n < 2",
-            }));
-        } else {
+        } else if n < 2.0 {
+            if u_stress > T::ZERO || full_gradient {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "sigma: the slope in sigma is infinite at sigma = 0 for n < 2",
+                }));
+            }
             0.0
+        } else {
+            -e * e * 0.004 / (proof * proof)
         };
         [1.0, 0.0, 0.0, slope]
     } else {
-        let q = sg / s2;
-        let b = 0.002 * n * (e / s2) * libm::pow(q, n - 1.0);
+        let q = stress / proof;
+        let b = 0.002 * n * (e / proof) * libm::pow(q, n - 1.0);
         let d2 = (1.0 + b) * (1.0 + b);
         [
             1.0 / d2,
-            e * n * b / (s2 * d2),
+            e * n * b / (proof * d2),
             -e * b * (1.0 / n + libm::log(q)) / d2,
-            -e * (n - 1.0) * b / (sg * d2),
+            -e * (n - 1.0) * b / (stress * d2),
         ]
     };
     covariance.finish(value, gradient, warning, full_gradient)
