@@ -1,3 +1,0 @@
-STAB-JAVA-2: gate builds a jar for this platform and replays from it
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
