@@ -152,7 +152,10 @@ impl<const N: usize> Covariance<N> {
         }
         products.iter().fold(0.0, |norm, &v| libm::hypot(norm, v))
     }
-    pub(crate) fn finish<T: Float>(&self, value: T, gradient: [f64; N], warning: Option<Warning>) -> Result<Propagated<T, N>, UncertainError> {
+    pub(crate) fn finish<T: Float>(&self, value: T, mut gradient: [f64; N], warning: Option<Warning>, full_gradient: bool) -> Result<Propagated<T, N>, UncertainError> {
+        if !full_gradient {
+            for (g, u) in gradient.iter_mut().zip(self.deviations) { if u <= 0.0 { *g = 0.0; } }
+        }
         let std_dev = T::from_f64(self.deviation(gradient));
         let rounded = gradient.map(T::from_f64);
         if !std_dev.is_finite() || rounded.iter().any(|x| !x.is_finite()) {

@@ -388,7 +388,7 @@ use crate::uncertain::{Covariance, Measured, Propagated, Uncertain, UncertainErr
 /// assert!(euler_load_u(Measured::exact(200.0_f32), Measured::exact(3.0_f32), Measured::exact(2.0_f32)).is_ok());
 /// ```
 pub fn euler_load_u<T: Float>(e: Measured<T>, i: Measured<T>, l_eff: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    euler_load_propagate([e.value(), i.value(), l_eff.value()], [e.std_dev(), i.std_dev(), l_eff.std_dev()], None).map(|p| p.output)
+    euler_load_uncertainty([e.value(), i.value(), l_eff.value()], [e.std_dev(), i.std_dev(), l_eff.std_dev()], None, false).map(|p| p.output)
 }
 
 /// First-order uncertainty for [`euler_load`] with the full gradient.
@@ -407,6 +407,10 @@ pub fn euler_load_u<T: Float>(e: Measured<T>, i: Measured<T>, l_eff: Measured<T>
 /// assert!(euler_load_propagate([200.0_f32, 3.0_f32, 2.0_f32], [0.0_f32; 3], None).is_ok());
 /// ```
 pub fn euler_load_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError> {
+    euler_load_uncertainty(values, deviations, correlation, true)
+}
+
+fn euler_load_uncertainty<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>, full_gradient: bool) -> Result<Propagated<T, 3>, UncertainError> {
     let names = ["e", "i", "l_eff"];
     let covariance = Covariance::new(deviations, correlation, names)?;
     let [e, i, l_eff] = values;
@@ -414,7 +418,7 @@ pub fn euler_load_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correl
     let [e, i, l_eff] = values.map(Float::to_f64);
     let y = euler_load(e, i, l_eff)?;
     let gradient = [y / e, y / i, -2.0 * y / l_eff];
-    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+    covariance.finish(value, gradient, positive_warning(values, deviations, names), full_gradient)
 }
 
 /// First-order uncertainty for [`euler_stress`].
@@ -433,7 +437,7 @@ pub fn euler_load_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correl
 /// assert!(euler_stress_u(Measured::exact(200.0_f32), Measured::exact(100.0_f32)).is_ok());
 /// ```
 pub fn euler_stress_u<T: Float>(e: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    euler_stress_propagate([e.value(), slenderness.value()], [e.std_dev(), slenderness.std_dev()], None).map(|p| p.output)
+    euler_stress_uncertainty([e.value(), slenderness.value()], [e.std_dev(), slenderness.std_dev()], None, false).map(|p| p.output)
 }
 
 /// First-order uncertainty for [`euler_stress`] with the full gradient.
@@ -452,6 +456,10 @@ pub fn euler_stress_u<T: Float>(e: Measured<T>, slenderness: Measured<T>) -> Res
 /// assert!(euler_stress_propagate([200.0_f32, 100.0_f32], [0.0_f32; 2], None).is_ok());
 /// ```
 pub fn euler_stress_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+    euler_stress_uncertainty(values, deviations, correlation, true)
+}
+
+fn euler_stress_uncertainty<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>, full_gradient: bool) -> Result<Propagated<T, 2>, UncertainError> {
     let names = ["e", "slenderness"];
     let covariance = Covariance::new(deviations, correlation, names)?;
     let [e, slenderness] = values;
@@ -459,7 +467,7 @@ pub fn euler_stress_propagate<T: Float>(values: [T; 2], deviations: [T; 2], corr
     let [e, slenderness] = values.map(Float::to_f64);
     let y = euler_stress(e, slenderness)?;
     let gradient = [y / e, -2.0 * y / slenderness];
-    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+    covariance.finish(value, gradient, positive_warning(values, deviations, names), full_gradient)
 }
 
 /// First-order uncertainty for [`euler_slenderness`].
@@ -478,7 +486,7 @@ pub fn euler_stress_propagate<T: Float>(values: [T; 2], deviations: [T; 2], corr
 /// assert!(euler_slenderness_u(Measured::exact(200.0_f32), Measured::exact(100.0_f32)).is_ok());
 /// ```
 pub fn euler_slenderness_u<T: Float>(e: Measured<T>, stress: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    euler_slenderness_propagate([e.value(), stress.value()], [e.std_dev(), stress.std_dev()], None).map(|p| p.output)
+    euler_slenderness_uncertainty([e.value(), stress.value()], [e.std_dev(), stress.std_dev()], None, false).map(|p| p.output)
 }
 
 /// First-order uncertainty for [`euler_slenderness`] with the full gradient.
@@ -497,6 +505,10 @@ pub fn euler_slenderness_u<T: Float>(e: Measured<T>, stress: Measured<T>) -> Res
 /// assert!(euler_slenderness_propagate([200.0_f32, 100.0_f32], [0.0_f32; 2], None).is_ok());
 /// ```
 pub fn euler_slenderness_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+    euler_slenderness_uncertainty(values, deviations, correlation, true)
+}
+
+fn euler_slenderness_uncertainty<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>, full_gradient: bool) -> Result<Propagated<T, 2>, UncertainError> {
     let names = ["e", "stress"];
     let covariance = Covariance::new(deviations, correlation, names)?;
     let [e, stress] = values;
@@ -504,7 +516,7 @@ pub fn euler_slenderness_propagate<T: Float>(values: [T; 2], deviations: [T; 2],
     let [e, stress] = values.map(Float::to_f64);
     let y = euler_slenderness(e, stress)?;
     let gradient = [y / (2.0 * e), -y / (2.0 * stress)];
-    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+    covariance.finish(value, gradient, positive_warning(values, deviations, names), full_gradient)
 }
 
 /// First-order uncertainty for [`stepped_column_factor`].
@@ -523,7 +535,7 @@ pub fn euler_slenderness_propagate<T: Float>(values: [T; 2], deviations: [T; 2],
 /// assert!(stepped_column_factor_u(Measured::exact(200.0_f32), Measured::exact(3.0_f32), Measured::exact(1.0_f32), Measured::exact(1.0_f32), Measured::exact(3.0_f32), Measured::exact(2.0_f32), Measured::exact(1.0_f32)).is_ok());
 /// ```
 pub fn stepped_column_factor_u<T: Float>(e: Measured<T>, i1: Measured<T>, l1: Measured<T>, n1: Measured<T>, i2: Measured<T>, l2: Measured<T>, n2: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    stepped_column_factor_propagate([e.value(), i1.value(), l1.value(), n1.value(), i2.value(), l2.value(), n2.value()], [e.std_dev(), i1.std_dev(), l1.std_dev(), n1.std_dev(), i2.std_dev(), l2.std_dev(), n2.std_dev()], None).map(|p| p.output)
+    stepped_column_factor_uncertainty([e.value(), i1.value(), l1.value(), n1.value(), i2.value(), l2.value(), n2.value()], [e.std_dev(), i1.std_dev(), l1.std_dev(), n1.std_dev(), i2.std_dev(), l2.std_dev(), n2.std_dev()], None, false).map(|p| p.output)
 }
 
 /// First-order uncertainty for [`stepped_column_factor`] with the full gradient.
@@ -542,6 +554,10 @@ pub fn stepped_column_factor_u<T: Float>(e: Measured<T>, i1: Measured<T>, l1: Me
 /// assert!(stepped_column_factor_propagate([200.0_f32, 3.0_f32, 1.0_f32, 1.0_f32, 3.0_f32, 2.0_f32, 1.0_f32], [0.0_f32; 7], None).is_ok());
 /// ```
 pub fn stepped_column_factor_propagate<T: Float>(values: [T; 7], deviations: [T; 7], correlation: Option<[[T; 7]; 7]>) -> Result<Propagated<T, 7>, UncertainError> {
+    stepped_column_factor_uncertainty(values, deviations, correlation, true)
+}
+
+fn stepped_column_factor_uncertainty<T: Float>(values: [T; 7], deviations: [T; 7], correlation: Option<[[T; 7]; 7]>, full_gradient: bool) -> Result<Propagated<T, 7>, UncertainError> {
     let names = ["e", "i1", "l1", "n1", "i2", "l2", "n2"];
     let covariance = Covariance::new(deviations, correlation, names)?;
     let [e, i1, l1, n1, i2, l2, n2] = values;
@@ -558,7 +574,7 @@ pub fn stepped_column_factor_propagate<T: Float>(values: [T; 7], deviations: [T;
         scale * 2.0 * wa / l1, scale * (wa - 1.0) / n1,
         scale * (1.0 - wb) / i2, scale * 2.0 * wb / l2,
         scale * (wb + 1.0) / n2];
-    covariance.finish(value, gradient, positive_warning(values, deviations, names))
+    covariance.finish(value, gradient, positive_warning(values, deviations, names), full_gradient)
 }
 
 /// Independently available foundation load and half-wave number.
@@ -636,8 +652,9 @@ pub fn euler_load_foundation_propagate<T: Float>(values: [T; 4], deviations: [T;
     let dz = [-z / e, -z / i, 4.0 * z / l, scale];
     let uz = covariance.deviation(dz);
     let boundary_index = |z: f64| (libm::sqrt(1.0 + 4.0 * libm::sqrt(z.max(0.0))) - 1.0) * 0.5;
-    let lower = boundary_index(z - 2.0 * uz);
-    let upper = boundary_index(z + 2.0 * uz);
+    let radius = 2.0 * uz + 16.0 * f64::EPSILON * z;
+    let lower = boundary_index(z - radius);
+    let upper = boundary_index(z + radius);
     let low_mode = if lower <= libm::floor(lower) { lower.max(1.0) } else { libm::floor(lower) + 1.0 };
     let high_mode = (libm::floor(upper) + 1.0).max(1.0);
     let gradient_at = |m: f64| {
@@ -659,7 +676,7 @@ pub fn euler_load_foundation_propagate<T: Float>(values: [T; 4], deviations: [T;
         gradient = if covariance.deviation(left) >= covariance.deviation(right) { left } else { right };
         notice = Some(warning("k_f mode crossing"));
     }
-    let result = covariance.finish(load, gradient, notice)?;
-    let mode = if crossing { Err(unavailable) } else { Ok(covariance.finish(mode, [0.0; 4], notice)?) };
+    let result = covariance.finish(load, gradient, notice, true)?;
+    let mode = if crossing { Err(unavailable) } else { Ok(covariance.finish(mode, [0.0; 4], notice, true)?) };
     Ok(FoundationPropagated { load: Ok(result), mode })
 }
