@@ -7,13 +7,14 @@ import re
 import runpy
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf as MPFloat
 
 ROOT = Path(__file__).resolve().parents[2]
-ScalarFunction = Callable[[MPFloat], MPFloat]
-SeamRecorder = Callable[[str, MPFloat, ScalarFunction, ScalarFunction], None]
+# mpmath constructs its numeric types dynamically; callbacks keep those values intact.
+ScalarFunction = Callable[[Any], Any]
+SeamRecorder = Callable[[str, Any, ScalarFunction, ScalarFunction], None]
 
 
 def inventory() -> list[tuple[str, str, str, str]]:
@@ -180,7 +181,7 @@ def seam_rows() -> list[str]:
     """Compute representative one-sided slopes in exact real arithmetic at 50 digits."""
     rows = []
 
-    def add(label: str, x: MPFloat, left: ScalarFunction, right: ScalarFunction) -> None:
+    def add(label: str, x: Any, left: ScalarFunction, right: ScalarFunction) -> None:
         step = right(x) - left(x)
         rows.append(
             f"| {label} | {mp.nstr(x, 14)} | {mp.nstr(step, 9)} | "
@@ -199,7 +200,7 @@ def seam_rows() -> list[str]:
     add(
         "E: beta, p=0.25 (also unequal secant amplification)",
         mp.mpf(0),
-        lambda _v: MPFloat(1),
+        lambda _v: mp.mpf(1),
         lambda v: mp.sqrt((1 - v) ** 2 + 2 * v),
     )
     add(
@@ -208,7 +209,7 @@ def seam_rows() -> list[str]:
         lambda v: 1 / (mp.sqrt(v * v / 4 + 1) - v / 2),
         lambda v: v / 2 + mp.sqrt(v * v / 4 + 1),
     )
-    add("R: py, uncoupled pz=1", mp.mpf(1), lambda v: v, lambda _v: MPFloat(1))
+    add("R: py, uncoupled pz=1", mp.mpf(1), lambda v: v, lambda _v: mp.mpf(1))
     add(
         "P: alpha, modes 1 and 2",
         mp.sqrt(2),
@@ -233,10 +234,10 @@ def seam_rows() -> list[str]:
         lambda a: (4 / a**2 + 1) ** 2 / (4 / a**2 + phi),
     )
 
-    def clamped(alpha: MPFloat, mode: int) -> MPFloat:
+    def clamped(alpha: Any, mode: int) -> Any:
         q = mode * mp.pi / (2 * alpha)
 
-        def residual(z: MPFloat) -> MPFloat:
+        def residual(z: Any) -> Any:
             r = mp.sqrt(z * z + 2 * q * q)
             return z * mp.sin(z) / r + mp.tanh(r) * mp.cos(z)
 
@@ -264,7 +265,7 @@ def moment_rows(add: SeamRecorder) -> None:
     for mid, label in ((False, "U end"), (True, "U mid")):
         factor = 6 if mid else 3
 
-        def moment_series(p: MPFloat, *, mid: bool = mid, factor: int = factor) -> MPFloat:
+        def moment_series(p: Any, *, mid: bool = mid, factor: int = factor) -> Any:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -275,7 +276,7 @@ def moment_rows(add: SeamRecorder) -> None:
                 / (mp.sin(u) / u)
             )
 
-        def moment_direct(p: MPFloat, *, mid: bool = mid, factor: int = factor) -> MPFloat:
+        def moment_direct(p: Any, *, mid: bool = mid, factor: int = factor) -> Any:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 factor
@@ -286,7 +287,7 @@ def moment_rows(add: SeamRecorder) -> None:
         add(label, p0, moment_series, moment_direct)
     for uniform, label in ((True, "D uniform"), (False, "D point")):
 
-        def deflection_series(p: MPFloat, *, uniform: bool = uniform) -> MPFloat:
+        def deflection_series(p: Any, *, uniform: bool = uniform) -> Any:
             u = mp.pi / 2 * mp.sqrt(p)
             term = total = mp.mpf(1)
             for n in range(1, 17):
@@ -304,7 +305,7 @@ def moment_rows(add: SeamRecorder) -> None:
                 total += term
             return total / mp.cos(u)
 
-        def deflection_direct(p: MPFloat, *, uniform: bool = uniform) -> MPFloat:
+        def deflection_direct(p: Any, *, uniform: bool = uniform) -> Any:
             u = mp.pi / 2 * mp.sqrt(p)
             return (
                 24 * (1 / mp.cos(u) - 1 - u * u / 2) / (5 * u**4)
@@ -319,7 +320,7 @@ def alignment_rows(add: SeamRecorder) -> None:
     """Compare the finite stability series at both switch surfaces."""
 
     # Match the finite 14-term series of alignment's fun_f/fun_g.
-    def f(v: MPFloat, *, short: bool, is_f: bool) -> MPFloat:
+    def f(v: Any, *, short: bool, is_f: bool) -> Any:
         if short:
             return sum(
                 (-1) ** (k - 1)
@@ -334,8 +335,8 @@ def alignment_rows(add: SeamRecorder) -> None:
         for component in (True, False):
 
             def value(
-                p: MPFloat, *, side: bool, component: bool = component, switch: int = switch
-            ) -> MPFloat:
+                p: Any, *, side: bool, component: bool = component, switch: int = switch
+            ) -> Any:
                 w = mp.pi * mp.sqrt(p)
                 return (
                     w
