@@ -36,8 +36,8 @@ final class Native {
             catch (IllegalArgumentException | UnsatisfiedLinkError error) { failures.add(error); }
         }
         // Packaging may supply this resource for the current operating system and architecture.
-        String resource = "/com/ricemath/stability/native/" + System.getProperty("os.name")
-            .toLowerCase(java.util.Locale.ROOT).replace(' ', '-') + "-" + System.getProperty("os.arch") + "/" + filename;
+        String platform = Platform.name(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String resource = Platform.resource(platform, filename);
         try (var input = Native.class.getResourceAsStream(resource)) {
             if (input != null) {
                 Path directory = Files.createTempDirectory("ricemath-stability-");
@@ -54,9 +54,7 @@ final class Native {
         }
         try { return SymbolLookup.libraryLookup(filename, Arena.global()); }
         catch (IllegalArgumentException | UnsatisfiedLinkError error) { failures.add(error); }
-        var error = new UnsatisfiedLinkError("Cannot load " + filename
-            + "; set -Dricemath.stability.lib=/path/" + filename
-            + " or RICEMATH_STABILITY_LIB, or install it on java.library.path");
+        var error = new UnsatisfiedLinkError(Platform.missing(platform, filename));
         failures.forEach(error::addSuppressed);
         throw error;
     }
