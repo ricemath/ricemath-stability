@@ -480,6 +480,18 @@ symmetric positive semidefinite correlation matrix with diagonal one.
 | `euler_slenderness` | `euler::euler_slenderness_u` | Warns when `e` or `stress` reaches zero; no interior seam. |
 | `stepped_column_factor` | `euler::stepped_column_factor_u` | Warns at each positive input limit. Changing the root bracket bound is smooth. |
 | `euler_load_foundation` | `euler::euler_load_foundation_u` | Warns at input limits. Near a mode crossing, `load` uses the larger full-side uncertainty and warns; `mode` is unavailable with a reason. |
+| `ltb_moment` | `ltb::ltb_moment_u` | Warns when an input reaches zero within two standard deviations (`cw` at its limit 0); no seam. |
+| `ltb_length` | `ltb::ltb_length_u` | Warns at the same limits; no seam. |
+| `ltb_moment_monosymmetric` | `ltb::ltb_moment_monosymmetric_u` | Warns at the same limits; `beta_x` has no limit and the sign switch of the formula is smooth. |
+| `torsional_load` | `torsional::torsional_load_u` | Warns when an input reaches zero (`cw` at its limit 0); no seam. |
+| `plate_critical_stress` | `plate::plate_critical_stress_u` | Warns when `k`, `e`, `t` or `b` reaches zero, or `nu` reaches -1 or 0.5; no seam. |
+| `tangent_modulus_stress` | `johnson::tangent_modulus_stress_u` | Warns when `e`, `sigma_02` or `slenderness` reaches zero, or `n` reaches 1; the root is smooth (implicit derivative), no seam. |
+| `plate_k_compression` | `plate::plate_k_compression_u` | Warns when `alpha` reaches zero. At a mode crossing `k` has a corner (warning, larger one-sided standard deviation) and `m` jumps, so `m` is unavailable with a reason. |
+| `plate_k_biaxial` | `plate::plate_k_biaxial_u` | Same mode crossings as compression; also warns when `phi` reaches 2. |
+| `plate_k_compression_clamped` | `plate::plate_k_compression_clamped_u` | Same mode crossings; the slope of each mode is the implicit derivative of its eigen-equation. |
+| `plate_k_compression_free_edge` | `plate::plate_k_compression_free_edge_u` | Warns when `alpha` reaches zero, or `nu` leaves 0 to 0.5; the root is smooth, no seam. |
+| `flexural_torsional_symmetric` | `torsional::flexural_torsional_symmetric_u` | Warns when `py`, `pz` reaches zero or `h` reaches 1. At `h = 1` the result is `min(py, pz)`: a corner at `py = pz`; the slope in `h` is infinite there, so the result is unavailable when `h` has a standard deviation. |
+| `flexural_torsional_load` | `torsional::flexural_torsional_load_u` | Warns when `px`, `py`, `pz` or `r0` reaches zero, or `(x0^2 + y0^2)/r0^2` reaches 1. With `x0 = y0 = 0` the result is the smallest load: a corner at ties. |
 
 Each form also has a `_propagate` form taking value and standard-deviation arrays
 in plain argument order, plus optional correlations, and returning the full gradient.

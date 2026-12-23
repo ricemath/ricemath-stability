@@ -1,7 +1,7 @@
 //! Uncertainty contracts and plain Euler fixture replay.
 mod common;
 use ricemath_stability::{
-    Error, Float, beamcolumn, euler, johnson,
+    Error, Float, beamcolumn, euler, johnson, ltb, plate, torsional,
     uncertain::{Measured, UncertainError, WarningKind},
 };
 
@@ -57,7 +57,29 @@ fn plain_euler_fixtures() {
     common::replay::<f32, _>("euler_load", "-", replay);
 }
 
+/// The functions with two outputs `[k, m]`: the reference is `k`.
+fn reference_pair(name: &str, x: &[f64], u: &[f64], linked: bool) -> Option<(f64, Vec<f64>)> {
+    macro_rules! call_k {
+        ($function:path, $n:literal) => {{
+            let values: [f64; $n] = x.try_into().unwrap();
+            let deviations: [f64; $n] = u.try_into().unwrap();
+            let correlation = linked.then_some([[1.0; $n]; $n]);
+            let [k, _m] = $function(values, deviations, correlation).unwrap();
+            Some((k.output.std_dev, k.gradient.to_vec()))
+        }};
+    }
+    match name {
+        "plate_k_compression" => call_k!(plate::plate_k_compression_propagate, 1),
+        "plate_k_biaxial" => call_k!(plate::plate_k_biaxial_propagate, 2),
+        "plate_k_compression_clamped" => call_k!(plate::plate_k_compression_clamped_propagate, 1),
+        _ => None,
+    }
+}
+
 fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f64>) {
+    if let Some(pair) = reference_pair(name, x, u, linked) {
+        return pair;
+    }
     macro_rules! call {
         ($function:path, $n:literal) => {{
             let values: [f64; $n] = x.try_into().unwrap();
@@ -114,6 +136,19 @@ fn reference_call(name: &str, x: &[f64], u: &[f64], linked: bool) -> (f64, Vec<f
         "johnson_stress" => call!(johnson::johnson_stress_propagate, 3),
         "rankine_stress" => call!(johnson::rankine_stress_propagate, 3),
         "tangent_modulus" => call!(johnson::tangent_modulus_propagate, 4),
+        "ltb_moment" => call!(ltb::ltb_moment_propagate, 8),
+        "ltb_length" => call!(ltb::ltb_length_propagate, 6),
+        "ltb_moment_monosymmetric" => call!(ltb::ltb_moment_monosymmetric_propagate, 7),
+        "torsional_load" => call!(torsional::torsional_load_propagate, 6),
+        "plate_critical_stress" => call!(plate::plate_critical_stress_propagate, 5),
+        "tangent_modulus_stress" => call!(johnson::tangent_modulus_stress_propagate, 4),
+        "plate_k_compression_free_edge" => {
+            call!(plate::plate_k_compression_free_edge_propagate, 2)
+        }
+        "flexural_torsional_symmetric" => {
+            call!(torsional::flexural_torsional_symmetric_propagate, 3)
+        }
+        "flexural_torsional_load" => call!(torsional::flexural_torsional_load_propagate, 6),
         _ => panic!("unexpected reference function: {name}"),
     }
 }
@@ -158,7 +193,7 @@ fn fifty_digit_derivatives_and_covariance() {
         );
         rows += 1;
     }
-    assert_eq!(rows, 112);
+    assert_eq!(rows, 162);
 }
 
 fn normal(seed: &mut u64) -> f64 {

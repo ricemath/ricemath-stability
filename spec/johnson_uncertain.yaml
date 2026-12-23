@@ -3,7 +3,7 @@ name: johnson_uncertain
 module: johnson
 status: implemented
 row: STAB-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS
-items: [johnson_transition_u, johnson_transition_propagate, johnson_stress_u, johnson_stress_propagate, rankine_stress_u, rankine_stress_propagate, tangent_modulus_u, tangent_modulus_propagate]
+items: [johnson_transition_u, johnson_transition_propagate, johnson_stress_u, johnson_stress_propagate, rankine_stress_u, rankine_stress_propagate, tangent_modulus_u, tangent_modulus_propagate, tangent_modulus_stress_u, tangent_modulus_stress_propagate]
 signatures: |
   pub fn johnson_transition_u<T: Float>(yield_stress: Measured<T>, e: Measured<T>) -> Result<Uncertain<T>, UncertainError>
   pub fn johnson_transition_propagate<T: Float>(values: [T; 2], deviations: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
@@ -13,6 +13,8 @@ signatures: |
   pub fn rankine_stress_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
   pub fn tangent_modulus_u<T: Float>(e: Measured<T>, sigma_02: Measured<T>, n: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError>
   pub fn tangent_modulus_propagate<T: Float>(values: [T; 4], deviations: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>
+  pub fn tangent_modulus_stress_u<T: Float>(e: Measured<T>, sigma_02: Measured<T>, n: Measured<T>, slenderness: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn tangent_modulus_stress_propagate<T: Float>(values: [T; 4], deviations: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>
 summary: "measured inputs, independent output availability and first-order covariance propagation"
 fixture: cases.tsv euler_load
 formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; full implicit derivatives for roots"

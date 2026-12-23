@@ -227,3 +227,375 @@ pub fn ltb_moment_monosymmetric<T: Float>(
     };
     finite(py * factor)
 }
+
+use crate::uncertain::{
+    Covariance, Measured, Propagated, Uncertain, UncertainError, Warning, positive_warning,
+    range_warning,
+};
+
+/// Positive inputs warn at 0; `cw` (index `cw_at`) has a closed limit at 0.
+fn ltb_warning<T: Float, const N: usize>(
+    values: [T; N],
+    deviations: [T; N],
+    names: [&'static str; N],
+    cw_at: usize,
+) -> Option<Warning> {
+    let mut positive_values = values;
+    let mut positive_devs = deviations;
+    if let (Some(v), Some(u)) = (positive_values.get_mut(cw_at), positive_devs.get_mut(cw_at)) {
+        *v = T::ONE;
+        *u = T::ZERO;
+    }
+    positive_warning(positive_values, positive_devs, names).or_else(|| {
+        range_warning(
+            values,
+            deviations,
+            names,
+            [(f64::NEG_INFINITY, f64::INFINITY, false); N],
+        )
+        .or_else(|| {
+            let (v, u) = (values.get(cw_at)?.to_f64(), deviations.get(cw_at)?.to_f64());
+            let name = names.get(cw_at)?;
+            (u > 0.0 && v - 2.0 * u < 0.0).then_some(Warning {
+                kind: crate::uncertain::WarningKind::NearLimit,
+                input: name,
+            })
+        })
+    })
+}
+
+fn ltb_moment_uncertainty<T: Float>(
+    values: [T; 8],
+    deviations: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 8>, UncertainError> {
+    let names = ["e", "g", "iy", "j", "cw", "l", "k", "kw"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e_t, g_t, iy_t, j_t, cw_t, span_t, lat_t, warp_t] = values;
+    let value = ltb_moment(e_t, g_t, iy_t, j_t, cw_t, span_t, lat_t, warp_t)?;
+    let [e, g, iy, j, cw, l, k, kw] = values.map(Float::to_f64);
+    let pi = <f64 as Float>::PI;
+    let qw2 = (pi / (kw * l)) * (pi / (kw * l));
+    let a = g * j + qw2 * e * cw;
+    let m = value.to_f64();
+    let ecq = e * cw * qw2 / a;
+    let gradient = [
+        m * (0.5 / e + 0.5 * qw2 * cw / a),
+        m * 0.5 * j / a,
+        m * 0.5 / iy,
+        m * 0.5 * g / a,
+        m * 0.5 * qw2 * e / a,
+        m * (-1.0 / l - ecq / l),
+        -m / k,
+        -m * ecq / kw,
+    ];
+    let warning = ltb_warning(values, deviations, names, 4);
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+fn ltb_length_uncertainty<T: Float>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let names = ["e", "g", "iy", "j", "cw", "m"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e_t, g_t, iy_t, j_t, cw_t, m_t] = values;
+    let value = ltb_length(e_t, g_t, iy_t, j_t, cw_t, m_t)?;
+    let [e, g, iy, j, cw, m] = values.map(Float::to_f64);
+    let c = cw / iy;
+    let gj = g * j;
+    let d = libm::sqrt(gj * gj + 4.0 * m * m * c);
+    let p = f64::midpoint(gj, d);
+    let len = value.to_f64();
+    // d(ln P) for a change of gj, m and c; d^2 = gj^2 + 4 m^2 c.
+    let lp = |dgj: f64, dm: f64, dc: f64| {
+        let dd = (gj * dgj + 4.0 * m * c * dm + 2.0 * m * m * dc) / d;
+        f64::midpoint(dgj, dd) / p
+    };
+    let gradient = [
+        len * 0.5 / e,
+        len * 0.5 * lp(j, 0.0, 0.0),
+        len * (0.5 / iy + 0.5 * lp(0.0, 0.0, -cw / (iy * iy))),
+        len * 0.5 * lp(g, 0.0, 0.0),
+        len * 0.5 * lp(0.0, 0.0, 1.0 / iy),
+        len * (-1.0 / m + 0.5 * lp(0.0, 1.0, 0.0)),
+    ];
+    let warning = ltb_warning(values, deviations, names, 4);
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+fn ltb_moment_monosymmetric_uncertainty<T: Float>(
+    values: [T; 7],
+    deviations: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    let names = ["e", "g", "iy", "j", "cw", "beta_x", "l"];
+    let covariance = Covariance::new(deviations, correlation, names)?;
+    let [e_t, g_t, iy_t, j_t, cw_t, b_t, l_t] = values;
+    let value = ltb_moment_monosymmetric(e_t, g_t, iy_t, j_t, cw_t, b_t, l_t)?;
+    let [e, g, iy, j, cw, beta, l] = values.map(Float::to_f64);
+    let pi = <f64 as Float>::PI;
+    let py = pi * pi * e * iy / (l * l);
+    let a = 0.5 * beta;
+    let c2 = g * j / py;
+    let c = cw / iy + c2;
+    let root = libm::sqrt(a * a + c);
+    let f = if a >= 0.0 { a + root } else { c / (root - a) };
+    let f_a = if a >= 0.0 {
+        (root + a) / root
+    } else {
+        c / (root * (root - a))
+    };
+    let f_c = 0.5 / root;
+    let df = |dpy: f64, da: f64, dc: f64| f * dpy + py * (f_a * da + f_c * dc);
+    let gradient = [
+        df(py / e, 0.0, -c2 / e),
+        df(0.0, 0.0, c2 / g),
+        df(py / iy, 0.0, -cw / (iy * iy) - c2 / iy),
+        df(0.0, 0.0, c2 / j),
+        df(0.0, 0.0, 1.0 / iy),
+        df(0.0, 0.5, 0.0),
+        df(-2.0 * py / l, 0.0, 2.0 * c2 / l),
+    ];
+    // `beta_x` is any finite real: it has no limit to warn about.
+    let mut warn_values = values;
+    let mut warn_devs = deviations;
+    if let (Some(v), Some(u)) = (warn_values.get_mut(5), warn_devs.get_mut(5)) {
+        *v = T::ONE;
+        *u = T::ZERO;
+    }
+    let warning = ltb_warning(warn_values, warn_devs, names, 4);
+    covariance.finish(value, gradient, warning, full_gradient)
+}
+
+/// First-order uncertainty for [`ltb_moment`].
+///
+/// # Usage
+/// Moduli share one stress unit; section constants and span use one consistent length unit. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`ltb_moment`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{ltb::ltb_moment_u, uncertain::Measured};
+/// assert!(ltb_moment_u(Measured::exact(2e5_f32), Measured::exact(8e4), Measured::exact(1e6), Measured::exact(1e4), Measured::exact(1e10), Measured::exact(3000.0), Measured::exact(1.0), Measured::exact(1.0)).is_ok());
+/// ```
+pub fn ltb_moment_u<T: Float>(
+    e: Measured<T>,
+    g: Measured<T>,
+    iy: Measured<T>,
+    j: Measured<T>,
+    cw: Measured<T>,
+    l: Measured<T>,
+    k: Measured<T>,
+    kw: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    ltb_moment_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            iy.value(),
+            j.value(),
+            cw.value(),
+            l.value(),
+            k.value(),
+            kw.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            iy.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            l.std_dev(),
+            k.std_dev(),
+            kw.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty and the full gradient for [`ltb_moment`].
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (symmetric, diagonal 1, positive semidefinite). The gradient holds the
+/// partial derivative of every input, also of an exact input.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`ltb_moment_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::ltb::ltb_moment_propagate;
+/// assert!(ltb_moment_propagate([2e5_f32, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0], [0.0_f32; 8], None).is_ok());
+/// ```
+pub fn ltb_moment_propagate<T: Float>(
+    values: [T; 8],
+    deviations: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<Propagated<T, 8>, UncertainError> {
+    ltb_moment_uncertainty(values, deviations, correlation, true)
+}
+
+/// First-order uncertainty for [`ltb_length`].
+///
+/// # Usage
+/// Moduli share one stress unit; section constants use one consistent length unit; the moment is force times length. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`ltb_length`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{ltb::ltb_length_u, uncertain::Measured};
+/// assert!(ltb_length_u(Measured::exact(2e5_f32), Measured::exact(8e4), Measured::exact(1e6), Measured::exact(1e4), Measured::exact(1e10), Measured::exact(1e8)).is_ok());
+/// ```
+pub fn ltb_length_u<T: Float>(
+    e: Measured<T>,
+    g: Measured<T>,
+    iy: Measured<T>,
+    j: Measured<T>,
+    cw: Measured<T>,
+    m: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    ltb_length_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            iy.value(),
+            j.value(),
+            cw.value(),
+            m.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            iy.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            m.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty and the full gradient for [`ltb_length`].
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (symmetric, diagonal 1, positive semidefinite). The gradient holds the
+/// partial derivative of every input, also of an exact input.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`ltb_length_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::ltb::ltb_length_propagate;
+/// assert!(ltb_length_propagate([2e5_f32, 8e4, 1e6, 1e4, 1e10, 1e8], [0.0_f32; 6], None).is_ok());
+/// ```
+pub fn ltb_length_propagate<T: Float>(
+    values: [T; 6],
+    deviations: [T; 6],
+    correlation: Option<[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    ltb_length_uncertainty(values, deviations, correlation, true)
+}
+
+/// First-order uncertainty for [`ltb_moment_monosymmetric`].
+///
+/// # Usage
+/// Moduli share one stress unit; section constants and span use one consistent length unit. One `Measured` argument for each real input, in the plain argument order.
+/// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
+/// that names the input; the nominal value must lie inside the range, as in the plain call.
+/// # Errors
+/// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`ltb_moment_monosymmetric`]: the plain function.
+/// # Examples
+/// ```
+/// use ricemath_stability::{ltb::ltb_moment_monosymmetric_u, uncertain::Measured};
+/// assert!(ltb_moment_monosymmetric_u(Measured::exact(2e5_f32), Measured::exact(8e4), Measured::exact(1e6), Measured::exact(1e4), Measured::exact(1e10), Measured::exact(0.0), Measured::exact(3000.0)).is_ok());
+/// ```
+pub fn ltb_moment_monosymmetric_u<T: Float>(
+    e: Measured<T>,
+    g: Measured<T>,
+    iy: Measured<T>,
+    j: Measured<T>,
+    cw: Measured<T>,
+    beta_x: Measured<T>,
+    l: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    ltb_moment_monosymmetric_uncertainty(
+        [
+            e.value(),
+            g.value(),
+            iy.value(),
+            j.value(),
+            cw.value(),
+            beta_x.value(),
+            l.value(),
+        ],
+        [
+            e.std_dev(),
+            g.std_dev(),
+            iy.std_dev(),
+            j.std_dev(),
+            cw.std_dev(),
+            beta_x.std_dev(),
+            l.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// First-order uncertainty and the full gradient for [`ltb_moment_monosymmetric`].
+///
+/// # Usage
+/// Takes arrays of values and standard deviations in the plain argument order and an optional
+/// correlation matrix (symmetric, diagonal 1, positive semidefinite). The gradient holds the
+/// partial derivative of every input, also of an exact input.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # Arithmetic
+/// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
+/// # See also
+/// - [`ltb_moment_monosymmetric_u`]: one `Measured` argument for each input.
+/// # Examples
+/// ```
+/// use ricemath_stability::ltb::ltb_moment_monosymmetric_propagate;
+/// assert!(ltb_moment_monosymmetric_propagate([2e5_f32, 8e4, 1e6, 1e4, 1e10, 0.0, 3000.0], [0.0_f32; 7], None).is_ok());
+/// ```
+pub fn ltb_moment_monosymmetric_propagate<T: Float>(
+    values: [T; 7],
+    deviations: [T; 7],
+    correlation: Option<[[T; 7]; 7]>,
+) -> Result<Propagated<T, 7>, UncertainError> {
+    ltb_moment_monosymmetric_uncertainty(values, deviations, correlation, true)
+}
