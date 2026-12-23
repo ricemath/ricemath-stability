@@ -3,10 +3,14 @@ name: torsional_uncertain
 module: torsional
 status: implemented
 row: STAB-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS
-items: [torsional_load_u, torsional_load_propagate]
+items: [torsional_load_u, torsional_load_propagate, flexural_torsional_symmetric_u, flexural_torsional_symmetric_propagate, flexural_torsional_load_u, flexural_torsional_load_propagate]
 signatures: |
   pub fn torsional_load_u<T: Float>(e: Measured<T>, g: Measured<T>, j: Measured<T>, cw: Measured<T>, l_z: Measured<T>, r0: Measured<T>) -> Result<Uncertain<T>, UncertainError>
   pub fn torsional_load_propagate<T: Float>(values: [T; 6], deviations: [T; 6], correlation: Option<[[T; 6]; 6]>) -> Result<Propagated<T, 6>, UncertainError>
+  pub fn flexural_torsional_symmetric_u<T: Float>(py: Measured<T>, pz: Measured<T>, h: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn flexural_torsional_symmetric_propagate<T: Float>(values: [T; 3], deviations: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>
+  pub fn flexural_torsional_load_u<T: Float>(px: Measured<T>, py: Measured<T>, pz: Measured<T>, x0: Measured<T>, y0: Measured<T>, r0: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn flexural_torsional_load_propagate<T: Float>(values: [T; 6], deviations: [T; 6], correlation: Option<[[T; 6]; 6]>) -> Result<Propagated<T, 6>, UncertainError>
 summary: "measured inputs, independent output availability and first-order covariance propagation"
 fixture: cases.tsv euler_load
 formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; full implicit derivatives for roots"
@@ -42,6 +46,6 @@ uncertainty_contract: |
   UncertainError preserves Plain(Error); Unavailable identifies an output without a valid slope.
   Field is Result<Uncertain, Unavailable>; Propagated includes all input derivatives.
   Symmetric PSD correlation matrices with diagonal one include singular linked cases.
-  The functions of this spec are smooth on their domain: no seam, no jump.
+  Mode crossings give a corner of k (near_limit) and a jump of m (unavailable); flexural torsional min corners at ties; other roots are smooth.
   tests/uncertain_part3.rs covers bits, warnings and nominal errors.
   Exact _u inputs bypass unused derivatives; _propagate requires every derivative to be finite.
