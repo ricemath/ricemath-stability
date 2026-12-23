@@ -37,10 +37,18 @@ fn check<const N: usize>(f: &dyn Fn([f64; N]) -> f64, g: [f64; N], x: [f64; N]) 
 fn slopes_match_central_differences() {
     let x = [120.0, 200_000.0, 60.0, 0.3];
     let r = secant_max_stress_propagate(x, [0.0; 4], None).unwrap();
-    check(&|v| secant_max_stress(v[0], v[1], v[2], v[3]).unwrap(), r.gradient, x);
+    check(
+        &|v| secant_max_stress(v[0], v[1], v[2], v[3]).unwrap(),
+        r.gradient,
+        x,
+    );
     let x = [250.0, 200_000.0, 90.0, 0.3];
     let r = secant_yield_stress_propagate(x, [0.0; 4], None).unwrap();
-    check(&|v| secant_yield_stress(v[0], v[1], v[2], v[3]).unwrap(), r.gradient, x);
+    check(
+        &|v| secant_yield_stress(v[0], v[1], v[2], v[3]).unwrap(),
+        r.gradient,
+        x,
+    );
     for ends in [[0.1, 0.3], [0.2, 0.3], [-0.2, 0.3]] {
         let x = [150.0, 200_000.0, 80.0, ends[0], ends[1]];
         let r = secant_max_stress_unequal_propagate(x, [0.0; 5], None).unwrap();
@@ -73,12 +81,23 @@ fn stability_function_slopes_match_central_differences() {
             let h = 1e-6;
             let fd = (f([p + h]) - f([(p - h).max(0.0)])) / (p + h - (p - h).max(0.0));
             assert!(close(out.gradient[0], fd, 2e-5), "p {p} output {k}");
-            assert_eq!(out.output.value.to_bits(), stability_functions(p).unwrap()[k].to_bits());
+            assert_eq!(
+                out.output.value.to_bits(),
+                stability_functions(p).unwrap()[k].to_bits()
+            );
         }
     }
     let at_zero = stability_functions_propagate([0.0], [0.0], None).unwrap();
-    assert!(close(at_zero[0].gradient[0], -2.0 * 9.869_604_401_089_358 / 15.0, 1e-9));
-    assert!(close(at_zero[1].gradient[0], 9.869_604_401_089_358 / 30.0, 1e-9));
+    assert!(close(
+        at_zero[0].gradient[0],
+        -2.0 * 9.869_604_401_089_358 / 15.0,
+        1e-9
+    ));
+    assert!(close(
+        at_zero[1].gradient[0],
+        9.869_604_401_089_358 / 30.0,
+        1e-9
+    ));
 }
 
 #[test]

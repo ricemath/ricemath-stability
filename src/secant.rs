@@ -375,9 +375,14 @@ fn secant_max_stress_uncertainty<T: Float>(
     let u = l * 0.5 * Float::sqrt(sg / ev);
     let c = Float::cos(u);
     let k = ec * Float::sin(u) * u / (c * c);
-    let gradient = [1.0 + ec / c + 0.5 * k, -0.5 * sg * k / ev, sg * k / l, sg / c];
-    let warn = sigma_upper_warning(sg, ev, l, d[0])
-        .or_else(|| range_warning(v, d, names, [2, 1, 1, 2]));
+    let gradient = [
+        1.0 + ec / c + 0.5 * k,
+        -0.5 * sg * k / ev,
+        sg * k / l,
+        sg / c,
+    ];
+    let warn =
+        sigma_upper_warning(sg, ev, l, d[0]).or_else(|| range_warning(v, d, names, [2, 1, 1, 2]));
     covariance.finish(value, gradient, warn, full_gradient)
 }
 
@@ -404,7 +409,18 @@ pub fn secant_max_stress_u<T: Float>(
     slenderness: Measured<T>,
     ecc: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    secant_max_stress_uncertainty([sigma.value(), e.value(), slenderness.value(), ecc.value()], [sigma.std_dev(), e.std_dev(), slenderness.std_dev(), ecc.std_dev()], None, false).map(|p| p.output)
+    secant_max_stress_uncertainty(
+        [sigma.value(), e.value(), slenderness.value(), ecc.value()],
+        [
+            sigma.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty for [`secant_max_stress`] with the full gradient.
@@ -481,7 +497,23 @@ pub fn secant_yield_stress_u<T: Float>(
     slenderness: Measured<T>,
     ecc: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    secant_yield_stress_uncertainty([yield_stress.value(), e.value(), slenderness.value(), ecc.value()], [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev(), ecc.std_dev()], None, false).map(|p| p.output)
+    secant_yield_stress_uncertainty(
+        [
+            yield_stress.value(),
+            e.value(),
+            slenderness.value(),
+            ecc.value(),
+        ],
+        [
+            yield_stress.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty for [`secant_yield_stress`] with the full gradient.
@@ -517,7 +549,11 @@ fn amplification(u: f64, beta: f64) -> (f64, f64, f64) {
         let d = 2.0 * sn * c;
         let h = Float::hypot((1.0 + beta) * sn, (1.0 - beta) * c);
         let h_u = 2.0 * beta * d / h;
-        (h / d, h_u / d - 2.0 * h * cc / (d * d), (beta - cc) / (h * d))
+        (
+            h / d,
+            h_u / d - 2.0 * h * cc / (d * d),
+            (beta - cc) / (h * d),
+        )
     } else {
         (1.0, 0.0, 0.0)
     }
@@ -576,7 +612,25 @@ pub fn secant_max_stress_unequal_u<T: Float>(
     ecc_a: Measured<T>,
     ecc_b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    secant_max_stress_unequal_uncertainty([sigma.value(), e.value(), slenderness.value(), ecc_a.value(), ecc_b.value()], [sigma.std_dev(), e.std_dev(), slenderness.std_dev(), ecc_a.std_dev(), ecc_b.std_dev()], None, false).map(|p| p.output)
+    secant_max_stress_unequal_uncertainty(
+        [
+            sigma.value(),
+            e.value(),
+            slenderness.value(),
+            ecc_a.value(),
+            ecc_b.value(),
+        ],
+        [
+            sigma.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc_a.std_dev(),
+            ecc_b.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty for [`secant_max_stress_unequal`] with the full gradient.
@@ -623,7 +677,13 @@ fn secant_yield_stress_unequal_uncertainty<T: Float>(
         // The plain call returns min(Euler stress, y / (1 + b)): a corner where they meet.
         // The value is continuous there, so the step is 0 and the larger side gives std_dev.
         let (va, vb) = (yv / (1.0 + b), pi2 * ev / (l * l));
-        let ga = [1.0 / (1.0 + b), 0.0, 0.0, 0.0, -yv / ((1.0 + b) * (1.0 + b))];
+        let ga = [
+            1.0 / (1.0 + b),
+            0.0,
+            0.0,
+            0.0,
+            -yv / ((1.0 + b) * (1.0 + b)),
+        ];
         let gb = [0.0, pi2 / (l * l), -2.0 * vb / l, 0.0, 0.0];
         let gq = [-ga[0], gb[1], gb[2], 0.0, -ga[4]];
         let gap = vb - va;
@@ -698,7 +758,25 @@ pub fn secant_yield_stress_unequal_u<T: Float>(
     ecc_a: Measured<T>,
     ecc_b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    secant_yield_stress_unequal_uncertainty([yield_stress.value(), e.value(), slenderness.value(), ecc_a.value(), ecc_b.value()], [yield_stress.std_dev(), e.std_dev(), slenderness.std_dev(), ecc_a.std_dev(), ecc_b.std_dev()], None, false).map(|p| p.output)
+    secant_yield_stress_unequal_uncertainty(
+        [
+            yield_stress.value(),
+            e.value(),
+            slenderness.value(),
+            ecc_a.value(),
+            ecc_b.value(),
+        ],
+        [
+            yield_stress.std_dev(),
+            e.std_dev(),
+            slenderness.std_dev(),
+            ecc_a.std_dev(),
+            ecc_b.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
 }
 
 /// First-order uncertainty for [`secant_yield_stress_unequal`] with the full gradient.

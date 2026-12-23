@@ -482,7 +482,10 @@ fn k_braced_uncertainty<T: Float>(
 /// use ricemath_stability::{alignment::k_braced_u, uncertain::Measured};
 /// assert!(k_braced_u(Measured::exact(1.0_f32), Measured::exact(2.0_f32)).is_ok());
 /// ```
-pub fn k_braced_u<T: Float>(ga: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn k_braced_u<T: Float>(
+    ga: Measured<T>,
+    gb: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     k_braced_uncertainty(
         [ga.value(), gb.value()],
         [ga.std_dev(), gb.std_dev()],
@@ -564,7 +567,10 @@ fn k_sway_uncertainty<T: Float>(
 /// use ricemath_stability::{alignment::k_sway_u, uncertain::Measured};
 /// assert!(k_sway_u(Measured::exact(1.0_f32), Measured::exact(2.0_f32)).is_ok());
 /// ```
-pub fn k_sway_u<T: Float>(ga: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn k_sway_u<T: Float>(
+    ga: Measured<T>,
+    gb: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     k_sway_uncertainty(
         [ga.value(), gb.value()],
         [ga.std_dev(), gb.std_dev()],
@@ -652,7 +658,10 @@ fn g_for_k_braced_uncertainty<T: Float>(
 /// use ricemath_stability::{alignment::g_for_k_braced_u, uncertain::Measured};
 /// assert!(g_for_k_braced_u(Measured::exact(0.8_f32), Measured::exact(1.0_f32)).is_ok());
 /// ```
-pub fn g_for_k_braced_u<T: Float>(k: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn g_for_k_braced_u<T: Float>(
+    k: Measured<T>,
+    gb: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     g_for_k_braced_uncertainty(
         [k.value(), gb.value()],
         [k.std_dev(), gb.std_dev()],
@@ -734,7 +743,10 @@ fn g_for_k_sway_uncertainty<T: Float>(
 /// use ricemath_stability::{alignment::g_for_k_sway_u, uncertain::Measured};
 /// assert!(g_for_k_sway_u(Measured::exact(1.5_f32), Measured::exact(1.0_f32)).is_ok());
 /// ```
-pub fn g_for_k_sway_u<T: Float>(k: Measured<T>, gb: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn g_for_k_sway_u<T: Float>(
+    k: Measured<T>,
+    gb: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     g_for_k_sway_uncertainty(
         [k.value(), gb.value()],
         [k.std_dev(), gb.std_dev()],
@@ -905,8 +917,7 @@ pub fn stability_functions_propagate<T: Float>(
     deviations: [T; 1],
     correlation: Option<[[T; 1]; 1]>,
 ) -> Result<[Propagated<T, 1>; 2], UncertainError> {
-    let [first, second] =
-        stability_functions_uncertainty(values, deviations, correlation, true)?;
+    let [first, second] = stability_functions_uncertainty(values, deviations, correlation, true)?;
     Ok([first?, second?])
 }
 
