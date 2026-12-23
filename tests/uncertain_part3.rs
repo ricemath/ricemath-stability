@@ -41,7 +41,8 @@ fn value_bits_equal_plain_and_exact_inputs_give_zero() {
             x(3000.0),
         )
         .unwrap();
-        let p = ltb::ltb_moment_monosymmetric::<f64>(2e5, 8e4, 1e6, 1e4, 1e10, beta, 3000.0).unwrap();
+        let p =
+            ltb::ltb_moment_monosymmetric::<f64>(2e5, 8e4, 1e6, 1e4, 1e10, beta, 3000.0).unwrap();
         assert_eq!((r.value.to_bits(), r.std_dev), (p.to_bits(), 0.0));
     }
     let r =
