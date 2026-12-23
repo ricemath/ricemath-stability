@@ -293,7 +293,7 @@ func (c *covariance) nearSeam(g float64, gGradient []float64) bool {
 // std_dev = u + s, and reports near_limit. A step s above 0.01 u is a jump:
 // the output is unavailable. window is the movement within two deviations
 // when the sides touch without a slope change; it never lowers s.
-func seamResult[T Float](c *covariance, value T, sides [][]float64, step, window float64, seam string, full bool) Uncertain[T] {
+func seamResult[T Float](c *covariance, value T, sides [][]float64, step, window float64, seam string, full bool) Propagated[T] {
 	if step <= 1e-12*math.Abs(float64(value)) {
 		step = 0
 	}
@@ -305,7 +305,7 @@ func seamResult[T Float](c *covariance, value T, sides [][]float64, step, window
 		}
 	}
 	if chosen == nil || math.IsNaN(step) || math.IsInf(step, 0) || step > 0.01*u {
-		return unavailable[T]("jump across a formula seam within two standard deviations")
+		return Propagated[T]{Uncertain: unavailable[T]("jump across a formula seam within two standard deviations")}
 	}
 	step = math.Max(step, window)
 	factor := 1.0
@@ -318,7 +318,7 @@ func seamResult[T Float](c *covariance, value T, sides [][]float64, step, window
 	}
 	p, err := finish(c, value, g, warningFor(seam), full)
 	if err != nil {
-		return unavailable[T]("input gradient or propagated std_dev is not finite")
+		return Propagated[T]{Uncertain: unavailable[T]("input gradient or propagated std_dev is not finite")}
 	}
-	return p.Uncertain
+	return p
 }
