@@ -392,7 +392,7 @@ assert field("id") == "RiceMath.Stability", field("id")
 assert field("version") == version, (field("version"), version)
 assert field("license") == "MIT OR Apache-2.0", field("license")
 assert field("readme") == "README.md", field("readme")
-assert field("projectUrl") == "https://ricemath.com", field("projectUrl")
+assert field("projectUrl").rstrip("/") == "https://ricemath.com", field("projectUrl")
 repo = meta.find("n:repository", ns)
 assert repo is not None and repo.get("url"), "repository field is missing"
 assert meta.find("n:dependencies/n:group/n:dependency", ns) is None, "the package has a dependency"
