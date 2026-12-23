@@ -70,7 +70,9 @@ public final class BindingTest {
         var files = new java.util.ArrayList<Path>();
         files.add(Path.of("tests/fixtures/" + (single ? "cases_f32.tsv" : "cases.tsv")));
         try (var entries = Files.list(Path.of("tests/data"))) {
+            // tests/uncertain.rs replays uncertain_reference.tsv; it is not a plain table.
             entries.filter(p -> p.toString().endsWith(".tsv"))
+                .filter(p -> !p.getFileName().toString().equals("uncertain_reference.tsv"))
                 .filter(p -> p.toString().endsWith("_f32.tsv") == single).sorted().forEach(files::add);
         }
         for (Path file : files) {

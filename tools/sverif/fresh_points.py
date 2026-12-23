@@ -57,7 +57,8 @@ def fixture_tuples(name: str, rnd: Callable[[float], float]) -> tuple[set, dict]
     seen, ks = set(), {}
     paths = [ROOT / "tests/fixtures" / name]
     paths.extend(path for path in (ROOT / "tests/data").glob("*.tsv")
-                 if ("_f32" in path.stem) == (rnd is r32))
+                 if ("_f32" in path.stem) == (rnd is r32)
+                 and path.name != "uncertain_reference.tsv")  # tests/uncertain.rs replays it
     for path in paths:
         for line in path.read_text().splitlines():
             if line.startswith(("#", "function\t")):
@@ -126,6 +127,8 @@ def points() -> dict[str, list[tuple]]:
                                       (0.93, 0.42), (0.77, 1.0), (0.4, -1.0)]
     for path in sorted((ROOT / "tests" / "data").glob("*.tsv")):
         if "_f32" in path.stem:
+            continue
+        if path.name == "uncertain_reference.tsv":  # tests/uncertain.rs replays it
             continue
         for line in path.read_text().splitlines():
             if line.startswith(("#", "function")):
