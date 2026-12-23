@@ -9,3 +9,4 @@ Gate rerun has reached Go static analysis with the writable cache; no code failu
 Writable XDG cache resolved staticcheck; Go and Wasm replay pass. npm pack encountered another read-only default cache; rerunning with npm_config_cache in target/npm-cache as well.
 Final gate rerun is in progress with both tool caches kept inside target/. No library source or generated page changes were needed.
 Gate continues through language bindings using writable caches; generator lint fixes and byte-identical scope regeneration remain verified.
+Gate passed Go, Wasm, npm examples and Python (171 passed, 2 skipped); wheel and remaining bindings continue.
