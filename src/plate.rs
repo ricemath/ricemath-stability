@@ -524,7 +524,7 @@ fn k_and_m<T: Float, const N: usize>(
 
 /// The mode next to the selected one in the pair of candidates `m0 = max(floor(x), 1)`, `m0 + 1`.
 fn other_mode(selected: f64, x: f64) -> f64 {
-    if selected == libm::floor(x).max(1.0) + 1.0 {
+    if selected.to_bits() == (libm::floor(x).max(1.0) + 1.0).to_bits() {
         selected - 1.0
     } else {
         selected + 1.0

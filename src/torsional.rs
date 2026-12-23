@@ -224,7 +224,7 @@ pub fn flexural_torsional_load<T: Float>(
 
 use crate::uncertain::{
     Covariance, Measured, Propagated, Unavailable, Uncertain, UncertainError, near_seam,
-    positive_warning, range_warning, seam_result, warning,
+    positive_warning, range_warning, seam_result, warning, Warning,
 };
 
 fn unavailable<T>(reason: &'static str) -> Result<T, UncertainError> {
@@ -239,11 +239,11 @@ fn flexural_torsional_symmetric_uncertainty<T: Float>(
 ) -> Result<Propagated<T, 3>, UncertainError> {
     let names = ["py", "pz", "h"];
     let covariance = Covariance::new(deviations, correlation, names)?;
-    let [py_t, pz_t, h_t] = values;
-    let value = flexural_torsional_symmetric(py_t, pz_t, h_t)?;
+    let [load_y, load_z, h_t] = values;
+    let value = flexural_torsional_symmetric(load_y, load_z, h_t)?;
     let [py, pz, h] = values.map(Float::to_f64);
     let u_h = deviations[2];
-    let warn = positive_warning([py_t, pz_t], [deviations[0], deviations[1]], ["py", "pz"])
+    let warn = positive_warning([load_y, load_z], [deviations[0], deviations[1]], ["py", "pz"])
         .or_else(|| range_warning([h_t], [u_h], ["h"], [(0.0, 1.0, false)]));
     let c = 1.0 - h;
     let d = libm::sqrt((py - pz) * (py - pz) + 4.0 * c * py * pz);
@@ -251,18 +251,18 @@ fn flexural_torsional_symmetric_uncertainty<T: Float>(
     let w = py + pz + d;
     if c > 0.0 {
         // `d` is positive here: the formula is smooth, with no seam.
-        let d_py = ((py - pz) + 2.0 * c * pz) / d;
-        let d_pz = ((pz - py) + 2.0 * c * py) / d;
-        let d_h = -2.0 * py * pz / d;
+        let da = ((py - pz) + 2.0 * c * pz) / d;
+        let db = ((pz - py) + 2.0 * c * py) / d;
+        let dh = -2.0 * py * pz / d;
         let gradient = [
-            (2.0 * pz * w - n * (1.0 + d_py)) / (w * w),
-            (2.0 * py * w - n * (1.0 + d_pz)) / (w * w),
-            -n * d_h / (w * w),
+            (2.0 * pz * w - n * (1.0 + da)) / (w * w),
+            (2.0 * py * w - n * (1.0 + db)) / (w * w),
+            -n * dh / (w * w),
         ];
         return covariance.finish(value, gradient, warn, full_gradient);
     }
     // h = 1: the result is min(py, pz), with a corner at py = pz.
-    let near = py == pz || near_seam(&covariance, py - pz, [1.0, -1.0, 0.0]);
+    let near = py.to_bits() == pz.to_bits() || near_seam(&covariance, py - pz, [1.0, -1.0, 0.0]);
     if near && (u_h > T::ZERO || full_gradient) {
         return unavailable(
             "h: the slope in h is infinite at h = 1 where py = pz, and py = pz is within two standard deviations",
@@ -350,6 +350,61 @@ pub fn flexural_torsional_symmetric_propagate<T: Float>(
     flexural_torsional_symmetric_uncertainty(values, deviations, correlation, true)
 }
 
+/// Decoupled modes (`x0 = y0 = 0`): the result is the smallest load, a corner at ties.
+fn decoupled_minimum<T: Float>(
+    covariance: &Covariance<6>,
+    loads: [f64; 3],
+    value: T,
+    warn: Option<Warning>,
+    full_gradient: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let p = value.to_f64();
+    // Decoupled modes: the result is the smallest of the three loads, a corner at ties.
+    // The root moves with x0^2 and y0^2, so its slope in x0, y0 and r0 is 0.
+    let loads = [px, py, pz];
+    let mut unit = [[0.0; 6]; 3];
+    for (i, row) in unit.iter_mut().enumerate() {
+        if let Some(entry) = row.get_mut(i) {
+            *entry = 1.0;
+        }
+    }
+    let own_index = loads.iter().position(|&x| x.to_bits() == p.to_bits()).unwrap_or(0);
+    let own = unit.get(own_index).copied().unwrap_or([0.0; 6]);
+    let mut other: Option<[f64; 6]> = None;
+    let mut widest = 0.0;
+    for (j, row) in unit.iter().enumerate() {
+        if j == own_index {
+            continue;
+        }
+        let (Some(&lj), Some(&li)) = (loads.get(j), loads.get(own_index)) else {
+            continue;
+        }
+        let mut difference = [0.0; 6];
+        for ((d, a), b) in difference.iter_mut().zip(row).zip(&own) {
+            *d = a - b;
+        }
+        if near_seam(covariance, lj - li, difference) {
+            let width = covariance.deviation(*row);
+            if other.is_none() || width > widest {
+                widest = width;
+                other = Some(*row);
+            }
+        }
+    }
+    match other {
+        Some(side) => seam_result(
+            covariance,
+            value,
+            [own, side],
+            0.0,
+            0.0,
+            "px",
+            full_gradient,
+        ),
+        None => covariance.finish(value, own, warn, full_gradient),
+    }
+}
+
 fn flexural_torsional_load_uncertainty<T: Float>(
     values: [T; 6],
     deviations: [T; 6],
@@ -358,10 +413,10 @@ fn flexural_torsional_load_uncertainty<T: Float>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     let names = ["px", "py", "pz", "x0", "y0", "r0"];
     let covariance = Covariance::new(deviations, correlation, names)?;
-    let [px_t, py_t, pz_t, x0_t, y0_t, r0_t] = values;
-    let value = flexural_torsional_load(px_t, py_t, pz_t, x0_t, y0_t, r0_t)?;
+    let [lx, ly, lz, x0_t, y0_t, r0_t] = values;
+    let value = flexural_torsional_load(lx, ly, lz, x0_t, y0_t, r0_t)?;
     let [px, py, pz, x0, y0, r0] = values.map(Float::to_f64);
-    let [u_px, u_py, u_pz, _, _, u_r0] = deviations;
+    let [ux, uy, uz, _, _, u_r0] = deviations;
     let p = value.to_f64();
     let rho = (x0 * x0 + y0 * y0) / (r0 * r0);
     // The limit x0^2 + y0^2 < r0^2 is a limit of the ratio rho < 1, with its own deviation.
@@ -374,63 +429,20 @@ fn flexural_torsional_load_uncertainty<T: Float>(
         -2.0 * rho / r0,
     ]);
     let warn = positive_warning(
-        [px_t, py_t, pz_t, r0_t],
-        [u_px, u_py, u_pz, u_r0],
+        [lx, ly, lz, r0_t],
+        [ux, uy, uz, u_r0],
         ["px", "py", "pz", "r0"],
     )
     .or_else(|| (rho_u > 0.0 && rho + 2.0 * rho_u >= 1.0).then(|| warning("r0")));
-    if rho == 0.0 {
-        // Decoupled modes: the result is the smallest of the three loads, a corner at ties.
-        // The root moves with x0^2 and y0^2, so its slope in x0, y0 and r0 is 0.
-        let loads = [px, py, pz];
-        let mut unit = [[0.0; 6]; 3];
-        for (i, row) in unit.iter_mut().enumerate() {
-            if let Some(entry) = row.get_mut(i) {
-                *entry = 1.0;
-            }
-        }
-        let own_index = loads.iter().position(|&x| x == p).unwrap_or(0);
-        let own = unit.get(own_index).copied().unwrap_or([0.0; 6]);
-        let mut other: Option<[f64; 6]> = None;
-        let mut widest = 0.0;
-        for (j, row) in unit.iter().enumerate() {
-            if j == own_index {
-                continue;
-            }
-            let (Some(&lj), Some(&li)) = (loads.get(j), loads.get(own_index)) else {
-                continue;
-            };
-            let mut difference = [0.0; 6];
-            for ((d, a), b) in difference.iter_mut().zip(row).zip(&own) {
-                *d = a - b;
-            }
-            if near_seam(&covariance, lj - li, difference) {
-                let width = covariance.deviation(*row);
-                if other.is_none() || width > widest {
-                    widest = width;
-                    other = Some(*row);
-                }
-            }
-        }
-        return match other {
-            Some(side) => seam_result(
-                &covariance,
-                value,
-                [own, side],
-                0.0,
-                0.0,
-                "px",
-                full_gradient,
-            ),
-            None => covariance.finish(value, own, warn, full_gradient),
-        };
+    if rho.abs() <= 0.0 {
+        return decoupled_minimum(&covariance, [px, py, pz], value, warn, full_gradient);
     }
     // Implicit derivative of g(P) = (P-px)(P-py)(P-pz) - P^2 (a (P-py) + b (P-px)) = 0.
     let (a, b) = (x0 * x0 / (r0 * r0), y0 * y0 / (r0 * r0));
     let g_p = (p - py) * (p - pz) + (p - px) * (p - pz) + (p - px) * (p - py)
         - 2.0 * p * (a * (p - py) + b * (p - px))
         - p * p * (a + b);
-    if g_p == 0.0 || !g_p.is_finite() {
+    if g_p.abs() <= 0.0 || !g_p.is_finite() {
         return unavailable(
             "px, py, pz: the lowest root is a double root, so the slope has no single value",
         );
