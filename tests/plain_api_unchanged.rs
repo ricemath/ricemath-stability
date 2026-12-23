@@ -84,20 +84,38 @@ fn rejects_changed_signature_and_result_and_missing_function() {
     verify(data, &added);
 }
 
-#[test]
-fn uncertainty_table_covers_public_functions() {
-    let table = std::fs::read_to_string("docs/uncertainty-scope.md").unwrap();
-    for signature in signatures()
-        .iter()
-        .filter(|s| s.starts_with("rust\t") && s.contains("pubfn"))
-    {
-        let name = signature
-            .split("pubfn")
-            .nth(1)
-            .unwrap()
-            .split(['<', '('])
-            .next()
-            .unwrap();
+fn verify_table(table: &str) {
+    for signature in signatures() {
+        let name = if signature.starts_with("c\t") {
+            signature
+                .split("rm_stability_")
+                .nth(1)
+                .unwrap()
+                .split('(')
+                .next()
+                .map(|name| format!("rm_stability_{name}"))
+        } else if signature.contains("pubfn") {
+            signature
+                .split("pubfn")
+                .nth(1)
+                .unwrap()
+                .split(['<', '('])
+                .next()
+                .map(str::to_string)
+        } else if signature.starts_with("rust\tfloat\tfn") {
+            signature
+                .split("\tfn")
+                .nth(1)
+                .unwrap()
+                .split('(')
+                .next()
+                .map(|name| format!("Float::{name}"))
+        } else {
+            None
+        };
+        let Some(name) = name else {
+            continue;
+        };
         let row = table
             .lines()
             .find(|line| line.starts_with(&format!("| `{name}` |")))
@@ -107,6 +125,24 @@ fn uncertainty_table_covers_public_functions() {
             "missing scope/reason: {name}"
         );
     }
+}
+
+#[test]
+fn uncertainty_table_covers_public_functions() {
+    verify_table(&std::fs::read_to_string("docs/uncertainty-scope.md").unwrap());
+}
+
+#[test]
+fn rejects_missing_scope_row_or_decision() {
+    let table = std::fs::read_to_string("docs/uncertainty-scope.md").unwrap();
+    let missing = table
+        .lines()
+        .filter(|line| !line.starts_with("| `euler_load` |"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(std::panic::catch_unwind(|| verify_table(&missing)).is_err());
+    let missing = table.replace("| `euler_load` | In scope |", "| `euler_load` | Unknown |");
+    assert!(std::panic::catch_unwind(|| verify_table(&missing)).is_err());
 }
 
 #[test]
