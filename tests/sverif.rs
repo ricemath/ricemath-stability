@@ -900,7 +900,7 @@ const BOUNDARY: [(i32, &str, &str); 4] = [
     (4, "NullPointerError", "null_pointer"),
     (5, "PanicError", "panic"),
     (6, "UnknownError", "unknown_error"),
-    (7, "UnknownError", "unknown"),
+    (7, "UnknownError", "jump"),
 ];
 struct Row {
     id: String,
