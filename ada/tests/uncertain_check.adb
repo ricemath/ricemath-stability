@@ -95,9 +95,16 @@ is
       for K in 1 .. N loop
          Check (Near (Got.Gradient (K), Item (Grad, K)), Name & ": gradient");
       end loop;
-      Check
-        (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-9 * abs Got.Std_Dev,
-         Name & ": std_dev");
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         --  Linked inputs cancel to 0 and the square root keeps sqrt(eps) of it.
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
    end Row;
 
    File  : Ada.Text_IO.File_Type;
