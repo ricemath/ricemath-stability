@@ -52,7 +52,10 @@ fn every_scoped_plain_function_has_both_measured_forms_with_matching_order() -> 
     let optional = read("capi/include/ricemath_stability_uncertain.h")?;
     let scope = read("docs/uncertainty-scope.md")?;
     let mut count = 0;
-    for line in scope.lines().filter(|l| l.starts_with("| `rm_stability_") && l.contains("| In scope |")) {
+    for line in scope
+        .lines()
+        .filter(|l| l.starts_with("| `rm_stability_") && l.contains("| In scope |"))
+    {
         let name = line.split('`').nth(1).ok_or("no name")?;
         let want = format!("{name}_u");
         let declaration = optional
@@ -64,14 +67,23 @@ fn every_scoped_plain_function_has_both_measured_forms_with_matching_order() -> 
             .find(|l| l.starts_with(&format!("int32_t {name}(")))
             .ok_or(format!("missing plain {name}"))?;
         let inputs = |s: &str| -> Vec<String> {
-            let args = s.split('(').nth(1).unwrap_or("").split(')').next().unwrap_or("");
+            let args = s
+                .split('(')
+                .nth(1)
+                .unwrap_or("")
+                .split(')')
+                .next()
+                .unwrap_or("");
             args.split(',')
                 .map(|a| a.trim().rsplit([' ', '*']).next().unwrap_or("").to_owned())
                 .collect()
         };
         let (p, m) = (inputs(plain_line), inputs(declaration));
         assert_eq!(p, m, "{want}: parameter names and order");
-        assert!(declaration.ends_with("rm_stability_error_detail *detail);"), "{want}");
+        assert!(
+            declaration.ends_with("rm_stability_error_detail *detail);"),
+            "{want}"
+        );
         count += 1;
     }
     assert_eq!(count, 80);
@@ -97,7 +109,9 @@ fn measured_exports_are_in_the_optional_header_only() -> Res {
 fn documentation_has_the_measured_section_after_the_plain_part() -> Res {
     let page = read("docs/c-api.md")?;
     let plain = page.find("rm_stability_euler_load(").ok_or("no plain")?;
-    let heading = page.find("## Numbers with an uncertainty").ok_or("no section")?;
+    let heading = page
+        .find("## Numbers with an uncertainty")
+        .ok_or("no section")?;
     assert!(plain < heading);
     let section = page.get(heading..).ok_or("no tail")?;
     for word in [
@@ -113,6 +127,9 @@ fn documentation_has_the_measured_section_after_the_plain_part() -> Res {
     }
     let last_propagate = section.rfind("_propagate").ok_or("no end")?;
     let last_measured = section.rfind("_u(").ok_or("no call")?;
-    assert!(last_propagate > last_measured, "the section ends with propagation");
+    assert!(
+        last_propagate > last_measured,
+        "the section ends with propagation"
+    );
     Ok(())
 }

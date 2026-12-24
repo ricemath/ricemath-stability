@@ -73,7 +73,11 @@ fn run_u<T: Copy, const N: usize, const M: usize>(
         for (((p, x), s), n) in outs.iter().zip(v).zip(u).zip(notes) {
             // SAFETY: the pointer was checked non-null; the caller promises it is aligned and writable.
             unsafe {
-                p.write(RmMeasuredOut { value: x, std_dev: s, note: n });
+                p.write(RmMeasuredOut {
+                    value: x,
+                    std_dev: s,
+                    note: n,
+                });
             }
         }
     }
