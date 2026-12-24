@@ -20,3 +20,4 @@ mex_core lint fixed; rerun gate
 - 2026-12-24T22:45:48Z launcher: no commit for 60 s; 1210 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-a7dc0056edb540cd8ef33a6ac6b303cb.md, matlab/src/mex_core.c, matlab/tests/test_uncertain.m.
 - 2026-12-24T22:46:48Z launcher: no commit for 60 s; 1271 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-a7dc0056edb540cd8ef33a6ac6b303cb.md, matlab/src/mex_core.c, matlab/tests/test_uncertain.m.
 - 2026-12-24T22:47:49Z launcher: no commit for 60 s; 1332 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-a7dc0056edb540cd8ef33a6ac6b303cb.md, matlab/src/mex_core.c, matlab/tests/test_uncertain.m.
+- 2026-12-24T22:48:49Z launcher: no commit for 60 s; 1392 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-a7dc0056edb540cd8ef33a6ac6b303cb.md, matlab/src/mex_core.c, matlab/tests/test_uncertain.m.
