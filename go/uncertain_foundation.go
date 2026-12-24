@@ -51,7 +51,11 @@ func EulerLoadFoundationU[T Float](e, i, l, kf Measured[T]) (FoundationUncertain
 	return FoundationUncertain[T]{Load: p.Load.Uncertain, Mode: p.Mode.Uncertain}, nil
 }
 
-func foundationModeRange(lower, upper float64) (float64, float64) {
+func foundationModeRange(z, uz float64) (float64, float64) {
+	boundary := func(z float64) float64 { return (math.Sqrt(1.0+4.0*math.Sqrt(math.Max(z, 0))) - 1.0) * 0.5 }
+	const eps = 2.220446049250313e-16
+	radius := 2.0*uz + 16.0*eps*z
+	lower, upper := boundary(z-radius), boundary(z+radius)
 	lowMode := math.Floor(lower) + 1.0
 	if lower <= math.Floor(lower) {
 		lowMode = math.Max(lower, 1)
@@ -101,12 +105,7 @@ func foundation[T Float](values, devs []T, corr [][]T, full bool) (FoundationPro
 	scale := (l * l / pi2) * (l * l / pi2) / (e * i)
 	z := kf * scale
 	dz := []float64{-z / e, -z / i, 4.0 * z / l, scale}
-	uz := c.deviation(dz)
-	boundary := func(z float64) float64 { return (math.Sqrt(1.0+4.0*math.Sqrt(math.Max(z, 0))) - 1.0) * 0.5 }
-	const eps = 2.220446049250313e-16
-	radius := 2.0*uz + 16.0*eps*z
-	lower, upper := boundary(z-radius), boundary(z+radius)
-	lowMode, highMode := foundationModeRange(lower, upper)
+	lowMode, highMode := foundationModeRange(z, c.deviation(dz))
 	gradientAt := func(m float64) []float64 {
 		q2 := pi2 * m * m / (l * l)
 		base := q2 * e * i
