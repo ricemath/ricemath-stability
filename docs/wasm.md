@@ -164,6 +164,26 @@ try {
 }
 ```
 
+## Uncertain inputs
+
+A function of the wrapper also takes `{ value, stdDev }` records in place of numbers, in the original
+argument order, and then returns the nominal `value`, `stdDev` and `gradient` (one entry per input).
+The wrapper calls the export `rm_stability_wasm_propagate(function)`; its argument list holds the values
+and then the standard deviations, and each output gives `value, std_dev, note` and the gradient.
+
+```js
+const plain = m.f64.eulerLoad(200000, 1e6, 3000);
+const r = m.f64.eulerLoad({ value: 200000, stdDev: 2000 }, { value: 1e6, stdDev: 2e4 }, 3000);
+```
+
+- A call with only numbers is unchanged: same signature, result and errors. Records are looked for only
+  after the numeric path finds a non-number.
+- The inputs are independent. For correlated inputs, combine `gradient` with your own correlation: the
+  deviation is the square root of `gᵀ C g` with the standard deviations in `C`.
+- A nominal input whose interval of two standard deviations leaves its range gives `warnings` and a
+  `console.warn` call. An output lost at a seam is `null` with its reason in `unavailable`.
+- A RiceMath `Uncertain` object is rejected: conversion would lose its correlations.
+
 ## Rules
 
 - Use one module instance per thread. Its argument list, result list and error record are mutable;
