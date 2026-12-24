@@ -740,6 +740,12 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 excel_t0=$SECONDS
 step "Excel: functions.json matches the JSDoc"
+step "Ada: no Real'Epsilon attribute (use Real'Model_Epsilon)"
+if hits=$(grep -rnE "'Epsilon([^A-Za-z0-9_]|$)" ada/ --include=*.ads --include=*.adb --include=*.gpr --include=*.ada 2>/dev/null); then
+  printf "%s\n" "$hits" >&2
+  fail "Ada source uses the attribute 'Epsilon; use 'Model_Epsilon (the machine epsilon)"
+fi
+
 step "Ada: build with warnings as errors (ada/)"
 ada_obj="$PWD/target/ada"
 if command -v gprbuild >/dev/null 2>&1; then

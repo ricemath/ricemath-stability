@@ -89,7 +89,7 @@ is
       Zero   : constant J.Result := J.Tangent_Modulus (2.0E5, 250.0, 5.0, 0.0);
       Tm     : constant J.Result :=
         J.Tangent_Modulus_Stress (2.0E5, 250.0, 5.0, 100.0);
-      Tol    : constant Real := 64.0 * Real'Epsilon;
+      Tol    : constant Real := 64.0 * Real'Model_Epsilon;
    begin
       Assert (Lt.Success and then S.Success
               and then abs (S.Value - 125.0) <= Tol * 250.0,
@@ -124,7 +124,7 @@ is
       Yields : constant Numbers := [250.0, 355.0, 1.0];
       Moduli : constant Numbers := [2.0E5, 2.1E5, 1.0];
       Lt, Stress_At, Left, Right, Step, Want, Slope_J, Slope_E : Real;
-      Tol : constant Real := 8.0 * Real'Epsilon;
+      Tol : constant Real := 8.0 * Real'Model_Epsilon;
    begin
       for I in Yields'Range loop
          Lt := J.Johnson_Transition (Yields (I), Moduli (I)).Value;
@@ -161,7 +161,7 @@ is
 
    --  Given spans, inversion, monotonicity, zero warping and factors hold.
    procedure Ltb_Properties is
-      Tol : constant Real := 16.0 * Real'Epsilon;
+      Tol : constant Real := 16.0 * Real'Model_Epsilon;
       Previous : Real := Real'Last;
       Moment, Back, Limit, Zero, Plus, Minus, Py, C : Real;
    begin
@@ -189,7 +189,7 @@ is
               (2.0E5, 8.0E4, 1.0E6, 1.0E4, 1.0E10, -Beta, Span).Value;
             Assert (Plus > Zero, "positive flange offset raises moment");
             Assert (abs (Plus * Minus - Py * Py * C)
-                    <= 512.0 * Real'Epsilon * abs (Plus * Minus),
+                    <= 512.0 * Real'Model_Epsilon * abs (Plus * Minus),
                     "opposite offsets product");
          end loop;
       end loop;
@@ -219,7 +219,7 @@ is
             Et := J.Tangent_Modulus (2.0E5, 250.0, N, Stress).Value;
             Q := H.Pi / Slender;
             Assert (abs (Stress - Q * Q * Et)
-                    <= 256.0 * Real'Epsilon * Stress,
+                    <= 256.0 * Real'Model_Epsilon * Stress,
                     "tangent modulus equilibrium");
             Previous := Stress;
          end loop;
@@ -276,7 +276,7 @@ is
       S : L.Result;
    begin
       Assert (R.Success and then abs (R.Value - H.Pi * Math.Sqrt (2.0))
-              <= 8.0 * Real'Epsilon * R.Value, "transition fallback");
+              <= 8.0 * Real'Model_Epsilon * R.Value, "transition fallback");
       R := J.Johnson_Stress (Real'Last, Real'Last, 0.0);
       Assert (not R.Success and then R.Fault.Kind = Not_Finite,
               "Johnson checks transition before choosing a branch");
