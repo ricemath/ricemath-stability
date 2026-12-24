@@ -173,13 +173,13 @@
            END-STRING
            INSPECT ENTRY-NAME REPLACING ALL "_" BY "-"
            IF LINKED = 1
-               CALL ENTRY-NAME USING RM-U-VALUE RM-U-STD-DEV RM-U-CORR
-                   RM-U-OUT RM-U-OUT-SD RM-U-NOTE RM-U-GRADIENT RM-DETAIL
+               CALL ENTRY-NAME USING RM-U-VALUE(1) RM-U-STD-DEV(1) RM-U-CORR(1)
+                   RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1) RM-DETAIL
                    RM-CODE
                END-CALL
            ELSE
-               CALL ENTRY-NAME USING RM-U-VALUE RM-U-STD-DEV OMITTED
-                   RM-U-OUT RM-U-OUT-SD RM-U-NOTE RM-U-GRADIENT RM-DETAIL
+               CALL ENTRY-NAME USING RM-U-VALUE(1) RM-U-STD-DEV(1) OMITTED
+                   RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1) RM-DETAIL
                    RM-CODE
                END-CALL
            END-IF
@@ -223,8 +223,8 @@
            MOVE 1.0 TO RM-U-VALUE(2)
            MOVE 0 TO RM-U-STD-DEV(2) RM-U-STD-DEV(3)
            MOVE 10.0 TO RM-U-VALUE(3)
-           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE RM-U-STD-DEV
-               OMITTED RM-U-OUT RM-U-OUT-SD RM-U-NOTE RM-U-GRADIENT
+           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
+               OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
                RM-DETAIL RM-CODE
            END-CALL
            MOVE "near_limit gives the success status" TO WHAT
@@ -244,8 +244,8 @@
                PERFORM FAIL
            END-IF
            MOVE 0 TO RM-U-STD-DEV(1)
-           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE RM-U-STD-DEV
-               OMITTED RM-U-OUT RM-U-OUT-SD RM-U-NOTE RM-U-GRADIENT
+           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
+               OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
                RM-DETAIL RM-CODE
            END-CALL
            MOVE "exact inputs have no std_dev and no note" TO WHAT
@@ -258,9 +258,9 @@
       *> The two plate modes cross at alpha = sqrt(2): k is a corner, m is a jump.
            MOVE 1.4242135623730951 TO RM-U-VALUE(1)
            MOVE 0.02 TO RM-U-STD-DEV(1)
-           CALL "RM-STABILITY-PLATE-K-COMPRESSION-U" USING RM-U-VALUE
-               RM-U-STD-DEV OMITTED RM-U-OUT RM-U-OUT-SD RM-U-NOTE
-               RM-U-GRADIENT RM-DETAIL RM-CODE
+           CALL "RM-STABILITY-PLATE-K-COMPRESSION-U" USING RM-U-VALUE(1)
+               RM-U-STD-DEV(1) OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1)
+               RM-U-GRADIENT(1) RM-DETAIL RM-CODE
            END-CALL
            MOVE "unavailable: status" TO WHAT
            IF RM-CODE NOT = 0
@@ -319,7 +319,7 @@
 
        CALL-EULER-LOAD.
            MOVE SPACES TO RM-DETAIL-FIELD
-           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE RM-U-STD-DEV
-               OMITTED RM-U-OUT RM-U-OUT-SD RM-U-NOTE RM-U-GRADIENT
+           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
+               OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
                RM-DETAIL RM-CODE
            END-CALL.
