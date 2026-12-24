@@ -57,6 +57,9 @@ def dispatch(text: str) -> str:
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RMDISPATCH.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-SYMBOL PIC X(96).
+       01 W-FUNCTION USAGE PROGRAM-POINTER.
        LINKAGE SECTION.
        01 L-NAME PIC X(64).
        01 L-A64.
@@ -83,7 +86,13 @@ def dispatch(text: str) -> str:
         outs = " ".join(f"{res}({i + 1})" for i in range(n_out))
         short = name.removeprefix("rm_stability_")
         out.append(f'             WHEN "{short}"\n')
-        out.append(f'               CALL "{name}"\n')
+        if len(name) > 31:
+            out.append(f'               MOVE Z"{name}" TO W-SYMBOL\n')
+            out.append('               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL\n')
+            out.append("                 RETURNING W-FUNCTION END-CALL\n")
+            out.append("               CALL W-FUNCTION\n")
+        else:
+            out.append(f'               CALL "{name}"\n')
         out.append(f"                 USING BY VALUE {args}\n")
         out.append(f"                 BY REFERENCE {outs} RM-DETAIL\n")
         out.append("                 RETURNING L-CODE\n")

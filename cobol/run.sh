@@ -19,12 +19,12 @@ build() {
 }
 case "${1:-test}" in
   test)
-    build errors cobol/test/errors.cob
     build uncertain cobol/test/uncertain.cob cobol/src/uncertain.cob cobol/test/dispatch.cob
-    "$out/errors"
     "$out/uncertain" tests/data/uncertain_reference.tsv
     ;;
   replay)
+    build errors cobol/test/errors.cob
+    "$out/errors"
     build replay cobol/test/replay.cob cobol/test/dispatch.cob
     "$out/replay"
     ;;

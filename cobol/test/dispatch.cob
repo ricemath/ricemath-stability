@@ -2,6 +2,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RMDISPATCH.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-SYMBOL PIC X(96).
+       01 W-FUNCTION USAGE PROGRAM-POINTER.
        LINKAGE SECTION.
        01 L-NAME PIC X(64).
        01 L-A64.
@@ -51,7 +54,10 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "euler_slenderness_f32"
-               CALL "rm_stability_euler_slenderness_f32"
+               MOVE Z"rm_stability_euler_slenderness_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
@@ -63,19 +69,28 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_max_stress_f32"
-               CALL "rm_stability_secant_max_stress_f32"
+               MOVE Z"rm_stability_secant_max_stress_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_yield_stress"
-               CALL "rm_stability_secant_yield_stress"
+               MOVE Z"rm_stability_secant_yield_stress" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_yield_stress_f32"
-               CALL "rm_stability_secant_yield_stress_f32"
+               MOVE Z"rm_stability_secant_yield_stress_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
@@ -87,7 +102,10 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "johnson_transition_f32"
-               CALL "rm_stability_johnson_transition_f32"
+               MOVE Z"rm_stability_johnson_transition_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
@@ -153,25 +171,37 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "flexural_torsional_symmetric"
-               CALL "rm_stability_flexural_torsional_symmetric"
+               MOVE Z"rm_stability_flexural_torsional_symmetric" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "flexural_torsional_symmetric_f32"
-               CALL "rm_stability_flexural_torsional_symmetric_f32"
+               MOVE Z"rm_stability_flexural_torsional_symmetric_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "flexural_torsional_load"
-               CALL "rm_stability_flexural_torsional_load"
+               MOVE Z"rm_stability_flexural_torsional_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4) A64(5) A64(6)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "flexural_torsional_load_f32"
-               CALL "rm_stability_flexural_torsional_load_f32"
+               MOVE Z"rm_stability_flexural_torsional_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5) A32(6)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
@@ -201,13 +231,19 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_compression"
-               CALL "rm_stability_plate_k_compression"
+               MOVE Z"rm_stability_plate_k_compression" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) O64(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_compression_f32"
-               CALL "rm_stability_plate_k_compression_f32"
+               MOVE Z"rm_stability_plate_k_compression_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
@@ -219,103 +255,154 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_biaxial_f32"
-               CALL "rm_stability_plate_k_biaxial_f32"
+               MOVE Z"rm_stability_plate_k_biaxial_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_critical_stress"
-               CALL "rm_stability_plate_critical_stress"
+               MOVE Z"rm_stability_plate_critical_stress" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4) A64(5)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_critical_stress_f32"
-               CALL "rm_stability_plate_critical_stress_f32"
+               MOVE Z"rm_stability_plate_critical_stress_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_uniform_load"
-               CALL "rm_stability_amplification_uniform_load"
+               MOVE Z"rm_stability_amplification_uniform_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_uniform_load_f32"
-               CALL "rm_stability_amplification_uniform_load_f32"
+               MOVE Z"rm_stability_amplification_uniform_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_point_load"
-               CALL "rm_stability_amplification_point_load"
+               MOVE Z"rm_stability_amplification_point_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_point_load_f32"
-               CALL "rm_stability_amplification_point_load_f32"
+               MOVE Z"rm_stability_amplification_point_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_end_moments"
-               CALL "rm_stability_amplification_end_moments"
+               MOVE Z"rm_stability_amplification_end_moments" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_end_moments_f32"
-               CALL "rm_stability_amplification_end_moments_f32"
+               MOVE Z"rm_stability_amplification_end_moments_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "stepped_column_factor"
-               CALL "rm_stability_stepped_column_factor"
+               MOVE Z"rm_stability_stepped_column_factor" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4) A64(5) A64(6) A64(7)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "stepped_column_factor_f32"
-               CALL "rm_stability_stepped_column_factor_f32"
+               MOVE Z"rm_stability_stepped_column_factor_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5) A32(6) A32(7)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "euler_load_foundation"
-               CALL "rm_stability_euler_load_foundation"
+               MOVE Z"rm_stability_euler_load_foundation" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4)
                  BY REFERENCE O64(1) O64(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "euler_load_foundation_f32"
-               CALL "rm_stability_euler_load_foundation_f32"
+               MOVE Z"rm_stability_euler_load_foundation_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_max_stress_unequal"
-               CALL "rm_stability_secant_max_stress_unequal"
+               MOVE Z"rm_stability_secant_max_stress_unequal" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4) A64(5)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_max_stress_unequal_f32"
-               CALL "rm_stability_secant_max_stress_unequal_f32"
+               MOVE Z"rm_stability_secant_max_stress_unequal_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_yield_stress_unequal"
-               CALL "rm_stability_secant_yield_stress_unequal"
+               MOVE Z"rm_stability_secant_yield_stress_unequal" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4) A64(5)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "secant_yield_stress_unequal_f32"
-               CALL "rm_stability_secant_yield_stress_unequal_f32"
+               MOVE Z"rm_stability_secant_yield_stress_unequal_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
@@ -345,97 +432,145 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "stability_functions"
-               CALL "rm_stability_stability_functions"
+               MOVE Z"rm_stability_stability_functions" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) O64(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "stability_functions_f32"
-               CALL "rm_stability_stability_functions_f32"
+               MOVE Z"rm_stability_stability_functions_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_fixed_uniform_end"
-               CALL "rm_stability_amplification_fixed_uniform_end"
+               MOVE Z"rm_stability_amplification_fixed_uniform_end" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_fixed_uniform_end_f32"
-               CALL "rm_stability_amplification_fixed_uniform_end_f32"
+               MOVE Z"rm_stability_amplification_fixed_uniform_end_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_fixed_uniform_mid"
-               CALL "rm_stability_amplification_fixed_uniform_mid"
+               MOVE Z"rm_stability_amplification_fixed_uniform_mid" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_fixed_uniform_mid_f32"
-               CALL "rm_stability_amplification_fixed_uniform_mid_f32"
+               MOVE Z"rm_stability_amplification_fixed_uniform_mid_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_fixed_point_load"
-               CALL "rm_stability_amplification_fixed_point_load"
+               MOVE Z"rm_stability_amplification_fixed_point_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "amplification_fixed_point_load_f32"
-               CALL "rm_stability_amplification_fixed_point_load_f32"
+               MOVE Z"rm_stability_amplification_fixed_point_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_uniform_load"
-               CALL "rm_stability_deflection_amplification_uniform_load"
+               MOVE Z"rm_stability_deflection_amplification_uniform_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_uniform_load_f32"
-               CALL "rm_stability_deflection_amplification_uniform_load_f32"
+               MOVE Z"rm_stability_deflection_amplification_uniform_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_point_load"
-               CALL "rm_stability_deflection_amplification_point_load"
+               MOVE Z"rm_stability_deflection_amplification_point_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_point_load_f32"
-               CALL "rm_stability_deflection_amplification_point_load_f32"
+               MOVE Z"rm_stability_deflection_amplification_point_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_fixed_uniform_load"
-               CALL "rm_stability_deflection_amplification_fixed_uniform_load"
+               MOVE Z"rm_stability_deflection_amplification_fixed_uniform_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_fixed_uniform_load_f32"
-               CALL "rm_stability_deflection_amplification_fixed_uniform_load_f32"
+               MOVE Z"rm_stability_deflection_amplification_fixed_uniform_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_fixed_point_load"
-               CALL "rm_stability_deflection_amplification_fixed_point_load"
+               MOVE Z"rm_stability_deflection_amplification_fixed_point_load" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "deflection_amplification_fixed_point_load_f32"
-               CALL "rm_stability_deflection_amplification_fixed_point_load_f32"
+               MOVE Z"rm_stability_deflection_amplification_fixed_point_load_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
@@ -447,55 +582,82 @@
                  RETURNING L-CODE
                END-CALL
              WHEN "tangent_modulus_f32"
-               CALL "rm_stability_tangent_modulus_f32"
+               MOVE Z"rm_stability_tangent_modulus_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "tangent_modulus_stress"
-               CALL "rm_stability_tangent_modulus_stress"
+               MOVE Z"rm_stability_tangent_modulus_stress" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "tangent_modulus_stress_f32"
-               CALL "rm_stability_tangent_modulus_stress_f32"
+               MOVE Z"rm_stability_tangent_modulus_stress_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "ltb_moment_monosymmetric"
-               CALL "rm_stability_ltb_moment_monosymmetric"
+               MOVE Z"rm_stability_ltb_moment_monosymmetric" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2) A64(3) A64(4) A64(5) A64(6) A64(7)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "ltb_moment_monosymmetric_f32"
-               CALL "rm_stability_ltb_moment_monosymmetric_f32"
+               MOVE Z"rm_stability_ltb_moment_monosymmetric_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5) A32(6) A32(7)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_compression_clamped"
-               CALL "rm_stability_plate_k_compression_clamped"
+               MOVE Z"rm_stability_plate_k_compression_clamped" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1)
                  BY REFERENCE O64(1) O64(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_compression_clamped_f32"
-               CALL "rm_stability_plate_k_compression_clamped_f32"
+               MOVE Z"rm_stability_plate_k_compression_clamped_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_compression_free_edge"
-               CALL "rm_stability_plate_k_compression_free_edge"
+               MOVE Z"rm_stability_plate_k_compression_free_edge" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A64(1) A64(2)
                  BY REFERENCE O64(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
              WHEN "plate_k_compression_free_edge_f32"
-               CALL "rm_stability_plate_k_compression_free_edge_f32"
+               MOVE Z"rm_stability_plate_k_compression_free_edge_f32" TO W-SYMBOL
+               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+                 RETURNING W-FUNCTION END-CALL
+               CALL W-FUNCTION
                  USING BY VALUE A32(1) A32(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE

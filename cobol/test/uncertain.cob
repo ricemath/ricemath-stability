@@ -218,6 +218,7 @@
            MOVE SCALE-SUM TO NS
            PERFORM CLOSE-TO
            IF OK-FLAG = 0
+               DISPLAY "got " RM-U-OUT-SD(1) " want " WANT-SD " linked " LINKED
                MOVE FUNCTION CONCATENATE(FUNCTION TRIM(FN-NAME) ": std_dev")
                    TO WHAT
                PERFORM FAIL
@@ -296,6 +297,7 @@
            MOVE 1.0 TO RM-U-VALUE(2) RM-U-VALUE(3)
            MOVE 0 TO RM-U-STD-DEV(1) RM-U-STD-DEV(2) RM-U-STD-DEV(3)
            PERFORM CALL-EULER-LOAD
+           INSPECT RM-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
            MOVE "nominal outside the range" TO WHAT
            IF RM-CODE = 0 OR FUNCTION TRIM(RM-DETAIL-FIELD) NOT = "e"
                PERFORM FAIL
