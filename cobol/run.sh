@@ -21,8 +21,10 @@ case "${1:-test}" in
   test)
     build replay cobol/test/replay.cob cobol/test/dispatch.cob
     build errors cobol/test/errors.cob
+    build uncertain cobol/test/uncertain.cob cobol/src/uncertain.cob cobol/test/dispatch.cob
     "$out/replay"
     "$out/errors"
+    "$out/uncertain" tests/data/uncertain_reference.tsv
     ;;
   example)
     build column cobol/example/column.cob
