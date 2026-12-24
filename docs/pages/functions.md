@@ -498,6 +498,19 @@ in plain argument order, plus optional correlations, and returning the full grad
 The five Euler forms are available in Rust. Secant and alignment uncertainty forms
 are pending. Plain functions and their use are unchanged.
 
+## Uncertainty in Ada
+
+In Ada, `Euler_Load`, `Euler_Stress` and `Euler_Slenderness` also accept one measured number `(Value, Std_Dev)` for each input:
+
+```ada
+Plain     : constant Euler.Result := Euler.Euler_Load (200_000.0, 8.0, 4.0);
+Uncertain : constant Euler.U.Output :=
+  Euler.Euler_Load ((200_000.0, 20.0), (8.0, 0.0008), (4.0, 0.0004));
+```
+
+The output has the plain value, a standard deviation, the gradient and a note. `Euler.U.Image` shows `near_limit: <input>`
+when two standard deviations reach an input limit. The other Ada functions follow later. Plain calls do not change.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
