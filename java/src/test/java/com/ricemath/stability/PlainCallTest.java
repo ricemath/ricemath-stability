@@ -26,7 +26,9 @@ public final class PlainCallTest {
         // Mixed arguments widen to double and select the double overload: no ambiguity.
         double mixed = Stability.eulerLoad(fe, 8.0, fl);
         check(bits(d) == bits(mixed), "mixed call gives the bits of the double call");
-        check(bits(Stability.eulerLoad(200000, 8, 4)) == bits(d), "int literals give the same bits");
+        // int literals widen to float, the most specific overload, as before: same bits as the float call.
+        float fromInts = Stability.eulerLoad(200000, 8, 4);
+        check(Float.floatToRawIntBits(fromInts) == Float.floatToRawIntBits(single), "int literals give the same bits");
         double stress = Stability.eulerStress(200000.0, 100.0);
         check(bits(Stability.eulerStress(200000.0, 100.0f)) == bits(stress), "stress mixed bits");
         float stressF = Stability.eulerStress(200000.0f, 100.0f);
