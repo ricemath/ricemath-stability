@@ -66,7 +66,7 @@ function check_errors()
     expect_error(@() func(struct('value', 1), 8, 4), 'std_dev');
     expect_error(@() func(struct('value', -1, 'std_dev', 0), 8, 4), 'invalid input');
     symmetric = @ricemath.stability.flexural_torsional_symmetric;
-    expect_error(@() symmetric(100, 100, struct('value', 1, 'std_dev', 0.01)), 'ricemath');
+    expect_error(@() symmetric(100, 100, struct('value', 1, 'std_dev', 0.01)), 'jump');
 end
 
 function expect_error(call, text)
