@@ -65,6 +65,10 @@ fn every_propagate_export_is_declared_once_and_in_the_optional_header_only() -> 
         }
     }
     assert_eq!(count, 80);
-    assert_eq!(optional.matches("int32_t rm_stability_").count(), 160, "80 propagate and 80 measured");
+    assert_eq!(
+        optional.matches("int32_t rm_stability_").count(),
+        160,
+        "80 propagate and 80 measured"
+    );
     Ok(())
 }
