@@ -88,6 +88,24 @@ Euler load: 219324.542246 N
 INVALID_INPUT: l_eff: must be finite and greater than 0
 ```
 
+## Numbers with an uncertainty
+
+Every in-scope method also takes one `Measured` number `(value, stdDev)` for each input, in the order of the plain method.
+`Measured.exact(x)` has a `stdDev` of 0.
+
+```java
+double plain = Stability.eulerLoad(200000.0, 8.0, 4.0);
+UncertainResult uncertain = Stability.eulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 0.0004));
+System.out.println(uncertain.value() + " +- " + uncertain.stdDev());
+```
+
+`uncertain.value()` has the same bits as the plain result. `gradient()` holds the partial derivatives in the order of the
+inputs. `warnings()` holds `near_limit: input <n>` when two standard deviations reach an input limit or a corner; the call
+still gives the result. A point where the C function gives an error raises `StabilityException` with the reason and the input.
+
+Plain calls do not change: same signature, same result bits, no new argument.
+
 ## Errors and memory
 
 `StabilityException` is unchecked. `kind()` gives an enum: `INVALID_INPUT`,

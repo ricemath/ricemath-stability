@@ -825,6 +825,34 @@ Printed result:
 - **Errors:** none that you can correct.
 - **Method:** it returns the version string of the C library.
 
+## Measured inputs
+
+A function that has a plain call also takes measured inputs. Pass a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument position. Numbers and structs can be mixed. A plain number is exact and adds no uncertainty. The function name does not change. The `std_dev` is in the same unit as the `value` (N, mm or MPa in the examples of this page). A struct array is refused: pass one scalar struct for each input.
+
+Plain calls do not change: a call with numbers only returns the same number, with the same errors, as before. The gateway looks at the arguments for structs only when it finds a value that is not a number.
+
+```matlab
+% Plain call: a number.
+plain = ricemath.stability.euler_load(200000, 1e6, 3000);
+
+% Measured call: e and l_eff have a standard deviation, i is exact.
+measured = ricemath.stability.euler_load(struct('value', 200000, 'std_dev', 2000), 1e6, ...
+                                         struct('value', 3000, 'std_dev', 15));
+fprintf('%.10g N, std_dev %.6g N\n', measured.value, measured.std_dev);
+```
+
+```text
+219324.5422 N, std_dev 3101.72 N
+```
+
+The result of a measured call is a struct with `value`, `std_dev` and `gradient` (one partial derivative for each input, in argument order, as a row), and the struct `unavailable`. A function with two results (for example `plate_k_compression`) gives `out_k` and `out_m`, each with `value`, `std_dev` and `gradient`.
+
+The inputs are treated as independent: the gateway assumes that no input is correlated with another. If your inputs are correlated, use the `gradient` to combine the variances yourself: the variance of the result is the sum over all input pairs of `gradient(i) * gradient(j) * cov(i, j)`.
+
+An error in `std_dev` (negative, infinite or not a number) names `std_dev`. When the interval of two standard deviations around an input leaves the valid range of that input, the call still returns the full result and raises the warning `ricemath:stability:near_limit` that names the input. Near a formula seam, an output that cannot be given has NaN values and a reason in `unavailable`. A call with no available output raises an error.
+
+A RiceMath Uncertain handle that is held as a plain `double` cannot be recognized: MATLAB passes a `double` and the gateway cannot see where it came from, so it is used as an exact number. Pass structs to give a standard deviation.
+
 ## Errors
 
 An error from a calculation has one of these identifiers:
