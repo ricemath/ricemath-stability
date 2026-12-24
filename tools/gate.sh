@@ -478,7 +478,7 @@ diff -u target/capi/example.expected target/capi/example-shared.actual
 
 step "Fortran: module and test dispatch are generated from the C header (fortran/)"
 python3 -I fortran/gen_fortran.py --check
-step "Fortran: fpm tests, and the example with the output of fortran/README.md"
+step "Fortran: fpm tests (including test/uncertain.f90 against tests/data/uncertain_reference.tsv), and the example with the output of fortran/README.md"
 bash fortran/run.sh test
 bash fortran/run.sh run --example column | grep -E '^(Euler load|Error):' > target/capi/fortran.actual
 awk '
