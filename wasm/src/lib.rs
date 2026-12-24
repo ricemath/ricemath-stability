@@ -180,6 +180,111 @@ pub extern "C" fn rm_stability_wasm_args(count: u32) -> u32 {
         address(s.args.as_ptr())
     })
 }
+
+/// Uncertainty calls: the propagate exports of the C library, in the order of `TABLE`.
+mod uncertain {
+    use super::{Fault, RmStabilityErrorDetail, STATE, empty_detail};
+    use ricemath_stability_capi::propagate;
+    type Prop = unsafe extern "C" fn(
+        *const f64,
+        *const f64,
+        *const f64,
+        *mut f64,
+        *mut f64,
+        *mut i32,
+        *mut f64,
+        *mut RmStabilityErrorDetail,
+    ) -> i32;
+    /// Propagate export, number of inputs, number of outputs.
+    #[rustfmt::skip]
+    const PROPS: [(Prop, usize, usize); 40] = [
+        (propagate::rm_stability_euler_load_propagate, 3, 1),
+        (propagate::rm_stability_stepped_column_factor_propagate, 7, 1),
+        (propagate::rm_stability_euler_load_foundation_propagate, 4, 2),
+        (propagate::rm_stability_euler_stress_propagate, 2, 1),
+        (propagate::rm_stability_euler_slenderness_propagate, 2, 1),
+        (propagate::rm_stability_secant_max_stress_propagate, 4, 1),
+        (propagate::rm_stability_secant_yield_stress_propagate, 4, 1),
+        (propagate::rm_stability_secant_max_stress_unequal_propagate, 5, 1),
+        (propagate::rm_stability_secant_yield_stress_unequal_propagate, 5, 1),
+        (propagate::rm_stability_k_braced_propagate, 2, 1),
+        (propagate::rm_stability_k_sway_propagate, 2, 1),
+        (propagate::rm_stability_g_for_k_braced_propagate, 2, 1),
+        (propagate::rm_stability_g_for_k_sway_propagate, 2, 1),
+        (propagate::rm_stability_stability_functions_propagate, 1, 2),
+        (propagate::rm_stability_amplification_uniform_load_propagate, 1, 1),
+        (propagate::rm_stability_amplification_point_load_propagate, 1, 1),
+        (propagate::rm_stability_amplification_end_moments_propagate, 2, 1),
+        (propagate::rm_stability_amplification_fixed_uniform_end_propagate, 1, 1),
+        (propagate::rm_stability_amplification_fixed_uniform_mid_propagate, 1, 1),
+        (propagate::rm_stability_amplification_fixed_point_load_propagate, 1, 1),
+        (propagate::rm_stability_deflection_amplification_uniform_load_propagate, 1, 1),
+        (propagate::rm_stability_deflection_amplification_point_load_propagate, 1, 1),
+        (propagate::rm_stability_deflection_amplification_fixed_uniform_load_propagate, 1, 1),
+        (propagate::rm_stability_deflection_amplification_fixed_point_load_propagate, 1, 1),
+        (propagate::rm_stability_johnson_transition_propagate, 2, 1),
+        (propagate::rm_stability_johnson_stress_propagate, 3, 1),
+        (propagate::rm_stability_rankine_stress_propagate, 3, 1),
+        (propagate::rm_stability_tangent_modulus_propagate, 4, 1),
+        (propagate::rm_stability_tangent_modulus_stress_propagate, 4, 1),
+        (propagate::rm_stability_ltb_moment_propagate, 8, 1),
+        (propagate::rm_stability_ltb_length_propagate, 6, 1),
+        (propagate::rm_stability_ltb_moment_monosymmetric_propagate, 7, 1),
+        (propagate::rm_stability_plate_k_compression_propagate, 1, 2),
+        (propagate::rm_stability_plate_k_biaxial_propagate, 2, 2),
+        (propagate::rm_stability_plate_critical_stress_propagate, 5, 1),
+        (propagate::rm_stability_plate_k_compression_clamped_propagate, 1, 2),
+        (propagate::rm_stability_plate_k_compression_free_edge_propagate, 2, 1),
+        (propagate::rm_stability_torsional_load_propagate, 6, 1),
+        (propagate::rm_stability_flexural_torsional_symmetric_propagate, 3, 1),
+        (propagate::rm_stability_flexural_torsional_load_propagate, 6, 1),
+    ];
+
+    /// Run function `function` on the values then the deviations in `args` (inputs are independent).
+    /// Result: per output `value, std_dev, note, gradient...` with `note` the C note code.
+    pub(super) fn run(function: u32) -> i32 {
+        STATE.with(|cell| {
+            let mut guard = cell.borrow_mut();
+            let s = &mut *guard;
+            let entry = usize::try_from(function).ok().and_then(|i| PROPS.get(i));
+            let outcome = match entry {
+                None => Err(Fault::BadCall("unknown function")),
+                Some(&(_, n, _)) if s.args.len() != 2 * n => Err(Fault::BadCall("wrong argument count")),
+                Some(&(f, n, m)) => {
+                    let (v, d) = s.args.split_at(n);
+                    let mut value = vec![0.0; m];
+                    let mut dev = vec![0.0; m];
+                    let mut note = vec![0_i32; m];
+                    let mut grad = vec![0.0; m * n];
+                    let mut detail = empty_detail();
+                    // SAFETY: every pointer is valid for the sizes the function reads and writes; the
+                    // null correlation pointer means independent inputs.
+                    let code = unsafe {
+                        f(v.as_ptr(), d.as_ptr(), core::ptr::null(), value.as_mut_ptr(),
+                          dev.as_mut_ptr(), note.as_mut_ptr(), grad.as_mut_ptr(), &raw mut detail)
+                    };
+                    if code == 0 {
+                        s.result.clear();
+                        for j in 0..m {
+                            s.result.extend([value[j], dev[j], f64::from(note[j])]);
+                            s.result.extend_from_slice(&grad[j * n..(j + 1) * n]);
+                        }
+                        Ok(())
+                    } else {
+                        s.detail = detail;
+                        s.result.clear();
+                        return code;
+                    }
+                }
+            };
+            s.detail = outcome.err().map_or_else(empty_detail, |f| f.detail());
+            if s.detail.code != 0 {
+                s.result.clear();
+            }
+            s.detail.code
+        })
+    }
+}
 #[rustfmt::skip]
 mod exports {
     use super::{FUNCTION_NAMES, RM_STABILITY_WASM_BAD_CALL, STATE, TABLE, address, run};
@@ -187,6 +292,10 @@ mod exports {
     /// Run function `function` in f64; the status.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_call(function: u32) -> i32 { run(function, false) }
+    /// Run function `function` with the values and then the standard deviations in the argument list
+    /// (inputs independent); the status. The result has `value, std_dev, note, gradient...` per output.
+    #[unsafe(no_mangle)]
+    pub extern "C" fn rm_stability_wasm_propagate(function: u32) -> i32 { super::uncertain::run(function) }
     /// Run function `function` in f32; the status.
     #[unsafe(no_mangle)]
     pub extern "C" fn rm_stability_wasm_call_f32(function: u32) -> i32 { run(function, true) }
