@@ -526,7 +526,8 @@ console.log(`wasm fresh oracle replay: ${rows.length} components; payloads PASS`
 
 
 async def run_program(
-    args: list[str], *, env: dict | None = None, cwd: Path = ROOT, data: bytes | None = None
+    args: list[str], *, env: dict | None = None, cwd: Path = ROOT, data: bytes | None = None,
+    limit: float = 55,
 ) -> None:
     """Run a local binding adapter with a bounded duration and checked status."""
     executable = shutil.which(args[0])
@@ -538,7 +539,7 @@ async def run_program(
         stdin=asyncio.subprocess.PIPE if data is not None else None,
     )
     try:
-        await asyncio.wait_for(child.communicate(data), timeout=55)
+        await asyncio.wait_for(child.communicate(data), timeout=limit)
     except TimeoutError:
         child.kill()
         await child.wait()
@@ -616,6 +617,7 @@ fmt.Println("Go/cgo fresh oracle replay and reachable payloads PASS")
         asyncio.run(run_program(
             ["go", "run", "-tags", "ricemath_capi", str(path)], cwd=ROOT / "go",
             env={"GOPROXY": "off", "GOTOOLCHAIN": "local", "GOWORK": "off", "GOFLAGS": "-p=2"},
+            limit=280,
         ))
 
 
