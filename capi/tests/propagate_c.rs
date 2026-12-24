@@ -51,7 +51,7 @@ fn every_propagate_export_is_declared_once_and_in_the_optional_header_only() -> 
     let optional = read("capi/include/ricemath_stability_uncertain.h")?;
     let plain = read("capi/include/ricemath_stability.h")?;
     let mut count = 0;
-    for line in source.lines().filter(|l| l.starts_with("prop!{")) {
+    for line in source.lines().filter(|l| l.starts_with("prop! {")) {
         let names: Vec<&str> = line
             .split(", ")
             .filter(|f| f.starts_with("rm_stability_") && f.contains("_propagate"))
