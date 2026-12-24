@@ -29,7 +29,7 @@ fn c99_reference_pointer_error_seam_and_thread_tests() -> Res {
     let out = std::env::temp_dir().join("rm_propagate_c");
     std::fs::create_dir_all(&out)?;
     let bin = out.join("propagate");
-    let built = Command::new("cc")
+    let cc_status = Command::new("cc")
         .current_dir(root())
         .args(["-std=c99", "-Wall", "-Wextra", "-Wpedantic", "-Werror"])
         .args(["-I", "capi/include", "capi/tests/c/propagate.c"])
@@ -37,7 +37,7 @@ fn c99_reference_pointer_error_seam_and_thread_tests() -> Res {
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&bin)
         .status()?;
-    assert!(built.success(), "compile propagate.c");
+    assert!(cc_status.success(), "compile propagate.c");
     let ran = Command::new(&bin)
         .arg(root().join("tests/data/uncertain_reference.tsv"))
         .status()?;
