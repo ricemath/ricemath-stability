@@ -47,61 +47,111 @@ static const entry TABLE[] = {
 #define COUNT (sizeof TABLE / sizeof TABLE[0])
 
 typedef rm_stability_error_detail *DT;
-#define CALLS(SUF, R, M, MO)                                                                      \
-static int32_t plain_##SUF(const entry *e, vfn f, const double *v, R *out, DT d) {                \
-    R a[8];                                                                                       \
-    for (int i = 0; i < e->n; i++) { a[i] = (R)v[i]; }                                            \
-    switch (e->n * 10 + e->nout) {                                                                \
-    case 11: return ((int32_t (*)(R, R *, DT))f)(a[0], out, d);                                   \
-    case 12: return ((int32_t (*)(R, R *, R *, DT))f)(a[0], out, out + 1, d);                     \
-    case 21: return ((int32_t (*)(R, R, R *, DT))f)(a[0], a[1], out, d);                          \
-    case 22: return ((int32_t (*)(R, R, R *, R *, DT))f)(a[0], a[1], out, out + 1, d);            \
-    case 31: return ((int32_t (*)(R, R, R, R *, DT))f)(a[0], a[1], a[2], out, d);                 \
-    case 41: return ((int32_t (*)(R, R, R, R, R *, DT))f)(a[0], a[1], a[2], a[3], out, d);        \
-    case 42: return ((int32_t (*)(R, R, R, R, R *, R *, DT))f)(a[0], a[1], a[2], a[3], out,       \
-                                                               out + 1, d);                       \
-    case 51: return ((int32_t (*)(R, R, R, R, R, R *, DT))f)(a[0], a[1], a[2], a[3], a[4], out,   \
-                                                             d);                                  \
-    case 61: return ((int32_t (*)(R, R, R, R, R, R, R *, DT))f)(a[0], a[1], a[2], a[3], a[4],     \
-                                                                a[5], out, d);                    \
-    case 71: return ((int32_t (*)(R, R, R, R, R, R, R, R *, DT))f)(a[0], a[1], a[2], a[3], a[4],  \
-                                                                   a[5], a[6], out, d);           \
-    case 81: return ((int32_t (*)(R, R, R, R, R, R, R, R, R *, DT))f)(a[0], a[1], a[2], a[3],     \
-                                                                      a[4], a[5], a[6], a[7],     \
-                                                                      out, d);                    \
-    default: break;                                                                               \
-    }                                                                                             \
-    CHECK(0);                                                                                     \
-    return -1;                                                                                    \
-}                                                                                                 \
-static int32_t meas_##SUF(const entry *e, vfn f, const double *v, const double *s, MO *o, DT d) { \
-    M m[8];                                                                                       \
-    for (int i = 0; i < e->n; i++) { m[i].value = (R)v[i]; m[i].std_dev = (R)s[i]; }              \
-    switch (e->n * 10 + e->nout) {                                                                \
-    case 11: return ((int32_t (*)(M, MO *, DT))f)(m[0], o, d);                                    \
-    case 12: return ((int32_t (*)(M, MO *, MO *, DT))f)(m[0], o, o + 1, d);                       \
-    case 21: return ((int32_t (*)(M, M, MO *, DT))f)(m[0], m[1], o, d);                           \
-    case 22: return ((int32_t (*)(M, M, MO *, MO *, DT))f)(m[0], m[1], o, o + 1, d);              \
-    case 31: return ((int32_t (*)(M, M, M, MO *, DT))f)(m[0], m[1], m[2], o, d);                  \
-    case 41: return ((int32_t (*)(M, M, M, M, MO *, DT))f)(m[0], m[1], m[2], m[3], o, d);         \
-    case 42: return ((int32_t (*)(M, M, M, M, MO *, MO *, DT))f)(m[0], m[1], m[2], m[3], o,       \
-                                                                 o + 1, d);                       \
-    case 51: return ((int32_t (*)(M, M, M, M, M, MO *, DT))f)(m[0], m[1], m[2], m[3], m[4], o,    \
-                                                              d);                                 \
-    case 61: return ((int32_t (*)(M, M, M, M, M, M, MO *, DT))f)(m[0], m[1], m[2], m[3], m[4],    \
-                                                                 m[5], o, d);                     \
-    case 71: return ((int32_t (*)(M, M, M, M, M, M, M, MO *, DT))f)(m[0], m[1], m[2], m[3],       \
-                                                                    m[4], m[5], m[6], o, d);      \
-    case 81: return ((int32_t (*)(M, M, M, M, M, M, M, M, MO *, DT))f)(m[0], m[1], m[2], m[3],    \
-                                                                       m[4], m[5], m[6], m[7],    \
-                                                                       o, d);                     \
-    default: break;                                                                               \
-    }                                                                                             \
-    CHECK(0);                                                                                     \
-    return -1;                                                                                    \
+static int32_t plain_f64(const entry *e, vfn f, const double *v, double *out, DT d) {
+    double a[8] = { 0 };
+    for (int i = 0; i < e->n; i++) { a[i] = (double)v[i]; }
+    switch (e->n * 10 + e->nout) {
+    case 11: return ((int32_t (*)(double, double *, DT))f)(a[0], out, d);
+    case 12: return ((int32_t (*)(double, double *, double *, DT))f)(a[0], out, out + 1, d);
+    case 21: return ((int32_t (*)(double, double, double *, DT))f)(a[0], a[1], out, d);
+    case 22: return ((int32_t (*)(double, double, double *, double *, DT))f)(a[0], a[1], out, out + 1, d);
+    case 31: return ((int32_t (*)(double, double, double, double *, DT))f)(a[0], a[1], a[2], out, d);
+    case 41: return ((int32_t (*)(double, double, double, double, double *, DT))f)(a[0], a[1], a[2], a[3], out, d);
+    case 42: return ((int32_t (*)(double, double, double, double, double *, double *, DT))f)(a[0], a[1], a[2], a[3], out,
+                                                               out + 1, d);
+    case 51: return ((int32_t (*)(double, double, double, double, double, double *, DT))f)(a[0], a[1], a[2], a[3], a[4], out,
+                                                             d);
+    case 61: return ((int32_t (*)(double, double, double, double, double, double, double *, DT))f)(a[0], a[1], a[2], a[3], a[4],
+                                                                a[5], out, d);
+    case 71: return ((int32_t (*)(double, double, double, double, double, double, double, double *, DT))f)(a[0], a[1], a[2], a[3], a[4],
+                                                                   a[5], a[6], out, d);
+    case 81: return ((int32_t (*)(double, double, double, double, double, double, double, double, double *, DT))f)(a[0], a[1], a[2], a[3],
+                                                                      a[4], a[5], a[6], a[7],
+                                                                      out, d);
+    default: break;
+    }
+    CHECK(0);
+    return -1;
 }
-CALLS(f64, double, rm_measured, rm_measured_out)
-CALLS(f32, float, rm_measured_f32, rm_measured_out_f32)
+static int32_t meas_f64(const entry *e, vfn f, const double *v, const double *s, rm_measured_out *o, DT d) {
+    rm_measured m[8] = { { 0 } };
+    for (int i = 0; i < e->n; i++) { m[i].value = (double)v[i]; m[i].std_dev = (double)s[i]; }
+    switch (e->n * 10 + e->nout) {
+    case 11: return ((int32_t (*)(rm_measured, rm_measured_out *, DT))f)(m[0], o, d);
+    case 12: return ((int32_t (*)(rm_measured, rm_measured_out *, rm_measured_out *, DT))f)(m[0], o, o + 1, d);
+    case 21: return ((int32_t (*)(rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], o, d);
+    case 22: return ((int32_t (*)(rm_measured, rm_measured, rm_measured_out *, rm_measured_out *, DT))f)(m[0], m[1], o, o + 1, d);
+    case 31: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], m[2], o, d);
+    case 41: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], m[2], m[3], o, d);
+    case 42: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, rm_measured_out *, DT))f)(m[0], m[1], m[2], m[3], o,
+                                                                 o + 1, d);
+    case 51: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], m[2], m[3], m[4], o,
+                                                              d);
+    case 61: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], m[2], m[3], m[4],
+                                                                 m[5], o, d);
+    case 71: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], m[2], m[3],
+                                                                    m[4], m[5], m[6], o, d);
+    case 81: return ((int32_t (*)(rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured, rm_measured_out *, DT))f)(m[0], m[1], m[2], m[3],
+                                                                       m[4], m[5], m[6], m[7],
+                                                                       o, d);
+    default: break;
+    }
+    CHECK(0);
+    return -1;
+}
+
+static int32_t plain_f32(const entry *e, vfn f, const double *v, float *out, DT d) {
+    float a[8] = { 0 };
+    for (int i = 0; i < e->n; i++) { a[i] = (float)v[i]; }
+    switch (e->n * 10 + e->nout) {
+    case 11: return ((int32_t (*)(float, float *, DT))f)(a[0], out, d);
+    case 12: return ((int32_t (*)(float, float *, float *, DT))f)(a[0], out, out + 1, d);
+    case 21: return ((int32_t (*)(float, float, float *, DT))f)(a[0], a[1], out, d);
+    case 22: return ((int32_t (*)(float, float, float *, float *, DT))f)(a[0], a[1], out, out + 1, d);
+    case 31: return ((int32_t (*)(float, float, float, float *, DT))f)(a[0], a[1], a[2], out, d);
+    case 41: return ((int32_t (*)(float, float, float, float, float *, DT))f)(a[0], a[1], a[2], a[3], out, d);
+    case 42: return ((int32_t (*)(float, float, float, float, float *, float *, DT))f)(a[0], a[1], a[2], a[3], out,
+                                                               out + 1, d);
+    case 51: return ((int32_t (*)(float, float, float, float, float, float *, DT))f)(a[0], a[1], a[2], a[3], a[4], out,
+                                                             d);
+    case 61: return ((int32_t (*)(float, float, float, float, float, float, float *, DT))f)(a[0], a[1], a[2], a[3], a[4],
+                                                                a[5], out, d);
+    case 71: return ((int32_t (*)(float, float, float, float, float, float, float, float *, DT))f)(a[0], a[1], a[2], a[3], a[4],
+                                                                   a[5], a[6], out, d);
+    case 81: return ((int32_t (*)(float, float, float, float, float, float, float, float, float *, DT))f)(a[0], a[1], a[2], a[3],
+                                                                      a[4], a[5], a[6], a[7],
+                                                                      out, d);
+    default: break;
+    }
+    CHECK(0);
+    return -1;
+}
+static int32_t meas_f32(const entry *e, vfn f, const double *v, const double *s, rm_measured_out_f32 *o, DT d) {
+    rm_measured_f32 m[8] = { { 0 } };
+    for (int i = 0; i < e->n; i++) { m[i].value = (float)v[i]; m[i].std_dev = (float)s[i]; }
+    switch (e->n * 10 + e->nout) {
+    case 11: return ((int32_t (*)(rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], o, d);
+    case 12: return ((int32_t (*)(rm_measured_f32, rm_measured_out_f32 *, rm_measured_out_f32 *, DT))f)(m[0], o, o + 1, d);
+    case 21: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], o, d);
+    case 22: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, rm_measured_out_f32 *, DT))f)(m[0], m[1], o, o + 1, d);
+    case 31: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], o, d);
+    case 41: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], m[3], o, d);
+    case 42: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], m[3], o,
+                                                                 o + 1, d);
+    case 51: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], m[3], m[4], o,
+                                                              d);
+    case 61: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], m[3], m[4],
+                                                                 m[5], o, d);
+    case 71: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], m[3],
+                                                                    m[4], m[5], m[6], o, d);
+    case 81: return ((int32_t (*)(rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_f32, rm_measured_out_f32 *, DT))f)(m[0], m[1], m[2], m[3],
+                                                                       m[4], m[5], m[6], m[7],
+                                                                       o, d);
+    default: break;
+    }
+    CHECK(0);
+    return -1;
+}
 
 static const entry *find(const char *name) {
     for (size_t i = 0; i < COUNT; i++) {
