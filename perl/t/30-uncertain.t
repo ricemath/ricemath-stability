@@ -23,35 +23,36 @@ for my $line (@rows) {
     chomp $line;
     my ( $name, $values, $devs, $corr, $grad, $sd ) = split /\t/xms, $line;
     next if $corr ne 'identity';
-    my $fn = Math::RiceMath::Stability->can($name) or next;
-    my @v  = split /,/xms, $values;
-    my @u  = split /,/xms, $devs;
-    my @g  = split /,/xms, $grad;
+    my $fn   = Math::RiceMath::Stability->can($name) or next;
+    my @v    = split /,/xms, $values;
+    my @u    = split /,/xms, $devs;
+    my @g    = split /,/xms, $grad;
     my @args = map { { value => $v[$_], std_dev => $u[$_] } } 0 .. $#v;
-    my $r = $fn->(@args);
+    my $r    = $fn->(@args);
     $r = $r->{k} if exists $r->{k};
     my $plain = $fn->(@v);
     $plain = $plain->{k} if ref $plain;
     is( $r->{value}, $plain, "$name nominal bits match the plain result" );
-    my $close = sub { my ( $got, $want ) = @_; abs( $got - $want ) <= 1e-9 * ( abs $want || 1 ) };
-    ok( $close->( $r->{std_dev}, $sd ), "$name std_dev" ) or diag "$r->{std_dev} vs $sd";
-    ok( ( !grep { !$close->( $r->{gradient}[$_], $g[$_] ) } 0 .. $#g ), "$name gradient" );
+    my $within = sub { my ( $got, $want ) = @_; abs( $got - $want ) <= 1e-9 * ( abs $want || 1 ) };
+    ok( $within->( $r->{std_dev}, $sd ), "$name std_dev" ) or diag "$r->{std_dev} vs $sd";
+    ok( ( !grep { !$within->( $r->{gradient}[$_], $g[$_] ) } 0 .. $#g ), "$name gradient" );
     $checked++;
 }
 ok( $checked > 20, 'many reference rows checked' );
 
 # Given exact inputs, when mixed with measured ones, then they add no variance.
-my $exact = $euler->( 200000.0, 8.0, 4.0 );
+my $exact = $euler->( 200000.0,                            8.0, 4.0 );
 my $mixed = $euler->( { value => 200000.0, std_dev => 0 }, 8.0, { value => 4.0, std_dev => 0 } );
-is( $mixed->{std_dev}, 0, 'all-exact inputs give zero deviation' );
+is( $mixed->{std_dev}, 0,      'all-exact inputs give zero deviation' );
 is( $mixed->{value},   $exact, 'exact nominal' );
 
 # Given bad records, when the call runs, then the error names the cause.
 like( dies { $euler->( { value => 1, std_dev => -1 }, 8.0, 4.0 ) }, qr/std_dev/xms, 'bad std_dev' );
-like( dies { $euler->( { value => 1, std_dev => 'nan' }, 8.0, 4.0 ) }, qr/std_dev/xms, 'NaN std_dev' );
+like( dies { $euler->( { value => 1, std_dev => 'nan' }, 8.0, 4.0 ) },
+    qr/std_dev/xms, 'NaN std_dev' );
 like( dies { $euler->( bless( {}, 'RiceMath::Uncertain' ), 8.0, 4.0 ) },
     qr/correlations/xms, 'Uncertain object refused' );
-like( dies { $euler->( { value => 'x' }, 8.0, 4.0 ) }, qr/record/xms, 'bad record' );
+like( dies { $euler->( { value => 'x' },              8.0, 4.0 ) }, qr/record/xms, 'bad record' );
 like( dies { $euler->( { value => -1, std_dev => 0 }, 8.0, 4.0 ) },
     qr/invalid_input/xms, 'core error keeps its reason' );
 
@@ -71,7 +72,7 @@ my $text = do { local $/ = undef; <$doc> };
 close $doc;
 my ($intro) = $text =~ /\A(.*?)^\#\#\ Functions/xms;
 unlike( $intro, qr/uncertain/xmsi, 'introduction does not mention uncertainty' );
-like( $text, qr/^\#\#\ Measured\ inputs/xms, 'separate section' );
-like( $text, qr/independent/xms,             'independence statement' );
+like( $text, qr/^\#\#\ Measured\ inputs/xms,        'separate section' );
+like( $text, qr/independent/xms,                    'independence statement' );
 like( $text, qr/plain\ calls\ do\ not\ change/xmsi, 'plain calls unchanged statement' );
 done_testing;

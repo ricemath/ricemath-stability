@@ -14,8 +14,8 @@ record_layout_1(
 
 package Math::RiceMath::Stability::FFI;
 use FFI::Platypus 2.00;
-use Carp ();
-use Scalar::Util ();
+use Carp                  ();
+use Scalar::Util          ();
 use FFI::Platypus::Buffer qw(scalar_to_pointer);
 use Math::RiceMath::Stability::Error;
 
@@ -78,7 +78,7 @@ sub measured {
     return ( $argument, 0 ) if !ref $argument;
     my $class = Scalar::Util::blessed($argument);
     bad_record( $field,
-        'a RiceMath Uncertain object is not accepted: conversion would lose correlations; '
+              'a RiceMath Uncertain object is not accepted: conversion would lose correlations; '
             . 'pass { value => ..., std_dev => ... } records' )
         if defined $class
         && ( $class =~ /Uncertain/xms
@@ -100,43 +100,42 @@ sub uncertain_binding {
     my $letter   = $type eq 'float' ? 'f' : 'd';
     my $size     = $type eq 'float' ? 4   : 8;
     my @types    = ('opaque') x 7;
-    my $function = ffi()->function( $name, [ @types, 'detail' ] => 'sint32' );
-    my $text     = ffi()->function( 'rm_stability_note_text', ['sint32'] => 'string' );
+    my $function = ffi()->function( $name,                    [ @types, 'detail' ] => 'sint32' );
+    my $text     = ffi()->function( 'rm_stability_note_text', ['sint32']           => 'string' );
     return sub {
-        my @pairs = map { [ measured( $_[$_], $arguments->[$_] ) ] } 0 .. $#_;
-        my @value = map { $_->[0] } @pairs;
-        my @dev   = map { $_->[1] } @pairs;
-        my $in    = pack "${letter}*", @value;
-        my $sd    = pack "${letter}*", @dev;
-        my $ov    = pack "${letter}*", (0) x $count;
-        my $os    = pack "${letter}*", (0) x $count;
-        my $on    = pack 'l*', (0) x $count;
-        my $og    = pack "${letter}*", (0) x ( $count * $inputs );
+        my @pairs  = map { [ measured( $_[$_], $arguments->[$_] ) ] } 0 .. $#_;
+        my @value  = map { $_->[0] } @pairs;
+        my @dev    = map { $_->[1] } @pairs;
+        my $in     = pack "${letter}*", @value;
+        my $sd     = pack "${letter}*", @dev;
+        my $ov     = pack "${letter}*", (0) x $count;
+        my $os     = pack "${letter}*", (0) x $count;
+        my $on     = pack 'l*', (0) x $count;
+        my $og     = pack "${letter}*", (0) x ( $count * $inputs );
         my $detail = Math::RiceMath::Stability::FFI::Detail->new;
         my $status = $function->call(
-            ( map { scalar_to_pointer($_) } $in, $sd ),
-            undef, ( map { scalar_to_pointer($_) } $ov, $os, $on, $og ), $detail
+            ( map { scalar_to_pointer($_) } $in, $sd ),           undef,
+            ( map { scalar_to_pointer($_) } $ov, $os, $on, $og ), $detail
         );
         failure( $status, $detail, $arguments ) if $status;
         my @out  = unpack "${letter}*", $ov;
         my @sd   = unpack "${letter}*", $os;
         my @note = unpack 'l*',         $on;
         my @grad = unpack "${letter}*", $og;
-        my ( @record, @unavailable, @warning, %seen );
+        my ( @outputs, @unavailable, @warning, %seen );
 
         for my $j ( 0 .. $count - 1 ) {
             my $kind = $note[$j] & 255;
             if ( $kind == 2 ) {
-                push @unavailable,
-                    { output => $j, reason => $text->call(2) // 'unavailable' };
-                push @record, undef;
+                push @unavailable, { output => $j, reason => $text->call(2) // 'unavailable' };
+                push @outputs, undef;
                 next;
             }
             if ( $kind == 1 ) {
                 my $field = $arguments->[ ( $note[$j] >> 8 ) - 1 ] // q{};
                 push @warning, { type => 'near_limit', input => $field } if !$seen{$field}++;
             }
-            push @record,
+            push @outputs,
                 {
                 value    => $out[$j],
                 std_dev  => $sd[$j],
@@ -147,8 +146,8 @@ sub uncertain_binding {
             Carp::carp(
                 "near_limit: $item->{input} is within two standard deviations of its range limit");
         }
-        my $result = $pair ? { k => $record[0], m => $record[1] } : $record[0];
-        $result = {} if !$pair && !defined $result;
+        my $result = $pair ? { k => $outputs[0], m => $outputs[1] } : $outputs[0];
+        $result                = {} if !$pair && !defined $result;
         $result->{unavailable} = \@unavailable;
         $result->{warnings}    = \@warning;
         return $result;
@@ -165,8 +164,11 @@ sub binding {
     my $propagate;
     return sub {
         die "Expected arguments: @{$arguments}\n" if @_ != @{$arguments};
-        if ( grep { ref } @_ ) {
-            my $c_name = $name =~ /_f32\z/xms ? substr( $name, 0, -4 ) . '_propagate_f32' : $name . '_propagate';
+        if ( grep {ref} @_ ) {
+            my $c_name
+                = $name =~ /_f32\z/xms
+                ? substr( $name, 0, -4 ) . '_propagate_f32'
+                : $name . '_propagate';
             $propagate //= uncertain_binding( $c_name, $arguments, $pair, $type );
             return $propagate->(@_);
         }

@@ -1327,6 +1327,10 @@ my $r = euler_load(
 printf "%.10g N, std_dev %.6g N\n", $r->{value}, $r->{std_dev};
 ```
 
+```text
+219324.5422 N, std_dev 3101.72 N
+```
+
 The result of a measured call is a hash reference with `value`, `std_dev` and `gradient` (one partial derivative for each input, in argument order), and the lists `warnings` and `unavailable`. A function with two results (for example `plate_k_compression`) gives `k` and `m`, each with `value`, `std_dev` and `gradient`.
 
 The inputs are treated as independent: the module assumes that no input is correlated with another. If your inputs are correlated, use the `gradient` to combine the variances yourself: the variance of the result is the sum over all input pairs of `gradient[i] * gradient[j] * cov(i, j)`.
