@@ -9,7 +9,7 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 
-mod propagate;
+pub mod propagate;
 use core::ffi::{CStr, c_char};
 use ricemath_stability::{
     Error, Float, alignment, beamcolumn, euler, johnson, ltb, plate, secant, torsional,

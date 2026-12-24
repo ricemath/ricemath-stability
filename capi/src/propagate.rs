@@ -230,22 +230,22 @@ macro_rules! export {
 }
 
 macro_rules! prop {
-    ($doc:literal, $n64:ident, $n32:ident, [$($a:ident),+], $n:literal, one, $core:path) => {
-        export!($doc, $n64, f64, [$($a),+], $n, 1, |v, d, c| one($core::<f64>(v, d, c)));
-        export!($doc, $n32, f32, [$($a),+], $n, 1, |v, d, c| one($core::<f32>(v, d, c)));
+    ($doc:literal, $n64:ident, $n32:ident, [$($a:ident),+], $n:literal, one, $cm:ident::$cf:ident) => {
+        export!($doc, $n64, f64, [$($a),+], $n, 1, |v, d, c| one($cm::$cf::<f64>(v, d, c)));
+        export!($doc, $n32, f32, [$($a),+], $n, 1, |v, d, c| one($cm::$cf::<f32>(v, d, c)));
     };
-    ($doc:literal, $n64:ident, $n32:ident, [$($a:ident),+], $n:literal, found, $core:path) => {
-        export!($doc, $n64, f64, [$($a),+], $n, 2, |v, d, c| found($core::<f64>(v, d, c)));
-        export!($doc, $n32, f32, [$($a),+], $n, 2, |v, d, c| found($core::<f32>(v, d, c)));
+    ($doc:literal, $n64:ident, $n32:ident, [$($a:ident),+], $n:literal, found, $cm:ident::$cf:ident) => {
+        export!($doc, $n64, f64, [$($a),+], $n, 2, |v, d, c| found($cm::$cf::<f64>(v, d, c)));
+        export!($doc, $n32, f32, [$($a),+], $n, 2, |v, d, c| found($cm::$cf::<f32>(v, d, c)));
     };
-    ($doc:literal, $n64:ident, $n32:ident, [$($a:ident),+], $n:literal, pair, $core:path, $u:path, $f0:ident, $f1:ident) => {
-        export!($doc, $n64, f64, [$($a),+], $n, 2, |v, d, c| pair($core::<f64>(v, d, c), || {
+    ($doc:literal, $n64:ident, $n32:ident, [$($a:ident),+], $n:literal, pair, $cm:ident::$cf:ident, $um:ident::$uf:ident, $f0:ident, $f1:ident) => {
+        export!($doc, $n64, f64, [$($a),+], $n, 2, |v, d, c| pair($cm::$cf::<f64>(v, d, c), || {
             let [$($a),+] = measured(v, d);
-            $u::<f64>($($a),+).map(|r| [r.$f0, r.$f1])
+            $um::$uf::<f64>($($a),+).map(|r| [r.$f0, r.$f1])
         }));
-        export!($doc, $n32, f32, [$($a),+], $n, 2, |v, d, c| pair($core::<f32>(v, d, c), || {
+        export!($doc, $n32, f32, [$($a),+], $n, 2, |v, d, c| pair($cm::$cf::<f32>(v, d, c), || {
             let [$($a),+] = measured(v, d);
-            $u::<f32>($($a),+).map(|r| [r.$f0, r.$f1])
+            $um::$uf::<f32>($($a),+).map(|r| [r.$f0, r.$f1])
         }));
     };
 }
