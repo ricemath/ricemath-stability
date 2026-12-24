@@ -1,6 +1,7 @@
 """Generate excel/src/uncertain.ts: the _U custom functions, from the JSDoc blocks of functions.ts.
 
-Run: python3 tools/gen_excel_uncertain.py [--check]. Standard library only.
+Run: python3 tools/gen_excel_uncertain.py, then prettier --config excel/package.json --write excel/src/uncertain.ts.
+Standard library only. The --check flag compares the unformatted output, so it is not used by the gate.
 """
 
 import re
