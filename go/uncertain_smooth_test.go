@@ -103,7 +103,11 @@ func TestUncertainSmoothReplay(t *testing.T) {
 	for _, name := range smoothGroup {
 		require(t, seen[name] > 0, "no reference case replayed for", name)
 	}
-	t.Logf("replayed %d smooth cases; %d cases of other functions pending", len(seen), pending)
+	total := 0
+	for _, n := range seen {
+		total += n
+	}
+	t.Logf("replayed %d smooth cases; %d cases of other functions pending", total, pending)
 }
 
 // Given the canonical table, when the fixture is read, then the original file is used directly.
