@@ -45,7 +45,7 @@ fn every_kind_has_exact_code_and_exported_name() {
         (4, c"null_pointer"),
         (5, c"panic"),
         (6, c"unknown_error"),
-        (7, c"unknown"),
+        (7, c"jump"),
         (255, c"unknown"),
     ] {
         for high_bits in [0, 256, 1024, i32::MIN, -256] {
