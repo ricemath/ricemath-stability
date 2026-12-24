@@ -23,7 +23,9 @@ export function euler_load_u(
   u_i: number,
   u_lEff: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.eulerLoad(measured(e, u_e), measured(i, u_i), measured(lEff, u_lEff))));
+  return call(() =>
+    cells(engine().f64.eulerLoad(measured(e, u_e), measured(i, u_i), measured(lEff, u_lEff))),
+  );
 }
 
 /**
@@ -62,7 +64,19 @@ export function stepped_column_factor_u(
   u_l2: number,
   u_n2: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.steppedColumnFactor(measured(e, u_e), measured(i1, u_i1), measured(l1, u_l1), measured(n1, u_n1), measured(i2, u_i2), measured(l2, u_l2), measured(n2, u_n2))));
+  return call(() =>
+    cells(
+      engine().f64.steppedColumnFactor(
+        measured(e, u_e),
+        measured(i1, u_i1),
+        measured(l1, u_l1),
+        measured(n1, u_n1),
+        measured(i2, u_i2),
+        measured(l2, u_l2),
+        measured(n2, u_n2),
+      ),
+    ),
+  );
 }
 
 /**
@@ -89,7 +103,16 @@ export function euler_load_foundation_u(
   u_l: number,
   u_kF: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.eulerLoadFoundation(measured(e, u_e), measured(i, u_i), measured(l, u_l), measured(kF, u_kF))));
+  return call(() =>
+    cells(
+      engine().f64.eulerLoadFoundation(
+        measured(e, u_e),
+        measured(i, u_i),
+        measured(l, u_l),
+        measured(kF, u_kF),
+      ),
+    ),
+  );
 }
 
 /**
@@ -108,7 +131,9 @@ export function euler_stress_u(
   u_e: number,
   u_slenderness: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.eulerStress(measured(e, u_e), measured(slenderness, u_slenderness))));
+  return call(() =>
+    cells(engine().f64.eulerStress(measured(e, u_e), measured(slenderness, u_slenderness))),
+  );
 }
 
 /**
@@ -127,7 +152,9 @@ export function euler_slenderness_u(
   u_e: number,
   u_stress: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.eulerSlenderness(measured(e, u_e), measured(stress, u_stress))));
+  return call(() =>
+    cells(engine().f64.eulerSlenderness(measured(e, u_e), measured(stress, u_stress))),
+  );
 }
 
 /**
@@ -154,7 +181,16 @@ export function secant_max_stress_u(
   u_slenderness: number,
   u_ecc: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.secantMaxStress(measured(sigma, u_sigma), measured(e, u_e), measured(slenderness, u_slenderness), measured(ecc, u_ecc))));
+  return call(() =>
+    cells(
+      engine().f64.secantMaxStress(
+        measured(sigma, u_sigma),
+        measured(e, u_e),
+        measured(slenderness, u_slenderness),
+        measured(ecc, u_ecc),
+      ),
+    ),
+  );
 }
 
 /**
@@ -181,7 +217,16 @@ export function secant_yield_stress_u(
   u_slenderness: number,
   u_ecc: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.secantYieldStress(measured(yield_stress, u_yield_stress), measured(e, u_e), measured(slenderness, u_slenderness), measured(ecc, u_ecc))));
+  return call(() =>
+    cells(
+      engine().f64.secantYieldStress(
+        measured(yield_stress, u_yield_stress),
+        measured(e, u_e),
+        measured(slenderness, u_slenderness),
+        measured(ecc, u_ecc),
+      ),
+    ),
+  );
 }
 
 /**
@@ -212,7 +257,17 @@ export function secant_max_stress_unequal_u(
   u_ecc_a: number,
   u_ecc_b: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.secantMaxStressUnequal(measured(sigma, u_sigma), measured(e, u_e), measured(slenderness, u_slenderness), measured(ecc_a, u_ecc_a), measured(ecc_b, u_ecc_b))));
+  return call(() =>
+    cells(
+      engine().f64.secantMaxStressUnequal(
+        measured(sigma, u_sigma),
+        measured(e, u_e),
+        measured(slenderness, u_slenderness),
+        measured(ecc_a, u_ecc_a),
+        measured(ecc_b, u_ecc_b),
+      ),
+    ),
+  );
 }
 
 /**
@@ -243,7 +298,17 @@ export function secant_yield_stress_unequal_u(
   u_ecc_a: number,
   u_ecc_b: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.secantYieldStressUnequal(measured(yield_stress, u_yield_stress), measured(e, u_e), measured(slenderness, u_slenderness), measured(ecc_a, u_ecc_a), measured(ecc_b, u_ecc_b))));
+  return call(() =>
+    cells(
+      engine().f64.secantYieldStressUnequal(
+        measured(yield_stress, u_yield_stress),
+        measured(e, u_e),
+        measured(slenderness, u_slenderness),
+        measured(ecc_a, u_ecc_a),
+        measured(ecc_b, u_ecc_b),
+      ),
+    ),
+  );
 }
 
 /**
@@ -330,10 +395,7 @@ export function g_for_k_sway_u(
  * @param u_p Standard deviation of p, in the unit of p; empty counts as 0.
  * @returns Rows of value, std_dev and note; the note is empty or a near_limit warning.
  */
-export function stability_functions_u(
-  p: number,
-  u_p: number,
-): (number | string | Error)[][] {
+export function stability_functions_u(p: number, u_p: number): (number | string | Error)[][] {
   return call(() => cells(engine().f64.stabilityFunctions(measured(p, u_p))));
 }
 
@@ -360,10 +422,7 @@ export function amplification_uniform_load_u(
  * @param u_p Standard deviation of p, in the unit of p; empty counts as 0.
  * @returns Rows of value, std_dev and note; the note is empty or a near_limit warning.
  */
-export function amplification_point_load_u(
-  p: number,
-  u_p: number,
-): (number | string | Error)[][] {
+export function amplification_point_load_u(p: number, u_p: number): (number | string | Error)[][] {
   return call(() => cells(engine().f64.amplificationPointLoad(measured(p, u_p))));
 }
 
@@ -383,7 +442,9 @@ export function amplification_end_moments_u(
   u_p: number,
   u_beta: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.amplificationEndMoments(measured(p, u_p), measured(beta, u_beta))));
+  return call(() =>
+    cells(engine().f64.amplificationEndMoments(measured(p, u_p), measured(beta, u_beta))),
+  );
 }
 
 /**
@@ -507,7 +568,9 @@ export function johnson_transition_u(
   u_yield_stress: number,
   u_e: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.johnsonTransition(measured(yield_stress, u_yield_stress), measured(e, u_e))));
+  return call(() =>
+    cells(engine().f64.johnsonTransition(measured(yield_stress, u_yield_stress), measured(e, u_e))),
+  );
 }
 
 /**
@@ -530,7 +593,15 @@ export function johnson_stress_u(
   u_e: number,
   u_slenderness: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.johnsonStress(measured(yield_stress, u_yield_stress), measured(e, u_e), measured(slenderness, u_slenderness))));
+  return call(() =>
+    cells(
+      engine().f64.johnsonStress(
+        measured(yield_stress, u_yield_stress),
+        measured(e, u_e),
+        measured(slenderness, u_slenderness),
+      ),
+    ),
+  );
 }
 
 /**
@@ -553,7 +624,15 @@ export function rankine_stress_u(
   u_e: number,
   u_slenderness: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.rankineStress(measured(yield_stress, u_yield_stress), measured(e, u_e), measured(slenderness, u_slenderness))));
+  return call(() =>
+    cells(
+      engine().f64.rankineStress(
+        measured(yield_stress, u_yield_stress),
+        measured(e, u_e),
+        measured(slenderness, u_slenderness),
+      ),
+    ),
+  );
 }
 
 /**
@@ -580,7 +659,16 @@ export function tangent_modulus_u(
   u_n: number,
   u_sigma: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.tangentModulus(measured(e, u_e), measured(sigma_02, u_sigma_02), measured(n, u_n), measured(sigma, u_sigma))));
+  return call(() =>
+    cells(
+      engine().f64.tangentModulus(
+        measured(e, u_e),
+        measured(sigma_02, u_sigma_02),
+        measured(n, u_n),
+        measured(sigma, u_sigma),
+      ),
+    ),
+  );
 }
 
 /**
@@ -607,7 +695,16 @@ export function tangent_modulus_stress_u(
   u_n: number,
   u_slenderness: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.tangentModulusStress(measured(e, u_e), measured(sigma_02, u_sigma_02), measured(n, u_n), measured(slenderness, u_slenderness))));
+  return call(() =>
+    cells(
+      engine().f64.tangentModulusStress(
+        measured(e, u_e),
+        measured(sigma_02, u_sigma_02),
+        measured(n, u_n),
+        measured(slenderness, u_slenderness),
+      ),
+    ),
+  );
 }
 
 /**
@@ -650,7 +747,20 @@ export function ltb_moment_u(
   u_k: number,
   u_kw: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.ltbMoment(measured(e, u_e), measured(g, u_g), measured(iy, u_iy), measured(j, u_j), measured(cw, u_cw), measured(l, u_l), measured(k, u_k), measured(kw, u_kw))));
+  return call(() =>
+    cells(
+      engine().f64.ltbMoment(
+        measured(e, u_e),
+        measured(g, u_g),
+        measured(iy, u_iy),
+        measured(j, u_j),
+        measured(cw, u_cw),
+        measured(l, u_l),
+        measured(k, u_k),
+        measured(kw, u_kw),
+      ),
+    ),
+  );
 }
 
 /**
@@ -685,7 +795,18 @@ export function ltb_length_u(
   u_cw: number,
   u_m: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.ltbLength(measured(e, u_e), measured(g, u_g), measured(iy, u_iy), measured(j, u_j), measured(cw, u_cw), measured(m, u_m))));
+  return call(() =>
+    cells(
+      engine().f64.ltbLength(
+        measured(e, u_e),
+        measured(g, u_g),
+        measured(iy, u_iy),
+        measured(j, u_j),
+        measured(cw, u_cw),
+        measured(m, u_m),
+      ),
+    ),
+  );
 }
 
 /**
@@ -724,7 +845,19 @@ export function ltb_moment_monosymmetric_u(
   u_beta_x: number,
   u_l: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.ltbMomentMonosymmetric(measured(e, u_e), measured(g, u_g), measured(iy, u_iy), measured(j, u_j), measured(cw, u_cw), measured(beta_x, u_beta_x), measured(l, u_l))));
+  return call(() =>
+    cells(
+      engine().f64.ltbMomentMonosymmetric(
+        measured(e, u_e),
+        measured(g, u_g),
+        measured(iy, u_iy),
+        measured(j, u_j),
+        measured(cw, u_cw),
+        measured(beta_x, u_beta_x),
+        measured(l, u_l),
+      ),
+    ),
+  );
 }
 
 /**
@@ -758,7 +891,9 @@ export function plate_k_biaxial_u(
   u_alpha: number,
   u_phi: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.plateKBiaxial(measured(alpha, u_alpha), measured(phi, u_phi))));
+  return call(() =>
+    cells(engine().f64.plateKBiaxial(measured(alpha, u_alpha), measured(phi, u_phi))),
+  );
 }
 
 /**
@@ -789,7 +924,17 @@ export function plate_critical_stress_u(
   u_t: number,
   u_b: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.plateCriticalStress(measured(k, u_k), measured(e, u_e), measured(nu, u_nu), measured(t, u_t), measured(b, u_b))));
+  return call(() =>
+    cells(
+      engine().f64.plateCriticalStress(
+        measured(k, u_k),
+        measured(e, u_e),
+        measured(nu, u_nu),
+        measured(t, u_t),
+        measured(b, u_b),
+      ),
+    ),
+  );
 }
 
 /**
@@ -823,7 +968,9 @@ export function plate_k_compression_free_edge_u(
   u_alpha: number,
   u_nu: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.plateKCompressionFreeEdge(measured(alpha, u_alpha), measured(nu, u_nu))));
+  return call(() =>
+    cells(engine().f64.plateKCompressionFreeEdge(measured(alpha, u_alpha), measured(nu, u_nu))),
+  );
 }
 
 /**
@@ -858,7 +1005,18 @@ export function torsional_load_u(
   u_l_z: number,
   u_r0: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.torsionalLoad(measured(e, u_e), measured(g, u_g), measured(j, u_j), measured(cw, u_cw), measured(l_z, u_l_z), measured(r0, u_r0))));
+  return call(() =>
+    cells(
+      engine().f64.torsionalLoad(
+        measured(e, u_e),
+        measured(g, u_g),
+        measured(j, u_j),
+        measured(cw, u_cw),
+        measured(l_z, u_l_z),
+        measured(r0, u_r0),
+      ),
+    ),
+  );
 }
 
 /**
@@ -881,7 +1039,15 @@ export function flexural_torsional_symmetric_u(
   u_pz: number,
   u_h: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.flexuralTorsionalSymmetric(measured(py, u_py), measured(pz, u_pz), measured(h, u_h))));
+  return call(() =>
+    cells(
+      engine().f64.flexuralTorsionalSymmetric(
+        measured(py, u_py),
+        measured(pz, u_pz),
+        measured(h, u_h),
+      ),
+    ),
+  );
 }
 
 /**
@@ -916,5 +1082,16 @@ export function flexural_torsional_load_u(
   u_y0: number,
   u_r0: number,
 ): (number | string | Error)[][] {
-  return call(() => cells(engine().f64.flexuralTorsionalLoad(measured(px, u_px), measured(py, u_py), measured(pz, u_pz), measured(x0, u_x0), measured(y0, u_y0), measured(r0, u_r0))));
+  return call(() =>
+    cells(
+      engine().f64.flexuralTorsionalLoad(
+        measured(px, u_px),
+        measured(py, u_py),
+        measured(pz, u_pz),
+        measured(x0, u_x0),
+        measured(y0, u_y0),
+        measured(r0, u_r0),
+      ),
+    ),
+  );
 }

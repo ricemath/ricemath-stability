@@ -19,7 +19,10 @@ interface Fetched {
 type Fetch = (url: string) => Promise<Fetched>;
 
 /** The one map from function id (the function name in `functions.json`) to its implementation. */
-export const table: Readonly<Record<string, (...args: never[]) => unknown>> = { ...functions, ...uncertain };
+export const table: Readonly<Record<string, (...args: never[]) => unknown>> = {
+  ...functions,
+  ...uncertain,
+};
 
 /** The module file, a relative URL: next to the page. */
 const MODULE_URL = "ricemath_stability_wasm.wasm";

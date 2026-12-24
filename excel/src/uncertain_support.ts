@@ -1,4 +1,9 @@
-import type { Measured, Uncertain, UncertainOutput, UncertainPair } from "../../wasm/js/stability.js";
+import type {
+  Measured,
+  Uncertain,
+  UncertainOutput,
+  UncertainPair,
+} from "../../wasm/js/stability.js";
 import { cellError } from "./engine.ts";
 
 /** One input with its standard deviation; an empty or missing standard deviation counts as 0. */
