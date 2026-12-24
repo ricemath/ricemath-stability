@@ -25,6 +25,27 @@ def block() -> str:
     return "\n".join([*lines, END])
 
 
+MBEGIN = "/* BEGIN GENERATED MEASURED DECLARATIONS (python3 -I tools/gen_capi_propagate.py) */"
+MEND = "/* END GENERATED MEASURED DECLARATIONS */"
+MEASURED = pathlib.Path("capi/src/measured.rs")
+MPATTERN = r'^measured! \{"[^"\n]*", (\w+), (\w+), \w+, \w+, \[([^\]]*)\], \[([^\]]*)\]\}'
+
+
+def measured_block() -> str:
+    """Return the `_u` and `_f32_u` declarations, from the measured! invocations."""
+    source = (ROOT / MEASURED).read_text(encoding="utf-8")
+    lines = [MBEGIN]
+    for match in re.finditer(MPATTERN, source, re.MULTILINE):
+        names = [n.strip() for n in match[3].split(",")]
+        outs = [n.strip() for n in match[4].split(",")]
+        for name, ctype in ((match[1], "rm_measured"), (match[2], "rm_measured_f32")):
+            out_type = ctype.replace("measured", "measured_out")
+            args = [f"{ctype} {n}" for n in names] + [f"{out_type} *{o}" for o in outs]
+            args.append("rm_stability_error_detail *detail")
+            lines.append(f"int32_t {name}({', '.join(args)});")
+    return "\n".join([*lines, MEND])
+
+
 def main() -> None:
     """Replace the generated block, or report staleness with exit 1 without writing."""
     path = ROOT / HEADER
@@ -34,6 +55,11 @@ def main() -> None:
         print(f"missing markers: {HEADER}")
         sys.exit(2)
     generated = pattern.sub(lambda _: block(), text)
+    mpattern = re.compile(re.escape(MBEGIN) + r".*?" + re.escape(MEND), re.DOTALL)
+    if mpattern.search(generated) is None:
+        print(f"missing measured markers: {HEADER}")
+        sys.exit(2)
+    generated = mpattern.sub(lambda _: measured_block(), generated)
     if sys.argv[1:] == ["--check"]:
         if generated != text:
             print(f"stale: {HEADER}")
