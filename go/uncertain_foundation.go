@@ -51,6 +51,38 @@ func EulerLoadFoundationU[T Float](e, i, l, kf Measured[T]) (FoundationUncertain
 	return FoundationUncertain[T]{Load: p.Load.Uncertain, Mode: p.Mode.Uncertain}, nil
 }
 
+func foundationModeRange(lower, upper float64) (float64, float64) {
+	lowMode := math.Floor(lower) + 1.0
+	if lower <= math.Floor(lower) {
+		lowMode = math.Max(lower, 1)
+	}
+	return lowMode, math.Max(math.Floor(upper)+1.0, 1)
+}
+
+func foundationOutputs[T Float](c *covariance, load, mode T, gradient []float64, notice *Warning, crossing, full bool) (FoundationPropagated[T], error) {
+	lp, err := finish(c, load, gradient, notice, true)
+	if err != nil {
+		return FoundationPropagated[T]{}, err
+	}
+	if !full {
+		lp.Gradient = nil
+	}
+	out := FoundationPropagated[T]{Load: lp}
+	if crossing {
+		out.Mode = Propagated[T]{Uncertain: unavailable[T]("k_f mode crossing has a discontinuous half-wave number")}
+	} else {
+		mp, err := finish(c, mode, []float64{0, 0, 0, 0}, notice, true)
+		if err != nil {
+			return FoundationPropagated[T]{}, err
+		}
+		if !full {
+			mp.Gradient = nil
+		}
+		out.Mode = mp
+	}
+	return out, nil
+}
+
 func foundation[T Float](values, devs []T, corr [][]T, full bool) (FoundationPropagated[T], error) {
 	if len(values) != 4 || len(devs) != 4 {
 		return FoundationPropagated[T]{}, &InvalidInputError{Name: "values", Reason: "need 4 values and 4 standard deviations"}
@@ -74,13 +106,7 @@ func foundation[T Float](values, devs []T, corr [][]T, full bool) (FoundationPro
 	const eps = 2.220446049250313e-16
 	radius := 2.0*uz + 16.0*eps*z
 	lower, upper := boundary(z-radius), boundary(z+radius)
-	var lowMode float64
-	if lower <= math.Floor(lower) {
-		lowMode = math.Max(lower, 1)
-	} else {
-		lowMode = math.Floor(lower) + 1.0
-	}
-	highMode := math.Max(math.Floor(upper)+1.0, 1)
+	lowMode, highMode := foundationModeRange(lower, upper)
 	gradientAt := func(m float64) []float64 {
 		q2 := pi2 * m * m / (l * l)
 		base := q2 * e * i
@@ -102,25 +128,9 @@ func foundation[T Float](values, devs []T, corr [][]T, full bool) (FoundationPro
 		}
 		notice = warningFor("k_f mode crossing")
 	}
-	lp, err := finish(c, load, gradient, notice, true)
+	out, err := foundationOutputs(c, load, mode, gradient, notice, crossing, full)
 	if err != nil {
 		return FoundationPropagated[T]{}, err
-	}
-	if !full {
-		lp.Gradient = nil
-	}
-	out := FoundationPropagated[T]{Load: lp}
-	if crossing {
-		out.Mode = Propagated[T]{Uncertain: unavailable[T]("k_f mode crossing has a discontinuous half-wave number")}
-	} else {
-		mp, err := finish(c, mode, []float64{0, 0, 0, 0}, notice, true)
-		if err != nil {
-			return FoundationPropagated[T]{}, err
-		}
-		if !full {
-			mp.Gradient = nil
-		}
-		out.Mode = mp
 	}
 	if _, err := Available(out.Load.Uncertain, out.Mode.Uncertain); err != nil {
 		return FoundationPropagated[T]{}, err

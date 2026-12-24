@@ -230,9 +230,16 @@ type FunctionsPropagated[T Float] struct {
 }
 
 func stabilitySlopes(p float64) [2]float64 {
+	if math.Pi*math.Pi*p <= 4.0 {
+		return stabilitySlopesSeries(p)
+	}
+	return stabilitySlopesClosed(p)
+}
+
+func stabilitySlopesSeries(p float64) [2]float64 {
 	pi := math.Pi
 	z := pi * pi * p
-	if z <= 4.0 {
+	{
 		var f, df, g, dg, ff, dff, sv, dsv float64
 		pz, pq, lastPz, lastPqBefore := 1.0, 1.0, 1.0, 1.0
 		factPrev, sign := 1.0, 1.0
@@ -264,6 +271,10 @@ func stabilitySlopes(p float64) [2]float64 {
 		c1, c2 := 4.0*f/q, 4.0*g/q
 		return [2]float64{pi * pi * (4.0*df - c1*dq) / q, pi * pi * (4.0*dg - c2*dq) / q}
 	}
+}
+
+func stabilitySlopesClosed(p float64) [2]float64 {
+	pi := math.Pi
 	w := pi * math.Sqrt(p)
 	h := 0.5 * w
 	sh, ch := math.Sin(h), math.Cos(h)

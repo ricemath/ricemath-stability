@@ -48,10 +48,6 @@ func runSeam[T Float](f *seamFn, plain func(v []T) (T, error), values, devs []T,
 		return Propagated[T]{}, p.Err
 	}
 	out := Propagated[T]{Uncertain: Uncertain[T]{Value: value, StdDev: T(p.StdDev), Warning: p.Warning, Err: p.Err}}
-	if p.Err != nil {
-		out.Value, out.StdDev = T(math.NaN()), T(math.NaN())
-		return out, nil
-	}
 	out.Gradient = make([]T, len(p.Gradient))
 	for i, g := range p.Gradient {
 		out.Gradient[i] = T(g)
