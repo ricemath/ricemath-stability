@@ -52,6 +52,31 @@ func linkedMatrix(n int) [][]float64 {
 	return m
 }
 
+func replayRow(t *testing.T, entry replayEntry, values, devs, wantGrad []float64, wantSD float64, cc, name, vals string) {
+	t.Helper()
+	var corr [][]float64
+	switch cc {
+	case "identity":
+	case "linked":
+		corr = linkedMatrix(len(values))
+	default:
+		t.Fatalf("unknown correlation %q", cc)
+	}
+	p, err := entry.prop(values, devs, corr)
+	require(t, err == nil, name, vals, err)
+	plain, err := entry.fn.plain(values)
+	require(t, err == nil, err)
+	require(t, math.Float64bits(p.Value) == math.Float64bits(plain), "nominal bits", name, p.Value, plain)
+	require(t, len(p.Gradient) == len(wantGrad), "gradient length", name)
+	scale := 0.0
+	for i, g := range wantGrad {
+		require(t, math.Abs(p.Gradient[i]-g) <= 1e-9*math.Abs(g), "gradient", name, i, p.Gradient[i], g)
+		scale += math.Abs(g * devs[i])
+	}
+	require(t, math.Abs(p.StdDev-wantSD) <= 1e-9*math.Max(wantSD, scale), "std_dev", name, cc, p.StdDev, wantSD)
+	require(t, p.Err == nil && p.Warning == nil, "no warning at a smooth point", name, p.Warning)
+}
+
 // Given every reference-table case for this group, when the Go replay runs, then
 // nominal bits, gradients and standard deviations agree with the table.
 func TestUncertainSmoothReplay(t *testing.T) {
@@ -77,28 +102,7 @@ func TestUncertainSmoothReplay(t *testing.T) {
 		require(t, err == nil, err)
 		wantGrad, err := fixture.Floats(row[cg], ",")
 		require(t, err == nil, err)
-		wantSD := number(t, row[co])
-		var corr [][]float64
-		switch row[cc] {
-		case "identity":
-		case "linked":
-			corr = linkedMatrix(len(values))
-		default:
-			t.Fatalf("unknown correlation %q", row[cc])
-		}
-		p, err := entry.prop(values, devs, corr)
-		require(t, err == nil, row[cf], row[cv], err)
-		plain, err := entry.fn.plain(values)
-		require(t, err == nil, err)
-		require(t, math.Float64bits(p.Value) == math.Float64bits(plain), "nominal bits", row[cf], p.Value, plain)
-		require(t, len(p.Gradient) == len(wantGrad), "gradient length", row[cf])
-		scale := 0.0
-		for i, g := range wantGrad {
-			require(t, math.Abs(p.Gradient[i]-g) <= 1e-9*math.Abs(g), "gradient", row[cf], i, p.Gradient[i], g)
-			scale += math.Abs(g * devs[i])
-		}
-		require(t, math.Abs(p.StdDev-wantSD) <= 1e-9*math.Max(wantSD, scale), "std_dev", row[cf], row[cc], p.StdDev, wantSD)
-		require(t, p.Err == nil && p.Warning == nil, "no warning at a smooth point", row[cf], p.Warning)
+		replayRow(t, entry, values, devs, wantGrad, number(t, row[co]), row[cc], row[cf], row[cv])
 	}
 	for _, name := range smoothGroup {
 		require(t, seen[name] > 0, "no reference case replayed for", name)
