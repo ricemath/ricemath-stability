@@ -67,7 +67,7 @@ while ( $doc =~ /$open_code$code_body$text_body/xmsg ) {
     }
     push @pairs, [ $code, $text ];
 }
-is( scalar @pairs, 41, 'the page has 41 Perl examples' );
+is( scalar @pairs, 42, 'the page has 42 Perl examples' );
 my $number = 0;
 for my $pair (@pairs) {
     $number++;
