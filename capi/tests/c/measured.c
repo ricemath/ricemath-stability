@@ -424,7 +424,7 @@ static void *worker(void *arg) {
     rm_measured_out ref;
     rm_stability_error_detail d;
     int32_t want = meas_f64(e, e->u, EULER_V, EULER_U, &ref, &d);
-    double bad[3] = { 20.0, -1.0, 0.0004 };
+    const double bad[3] = { 20.0, -1.0, 0.0004 };
     int32_t want_bad = 0;
     rm_stability_error_detail dbad;
     rm_measured_out sentinel_out = { 1.0, 2.0, 3 };
