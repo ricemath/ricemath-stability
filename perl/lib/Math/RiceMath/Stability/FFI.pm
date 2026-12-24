@@ -166,7 +166,7 @@ sub binding {
     return sub {
         die "Expected arguments: @{$arguments}\n" if @_ != @{$arguments};
         if ( grep { ref } @_ ) {
-            my $c_name = $name =~ s/(_f32)?\z/_propagate@{[ $1 // q{} ]}/xmsr;
+            my $c_name = $name =~ /_f32\z/xms ? substr( $name, 0, -4 ) . '_propagate_f32' : $name . '_propagate';
             $propagate //= uncertain_binding( $c_name, $arguments, $pair, $type );
             return $propagate->(@_);
         }
