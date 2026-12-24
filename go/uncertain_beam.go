@@ -160,15 +160,15 @@ func pFn(plain func(float64) (float64, error), k func(float64) dual, high float6
 }
 
 var (
-	amplUniformFn   = pFn(func(p float64) (float64, error) { return AmplificationUniformLoad(p) }, kUniform, 1)
-	amplPointFn     = pFn(func(p float64) (float64, error) { return AmplificationPointLoad(p) }, kPoint, 1)
-	amplFixedEndFn  = pFn(func(p float64) (float64, error) { return AmplificationFixedUniformEnd(p) }, kFixedEnd, 4)
-	amplFixedMidFn  = pFn(func(p float64) (float64, error) { return AmplificationFixedUniformMid(p) }, kFixedMid, 4)
-	amplFixedPtFn   = pFn(func(p float64) (float64, error) { return AmplificationFixedPointLoad(p) }, kFixedPoint, 4)
-	deflUniformFn   = pFn(func(p float64) (float64, error) { return DeflectionAmplificationUniformLoad(p) }, func(p float64) dual { return deflD(zp(p, kP), true) }, 1)
-	deflPointFn     = pFn(func(p float64) (float64, error) { return DeflectionAmplificationPointLoad(p) }, func(p float64) dual { return deflD(zp(p, kP), false) }, 1)
-	deflFixedUnifFn = pFn(func(p float64) (float64, error) { return DeflectionAmplificationFixedUniformLoad(p) }, func(p float64) dual { return deflD(zp(p, kF), false) }, 4)
-	deflFixedPtFn   = pFn(func(p float64) (float64, error) { return DeflectionAmplificationFixedPointLoad(p) }, func(p float64) dual { return deflD(zp(p, kF), false) }, 4)
+	amplUniformFn   = pFn(AmplificationUniformLoad, kUniform, 1)
+	amplPointFn     = pFn(AmplificationPointLoad, kPoint, 1)
+	amplFixedEndFn  = pFn(AmplificationFixedUniformEnd, kFixedEnd, 4)
+	amplFixedMidFn  = pFn(AmplificationFixedUniformMid, kFixedMid, 4)
+	amplFixedPtFn   = pFn(AmplificationFixedPointLoad, kFixedPoint, 4)
+	deflUniformFn   = pFn(DeflectionAmplificationUniformLoad, func(p float64) dual { return deflD(zp(p, kP), true) }, 1)
+	deflPointFn     = pFn(DeflectionAmplificationPointLoad, func(p float64) dual { return deflD(zp(p, kP), false) }, 1)
+	deflFixedUnifFn = pFn(DeflectionAmplificationFixedUniformLoad, func(p float64) dual { return deflD(zp(p, kF), false) }, 4)
+	deflFixedPtFn   = pFn(DeflectionAmplificationFixedPointLoad, func(p float64) dual { return deflD(zp(p, kF), false) }, 4)
 )
 
 func pPlain[T Float](f func(T) (T, error)) func(v []T) (T, error) {
