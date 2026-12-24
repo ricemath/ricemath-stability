@@ -7,6 +7,7 @@ is
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
+   function Make (Kind : Note_Kind; Text : String) return Note;
    function Make (Kind : Note_Kind; Text : String) return Note is
       Count  : constant Natural := Natural'Min (Text'Length, Max_Note);
       Result : Note := (Kind => Kind, Length => Count, Text => <>);
