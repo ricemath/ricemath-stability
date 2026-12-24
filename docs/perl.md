@@ -1306,6 +1306,37 @@ Each example below imports one function and prints a result with `printf`. A tes
   ```
 - **Method:** Finds the lowest root of the coupled cubic equation by a root search.
 
+## Measured inputs
+
+A function that has a plain call also takes measured inputs. Pass a record `{ value => ..., std_dev => ... }` in place of a number, in the same argument position. Numbers and records can be mixed. A plain number is exact and adds no uncertainty. The function name does not change.
+
+Plain calls do not change: a call with numbers only returns the same number, with the same errors, as before. The module looks at the arguments for records only when it finds a value that is not a number.
+
+```perl
+use Math::RiceMath::Stability qw(euler_load);
+
+# Plain call: a number.
+my $plain = euler_load( 200000.0, 1000000.0, 3000.0 );
+
+# Measured call: e and l_eff have a standard deviation, i is exact.
+my $r = euler_load(
+    { value => 200000.0, std_dev => 2000.0 },
+    1000000.0,
+    { value => 3000.0, std_dev => 15.0 },
+);
+printf "%.10g N, std_dev %.6g N\n", $r->{value}, $r->{std_dev};
+```
+
+```text
+219324.5422 N, std_dev 3101.72 N
+```
+
+The result of a measured call is a hash reference with `value`, `std_dev` and `gradient` (one partial derivative for each input, in argument order), and the lists `warnings` and `unavailable`. A function with two results (for example `plate_k_compression`) gives `k` and `m`, each with `value`, `std_dev` and `gradient`.
+
+The inputs are treated as independent: the module assumes that no input is correlated with another. If your inputs are correlated, use the `gradient` to combine the variances yourself: the variance of the result is the sum over all input pairs of `gradient[i] * gradient[j] * cov(i, j)`.
+
+An error in `std_dev` (negative, infinite or not a number) names `std_dev`. A RiceMath Uncertain object is refused, because a conversion would lose its correlations. Pass records instead. When the interval of two standard deviations around an input leaves the valid range of that input, the call still returns the full result and reports `near_limit` with `carp`. Near a formula seam, an output that cannot be given has `undef` in place of its record and a reason in `unavailable`. A call with no available output dies.
+
 ## Errors
 
 A call with the wrong number of arguments dies with a text message that names the expected arguments. A native failure dies with an object. Its class derives from `Math::RiceMath::Stability::Error`. Catch it with `eval`, save `$@` at once, and test `ref` before `->isa`:
