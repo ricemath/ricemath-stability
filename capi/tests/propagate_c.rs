@@ -14,8 +14,12 @@ fn read(path: &str) -> std::io::Result<String> {
 
 #[test]
 fn c99_reference_pointer_error_seam_and_thread_tests() -> Res {
-    let release = std::env::current_exe()?.components().any(|c| c.as_os_str() == "release");
-    let dir = root().join("target").join(if release { "release" } else { "debug" });
+    let release = std::env::current_exe()?
+        .components()
+        .any(|c| c.as_os_str() == "release");
+    let dir = root()
+        .join("target")
+        .join(if release { "release" } else { "debug" });
     let mut build = Command::new("cargo");
     build.args(["build", "-p", "ricemath-stability-capi", "--offline"]);
     if release {
@@ -47,7 +51,7 @@ fn every_propagate_export_is_declared_once_and_in_the_optional_header_only() -> 
     let optional = read("capi/include/ricemath_stability_uncertain.h")?;
     let plain = read("capi/include/ricemath_stability.h")?;
     let mut count = 0;
-    for line in source.lines().filter(|l| l.starts_with("prop!(")) {
+    for line in source.lines().filter(|l| l.starts_with("prop!{")) {
         let names: Vec<&str> = line
             .split(", ")
             .filter(|f| f.starts_with("rm_stability_") && f.contains("_propagate"))

@@ -19,7 +19,7 @@ def block() -> str:
     """Declarations in source order, from the prop! invocations."""
     source = (ROOT / SOURCE).read_text(encoding="utf-8")
     lines = [BEGIN]
-    for match in re.finditer(r'^prop!\("[^"\n]*", (\w+), (\w+),', source, re.MULTILINE):
+    for match in re.finditer(r'^prop!\{"[^"\n]*", (\w+), (\w+),', source, re.MULTILINE):
         for name, ctype in ((match[1], "double"), (match[2], "float")):
             lines.append(f"int32_t {name}({PARAMS.format(t=ctype)});")
     return "\n".join([*lines, END])
