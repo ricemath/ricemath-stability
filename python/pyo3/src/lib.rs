@@ -38,8 +38,8 @@ const CLASSES: [&str; 6] = [
     "UnknownError",
 ];
 
-/// The kind name of each kind 0 to 6, as `rm_stability_error_kind_name` gives it.
-const KIND_NAMES: [&str; 7] = [
+/// The kind name of each kind 0 to 7, as `rm_stability_error_kind_name` gives it.
+const KIND_NAMES: [&str; 8] = [
     "ok",
     "invalid_input",
     "not_finite",
@@ -47,6 +47,7 @@ const KIND_NAMES: [&str; 7] = [
     "null_pointer",
     "panic",
     "unknown_error",
+    "jump",
 ];
 
 /// One failure: the C status and the detail values that the C library writes for it.
