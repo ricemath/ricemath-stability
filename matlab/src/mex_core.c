@@ -3,15 +3,21 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_stability.h"
+#include "ricemath_stability_uncertain.h"
 
 typedef int32_t (*calculation)(const double *, double *, rm_stability_error_detail *);
+typedef int32_t (*propagation)(const double *, const double *, double *, double *, int32_t *,
+                               double *, rm_stability_error_detail *);
 typedef struct {
     const char *name;
     int inputs;
     int outputs;
     const char *fields[2];
+    const char *args[8];
     calculation f64;
     calculation f32;
+    propagation p64;
+    propagation p32;
 } binding;
 #include "ricemath_stability_mex_table.h"
 
@@ -119,6 +125,130 @@ static void evaluate(const binding *entry, mxArray **result, mxArray **fault, co
     }
 }
 
+/* Records are inspected only after a non-number is found, so the numeric path is unchanged. */
+static bool has_record(const binding *entry, const mxArray **args) {
+    for (int j = 0; j < entry->inputs; ++j) {
+        if (!(mxIsDouble(args[j]) || mxIsSingle(args[j])) && mxIsStruct(args[j])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool real_scalar(const mxArray *array, mxClassID kind) {
+    return array != NULL && mxGetClassID(array) == kind && !mxIsSparse(array) &&
+           !mxIsComplex(array) && mxGetNumberOfElements(array) == 1 &&
+           (mxIsSingle(array) || mxIsDouble(array));
+}
+
+/* Read one argument: a plain scalar number or a scalar struct with value and std_dev. */
+static void read_input(const mxArray *arg, mxClassID kind, double *value, double *dev) {
+    const mxArray *number = arg;
+    const mxArray *spread = NULL;
+    if (mxIsStruct(arg)) {
+        if (mxGetNumberOfElements(arg) != 1) {
+            invalid("Uncertain inputs must be scalar structs, not struct arrays");
+        }
+        number = mxGetField(arg, 0, "value");
+        spread = mxGetField(arg, 0, "std_dev");
+        if (number == NULL || spread == NULL) {
+            invalid("Uncertain inputs need the fields value and std_dev");
+        }
+        if (!real_scalar(spread, kind)) {
+            invalid("invalid input std_dev: must be a real scalar of the same precision");
+        }
+    }
+    if (!real_scalar(number, kind)) {
+        invalid("Uncertain calls need real scalars of equal floating precision");
+    }
+    *value = element(number, 0);
+    *dev = spread == NULL ? 0.0 : element(spread, 0);
+}
+
+static mxArray *scalar_of(bool narrow, double value) {
+    mxArray *result = mxCreateNumericMatrix(1, 1, narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    store(result, 0, value);
+    return result;
+}
+
+static mxArray *measured(bool narrow, double value, double dev, const double *row, int count) {
+    const char *fields[3] = {"value", "std_dev", "gradient"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 3, fields);
+    mxArray *gradient = mxCreateNumericMatrix(1, (mwSize)count,
+        narrow ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    for (int j = 0; j < count; ++j) {
+        store(gradient, (size_t)j, row[j]);
+    }
+    mxSetField(result, 0, "value", scalar_of(narrow, value));
+    mxSetField(result, 0, "std_dev", scalar_of(narrow, dev));
+    mxSetField(result, 0, "gradient", gradient);
+    return result;
+}
+
+static void warn_limit(const binding *entry, int32_t note) {
+    const int32_t place = note / 256 - 1;
+    if (place >= 0 && place < entry->inputs) {
+        mexWarnMsgIdAndTxt("ricemath:stability:near_limit",
+            "near_limit: input %s is within two standard deviations of its range",
+            entry->args[place]);
+    } else {
+        mexWarnMsgIdAndTxt("ricemath:stability:near_limit", "near_limit: result is near a seam");
+    }
+}
+
+static void evaluate_record(const binding *entry, mxArray **result, mxArray **fault,
+                            const mxArray **args) {
+    const mxClassID kind = mxIsStruct(args[0]) && mxGetField(args[0], 0, "value") != NULL
+        ? mxGetClassID(mxGetField(args[0], 0, "value")) : mxGetClassID(args[0]);
+    const bool narrow = kind == mxSINGLE_CLASS;
+    double value[8] = {0};
+    double dev[8] = {0};
+    double out_value[2] = {0};
+    double out_dev[2] = {0};
+    double grad[16] = {0};
+    int32_t notes[2] = {0, 0};
+    rm_stability_error_detail detail = {0};
+    for (int j = 0; j < entry->inputs && j < 8; ++j) {
+        read_input(args[j], kind, &value[j], &dev[j]);
+    }
+    const int32_t code = (narrow ? entry->p32 : entry->p64)(value, dev, out_value, out_dev,
+                                                           notes, grad, &detail);
+    *fault = error_detail(&detail);
+    if (code != 0) {
+        *result = mxCreateDoubleMatrix(0, 0, mxREAL);
+        return;
+    }
+    mxArray *missing = mxCreateStructMatrix(1, 1, 0, NULL);
+    const char *fields[3] = {entry->fields[0], entry->fields[1], "unavailable"};
+    const int count = entry->outputs > 1 ? 2 : 1;
+    mxArray *parts[2] = {NULL, NULL};
+    for (int o = 0; o < count; ++o) {
+        parts[o] = measured(narrow, out_value[o], out_dev[o], &grad[o * entry->inputs], entry->inputs);
+        if (notes[o] % 256 == RM_STABILITY_NOTE_UNAVAILABLE) {
+            mxAddField(missing, entry->fields[o]);
+            mxSetField(missing, 0, entry->fields[o], mxCreateString(rm_stability_note_text(notes[o])));
+        }
+    }
+    if (count == 1) {
+        const char *single[4] = {"value", "std_dev", "gradient", "unavailable"};
+        *result = mxCreateStructMatrix(1, 1, 4, single);
+        for (int j = 0; j < 3; ++j) {
+            mxSetField(*result, 0, single[j], mxDuplicateArray(mxGetFieldByNumber(parts[0], 0, j)));
+        }
+        mxDestroyArray(parts[0]);
+    } else {
+        *result = mxCreateStructMatrix(1, 1, 3, fields);
+        mxSetFieldByNumber(*result, 0, 0, parts[0]);
+        mxSetFieldByNumber(*result, 0, 1, parts[1]);
+    }
+    mxSetField(*result, 0, "unavailable", missing);
+    for (int o = 0; o < count; ++o) {
+        if (notes[o] % 256 == RM_STABILITY_NOTE_NEAR_LIMIT) {
+            warn_limit(entry, notes[o]);
+        }
+    }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) ||
@@ -143,7 +273,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
                 invalid("Wrong argument count");
             }
             mxArray *fault = NULL;
-            evaluate(&bindings[i], &plhs[0], &fault, &prhs[1]);
+            if (has_record(&bindings[i], &prhs[1])) {
+                evaluate_record(&bindings[i], &plhs[0], &fault, &prhs[1]);
+            } else {
+                evaluate(&bindings[i], &plhs[0], &fault, &prhs[1]);
+            }
             if (nlhs > 1) {
                 plhs[1] = fault;
             } else {

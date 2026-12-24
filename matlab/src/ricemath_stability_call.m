@@ -5,6 +5,10 @@ function [result, err] = ricemath_stability_call(name, outputs, varargin)
     precision = 'double';
     for index = 1:numel(varargin)
         value = varargin{index};
+        if isstruct(value) && ~(isa(value, 'double') || isa(value, 'single'))
+            [result, err] = finish(name, outputs, varargin);
+            return
+        end
         if ~(isa(value, 'double') || isa(value, 'single')) || ~isreal(value) || issparse(value)
             error('ricemath:stability:invalid_input', 'Inputs must be full real floating arrays');
         end
@@ -17,7 +21,12 @@ function [result, err] = ricemath_stability_call(name, outputs, varargin)
         varargin{index} = bsxfun(@times, cast(varargin{index}, precision), ...
                                  ones(size(shape), precision));
     end
-    [result, detail] = ricemath_stability_mex(name, varargin{:});
+    [result, err] = finish(name, outputs, varargin);
+end
+
+function [result, err] = finish(name, outputs, args)
+    % FINISH Call the gateway and turn a failure detail into an error or a returned record.
+    [result, detail] = ricemath_stability_mex(name, args{:});
     err = [];
     if detail.status == 0
         return
