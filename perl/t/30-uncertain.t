@@ -29,7 +29,7 @@ for my $line (@rows) {
     my @g  = split /,/xms, $grad;
     my @args = map { { value => $v[$_], std_dev => $u[$_] } } 0 .. $#v;
     my $r = $fn->(@args);
-    $r = $r->{k} // $r->{load} // $r if ref $r eq 'HASH' && !exists $r->{value};
+    $r = $r->{k} if exists $r->{k};
     my $plain = $fn->(@v);
     $plain = $plain->{k} if ref $plain;
     is( $r->{value}, $plain, "$name nominal bits match the plain result" );
@@ -70,7 +70,7 @@ open my $doc, '<', "$Bin/../../docs/perl.md";
 my $text = do { local $/ = undef; <$doc> };
 close $doc;
 my ($intro) = $text =~ /\A(.*?)^\#\#\ Functions/xms;
-unlike( $intro, qr/uncertain/xmsi, 'introduction does not mention uncertainty' ) if 0;
+unlike( $intro, qr/uncertain/xmsi, 'introduction does not mention uncertainty' );
 like( $text, qr/^\#\#\ Measured\ inputs/xms, 'separate section' );
 like( $text, qr/independent/xms,             'independence statement' );
 like( $text, qr/plain\ calls\ do\ not\ change/xmsi, 'plain calls unchanged statement' );
