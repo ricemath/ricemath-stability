@@ -1,6 +1,0 @@
-STAB-UNCERTAIN-03-C-ABI-2: sverif expects status 7 name "jump"
-
-capi names error code 7 "jump" (propagate seam loss); the sverif boundary
-table still said "unknown", so both binding replays failed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
