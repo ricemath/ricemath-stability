@@ -23,6 +23,10 @@ public final class StabilityException extends RuntimeException {
         PANIC,
         /** Unknown error. */
         UNKNOWN_ERROR,
+        /** Every output of a propagate call lost its uncertainty at a jump (C status 7). */
+        JUMP,
+        /** An output is unavailable and was read (raised by the binding, not a C status). */
+        UNAVAILABLE,
     }
 
     /** Copied kind detail. */
@@ -61,9 +65,25 @@ public final class StabilityException extends RuntimeException {
         reason = detail.asSlice(80, 128).getString(0);
     }
 
+    /** Raised by the binding when an unavailable output is read. */
+    StabilityException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        position = -1;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
+    }
+
     static Kind decode(int status) {
         int value = status & 255;
-        return value < Kind.values().length ? Kind.values()[value] : Kind.UNKNOWN_ERROR;
+        if (value == 7) return Kind.JUMP;
+        return value <= 6 ? Kind.values()[value] : Kind.UNKNOWN_ERROR;
     }
 
     /** Error kind.
