@@ -8,7 +8,7 @@ use super::{RmStabilityErrorDetail, finish, propagate};
 
 /// A measured input: a value and its standard deviation (zero means exact).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmMeasured<T> {
     /// The nominal value.
     pub value: T,
@@ -18,7 +18,7 @@ pub struct RmMeasured<T> {
 
 /// A measured output: value, standard deviation and note (see the header).
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct RmMeasuredOut<T> {
     /// The nominal value.
     pub value: T,
