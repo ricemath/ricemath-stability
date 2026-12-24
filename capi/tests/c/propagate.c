@@ -58,10 +58,17 @@ static int32_t call_plain(const entry *e, const double *v, double *out, T d) {
     return -1;
 }
 
-static const entry *find(const char *name) {
+static const entry *find_or_null(const char *name) {
     size_t i;
     for (i = 0; i < COUNT; i++) if (strcmp(TABLE[i].name, name) == 0) return &TABLE[i];
     return NULL;
+}
+
+/* Never returns NULL: a missing name ends the test. */
+static const entry *find(const char *name) {
+    const entry *e = find_or_null(name);
+    if (e == NULL) { fprintf(stderr, "unknown function %s\n", name); exit(1); }
+    return e;
 }
 
 static int parse(const char *s, double *out) {
