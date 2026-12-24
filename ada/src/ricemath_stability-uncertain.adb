@@ -22,7 +22,8 @@ is
    function Unavailable_Note (Reason : String) return Note
    is (Make (Unavailable, "unavailable: " & Reason));
 
-   function Image (N : Note) return String is (N.Text (1 .. N.Length));
+   function Image (N : Note) return String
+   is (N.Text (1 .. N.Length));
 
    function Value (O : Output) return Real is
    begin

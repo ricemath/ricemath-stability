@@ -7,8 +7,11 @@ package body Ricemath_Stability.Euler
 is
    use type U.Note_Kind;
    function Propagate
-     (Names : String; Xs, Us : U.Vector; Plain : Result; G : U.Vector;
-      Corr : U.Matrix) return U.Output;
+     (Names  : String;
+      Xs, Us : U.Vector;
+      Plain  : Result;
+      G      : U.Vector;
+      Corr   : U.Matrix) return U.Output;
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Vector is array (Positive range <>) of Real;
@@ -188,8 +191,11 @@ is
    --  nominal values, Us the deviations, Plain the plain result and G the
    --  gradient from the nominal values.
    function Propagate
-     (Names : String; Xs, Us : U.Vector; Plain : Result; G : U.Vector;
-      Corr : U.Matrix) return U.Output
+     (Names  : String;
+      Xs, Us : U.Vector;
+      Plain  : Result;
+      G      : U.Vector;
+      Corr   : U.Matrix) return U.Output
    is
       Note  : U.Note;
       First : Positive := Names'First;
@@ -227,9 +233,12 @@ is
       end if;
       return
         Propagate
-          ("e,i,l_eff", [E.Value, I.Value, L_Eff.Value],
-           [E.Std_Dev, I.Std_Dev, L_Eff.Std_Dev], F,
-           [F.Value / E.Value, F.Value / I.Value,
+          ("e,i,l_eff",
+           [E.Value, I.Value, L_Eff.Value],
+           [E.Std_Dev, I.Std_Dev, L_Eff.Std_Dev],
+           F,
+           [F.Value / E.Value,
+            F.Value / I.Value,
             -2.0 * F.Value / L_Eff.Value],
            Corr);
    end Euler_Load;
@@ -245,9 +254,12 @@ is
       end if;
       return
         Propagate
-          ("e,slenderness", [E.Value, Slenderness.Value],
-           [E.Std_Dev, Slenderness.Std_Dev], F,
-           [F.Value / E.Value, -2.0 * F.Value / Slenderness.Value], Corr);
+          ("e,slenderness",
+           [E.Value, Slenderness.Value],
+           [E.Std_Dev, Slenderness.Std_Dev],
+           F,
+           [F.Value / E.Value, -2.0 * F.Value / Slenderness.Value],
+           Corr);
    end Euler_Stress;
    function Euler_Stress (E, Slenderness : U.Measured) return U.Output
    is (Euler_Stress (E, Slenderness, U.Identity (2)));
@@ -261,8 +273,12 @@ is
       end if;
       return
         Propagate
-          ("e,stress", [E.Value, Stress.Value], [E.Std_Dev, Stress.Std_Dev], F,
-           [F.Value / (2.0 * E.Value), -F.Value / (2.0 * Stress.Value)], Corr);
+          ("e,stress",
+           [E.Value, Stress.Value],
+           [E.Std_Dev, Stress.Std_Dev],
+           F,
+           [F.Value / (2.0 * E.Value), -F.Value / (2.0 * Stress.Value)],
+           Corr);
    end Euler_Slenderness;
    function Euler_Slenderness (E, Stress : U.Measured) return U.Output
    is (Euler_Slenderness (E, Stress, U.Identity (2)));
