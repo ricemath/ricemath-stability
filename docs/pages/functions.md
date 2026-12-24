@@ -532,6 +532,19 @@ END-CALL
 
 To read the note, call `RM-STABILITY-NOTE-TEXT` with the entry name, the note and a text field. A note of 0 gives an empty text. The text `near_limit: e` means that an input, here `e`, is within two standard deviations of its limit; the result is complete and the status is 0. The text `unavailable: <reason>` means that this output has no sure standard deviation; the other outputs are normal. The example `cobol/example/uncertain.cob` shows it; run it with `bash cobol/run.sh uncertain-example`.
 
+## Uncertainty in Java
+
+In Java, every in-scope method of `Stability` also takes one `Measured` number `(value, stdDev)` for each input, in the order of the plain method. The plain call and the uncertain call stand side by side:
+
+```java
+double plain = Stability.eulerLoad(200000.0, 8.0, 4.0);
+UncertainResult uncertain = Stability.eulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 0.0004));
+```
+
+`uncertain.value()` has the same bits as `plain`. `uncertain.stdDev()` is the standard deviation of the output and `uncertain.gradient()` holds the partial derivatives in the order of the inputs. `uncertain.warnings()` holds `near_limit: input <n>` when two standard deviations reach an input limit or a corner; the call then still gives the result. A point where the C function gives an error raises `StabilityException`, which names the reason and the input. Plain calls do not change.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
