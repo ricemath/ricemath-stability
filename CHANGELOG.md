@@ -6,6 +6,7 @@
 
 - Rust: measured inputs and uncertainty propagation for the five Euler functions, including separate foundation load and mode availability. Secant and alignment uncertainty forms remain pending.
 
+- C library: optional `_propagate` and `_propagate_f32` exports with correlations, full gradients and seam notes, declared in `ricemath_stability_uncertain.h`.
 - C library: a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout; it is not in a package registry. See `docs/c-api.md`.
 - Perl, MATLAB and Octave, and Excel: wrappers around the C library. Build them from a checkout; they are not in a package registry.
 - Go: a Go package in `go/`. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.

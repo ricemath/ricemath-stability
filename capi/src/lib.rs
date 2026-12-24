@@ -9,6 +9,7 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 
+pub mod propagate;
 use core::ffi::{CStr, c_char};
 use ricemath_stability::{
     Error, Float, alignment, beamcolumn, euler, johnson, ltb, plate, secant, torsional,
@@ -467,6 +468,7 @@ pub extern "C" fn rm_stability_error_kind_name(code: i32) -> *const c_char {
         4 => c"null_pointer",
         5 => c"panic",
         6 => c"unknown_error",
+        7 => c"jump",
         _ => c"unknown",
     }
     .as_ptr()
