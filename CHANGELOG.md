@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada: the machine epsilon is now `Real'Model_Epsilon` (it was `Real'Epsilon`, which is 8 times too large for `Float` and 4 times for `Long_Float`). Stop rules and tolerances that use it get tighter, so a few results near a tolerance can change in the last digits.
+
 - Rust: measured inputs and uncertainty propagation for the five Euler functions, including separate foundation load and mode availability. Secant and alignment uncertainty forms remain pending.
 
 - C library: a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout; it is not in a package registry. See `docs/c-api.md`.

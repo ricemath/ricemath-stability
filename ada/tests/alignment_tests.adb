@@ -15,7 +15,7 @@ is
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    --  Rust uses 1e-9 for f64 round trips. For f32 use 16 eps relative.
    Tol : constant Real :=
-     (if Real'Machine_Mantissa = 24 then 16.0 * Real'Epsilon else 1.0E-9);
+     (if Real'Machine_Mantissa = 24 then 16.0 * Real'Model_Epsilon else 1.0E-9);
    type Numbers is array (Positive range <>) of Real;
    type Call is access function (X, Y : Real) return A.Result;
    type Calls is array (Positive range <>) of Call;
@@ -94,9 +94,9 @@ is
    begin
       for F of Forward loop
          Near (F (0.3, 4.0).Value, F (4.0, 0.3).Value,
-               4.0 * Real'Epsilon, "symmetry 0.3,4");
+               4.0 * Real'Model_Epsilon, "symmetry 0.3,4");
          Near (F (1.0, 9.0).Value, F (9.0, 1.0).Value,
-               4.0 * Real'Epsilon, "symmetry 1,9");
+               4.0 * Real'Model_Epsilon, "symmetry 1,9");
          Previous := F (0.1, 0.1).Value;
          for G of Numbers'[0.5, 1.0, 2.0, 5.0, 10.0] loop
             K := F (G, G).Value;

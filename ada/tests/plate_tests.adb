@@ -95,7 +95,7 @@ is
         P.Plate_Critical_Stress (1.0, 1.0, 0.6, 1.0, 1.0);
       Fault_Free : constant P.Result :=
         P.Plate_K_Compression_Free_Edge (1.0, -0.1);
-      Tol : constant Real := 16.0 * Real'Epsilon;
+      Tol : constant Real := 16.0 * Real'Model_Epsilon;
       Seen_Alpha : Natural := 0;
    begin
       Assert (Sq.Success and then Sq.K = 4.0 and then Sq.M = 1.0,
@@ -142,7 +142,7 @@ is
    --  Given torsional inputs, the closed forms and the error order hold.
    procedure Torsional_Properties is
       Pos : constant String := "must be finite and greater than 0";
-      Tol : constant Real := 16.0 * Real'Epsilon;
+      Tol : constant Real := 16.0 * Real'Model_Epsilon;
       L   : constant T.Result :=
         T.Torsional_Load (2.0 * 80_000.0, 80_000.0, 2.0, 0.0, 3_000.0, 4.0);
       S   : constant T.Result :=

@@ -12,7 +12,7 @@ is
    use Ricemath_Stability;
    Suffix : constant String :=
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-   Eps    : constant Real := Real'Epsilon;
+   Eps    : constant Real := Real'Model_Epsilon;
    type Numbers is array (Positive range <>) of Real;
    type Call is access function (P : Real) return B.Result;
    type Calls is array (Positive range <>) of Call;

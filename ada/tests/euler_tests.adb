@@ -57,7 +57,7 @@ is
    function V (R : E.Result) return Real is (R.Value);
    procedure Near (Got, Want : Real; Factor : Real := 16.0) is
    begin
-      Assert (abs (Got - Want) <= Factor * Real'Epsilon * abs Want,
+      Assert (abs (Got - Want) <= Factor * Real'Model_Epsilon * abs Want,
               "mechanics property");
    end Near;
    procedure Bad (R : E.Result; Name, Reason : String) is
@@ -138,8 +138,8 @@ is
               "zero foundation load");
       Assert (High >= Low, "foundation stiffness monotonicity");
       Near (Long, Limit,
-        (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Epsilon));
-      Assert (Long >= Limit * (1.0 - 8.0 * Real'Epsilon), "foundation limit");
+        (if Real'Machine_Mantissa = 24 then 4.0 else 1.0E-7 / Real'Model_Epsilon));
+      Assert (Long >= Limit * (1.0 - 8.0 * Real'Model_Epsilon), "foundation limit");
    end Foundation_Properties;
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
