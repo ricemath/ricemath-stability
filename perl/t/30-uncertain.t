@@ -75,7 +75,8 @@ ok( dies { $symmetric->( 100.0, 100.0, { value => 1.0, std_dev => 0.01 } ) },
 my @corner;
 {
     local $SIG{__WARN__} = sub { push @corner, @_ };
-    my $r = Math::RiceMath::Stability::amplification_end_moments(
+    my $moments = \&Math::RiceMath::Stability::amplification_end_moments;
+    my $r       = $moments->(
         { value => 0.194013851784509, std_dev => 0.003 },
         { value => 0.2,               std_dev => 0.01 }
     );
