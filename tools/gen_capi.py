@@ -20,6 +20,8 @@ GROUPS = {
     "plate": "Plate coefficients and critical stress",
     "beamcolumn": "Beam-column moment amplification",
 }
+# Exports declared by the optional header, not by the plain header.
+OPTIONAL = {"rm_stability_note_text"}
 FIXED = {
     "rm_stability_error_kind": ("code: i32", "i32", "int32_t", "int32_t code"),
     "rm_stability_error_kind_name": ("code: i32", "*const c_char", "const char *", "int32_t code"),
@@ -81,7 +83,7 @@ def validate_templates(source: str) -> None:
     signatures = list(re.finditer(r'pub (?:unsafe )?extern "C" fn ([^(]+)\((.*)\)', source))
     for match in signatures:
         name, args = match.groups()
-        if name in FIXED:
+        if name in FIXED or name in OPTIONAL:
             continue
         if not args.endswith("detail: *mut RmStabilityErrorDetail"):
             reject(source, match.start())
@@ -121,6 +123,8 @@ def declarations(source: str) -> list[str]:
                 names.add(name)
                 out.append(f"int32_t {name}({', '.join(params)});")
         else:
+            if "fn rm_stability_note_text(" in event[0]:
+                continue
             fixed = re.fullmatch(r'pub extern "C" fn (\w+)\(([^)]*)\) -> ([^{]+) \{',
                                  event[0])
             if fixed is None or fixed[1] not in FIXED:
