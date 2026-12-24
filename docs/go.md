@@ -223,3 +223,41 @@ invalid input: true
 argument: e
 error: invalid input e: must be finite and greater than 0
 ```
+
+## Uncertainty
+
+Plain calls do not change. `stability.EulerLoad` and every other plain function keep their signatures, return types, error messages and
+result bits. The uncertain forms are separate functions with a `U` or a `Propagate` suffix, so a program that never calls them is not
+affected.
+
+Each function has two uncertain forms. The `U` form takes one `Measured` value for each input, in the plain argument order, and returns
+the value, the standard deviation and an optional warning. The `Propagate` form takes slices of values and standard deviations and an
+optional correlation matrix, and also returns the gradient. The value of an uncertain call has the bits of the plain result. Functions
+with two outputs return one result for each output; an output that has no single slope near a formula change is marked with `Err` and
+holds NaN, and the call fails only when no output is available.
+
+The plain call and the uncertain call side by side:
+
+```go
+// Plain call: the value only.
+plain, _ := stability.EulerLoad(200e9, 8e-6, 4.0)
+// Uncertain call: E has a standard deviation of 1 %; I and the length are exact.
+e, _ := stability.NewMeasured(200e9, 2e9)
+r, err := stability.EulerLoadU(e, stability.Exact(8e-6), stability.Exact(4.0))
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("plain: %.10g N\n", plain)
+fmt.Printf("uncertain: %.10g N, std_dev %.10g N\n", r.Value, r.StdDev)
+```
+
+The code is `ExampleEulerLoadU` in `go/uncertain_example_test.go`; it prints:
+
+```console
+plain: 986960.4401 N
+uncertain: 986960.4401 N, std_dev 9869.604401 N
+```
+
+The scope of the uncertain forms is listed in [`uncertainty-scope.md`](uncertainty-scope.md). The Go tests replay
+`tests/data/uncertain_reference.tsv` through every `Propagate` form and check that no function of that list is missing.
