@@ -137,9 +137,9 @@ is
       Assert (V (Zero) = V (E.Euler_Load (200.0E9, 8.0E-6, 4.0)),
               "zero foundation load");
       Assert (High >= Low, "foundation stiffness monotonicity");
-      --  The old factor was 1.0E-7 / Real'Epsilon. For Long_Float that
-      --  Epsilon is 4 * Model_Epsilon, so 4.0 * Model_Epsilon keeps the old
-      --  Long_Float bound and does not make it larger.
+      --  The old factor was 1.0E-7 over the declared-digits epsilon. For
+      --  Long_Float that epsilon is 4 * Model_Epsilon, so 4.0 * Model_Epsilon
+      --  keeps the old Long_Float bound and does not make it larger.
       Near (Long, Limit,
         (if Real'Machine_Mantissa = 24
          then 4.0
