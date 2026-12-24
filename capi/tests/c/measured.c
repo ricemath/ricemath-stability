@@ -180,6 +180,26 @@ static int close_to(double a, double b, double rel) {
     return fabs(a - b) <= rel * scale || a == b;
 }
 
+static int same64(double a, double b) {
+    uint64_t ua = 0;
+    uint64_t ub = 0;
+    memcpy(&ua, &a, sizeof ua);
+    memcpy(&ub, &b, sizeof ub);
+    return ua == ub;
+}
+
+static int same32(float a, float b) {
+    uint32_t ua = 0;
+    uint32_t ub = 0;
+    memcpy(&ua, &a, sizeof ua);
+    memcpy(&ub, &b, sizeof ub);
+    return ua == ub;
+}
+
+static int same_out(const rm_measured_out *a, const rm_measured_out *b) {
+    return same64(a->value, b->value) && same64(a->std_dev, b->std_dev) && a->note == b->note;
+}
+
 typedef int32_t (*prop_fn)(const double *, const double *, const double *, double *, double *,
                            int32_t *, double *, rm_stability_error_detail *);
 
@@ -206,42 +226,48 @@ static void parse_row(char *line, row *r) {
     r->expected = strtod(fld[5], NULL);
 }
 
+static void check_gradient(const row *r, const rm_measured_out *o) {
+    const entry *e = r->e;
+    double lo[2];
+    double sd2[2];
+    int32_t note2[2];
+    double grad[16];
+    rm_stability_error_detail d;
+    CHECK(((prop_fn)e->prop)(r->v, r->u, NULL, lo, sd2, note2, grad, &d) == 0);
+    for (int i = 0; i < e->n; i++) {
+        CHECK(close_to(grad[i], r->g[i], 1e-9));
+    }
+    CHECK(same64(sd2[0], o[0].std_dev) && note2[0] == o[0].note);
+}
+
+static void check_f32(const row *r) {
+    const entry *e = r->e;
+    rm_measured_out_f32 o32[2];
+    float plain32[2];
+    rm_stability_error_detail d;
+    CHECK(meas_f32(e, e->u32, r->v, r->u, o32, &d) == 0);
+    CHECK(plain_f32(e, e->plain32, r->v, plain32, &d) == 0);
+    CHECK(same32(o32[0].value, plain32[0]));
+    CHECK(close_to((double)o32[0].std_dev, r->expected, 1e-2));
+}
+
 static void check_row(const row *r) {
     const entry *e = r->e;
     rm_stability_error_detail d;
     rm_measured_out o[2];
-    rm_measured_out_f32 o32[2];
     double plain[2];
-    float plain32[2];
-    double exact[8] = { 0 };
-    double lo[2];
-    double sd[2];
-    int32_t note[2];
-    double grad[16];
+    const double exact[8] = { 0 };
     CHECK(meas_f64(e, e->u, r->v, r->u, o, &d) == 0);
     CHECK(plain_f64(e, e->plain, r->v, plain, &d) == 0);
-    CHECK(memcmp(&o[0].value, &plain[0], sizeof plain[0]) == 0);
-    CHECK(e->nout == 1 || memcmp(&o[1].value, &plain[1], sizeof plain[1]) == 0);
-    /* Deviation and gradient (lower-level) agree with the reference for uncorrelated inputs. */
-    if (!r->linked) {
+    CHECK(same64(o[0].value, plain[0]));
+    CHECK(e->nout == 1 || same64(o[1].value, plain[1]));
+    if (r->linked == 0) {
         CHECK(close_to(o[0].std_dev, r->expected, 1e-9));
-        CHECK(((prop_fn)e->prop)(r->v, r->u, NULL, lo, sd, note, grad, &d) == 0);
-        for (int i = 0; i < e->n; i++) {
-            CHECK(close_to(grad[i], r->g[i], 1e-9));
-        }
-        CHECK(memcmp(&sd[0], &o[0].std_dev, sizeof sd[0]) == 0);
-        CHECK(note[0] == o[0].note);
+        check_gradient(r, o);
+        check_f32(r);
     }
-    /* Exact inputs give zero deviation. */
     CHECK(meas_f64(e, e->u, r->v, exact, o, &d) == 0);
     CHECK(o[0].std_dev == 0.0);
-    /* The single-precision form agrees with its own plain call, and with the f64 deviation. */
-    if (!r->linked) {
-        CHECK(meas_f32(e, e->u32, r->v, r->u, o32, &d) == 0);
-        CHECK(plain_f32(e, e->plain32, r->v, (float *)plain32, &d) == 0);
-        CHECK(memcmp(&o32[0].value, &plain32[0], sizeof plain32[0]) == 0);
-        CHECK(close_to((double)o32[0].std_dev, r->expected, 1e-2));
-    }
 }
 
 static int replay(const char *path) {
@@ -291,13 +317,10 @@ static int intact(const sentinel *s) {
            s->o32.std_dev == 8.0f && s->o32.note == 5;
 }
 
-static void failures(void) {
+static void bad_std_dev(void) {
     const entry *e = find("euler_load");
     const double bad_values[3] = { -1.0, HUGE_VAL, NAN };
-    const double nominal[3] = { 200000.0, 8.0, -4.0 };
     rm_stability_error_detail d;
-    rm_stability_error_detail pd;
-    double plain = 0.0;
     sentinel s;
     for (int k = 0; k < 3; k++) {
         double bad[3] = { 20.0, 0.0008, 0.0004 };
@@ -311,6 +334,15 @@ static void failures(void) {
         CHECK(status != 0 && d.code == status && strcmp(d.field, "std_dev") == 0);
         CHECK(intact(&s));
     }
+}
+
+static void bad_nominal_and_null(void) {
+    const entry *e = find("euler_load");
+    const double nominal[3] = { 200000.0, 8.0, -4.0 };
+    rm_stability_error_detail d;
+    rm_stability_error_detail pd;
+    double plain = 0.0;
+    sentinel s;
     sentinel_init(&s);
     CHECK(rm_stability_euler_load(nominal[0], nominal[1], nominal[2], &plain, &pd) != 0);
     CHECK(meas_f64(e, e->u, nominal, EULER_U, &s.o, &d) == pd.code);
@@ -325,10 +357,8 @@ static void failures(void) {
     CHECK(s.o.note == 0);
 }
 
-static void warnings_and_unavailable(void) {
+static void limit_case(void) {
     const entry *amp = find("amplification_uniform_load");
-    const entry *end = find("amplification_end_moments");
-    const entry *near = find("plate_k_compression");
     double p = 0.95;
     double up = 0.04;
     rm_measured_out o[2];
@@ -344,6 +374,12 @@ static void warnings_and_unavailable(void) {
     CHECK(meas_f64(amp, amp->u, &p, &up, o, &d) == 0 && o[0].note == 0);
     CHECK(strcmp(rm_stability_note_text(RM_STABILITY_NOTE_NEAR_LIMIT + 256),
                  "near_limit at a named input") == 0);
+}
+
+static void corner_case(void) {
+    const entry *end = find("amplification_end_moments");
+    rm_measured_out o[2];
+    rm_stability_error_detail d;
     {
         /* A corner of the end-moment maximum: deviation is still available and finite. */
         const double pi = 4.0 * atan(1.0);
@@ -352,22 +388,29 @@ static void warnings_and_unavailable(void) {
         CHECK(meas_f64(end, end->u, v, u, o, &d) == 0);
         CHECK(isfinite(o[0].std_dev));
     }
-    {
-        /* A pair keeps an available output when the other is lost; kind 2 is NaN. */
-        const double v[1] = { 1.5 };
-        const double u[1] = { 0.6 };
-        int32_t status = meas_f64(near, near->u, v, u, o, &d);
-        if (status == 0) {
-            for (int j = 0; j < 2; j++) {
-                if ((o[j].note & 255) == RM_STABILITY_NOTE_UNAVAILABLE) {
-                    CHECK(isnan(o[j].value) && isnan(o[j].std_dev));
-                } else {
-                    CHECK(isfinite(o[j].value));
-                }
-            }
-        } else {
-            CHECK((status & 255) == RM_STABILITY_JUMP);
-        }
+}
+
+static void check_output(const rm_measured_out *o) {
+    if ((o->note & 255) == RM_STABILITY_NOTE_UNAVAILABLE) {
+        CHECK(isnan(o->value) && isnan(o->std_dev));
+    } else {
+        CHECK(isfinite(o->value));
+    }
+}
+
+static void lost_output(void) {
+    /* A pair keeps an available output when the other is lost; kind 2 is NaN. */
+    const entry *near = find("plate_k_compression");
+    const double v[1] = { 1.5 };
+    const double u[1] = { 0.6 };
+    rm_measured_out o[2];
+    rm_stability_error_detail d;
+    int32_t status = meas_f64(near, near->u, v, u, o, &d);
+    if (status == 0) {
+        check_output(&o[0]);
+        check_output(&o[1]);
+    } else {
+        CHECK((status & 255) == RM_STABILITY_JUMP);
     }
 }
 
@@ -393,7 +436,7 @@ static void *worker(void *arg) {
         rm_stability_error_detail d2;
         rm_measured_out s2 = { 1.0, 2.0, 3 };
         if (meas_f64(e, e->u, EULER_V, EULER_U, &o, &d2) != want ||
-            memcmp(&o, &ref, sizeof o) != 0) {
+            same_out(&o, &ref) == 0) {
             w->ok = 0;
         }
         if (meas_f32(e, e->u32, EULER_V, EULER_U, &o32, &d2) != 0) {
@@ -422,8 +465,11 @@ static void four_threads(void) {
 int main(int argc, char **argv) {
     CHECK(argc == 2);
     CHECK(replay(argv[1]) == 162);
-    failures();
-    warnings_and_unavailable();
+    bad_std_dev();
+    bad_nominal_and_null();
+    limit_case();
+    corner_case();
+    lost_output();
     four_threads();
     printf("measured ok\n");
     return 0;
