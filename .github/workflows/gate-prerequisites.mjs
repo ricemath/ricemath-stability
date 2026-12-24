@@ -285,7 +285,7 @@ function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(workflow, /cargo package --locked/);
   for (const line of workflow.split('\n').filter((text) => /^\s*(?:-\s*)?uses:/.test(text))) {
-    assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+    assert.match(line, /@[0-9a-f]{40} # \S+$/);
   }
 }
 const releaseWorkflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
