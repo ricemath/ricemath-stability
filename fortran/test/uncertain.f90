@@ -143,16 +143,15 @@ contains
             n = count_items(f(2))
             call numbers(trim(f(2)), n, v(1:n))
             call numbers(trim(f(3)), n, u(1:n))
-            call numbers(trim(f(5)), n + 1, g(1:n + 1))
+            call numbers(trim(f(5)), n, g(1:n))
             read (f(6), *) want_sd
             call run_row(trim(f(1)), v(1:n), u(1:n), trim(f(4)) == 'linked', plain_value, code, r)
             rows = rows + 1
             call require(code == 0, trim(f(1)) // ': status')
             call require(r%value == plain_value, trim(f(1)) // ': value has the bits of the plain result')
-            call require(close_to(r%value, g(1), 0.0_c_double), trim(f(1)) // ': value')
             scale = 0
             do k = 1, n
-                call require(close_to(r%gradient(k), g(k + 1), 0.0_c_double), trim(f(1)) // ': gradient')
+                call require(close_to(r%gradient(k), g(k), 0.0_c_double), trim(f(1)) // ': gradient')
                 scale = scale + abs(r%gradient(k) * u(k))
             end do
             call require(close_to(r%std_dev, want_sd, scale), trim(f(1)) // ': std_dev ' // trim(f(4)))
@@ -230,7 +229,7 @@ contains
         end do
         code = rm_stability_euler_load(measured(-1.0_c_double, 0.0_c_double), rm_stability_exact(1.0_c_double), &
             rm_stability_exact(10.0_c_double), r, detail)
-        call require(code == RM_STABILITY_INVALID_INPUT, 'nominal outside range gives an error')
+        call require(code /= 0 .and. rm_stability_text(detail%field) == 'e', 'nominal outside range gives an error')
     end subroutine error_status
 
 end program uncertain

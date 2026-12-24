@@ -39,7 +39,7 @@ fn build(program: &str, tag: &str) -> Option<PathBuf> {
 
 fn run(exe: &Path, args: &[&str]) -> String {
     let out = Command::new(exe).args(args).output();
-    out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    out.map(|o| String::from_utf8_lossy(&[o.stdout, o.stderr].concat()).into_owned())
         .unwrap_or_default()
 }
 
