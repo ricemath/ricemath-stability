@@ -6,3 +6,4 @@ Plan: inspect matlab/ bindings and prior JS/Perl uncertain work; check whether M
 - test_uncertain.m passes mostly; next docs + full tests + gate
 - docs done, check_pages run; next gate (matlab parts)
 - 2026-12-24T22:15:27Z launcher: no commit for 60 s; 413 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-1ad7ec34df4c4e22bbd976360081bda0.md, matlab/generated/ricemath_stability_mex_table.h, matlab/src/mex_core.c, matlab/src/ricemath_stability_call.m, matlab/tests/test_uncertain.m, tools/matlab/gen_mex.py.
+- 2026-12-24T22:16:31Z launcher: no commit for 61 s; 477 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-1ad7ec34df4c4e22bbd976360081bda0.md, matlab/generated/ricemath_stability_mex_table.h, matlab/src/mex_core.c, matlab/src/ricemath_stability_call.m, matlab/tests/test_uncertain.m, tools/matlab/gen_mex.py.
