@@ -15,7 +15,9 @@ is
      (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
    --  Rust uses 1e-9 for f64 round trips. For f32 use 16 eps relative.
    Tol : constant Real :=
-     (if Real'Machine_Mantissa = 24 then 16.0 * Real'Model_Epsilon else 1.0E-9);
+     (if Real'Machine_Mantissa = 24
+      then 16.0 * Real'Model_Epsilon
+      else 1.0E-9);
    type Numbers is array (Positive range <>) of Real;
    type Call is access function (X, Y : Real) return A.Result;
    type Calls is array (Positive range <>) of Call;
