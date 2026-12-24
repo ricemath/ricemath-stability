@@ -836,9 +836,9 @@ Plain calls do not change: a call with numbers only returns the same number, wit
 plain = ricemath.stability.euler_load(200000, 1e6, 3000);
 
 % Measured call: e and l_eff have a standard deviation, i is exact.
-r = ricemath.stability.euler_load(struct('value', 200000, 'std_dev', 2000), 1e6, ...
-                                  struct('value', 3000, 'std_dev', 15));
-fprintf('%.10g N, std_dev %.6g N\n', r.value, r.std_dev);
+measured = ricemath.stability.euler_load(struct('value', 200000, 'std_dev', 2000), 1e6, ...
+                                         struct('value', 3000, 'std_dev', 15));
+fprintf('%.10g N, std_dev %.6g N\n', measured.value, measured.std_dev);
 ```
 
 ```text
