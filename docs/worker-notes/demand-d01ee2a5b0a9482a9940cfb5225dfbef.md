@@ -1,2 +1,3 @@
 Start: check whether cobol/ exists; if not, record and finish.
 Plan: extend gen_cobol.py to emit -U copybook entries calling _propagate from the C header; add note copybook, example, tests, page, gate step.
+Design: generated cobol/src/ricemath-stability-u.cob (wrapper programs RM-STABILITY-<NAME>-U, NOTE-TEXT), cobol/test/uncertain.cob reads TSV, Rust test tests/cobol_uncertain.rs runs it
