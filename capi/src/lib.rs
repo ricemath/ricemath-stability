@@ -9,6 +9,7 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 
+pub mod measured;
 pub mod propagate;
 use core::ffi::{CStr, c_char};
 use ricemath_stability::{

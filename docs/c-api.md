@@ -923,6 +923,49 @@ A seam within two standard deviations is reported in `out_note`; a lost output
 gives NaN value and deviation with the unavailable note, and loss of every
 output returns error code 7.
 
+## Numbers with an uncertainty
+
+Each function in `docs/uncertainty-scope.md` has two measured forms in the optional header
+`ricemath_stability_uncertain.h`: `rm_stability_<name>_u` for `double` and
+`rm_stability_<name>_f32_u` for `float`. The plain functions do not change. A measured call has the
+plain parameter order. Each real input is a `rm_measured` (or `rm_measured_f32`) with `value` and
+`std_dev`. Each output pointer is a `rm_measured_out` (or `rm_measured_out_f32`) with `value`,
+`std_dev` and `note`. The error detail stays last.
+
+```c
+#include "ricemath_stability_uncertain.h"
+
+double load = 0.0;
+rm_stability_error_detail d;
+/* Plain call. */
+int32_t status = rm_stability_euler_load(200000.0, 8.0, 4.0, &load, &d);
+
+/* Measured call: the same inputs, each with a standard deviation. */
+rm_measured e = { 200000.0, 20.0 }, i = { 8.0, 0.0008 }, l = { 4.0, 0.0004 };
+rm_measured_out out;
+status = rm_stability_euler_load_u(e, i, l, &out, &d);
+/* status is 0; out.value has the bits of load; out.std_dev is the deviation. */
+```
+
+- **Units.** A standard deviation has the unit of its value. For a temperature difference, give the
+  deviation in the unit of the difference. The standard deviation must be zero or larger and finite.
+- **Exact inputs.** A `std_dev` of 0 marks an exact input. When all inputs are exact, the output
+  `std_dev` is 0. Inputs are independent here.
+- **Status and note.** Status 0 can come with a note. Read `note` after every call, even when the
+  status is 0. A note of 0 means nothing to report. Otherwise the low byte is the kind: 1 is
+  `near_limit` (an input or a corner is within two standard deviations) and 2 is `unavailable`
+  (a jump removed this output; value and `std_dev` are NaN while other outputs stay normal). Above
+  the low byte, the input position plus one is multiplied by 256. `rm_stability_note_text` gives text.
+- **Errors.** A negative, infinite or NaN `std_dev` returns an error and names `std_dev` in the detail.
+  A nominal value outside the range gives the plain error. A jump that removes every output returns
+  error code 7. On any error no output changes.
+- **Precision.** The `_f32_u` forms use `float` with the same rules.
+
+### The lower-level interface
+
+For correlated inputs or the gradient, use the `_propagate` and `_propagate_f32` functions in the
+section above. They take flat arrays, an optional correlation matrix and an optional gradient.
+
 ## Number types
 
 - `f64` functions use `double`. `f32` functions use `float`, with the suffix `_f32`.
