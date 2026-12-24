@@ -223,7 +223,7 @@ static void evaluate_record(const binding *entry, mxArray **result, mxArray **fa
     const int count = entry->outputs > 1 ? 2 : 1;
     mxArray *parts[2] = {NULL, NULL};
     for (int o = 0; o < count; ++o) {
-        parts[o] = measured(narrow, out_value[o], out_dev[o], &grad[o * entry->inputs], entry->inputs);
+        parts[o] = measured(narrow, out_value[o], out_dev[o], &grad[(size_t)o * (size_t)entry->inputs], entry->inputs);
         if (notes[o] % 256 == RM_STABILITY_NOTE_UNAVAILABLE) {
             mxAddField(missing, entry->fields[o]);
             mxSetField(missing, 0, entry->fields[o], mxCreateString(rm_stability_note_text(notes[o])));
@@ -249,6 +249,24 @@ static void evaluate_record(const binding *entry, mxArray **result, mxArray **fa
     }
 }
 
+static void dispatch(const binding *entry, int nlhs, mxArray *plhs[], int nrhs,
+                     const mxArray *prhs[]) {
+    if (nrhs - 1 != entry->inputs) {
+        invalid("Wrong argument count");
+    }
+    mxArray *fault = NULL;
+    if (has_record(entry, &prhs[1])) {
+        evaluate_record(entry, &plhs[0], &fault, &prhs[1]);
+    } else {
+        evaluate(entry, &plhs[0], &fault, &prhs[1]);
+    }
+    if (nlhs > 1) {
+        plhs[1] = fault;
+    } else {
+        mxDestroyArray(fault);
+    }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) ||
@@ -269,20 +287,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0) {
-            if (nrhs - 1 != bindings[i].inputs) {
-                invalid("Wrong argument count");
-            }
-            mxArray *fault = NULL;
-            if (has_record(&bindings[i], &prhs[1])) {
-                evaluate_record(&bindings[i], &plhs[0], &fault, &prhs[1]);
-            } else {
-                evaluate(&bindings[i], &plhs[0], &fault, &prhs[1]);
-            }
-            if (nlhs > 1) {
-                plhs[1] = fault;
-            } else {
-                mxDestroyArray(fault);
-            }
+            dispatch(&bindings[i], nlhs, plhs, nrhs, prhs);
             return;
         }
     }
