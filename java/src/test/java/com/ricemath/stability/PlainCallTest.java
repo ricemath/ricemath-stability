@@ -20,16 +20,19 @@ public final class PlainCallTest {
         float fe = 200000.0f;
         float fi = 8.0f;
         float fl = 4.0f;
-        // A float argument widens to double: no cast, no ambiguity with the Measured overload.
-        double widened = Stability.eulerLoad(fe, fi, fl);
+        // All-float arguments select the float overload; the result is a float, with no cast.
+        float single = Stability.eulerLoad(fe, fi, fl);
+        check(Math.abs(single - d) <= 1e-6 * Math.abs(d), "float overload agrees with the double overload");
+        // Mixed arguments widen to double and select the double overload: no ambiguity.
         double mixed = Stability.eulerLoad(fe, 8.0, fl);
-        check(bits(d) == bits(widened), "float call gives the bits of the double call");
         check(bits(d) == bits(mixed), "mixed call gives the bits of the double call");
         check(bits(Stability.eulerLoad(200000, 8, 4)) == bits(d), "int literals give the same bits");
         double stress = Stability.eulerStress(200000.0, 100.0);
-        check(bits(Stability.eulerStress(200000.0f, 100.0f)) == bits(stress), "stress float bits");
+        check(bits(Stability.eulerStress(200000.0, 100.0f)) == bits(stress), "stress mixed bits");
+        float stressF = Stability.eulerStress(200000.0f, 100.0f);
+        check(Math.abs(stressF - stress) <= 1e-6 * Math.abs(stress), "stress float agrees");
         double plain = Stability.eulerSlenderness(100.0, 2.0);
-        check(bits(Stability.eulerSlenderness(100.0f, 2.0f)) == bits(plain), "slenderness float bits");
+        check(bits(Stability.eulerSlenderness(100.0, 2.0f)) == bits(plain), "slenderness mixed bits");
         // The uncertain overload runs beside the plain one, and its value keeps the plain bits.
         UncertainResult u = Stability.eulerLoad(Measured.exact(200000.0), Measured.exact(8.0), Measured.exact(4.0));
         check(bits(u.value()) == bits(d), "uncertain value keeps the plain bits");
