@@ -39,6 +39,11 @@ function mapError(error: StabilityError): Error {
   return factory(numeric ? "#NUM!" : "#VALUE!", text);
 }
 
+/** An error value for one cell of a result matrix. */
+export function cellError(code: ExcelErrorCode, message: string): Error {
+  return factory(code, message);
+}
+
 /** Run a wrapper call and map a `StabilityError` to an Excel error; other exceptions pass. */
 export function call<T>(fn: () => T): T {
   try {

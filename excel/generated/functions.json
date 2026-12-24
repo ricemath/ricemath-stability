@@ -1153,6 +1153,1874 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "euler_load_u",
+      "name": "EULER_LOAD_U",
+      "description": "Euler critical load of an ideal elastic column. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, a stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area about the axis of bending, length to the fourth power, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lEff",
+          "description": "Effective length K L, a length, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_i",
+          "description": "Standard deviation of i, in the unit of i; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_lEff",
+          "description": "Standard deviation of lEff, in the unit of lEff; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "stepped_column_factor_u",
+      "name": "STEPPED_COLUMN_FACTOR_U",
+      "description": "Smallest positive load factor of a two-segment fixed-free elastic column. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, a stress, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i1",
+          "description": "Second moment of area of segment 1 (fixed base), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l1",
+          "description": "Length of segment 1, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n1",
+          "description": "Reference compressive force in segment 1, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i2",
+          "description": "Second moment of area of segment 2 (free top), positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l2",
+          "description": "Length of segment 2, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n2",
+          "description": "Reference compressive force in segment 2, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_i1",
+          "description": "Standard deviation of i1, in the unit of i1; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_l1",
+          "description": "Standard deviation of l1, in the unit of l1; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n1",
+          "description": "Standard deviation of n1, in the unit of n1; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_i2",
+          "description": "Standard deviation of i2, in the unit of i2; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_l2",
+          "description": "Standard deviation of l2, in the unit of l2; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n2",
+          "description": "Standard deviation of n2, in the unit of n2; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "euler_load_foundation_u",
+      "name": "EULER_LOAD_FOUNDATION_U",
+      "description": "Critical load and half-wave number of a pinned column on a Winkler foundation. With a standard deviation for each input; the result is two rows, one for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, a stress, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, length to the fourth power, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Column length, positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kF",
+          "description": "Foundation force per length per deflection, zero or positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_i",
+          "description": "Standard deviation of i, in the unit of i; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_l",
+          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_kF",
+          "description": "Standard deviation of kF, in the unit of kF; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "euler_stress_u",
+      "name": "EULER_STRESS_U",
+      "description": "Euler critical stress for the slenderness L_eff / r. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, a stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "Slenderness L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "euler_slenderness_u",
+      "name": "EULER_SLENDERNESS_U",
+      "description": "Slenderness at which the Euler stress equals the target stress. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stress",
+          "description": "Target stress, same units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_stress",
+          "description": "Standard deviation of stress, in the unit of stress; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "secant_max_stress_u",
+      "name": "SECANT_MAX_STRESS_U",
+      "description": "Largest compressive stress of an eccentrically loaded pinned column. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Average stress P / A, finite and nonnegative, below Euler stress.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as sigma, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc",
+          "description": "Eccentricity ratio e_load c / r^2, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_sigma",
+          "description": "Standard deviation of sigma, in the unit of sigma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ecc",
+          "description": "Standard deviation of ecc, in the unit of ecc; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "secant_yield_stress_u",
+      "name": "SECANT_YIELD_STRESS_U",
+      "description": "Average stress that first reaches the supplied yield stress. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as yield_stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc",
+          "description": "Eccentricity ratio e_load c / r^2, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_yield_stress",
+          "description": "Standard deviation of yield_stress, in the unit of yield_stress; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ecc",
+          "description": "Standard deviation of ecc, in the unit of ecc; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "secant_max_stress_unequal_u",
+      "name": "SECANT_MAX_STRESS_UNEQUAL_U",
+      "description": "Largest compressive stress with unequal signed end eccentricities. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "sigma",
+          "description": "Average stress P / A, finite and nonnegative, below Euler stress.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as sigma, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_a",
+          "description": "Signed end A eccentricity ratio e_a c / r^2, dimensionless, finite with |ecc_a| <= ecc_b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_b",
+          "description": "Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_sigma",
+          "description": "Standard deviation of sigma, in the unit of sigma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ecc_a",
+          "description": "Standard deviation of ecc_a, in the unit of ecc_a; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ecc_b",
+          "description": "Standard deviation of ecc_b, in the unit of ecc_b; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "secant_yield_stress_unequal_u",
+      "name": "SECANT_YIELD_STRESS_UNEQUAL_U",
+      "description": "Average stress at first yield with unequal signed end eccentricities. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, same stress units as yield_stress, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_a",
+          "description": "Signed end A eccentricity ratio e_a c / r^2, dimensionless, finite with |ecc_a| <= ecc_b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ecc_b",
+          "description": "Signed end B eccentricity ratio e_b c / r^2, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_yield_stress",
+          "description": "Standard deviation of yield_stress, in the unit of yield_stress; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ecc_a",
+          "description": "Standard deviation of ecc_a, in the unit of ecc_a; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ecc_b",
+          "description": "Standard deviation of ecc_b, in the unit of ecc_b; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "k_braced_u",
+      "name": "K_BRACED_U",
+      "description": "Effective length factor of a braced frame column. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ga",
+          "description": "End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "End B column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ga",
+          "description": "Standard deviation of ga, in the unit of ga; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gb",
+          "description": "Standard deviation of gb, in the unit of gb; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "k_sway_u",
+      "name": "K_SWAY_U",
+      "description": "Effective length factor of a sway frame column. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ga",
+          "description": "End A column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "End B column-to-beam sum(E I / L) ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ga",
+          "description": "Standard deviation of ga, in the unit of ga; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gb",
+          "description": "Standard deviation of gb, in the unit of gb; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "g_for_k_braced_u",
+      "name": "G_FOR_K_BRACED_U",
+      "description": "End restraint for a target braced effective length factor. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Target effective length factor, dimensionless, finite in (1/2, 1), giving positive G.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "Other end restraint ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_k",
+          "description": "Standard deviation of k, in the unit of k; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gb",
+          "description": "Standard deviation of gb, in the unit of gb; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "g_for_k_sway_u",
+      "name": "G_FOR_K_SWAY_U",
+      "description": "End restraint for a target sway effective length factor. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Target effective length factor, dimensionless, finite above 1, giving positive G.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gb",
+          "description": "Other end restraint ratio, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_k",
+          "description": "Standard deviation of k, in the unit of k; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_gb",
+          "description": "Standard deviation of gb, in the unit of gb; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "stability_functions_u",
+      "name": "STABILITY_FUNCTIONS_U",
+      "description": "Stability coefficients of a compressed member. With a standard deviation for each input; the result is two rows, one for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_uniform_load_u",
+      "name": "AMPLIFICATION_UNIFORM_LOAD_U",
+      "description": "Moment amplification of a pinned member under uniform transverse load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_point_load_u",
+      "name": "AMPLIFICATION_POINT_LOAD_U",
+      "description": "Moment amplification of a pinned member under a mid-span point load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_end_moments_u",
+      "name": "AMPLIFICATION_END_MOMENTS_U",
+      "description": "Moment amplification of a pinned member loaded by end moments. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "End moment ratio M_A / M_B with larger absolute M_B, dimensionless, finite in [-1, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_beta",
+          "description": "Standard deviation of beta, in the unit of beta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_fixed_uniform_end_u",
+      "name": "AMPLIFICATION_FIXED_UNIFORM_END_U",
+      "description": "Fixed-end moment amplification under uniform transverse load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_fixed_uniform_mid_u",
+      "name": "AMPLIFICATION_FIXED_UNIFORM_MID_U",
+      "description": "Fixed-end member mid-span moment amplification under uniform load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "amplification_fixed_point_load_u",
+      "name": "AMPLIFICATION_FIXED_POINT_LOAD_U",
+      "description": "Fixed-end member moment amplification under a central point load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "deflection_amplification_uniform_load_u",
+      "name": "DEFLECTION_AMPLIFICATION_UNIFORM_LOAD_U",
+      "description": "Pinned member mid-span deflection amplification under uniform load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "deflection_amplification_point_load_u",
+      "name": "DEFLECTION_AMPLIFICATION_POINT_LOAD_U",
+      "description": "Pinned member mid-span deflection amplification under a point load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e, dimensionless, finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "deflection_amplification_fixed_uniform_load_u",
+      "name": "DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD_U",
+      "description": "Fixed-end member mid-span deflection amplification under uniform load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "deflection_amplification_fixed_point_load_u",
+      "name": "DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD_U",
+      "description": "Fixed-end member mid-span deflection amplification under point load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Load ratio P / P_e using pinned Euler load, dimensionless, finite in [0, 4).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_p",
+          "description": "Standard deviation of p, in the unit of p; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "johnson_transition_u",
+      "name": "JOHNSON_TRANSITION_U",
+      "description": "Slenderness where the Johnson parabola meets the Euler curve. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_yield_stress",
+          "description": "Standard deviation of yield_stress, in the unit of yield_stress; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "johnson_stress_u",
+      "name": "JOHNSON_STRESS_U",
+      "description": "Johnson compressive stress with Euler continuation. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_yield_stress",
+          "description": "Standard deviation of yield_stress, in the unit of yield_stress; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "rankine_stress_u",
+      "name": "RANKINE_STRESS_U",
+      "description": "Rankine-Gordon compressive stress. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "yield_stress",
+          "description": "Yield stress, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_yield_stress",
+          "description": "Standard deviation of yield_stress, in the unit of yield_stress; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "tangent_modulus_u",
+      "name": "TANGENT_MODULUS_U",
+      "description": "Tangent modulus of the supplied Ramberg-Osgood curve. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_02",
+          "description": "Reference stress at 0.002 offset strain, same units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Ramberg-Osgood exponent, dimensionless, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Applied stress, same units as e, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_sigma_02",
+          "description": "Standard deviation of sigma_02, in the unit of sigma_02; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n",
+          "description": "Standard deviation of n, in the unit of n; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_sigma",
+          "description": "Standard deviation of sigma, in the unit of sigma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "tangent_modulus_stress_u",
+      "name": "TANGENT_MODULUS_STRESS_U",
+      "description": "Tangent modulus buckling stress of a Ramberg-Osgood column. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_02",
+          "description": "Reference stress at 0.002 offset strain, same units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Ramberg-Osgood exponent, dimensionless, finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "slenderness",
+          "description": "L_eff / r, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_sigma_02",
+          "description": "Standard deviation of sigma_02, in the unit of sigma_02; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_n",
+          "description": "Standard deviation of n, in the unit of n; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_slenderness",
+          "description": "Standard deviation of slenderness, in the unit of slenderness; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ltb_moment_u",
+      "name": "LTB_MOMENT_U",
+      "description": "Elastic critical moment of a doubly symmetric beam under uniform moment. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Lateral second moment of area, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Span between lateral supports, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Lateral bending effective length factor, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kw",
+          "description": "Warping effective length factor, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_g",
+          "description": "Standard deviation of g, in the unit of g; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_iy",
+          "description": "Standard deviation of iy, in the unit of iy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_j",
+          "description": "Standard deviation of j, in the unit of j; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_cw",
+          "description": "Standard deviation of cw, in the unit of cw; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_l",
+          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_k",
+          "description": "Standard deviation of k, in the unit of k; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_kw",
+          "description": "Standard deviation of kw, in the unit of kw; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ltb_length_u",
+      "name": "LTB_LENGTH_U",
+      "description": "Span giving the target uniform critical moment with k = kw = 1. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Lateral second moment of area, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Target moment, force times length, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_g",
+          "description": "Standard deviation of g, in the unit of g; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_iy",
+          "description": "Standard deviation of iy, in the unit of iy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_j",
+          "description": "Standard deviation of j, in the unit of j; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_cw",
+          "description": "Standard deviation of cw, in the unit of cw; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_m",
+          "description": "Standard deviation of m, in the unit of m; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ltb_moment_monosymmetric_u",
+      "name": "LTB_MOMENT_MONOSYMMETRIC_U",
+      "description": "Elastic critical moment of a monosymmetric beam under uniform moment. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Lateral second moment of area, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta_x",
+          "description": "Signed monosymmetry parameter, length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Span between lateral supports, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_g",
+          "description": "Standard deviation of g, in the unit of g; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_iy",
+          "description": "Standard deviation of iy, in the unit of iy; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_j",
+          "description": "Standard deviation of j, in the unit of j; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_cw",
+          "description": "Standard deviation of cw, in the unit of cw; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_beta_x",
+          "description": "Standard deviation of beta_x, in the unit of beta_x; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_l",
+          "description": "Standard deviation of l, in the unit of l; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_k_compression_u",
+      "name": "PLATE_K_COMPRESSION_U",
+      "description": "Simply supported plate coefficient under longitudinal compression. With a standard deviation for each input; the result is two rows, one for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_k_biaxial_u",
+      "name": "PLATE_K_BIAXIAL_U",
+      "description": "Simply supported plate coefficient under biaxial stress. With a standard deviation for each input; the result is two rows, one for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi",
+          "description": "Transverse-to-longitudinal stress ratio, dimensionless, finite and at most 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_phi",
+          "description": "Standard deviation of phi, in the unit of phi; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_critical_stress_u",
+      "name": "PLATE_CRITICAL_STRESS_U",
+      "description": "Critical stress of a plate for a supplied buckling coefficient. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Buckling coefficient, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, dimensionless, finite in (-1, 1/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Plate thickness, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Plate width, same length units as t, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_k",
+          "description": "Standard deviation of k, in the unit of k; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_nu",
+          "description": "Standard deviation of nu, in the unit of nu; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_t",
+          "description": "Standard deviation of t, in the unit of t; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_b",
+          "description": "Standard deviation of b, in the unit of b; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_k_compression_clamped_u",
+      "name": "PLATE_K_COMPRESSION_CLAMPED_U",
+      "description": "Plate coefficient with simply supported loaded and clamped unloaded edges. With a standard deviation for each input; the result is two rows, one for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "plate_k_compression_free_edge_u",
+      "name": "PLATE_K_COMPRESSION_FREE_EDGE_U",
+      "description": "Outstand plate coefficient with one free unloaded edge. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Length-to-width ratio a / b, dimensionless, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Poisson ratio, dimensionless, finite in [0, 1/2]; lowest root must be supported.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_alpha",
+          "description": "Standard deviation of alpha, in the unit of alpha; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_nu",
+          "description": "Standard deviation of nu, in the unit of nu; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "torsional_load_u",
+      "name": "TORSIONAL_LOAD_U",
+      "description": "Pure torsional buckling load. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus, stress units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus, same stress units as e, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant, length^4, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cw",
+          "description": "Warping constant, length^6, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_z",
+          "description": "Effective torsional length, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Polar radius about the shear centre, length units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_e",
+          "description": "Standard deviation of e, in the unit of e; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_g",
+          "description": "Standard deviation of g, in the unit of g; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_j",
+          "description": "Standard deviation of j, in the unit of j; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_cw",
+          "description": "Standard deviation of cw, in the unit of cw; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_l_z",
+          "description": "Standard deviation of l_z, in the unit of l_z; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_r0",
+          "description": "Standard deviation of r0, in the unit of r0; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "flexural_torsional_symmetric_u",
+      "name": "FLEXURAL_TORSIONAL_SYMMETRIC_U",
+      "description": "Smaller coupled buckling load of a section with one symmetry axis. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "py",
+          "description": "Euler flexural load, force units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pz",
+          "description": "Pure torsional load, same force units as py, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Coupling ratio 1 - y0^2 / r0^2, dimensionless, finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_py",
+          "description": "Standard deviation of py, in the unit of py; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_pz",
+          "description": "Standard deviation of pz, in the unit of pz; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_h",
+          "description": "Standard deviation of h, in the unit of h; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "flexural_torsional_load_u",
+      "name": "FLEXURAL_TORSIONAL_LOAD_U",
+      "description": "Smallest coupled buckling load of a section without symmetry. With a standard deviation for each input; the result is one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "px",
+          "description": "Principal-axis Euler load, force units, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "py",
+          "description": "Other principal-axis Euler load, same force units as px, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pz",
+          "description": "Pure torsional load, same force units as px, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x0",
+          "description": "Signed shear centre offset, length units, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y0",
+          "description": "Signed shear centre offset, same length units as x0, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Polar radius about shear centre, same length units, finite and positive with r0^2 > x0^2 + y0^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_px",
+          "description": "Standard deviation of px, in the unit of px; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_py",
+          "description": "Standard deviation of py, in the unit of py; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_pz",
+          "description": "Standard deviation of pz, in the unit of pz; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_x0",
+          "description": "Standard deviation of x0, in the unit of x0; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_y0",
+          "description": "Standard deviation of y0, in the unit of y0; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_r0",
+          "description": "Standard deviation of r0, in the unit of r0; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
