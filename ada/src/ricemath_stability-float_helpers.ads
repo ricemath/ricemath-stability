@@ -15,7 +15,7 @@ is
    Half_Pi_64      : constant Long_Float := 1.5707963267948966;
    Pi              : constant Real := Real (Pi_64);
    Frac_Pi_2       : constant Real := Real (Half_Pi_64);
-   Epsilon         : constant Real := Real'Epsilon;
+   Epsilon         : constant Real := Real'Model_Epsilon;
    Max_Value       : constant Real := Real'Last;
    Min_Positive    : constant Real := Real (2.0**(Real'Machine_Emin - 1));
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;

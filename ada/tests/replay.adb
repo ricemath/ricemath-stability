@@ -63,7 +63,7 @@ is
         (R : Fixture_Reader.Row; Got : Result; Stats : in out Report)
          return Boolean
       is
-         Eps : constant Long_Float := Long_Float (Real'Epsilon);
+         Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
       begin
          if Fixture_Reader.Error_Of (R) /= "-" then
             Stats.Error_Rows := Stats.Error_Rows + 1;
@@ -188,7 +188,7 @@ is
       procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class)
       is
          pragma Unreferenced (T);
-         Eps : constant Long_Float := Long_Float (Real'Epsilon);
+         Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
          F64 : constant Fixture_Reader.Table :=
            Fixture_Reader.Read_File ("tests/fixtures/cases.tsv");
          F32 : constant Fixture_Reader.Table :=
