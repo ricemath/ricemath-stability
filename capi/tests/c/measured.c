@@ -297,7 +297,7 @@ static void warnings_and_unavailable(void) {
     {
         /* A corner of the end-moment maximum: deviation is still available and finite. */
         const double pi = 4.0 * atan(1.0);
-        const double v[2] = { 1.0, cos(pi * sqrt(0.25)) };
+        const double v[2] = { 0.25, cos(pi * sqrt(0.25)) };
         const double u[2] = { 0.0, 0.001 };
         CHECK(meas_f64(end, end->u, v, u, o, &d) == 0);
         CHECK(isfinite(o[0].std_dev));

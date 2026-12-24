@@ -52,7 +52,7 @@ fn every_scoped_plain_function_has_both_measured_forms_with_matching_order() -> 
     let optional = read("capi/include/ricemath_stability_uncertain.h")?;
     let scope = read("docs/uncertainty-scope.md")?;
     let mut count = 0;
-    for line in scope.lines().filter(|l| l.contains("| In scope |")) {
+    for line in scope.lines().filter(|l| l.starts_with("| `rm_stability_") && l.contains("| In scope |")) {
         let name = line.split('`').nth(1).ok_or("no name")?;
         let want = format!("{name}_u");
         let declaration = optional
@@ -75,7 +75,7 @@ fn every_scoped_plain_function_has_both_measured_forms_with_matching_order() -> 
         count += 1;
     }
     assert_eq!(count, 80);
-    assert_eq!(optional.matches("_u(rm_measured").count(), 40);
+    assert_eq!(optional.matches("_u(rm_measured ").count(), 40);
     assert_eq!(optional.matches("_f32_u(rm_measured_f32").count(), 40);
     Ok(())
 }
