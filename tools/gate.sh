@@ -781,6 +781,14 @@ if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
 else
   echo "SKIPPED: aunit"
 fi
+step "Ada: uncertain overloads against the reference table"
+if command -v gprbuild >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_uncertain.gpr
+  "$ada_obj/uncertain/uncertain_check" tests/data/uncertain_reference.tsv | tee "$ada_obj/uncertain/run.out"
+  grep -q '^UNCERTAIN OK$' "$ada_obj/uncertain/run.out"
+else
+  echo "SKIPPED: gprbuild"
+fi
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "no excel/tools/addin.mjs yet: nothing to check"; fi
 step "Excel: tsc --strict --noEmit"
 require_tool tsc

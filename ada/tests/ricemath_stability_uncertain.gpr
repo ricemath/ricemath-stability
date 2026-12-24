@@ -1,0 +1,23 @@
+with "../ricemath_stability.gpr";
+
+project Ricemath_Stability_Uncertain is
+   Obj_Root := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Root & "/uncertain";
+   for Exec_Dir use Obj_Root & "/uncertain";
+   for Main use ("uncertain_check.adb");
+   for Excluded_Source_Files use
+     ("run_tests.adb", "replay.adb", "replay.ads", "fixture_reader.adb",
+      "fixture_reader.ads", "alignment_tests.adb", "alignment_tests.ads",
+      "beamcolumn_tests.adb", "beamcolumn_tests.ads", "doc_tests.adb",
+      "doc_tests.ads", "euler_tests.adb", "euler_tests.ads",
+      "johnson_tests.adb", "johnson_tests.ads", "plate_tests.adb",
+      "plate_tests.ads", "secant_tests.adb", "secant_tests.ads");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Ricemath_Stability_Uncertain;
