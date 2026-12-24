@@ -41,6 +41,9 @@
        01 ENTRY-NAME PIC X(64).
        01 NAME-ARG PIC X(64).
        01 FN-NAME PIC X(64).
+       01 PARSED COMP-2.
+       01 EXP-AT PIC 9(4).
+       01 EXP-VALUE PIC S9(4).
        01 NIN PIC 9(4).
        01 K PIC 9(4).
        01 PTR PIC 9(5).
@@ -106,6 +109,19 @@
            END-UNSTRING.
 
       *> Read the comma list in WANT into PI64 (inputs), by count in NIN.
+      *> Read the number in ITEM into PARSED. NUMVAL-F cannot take a very small exponent
+      *> with a long mantissa, so the exponent is split off.
+       PARSE-NUMBER.
+           MOVE 0 TO EXP-AT
+           INSPECT ITEM TALLYING EXP-AT FOR CHARACTERS BEFORE INITIAL "e"
+           IF EXP-AT < 128 AND ITEM(EXP-AT + 1:1) = "e"
+               COMPUTE EXP-VALUE = FUNCTION NUMVAL(ITEM(EXP-AT + 2:))
+               COMPUTE PARSED = FUNCTION NUMVAL-F(ITEM(1:EXP-AT))
+                   * 10 ** EXP-VALUE
+           ELSE
+               COMPUTE PARSED = FUNCTION NUMVAL-F(ITEM)
+           END-IF.
+
        COUNT-ITEMS.
            MOVE 1 TO NIN
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > 2048
@@ -140,23 +156,28 @@
                MOVE SPACES TO ITEM
                UNSTRING F(2) DELIMITED BY "," OR SPACE INTO ITEM WITH POINTER PTR
                END-UNSTRING
-               MOVE FUNCTION NUMVAL-F(ITEM) TO RM-U-VALUE(K) PI64(K)
+               PERFORM PARSE-NUMBER
+               MOVE PARSED TO RM-U-VALUE(K) PI64(K)
            END-PERFORM
            MOVE 1 TO PTR
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > NIN
                MOVE SPACES TO ITEM
                UNSTRING F(3) DELIMITED BY "," OR SPACE INTO ITEM WITH POINTER PTR
                END-UNSTRING
-               MOVE FUNCTION NUMVAL-F(ITEM) TO RM-U-STD-DEV(K)
+               PERFORM PARSE-NUMBER
+               MOVE PARSED TO RM-U-STD-DEV(K)
            END-PERFORM
            MOVE 1 TO PTR
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > NIN
                MOVE SPACES TO ITEM
                UNSTRING F(5) DELIMITED BY "," OR SPACE INTO ITEM WITH POINTER PTR
                END-UNSTRING
-               MOVE FUNCTION NUMVAL-F(ITEM) TO WANT-G(K)
+               PERFORM PARSE-NUMBER
+               MOVE PARSED TO WANT-G(K)
            END-PERFORM
-           MOVE FUNCTION NUMVAL-F(F(6)) TO WANT-SD
+           MOVE F(6) TO ITEM
+           PERFORM PARSE-NUMBER
+           MOVE PARSED TO WANT-SD
            MOVE 0 TO LINKED
            IF FUNCTION TRIM(F(4)) = "linked"
                MOVE 1 TO LINKED
@@ -218,7 +239,6 @@
            MOVE SCALE-SUM TO NS
            PERFORM CLOSE-TO
            IF OK-FLAG = 0
-               DISPLAY "got " RM-U-OUT-SD(1) " want " WANT-SD " linked " LINKED
                MOVE FUNCTION CONCATENATE(FUNCTION TRIM(FN-NAME) ": std_dev")
                    TO WHAT
                PERFORM FAIL
