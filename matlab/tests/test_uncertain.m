@@ -18,6 +18,9 @@ function test_uncertain()
     check_warnings();
 end
 
+%!test
+%! test_uncertain();
+
 function count = check_row(columns)
     % CHECK_ROW Compare one reference row with the struct call and the plain call.
     values = str2double(strsplit(columns{2}, ','));
