@@ -745,6 +745,44 @@ Prints:
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
 
+## Uncertainty
+
+The plain call above is unchanged. Each function also accepts a `{ value, stdDev }` record in place of a
+number, in the original argument order. The two calls below are side by side: the plain call returns a
+number, the call with a record returns the nominal value, the standard deviation and the gradient.
+
+```js
+import { load } from '@ricemath/stability';
+
+const m = await load();
+const plain = m.f64.eulerLoad(200000, 1e6, 3000);
+const r = m.f64.eulerLoad({ value: 200000, stdDev: 2000 }, { value: 1e6, stdDev: 2e4 }, 3000);
+console.log(plain);
+console.log(r.value, r.stdDev);
+const [gE, gI] = r.gradient;
+console.log(Math.abs(gE * 2000 + gI * 2e4));
+```
+
+Prints:
+
+```text
+219324.54224643015
+219324.54224643015 4904.245855970423
+6579.736267392905
+```
+
+- **Plain calls are unchanged.** A call with only numbers has the same signature, result and errors as before.
+- **Inputs are independent.** The standard deviation `r.stdDev` treats every input as independent of the others.
+- **Correlated inputs.** `r.gradient` holds the partial derivative of the result for each input, in argument
+  order. For inputs with a known correlation, combine it with the standard deviations yourself. In the
+  example, `E` and `I` are fully correlated, so the deviation is `|gE * sE + gI * sI|`, printed last.
+- **Warnings.** A nominal input whose two-standard-deviation interval leaves its range still gives a result.
+  `r.warnings` lists `{ type: 'near_limit', input }` and the call also writes it with `console.warn`.
+- **Two outputs.** A function with two results returns two records; a record is `null` when that output has a
+  jump across a formula seam, and `r.unavailable` gives the reason. A call with no available output throws.
+- **Errors.** A negative, infinite or NaN `stdDev` throws a `StabilityError` with input `std_dev`. A RiceMath
+  `Uncertain` object is rejected, because converting it would lose its correlations.
+
 ## Errors
 
 A failed call throws `StabilityError`, which extends `Error`. It has these members:

@@ -249,7 +249,9 @@ mod uncertain {
             let entry = usize::try_from(function).ok().and_then(|i| PROPS.get(i));
             let outcome = match entry {
                 None => Err(Fault::BadCall("unknown function")),
-                Some(&(_, n, _)) if s.args.len() != 2 * n => Err(Fault::BadCall("wrong argument count")),
+                Some(&(_, n, _)) if s.args.len() != 2 * n => {
+                    Err(Fault::BadCall("wrong argument count"))
+                }
                 Some(&(f, n, m)) => {
                     let (v, d) = s.args.split_at(n);
                     let mut value = vec![0.0; m];
@@ -260,14 +262,23 @@ mod uncertain {
                     // SAFETY: every pointer is valid for the sizes the function reads and writes; the
                     // null correlation pointer means independent inputs.
                     let code = unsafe {
-                        f(v.as_ptr(), d.as_ptr(), core::ptr::null(), value.as_mut_ptr(),
-                          dev.as_mut_ptr(), note.as_mut_ptr(), grad.as_mut_ptr(), &raw mut detail)
+                        f(
+                            v.as_ptr(),
+                            d.as_ptr(),
+                            core::ptr::null(),
+                            value.as_mut_ptr(),
+                            dev.as_mut_ptr(),
+                            note.as_mut_ptr(),
+                            grad.as_mut_ptr(),
+                            &raw mut detail,
+                        )
                     };
                     if code == 0 {
                         s.result.clear();
-                        for j in 0..m {
-                            s.result.extend([value[j], dev[j], f64::from(note[j])]);
-                            s.result.extend_from_slice(&grad[j * n..(j + 1) * n]);
+                        let rows = value.iter().zip(&dev).zip(&note).zip(grad.chunks(n));
+                        for (((v, u), k), g) in rows {
+                            s.result.extend([*v, *u, f64::from(*k)]);
+                            s.result.extend_from_slice(g);
                         }
                         Ok(())
                     } else {

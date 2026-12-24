@@ -19,7 +19,7 @@ const work = mkdtempSync(join(tmpdir(), 'rm-stability-readme-'));
 after(() => rmSync(work, { recursive: true, force: true }));
 
 const SECTIONS = ['# @ricemath/stability, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Uncertainty', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-stability-rust';
 
 /** The heading lines of levels 1 and 2 outside the code blocks. */
