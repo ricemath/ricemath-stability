@@ -128,6 +128,17 @@ fn uncertain_fault(e: &UncertainError, names: &[&str]) -> Fault {
     }
 }
 
+fn read_at<T: Copy>(q: *const T, i: usize) -> T {
+    // SAFETY: the caller of the export promises `q` is non-null, aligned and readable at `i`.
+    unsafe { q.wrapping_add(i).read() }
+}
+
+fn write_at<T>(q: *mut T, i: usize, v: T) {
+    // SAFETY: the caller of the export promises `q` is non-null, aligned and writable at `i`; the
+    // export checked the required pointers for null and `out_grad` before this call.
+    unsafe { q.wrapping_add(i).write(v) }
+}
+
 fn drive<T: Float, const N: usize, const M: usize>(
     names: [&'static str; N],
     p: &Ptrs<T>,
@@ -143,14 +154,12 @@ fn drive<T: Float, const N: usize, const M: usize>(
     if let Some((_, field)) = required.iter().find(|(null, _)| *null) {
         return Err(null_fault(field));
     }
-    // SAFETY: the pointer is non-null (checked above) and the caller promises `N` readable values.
-    let at = |q: *const T, i: usize| unsafe { q.add(i).read() };
+    let at = read_at::<T>;
     let values: [T; N] = from_fn(|i| at(p.value, i));
     let devs: [T; N] = from_fn(|i| at(p.std_dev, i));
     let corr = if p.corr.is_null() {
         None
     } else {
-        // SAFETY: `corr` is non-null and the caller promises `N * N` readable values.
         Some(from_fn(|i| from_fn(|j| at(p.corr, i * N + j))))
     };
     let slots = match run(|| Ok(f(values, devs, corr))) {
@@ -186,16 +195,12 @@ fn drive<T: Float, const N: usize, const M: usize>(
             Slot::Value(o) => (o.value, o.std_dev, note_of(o.warning, &names), [nan; N]),
             Slot::Lost => (nan, nan, NOTE_UNAVAILABLE, [nan; N]),
         };
-        // SAFETY: the output pointers are non-null (checked above) and the caller promises `M`
-        // writable values and notes; `out_grad` is checked for null and holds `M * N` values.
-        unsafe {
-            p.out_value.add(j).write(v);
-            p.out_std_dev.add(j).write(u);
-            p.out_note.add(j).write(note);
-            if !p.out_grad.is_null() {
-                for (k, x) in g.iter().enumerate() {
-                    p.out_grad.add(j * N + k).write(*x);
-                }
+        write_at(p.out_value, j, v);
+        write_at(p.out_std_dev, j, u);
+        write_at(p.out_note, j, note);
+        if !p.out_grad.is_null() {
+            for (k, x) in g.iter().enumerate() {
+                write_at(p.out_grad, j * N + k, *x);
             }
         }
     }
