@@ -106,7 +106,7 @@ fn documentation_has_the_measured_section_after_the_plain_part() -> Res {
         "exact",
         "temperature",
         "note",
-        "status zero",
+        "Status 0",
         "_propagate",
     ] {
         assert!(section.contains(word), "{word}");
