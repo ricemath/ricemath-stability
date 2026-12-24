@@ -8,7 +8,7 @@ The Go package is `ricemath.com/stability` (package name `stability`). It is pur
 
 ## Install
 
-The Go package is not released yet, and `go get` does not work yet. Build it from a checkout:
+Install the Go package with `go get ricemath.com/stability@v0.1.2`. To build it from a checkout instead:
 
 - Use Go 1.24 or newer. The package needs no cgo and no other module.
 - It builds for linux/amd64, linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
@@ -1461,7 +1461,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Unreleased
 
-- A Go package in `go/` has every function, for `float64` and `float32`. Build it from a checkout, as the Install section shows. `go get` does not work yet.
+- A Go package in `go/` has every function, for `float64` and `float32`. Install it with `go get ricemath.com/stability@v0.1.2`, or build it from a checkout, as the Install section shows.
 - New plain-language pages explain each function, its inputs, its result and when it gives an error.
 
 ### 0.1.1 (Rust, 2026-12-08)
