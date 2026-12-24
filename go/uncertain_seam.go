@@ -44,6 +44,9 @@ func runSeam[T Float](f *seamFn, plain func(v []T) (T, error), values, devs []T,
 	if err != nil {
 		return Propagated[T]{}, err
 	}
+	if p.Err != nil {
+		return Propagated[T]{}, p.Err
+	}
 	out := Propagated[T]{Uncertain: Uncertain[T]{Value: value, StdDev: T(p.StdDev), Warning: p.Warning, Err: p.Err}}
 	if p.Err != nil {
 		out.Value, out.StdDev = T(math.NaN()), T(math.NaN())
