@@ -40,6 +40,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 require_tool gfortran
 require_tool fpm
+require_tool cobc
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -491,6 +492,12 @@ awk '
 ' fortran/README.md > target/capi/fortran.expected
 test -s target/capi/fortran.expected
 diff -u target/capi/fortran.expected target/capi/fortran.actual
+
+step "COBOL: copybooks and -U entries are generated from the C headers (cobol/)"
+python3 -I cobol/gen_cobol.py --check
+step "COBOL: uncertain calls against tests/data/uncertain_reference.tsv, and the example with a near_limit note"
+bash cobol/run.sh test
+bash cobol/run.sh uncertain-example | grep -qx 'Note: near_limit: e'
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1

@@ -107,8 +107,8 @@
            ELSE
                PERFORM UNTIL WS-STATUS NOT = "00"
                    READ CASE-FILE
-                       OUT-AT END CONTINUE
-                       NOT OUT-AT END
+                       AT END CONTINUE
+                       NOT AT END
                            IF CASE-LINE(1:1) NOT = "#"
                               AND CASE-LINE(1:8) NOT = "function"
                                PERFORM SPLIT-LINE
