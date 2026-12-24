@@ -66,6 +66,32 @@ my @warned;
 }
 like( "@warned", qr/near_limit:\ e/xms, 'carp reports near_limit' );
 
+# Given a seam with an infinite slope, when a deviation sits on it, then the call raises the core error.
+my $symmetric = \&Math::RiceMath::Stability::flexural_torsional_symmetric;
+ok( dies { $symmetric->( 100.0, 100.0, { value => 1.0, std_dev => 0.01 } ) },
+    'no available output raises an error' );
+
+# Given a corner between two branches, when the call runs, then carp reports near_limit and the result stays.
+my @corner;
+{
+    local $SIG{__WARN__} = sub { push @corner, @_ };
+    my $r = Math::RiceMath::Stability::amplification_end_moments(
+        { value => 0.194013851784509, std_dev => 0.003 },
+        { value => 0.2,               std_dev => 0.01 }
+    );
+    ok( defined $r->{value} && $r->{std_dev} > 0, 'corner result available' );
+    is( $r->{warnings}[0]{input}, 'beta', 'corner warning names the input' );
+    is( $r->{unavailable},        [],     'nothing unavailable' );
+}
+like( "@corner", qr/near_limit/xms, 'carp reports the corner' );
+
+# Given float records, when the _f32 call runs, then the result is a record.
+my $f32 = Math::RiceMath::Stability->can('euler_load_f32');
+if ($f32) {
+    my $r = $f32->( { value => 200000.0, std_dev => 1000.0 }, 8.0, 4.0 );
+    ok( $r->{std_dev} > 0, 'f32 record call' );
+}
+
 # Given the documentation, then the plain text comes first and uncertainty has its own section.
 open my $doc, '<', "$Bin/../../docs/perl.md";
 my $text = do { local $/ = undef; <$doc> };
