@@ -19,14 +19,22 @@ build() {
 }
 case "${1:-test}" in
   test)
-    build replay cobol/test/replay.cob cobol/test/dispatch.cob
+    build uncertain cobol/test/uncertain.cob cobol/src/uncertain.cob cobol/test/dispatch.cob
+    "$out/uncertain" tests/data/uncertain_reference.tsv
+    ;;
+  replay)
     build errors cobol/test/errors.cob
-    "$out/replay"
     "$out/errors"
+    build replay cobol/test/replay.cob cobol/test/dispatch.cob
+    "$out/replay"
+    ;;
+  uncertain-example)
+    build uncertain_example cobol/example/uncertain.cob cobol/src/uncertain.cob
+    "$out/uncertain_example"
     ;;
   example)
     build column cobol/example/column.cob
     "$out/column"
     ;;
-  *) echo "usage: cobol/run.sh test|example" >&2; exit 2 ;;
+  *) echo "usage: cobol/run.sh test|replay|example|uncertain-example" >&2; exit 2 ;;
 esac
