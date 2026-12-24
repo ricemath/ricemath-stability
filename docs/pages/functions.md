@@ -512,6 +512,19 @@ The output has the plain value, a standard deviation, the gradient and a note. `
 when two standard deviations reach an input limit. The other Ada functions follow later. Plain calls do not change.
 
 
+## Uncertainty in Java
+
+In Java, every in-scope method of `Stability` also takes one `Measured` number `(value, stdDev)` for each input, in the order of the plain method. The plain call and the uncertain call stand side by side:
+
+```java
+double plain = Stability.eulerLoad(200000.0, 8.0, 4.0);
+UncertainResult uncertain = Stability.eulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 0.0004));
+```
+
+`uncertain.value()` has the same bits as `plain`. `uncertain.stdDev()` is the standard deviation of the output and `uncertain.gradient()` holds the partial derivatives in the order of the inputs. `uncertain.warnings()` holds `near_limit: input <n>` when two standard deviations reach an input limit or a corner; the call then still gives the result. A point where the C function gives an error raises `StabilityException`, which names the reason and the input. Plain calls do not change.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
