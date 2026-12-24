@@ -24,8 +24,6 @@ func firstOf[R any](f func(v, d []float64, c [][]float64) (R, error), pick func(
 	}
 }
 
-func same(p Propagated[float64]) Propagated[float64] { return p }
-
 // completeRegistry holds the Propagate form of every in-scope function. The
 // multi-output functions give the first output (the one in the reference table).
 var completeRegistry = map[string]propFn{

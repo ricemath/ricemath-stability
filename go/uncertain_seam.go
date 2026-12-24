@@ -80,10 +80,6 @@ func unavailableF64(reason string) Propagated[float64] {
 	return Propagated[float64]{Uncertain: unavailable[float64](reason)}
 }
 
-func positiveWarningF64(v, u []float64, names []string, idx ...int) *Warning {
-	return warnPositive(v, u, names, idx...)
-}
-
 // seamF64 is seamResult for float64 values; a jump gives an unavailable output.
 func seamF64(c *covariance, value float64, sides [][]float64, step, window float64, seam string, full bool) Propagated[float64] {
 	return seamResult(c, value, sides, step, window, seam, full)
