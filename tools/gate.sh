@@ -541,6 +541,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_stability_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_stability_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+STABILITY_WASM=target/wasm/ricemath_stability_wasm.wasm node --test wasm/tests/uncertain.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_stability_wasm.wasm > target/wasm/example.actual
