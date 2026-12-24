@@ -168,10 +168,16 @@
                PLAIN-OUT32 PLAIN-CODE RM-DETAIL KNOWN
            END-CALL
            MOVE SPACES TO ENTRY-NAME
-           STRING "RM-STABILITY-" FUNCTION UPPER-CASE(FUNCTION TRIM(FN-NAME))
-               "-U" DELIMITED BY SIZE INTO ENTRY-NAME
-           END-STRING
-           INSPECT ENTRY-NAME REPLACING ALL "_" BY "-"
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > RM-U-COUNT
+               IF RM-U-PLAIN(K) = FN-NAME
+                   MOVE RM-U-NAME(K) TO ENTRY-NAME
+               END-IF
+           END-PERFORM
+           IF ENTRY-NAME = SPACES
+               MOVE "name of the uncertain call" TO WHAT
+               PERFORM FAIL
+               EXIT PARAGRAPH
+           END-IF
            IF LINKED = 1
                CALL ENTRY-NAME USING RM-U-VALUE(1) RM-U-STD-DEV(1) RM-U-CORR(1)
                    RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1) RM-DETAIL
@@ -223,7 +229,7 @@
            MOVE 1.0 TO RM-U-VALUE(2)
            MOVE 0 TO RM-U-STD-DEV(2) RM-U-STD-DEV(3)
            MOVE 10.0 TO RM-U-VALUE(3)
-           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
+           CALL "RM-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
                OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
                RM-DETAIL RM-CODE
            END-CALL
@@ -235,7 +241,7 @@
            IF RM-U-OUT-SD(1) NOT > 0
                PERFORM FAIL
            END-IF
-           MOVE "RM-STABILITY-EULER-LOAD-U" TO NAME-ARG
+           MOVE "RM-EULER-LOAD-U" TO NAME-ARG
            CALL "RM-STABILITY-NOTE-TEXT" USING NAME-ARG RM-U-NOTE(1) NOTE-TEXT
            END-CALL
            MOVE "near_limit note text" TO WHAT
@@ -244,7 +250,7 @@
                PERFORM FAIL
            END-IF
            MOVE 0 TO RM-U-STD-DEV(1)
-           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
+           CALL "RM-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
                OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
                RM-DETAIL RM-CODE
            END-CALL
@@ -258,7 +264,7 @@
       *> The two plate modes cross at alpha = sqrt(2): k is a corner, m is a jump.
            MOVE 1.4242135623730951 TO RM-U-VALUE(1)
            MOVE 0.02 TO RM-U-STD-DEV(1)
-           CALL "RM-STABILITY-PLATE-K-COMPRESSION-U" USING RM-U-VALUE(1)
+           CALL "RM-PLATE-K-COMPR-U" USING RM-U-VALUE(1)
                RM-U-STD-DEV(1) OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1)
                RM-U-GRADIENT(1) RM-DETAIL RM-CODE
            END-CALL
@@ -267,7 +273,7 @@
                PERFORM FAIL
                EXIT PARAGRAPH
            END-IF
-           MOVE "RM-STABILITY-PLATE-K-COMPRESSION-U" TO NAME-ARG
+           MOVE "RM-PLATE-K-COMPR-U" TO NAME-ARG
            CALL "RM-STABILITY-NOTE-TEXT" USING NAME-ARG RM-U-NOTE(1) NOTE-TEXT
            END-CALL
            MOVE "k has the near_limit note with the input name" TO WHAT
@@ -275,7 +281,7 @@
                DISPLAY "note text: " FUNCTION TRIM(NOTE-TEXT)
                PERFORM FAIL
            END-IF
-           MOVE "RM-STABILITY-PLATE-K-COMPRESSION-U" TO NAME-ARG
+           MOVE "RM-PLATE-K-COMPR-U" TO NAME-ARG
            CALL "RM-STABILITY-NOTE-TEXT" USING NAME-ARG RM-U-NOTE(2) NOTE-TEXT
            END-CALL
            MOVE "m has the unavailable note with a reason" TO WHAT
@@ -319,7 +325,7 @@
 
        CALL-EULER-LOAD.
            MOVE SPACES TO RM-DETAIL-FIELD
-           CALL "RM-STABILITY-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
+           CALL "RM-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1)
                OMITTED RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
                RM-DETAIL RM-CODE
            END-CALL.

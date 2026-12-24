@@ -124,9 +124,20 @@ def uncertain_functions(plain: str, text: str) -> list[tuple[str, list[str], int
     return out
 
 
+SHORT = {
+    "DEFLECTION": "DEFL", "AMPLIFICATION": "AMPL", "UNIFORM": "UNIF", "COMPRESSION": "COMPR",
+    "FLEXURAL": "FLEX", "TORSIONAL": "TORS", "MONOSYMMETRIC": "MONO", "SYMMETRIC": "SYM",
+    "UNEQUAL": "UNEQ", "FOUNDATION": "FOUND",
+}
+
+
 def cobol_name(short: str) -> str:
-    """Return the entry name of the uncertain call: upper case, hyphens, ending -U."""
-    return "RM-STABILITY-" + short.upper().replace("_", "-") + "-U"
+    """Return the entry name of the uncertain call: RM-, the function name in upper case with
+    hyphens and short words, then -U. A COBOL entry name has at most 31 characters."""
+    words = [SHORT.get(w, w) for w in short.upper().split("_")]
+    name = "RM-" + "-".join(words) + "-U"
+    assert len(name) <= 31, name
+    return name
 
 
 def uncertain_copy(items: list[tuple[str, list[str], int]]) -> str:
@@ -138,6 +149,10 @@ def uncertain_copy(items: list[tuple[str, list[str], int]]) -> str:
     out.extend(f'          05 FILLER PIC X(64) VALUE "{cobol_name(i[0])}".\n' for i in items)
     out.append("       01 RM-U-TABLE REDEFINES RM-U-NAMES.\n")
     out.append("          05 RM-U-NAME PIC X(64) OCCURS " + str(len(items)) + ".\n")
+    out.append("       01 RM-U-PLAIN-NAMES.\n")
+    out.extend(f'          05 FILLER PIC X(64) VALUE "{i[0]}".\n' for i in items)
+    out.append("       01 RM-U-PLAIN-TABLE REDEFINES RM-U-PLAIN-NAMES.\n")
+    out.append("          05 RM-U-PLAIN PIC X(64) OCCURS " + str(len(items)) + ".\n")
     return "".join(out)
 
 

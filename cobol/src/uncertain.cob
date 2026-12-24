@@ -23,280 +23,280 @@
        PROCEDURE DIVISION USING L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
            L-NOTE L-GRAD RM-DETAIL L-CODE.
            GOBACK.
-       ENTRY "RM-STABILITY-K-BRACED-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-K-BRACED-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_k_braced_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-K-SWAY-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-K-SWAY-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_k_sway_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-G-FOR-K-BRACED-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-G-FOR-K-BRACED-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_g_for_k_braced_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-G-FOR-K-SWAY-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-G-FOR-K-SWAY-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_g_for_k_sway_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-STABILITY-FUNCTIONS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-STABILITY-FUNCTIONS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_stability_functions_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-AMPLIFICATION-END-MOMENTS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-AMPL-END-MOMENTS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_amplification_end_moments_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-AMPLIFICATION-UNIFORM-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-AMPL-UNIF-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_amplification_uniform_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-AMPLIFICATION-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-AMPL-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_amplification_point_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-AMPLIFICATION-FIXED-UNIFORM-END-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-AMPL-FIXED-UNIF-END-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_amplification_fixed_uniform_end_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-AMPLIFICATION-FIXED-UNIFORM-MID-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-AMPL-FIXED-UNIF-MID-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_amplification_fixed_uniform_mid_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-AMPLIFICATION-FIXED-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-AMPL-FIXED-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_amplification_fixed_point_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-DEFLECTION-AMPLIFICATION-UNIFORM-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-DEFL-AMPL-UNIF-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_deflection_amplification_uniform_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-DEFLECTION-AMPLIFICATION-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-DEFL-AMPL-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_deflection_amplification_point_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-DEFLECTION-AMPLIFICATION-FIXED-UNIFORM-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-DEFL-AMPL-FIXED-UNIF-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_deflection_amplification_fixed_uniform_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-DEFLECTION-AMPLIFICATION-FIXED-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-DEFL-AMPL-FIXED-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_deflection_amplification_fixed_point_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-EULER-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-EULER-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_euler_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-EULER-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-EULER-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_euler_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-EULER-SLENDERNESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-EULER-SLENDERNESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_euler_slenderness_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-STEPPED-COLUMN-FACTOR-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-STEPPED-COLUMN-FACTOR-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_stepped_column_factor_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-EULER-LOAD-FOUNDATION-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-EULER-LOAD-FOUND-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_euler_load_foundation_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-JOHNSON-TRANSITION-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-JOHNSON-TRANSITION-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_johnson_transition_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-JOHNSON-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-JOHNSON-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_johnson_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-RANKINE-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-RANKINE-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_rankine_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-TANGENT-MODULUS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-TANGENT-MODULUS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_tangent_modulus_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-TANGENT-MODULUS-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-TANGENT-MODULUS-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_tangent_modulus_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-LTB-MOMENT-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-LTB-MOMENT-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_ltb_moment_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-LTB-LENGTH-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-LTB-LENGTH-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_ltb_length_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-LTB-MOMENT-MONOSYMMETRIC-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-LTB-MOMENT-MONO-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_ltb_moment_monosymmetric_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-PLATE-K-COMPRESSION-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-PLATE-K-COMPR-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_plate_k_compression_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-PLATE-K-BIAXIAL-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-PLATE-K-BIAXIAL-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_plate_k_biaxial_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-PLATE-K-COMPRESSION-CLAMPED-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-PLATE-K-COMPR-CLAMPED-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_plate_k_compression_clamped_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-PLATE-K-COMPRESSION-FREE-EDGE-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-PLATE-K-COMPR-FREE-EDGE-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_plate_k_compression_free_edge_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-PLATE-CRITICAL-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-PLATE-CRITICAL-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_plate_critical_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-SECANT-MAX-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-SECANT-MAX-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_secant_max_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-SECANT-YIELD-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-SECANT-YIELD-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_secant_yield_stress_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-SECANT-MAX-STRESS-UNEQUAL-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-SECANT-MAX-STRESS-UNEQ-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_secant_max_stress_unequal_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-SECANT-YIELD-STRESS-UNEQUAL-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-SECANT-YIELD-STRESS-UNEQ-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_secant_yield_stress_unequal_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-FLEXURAL-TORSIONAL-SYMMETRIC-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-FLEX-TORS-SYM-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_flexural_torsional_symmetric_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-FLEXURAL-TORSIONAL-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-FLEX-TORS-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_flexural_torsional_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
-       ENTRY "RM-STABILITY-TORSIONAL-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
+       ENTRY "RM-TORS-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
            CALL "rm_stability_torsional_load_propagate"
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
@@ -327,85 +327,85 @@
                CONTINUE
              WHEN 1
                EVALUATE FUNCTION TRIM(L-NAME)
-                 WHEN "RM-STABILITY-K-BRACED-U"
+                 WHEN "RM-K-BRACED-U"
                    MOVE "ga,gb" TO W-NAMES
-                 WHEN "RM-STABILITY-K-SWAY-U"
+                 WHEN "RM-K-SWAY-U"
                    MOVE "ga,gb" TO W-NAMES
-                 WHEN "RM-STABILITY-G-FOR-K-BRACED-U"
+                 WHEN "RM-G-FOR-K-BRACED-U"
                    MOVE "k,gb" TO W-NAMES
-                 WHEN "RM-STABILITY-G-FOR-K-SWAY-U"
+                 WHEN "RM-G-FOR-K-SWAY-U"
                    MOVE "k,gb" TO W-NAMES
-                 WHEN "RM-STABILITY-STABILITY-FUNCTIONS-U"
+                 WHEN "RM-STABILITY-FUNCTIONS-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-AMPLIFICATION-END-MOMENTS-U"
+                 WHEN "RM-AMPL-END-MOMENTS-U"
                    MOVE "p,beta" TO W-NAMES
-                 WHEN "RM-STABILITY-AMPLIFICATION-UNIFORM-LOAD-U"
+                 WHEN "RM-AMPL-UNIF-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-AMPLIFICATION-POINT-LOAD-U"
+                 WHEN "RM-AMPL-POINT-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-AMPLIFICATION-FIXED-UNIFORM-END-U"
+                 WHEN "RM-AMPL-FIXED-UNIF-END-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-AMPLIFICATION-FIXED-UNIFORM-MID-U"
+                 WHEN "RM-AMPL-FIXED-UNIF-MID-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-AMPLIFICATION-FIXED-POINT-LOAD-U"
+                 WHEN "RM-AMPL-FIXED-POINT-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-DEFLECTION-AMPLIFICATION-UNIFORM-LOAD-U"
+                 WHEN "RM-DEFL-AMPL-UNIF-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-DEFLECTION-AMPLIFICATION-POINT-LOAD-U"
+                 WHEN "RM-DEFL-AMPL-POINT-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-DEFLECTION-AMPLIFICATION-FIXED-UNIFORM-LOAD-U"
+                 WHEN "RM-DEFL-AMPL-FIXED-UNIF-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-DEFLECTION-AMPLIFICATION-FIXED-POINT-LOAD-U"
+                 WHEN "RM-DEFL-AMPL-FIXED-POINT-LOAD-U"
                    MOVE "p" TO W-NAMES
-                 WHEN "RM-STABILITY-EULER-LOAD-U"
+                 WHEN "RM-EULER-LOAD-U"
                    MOVE "e,i,l_eff" TO W-NAMES
-                 WHEN "RM-STABILITY-EULER-STRESS-U"
+                 WHEN "RM-EULER-STRESS-U"
                    MOVE "e,slenderness" TO W-NAMES
-                 WHEN "RM-STABILITY-EULER-SLENDERNESS-U"
+                 WHEN "RM-EULER-SLENDERNESS-U"
                    MOVE "e,stress" TO W-NAMES
-                 WHEN "RM-STABILITY-STEPPED-COLUMN-FACTOR-U"
+                 WHEN "RM-STEPPED-COLUMN-FACTOR-U"
                    MOVE "e,i1,l1,n1,i2,l2,n2" TO W-NAMES
-                 WHEN "RM-STABILITY-EULER-LOAD-FOUNDATION-U"
+                 WHEN "RM-EULER-LOAD-FOUND-U"
                    MOVE "e,i,l,k_f" TO W-NAMES
-                 WHEN "RM-STABILITY-JOHNSON-TRANSITION-U"
+                 WHEN "RM-JOHNSON-TRANSITION-U"
                    MOVE "yield_stress,e" TO W-NAMES
-                 WHEN "RM-STABILITY-JOHNSON-STRESS-U"
+                 WHEN "RM-JOHNSON-STRESS-U"
                    MOVE "yield_stress,e,slenderness" TO W-NAMES
-                 WHEN "RM-STABILITY-RANKINE-STRESS-U"
+                 WHEN "RM-RANKINE-STRESS-U"
                    MOVE "yield_stress,e,slenderness" TO W-NAMES
-                 WHEN "RM-STABILITY-TANGENT-MODULUS-U"
+                 WHEN "RM-TANGENT-MODULUS-U"
                    MOVE "e,sigma_02,n,sigma" TO W-NAMES
-                 WHEN "RM-STABILITY-TANGENT-MODULUS-STRESS-U"
+                 WHEN "RM-TANGENT-MODULUS-STRESS-U"
                    MOVE "e,sigma_02,n,slenderness" TO W-NAMES
-                 WHEN "RM-STABILITY-LTB-MOMENT-U"
+                 WHEN "RM-LTB-MOMENT-U"
                    MOVE "e,g,iy,j,cw,l,k,kw" TO W-NAMES
-                 WHEN "RM-STABILITY-LTB-LENGTH-U"
+                 WHEN "RM-LTB-LENGTH-U"
                    MOVE "e,g,iy,j,cw,m" TO W-NAMES
-                 WHEN "RM-STABILITY-LTB-MOMENT-MONOSYMMETRIC-U"
+                 WHEN "RM-LTB-MOMENT-MONO-U"
                    MOVE "e,g,iy,j,cw,beta_x,l" TO W-NAMES
-                 WHEN "RM-STABILITY-PLATE-K-COMPRESSION-U"
+                 WHEN "RM-PLATE-K-COMPR-U"
                    MOVE "alpha" TO W-NAMES
-                 WHEN "RM-STABILITY-PLATE-K-BIAXIAL-U"
+                 WHEN "RM-PLATE-K-BIAXIAL-U"
                    MOVE "alpha,phi" TO W-NAMES
-                 WHEN "RM-STABILITY-PLATE-K-COMPRESSION-CLAMPED-U"
+                 WHEN "RM-PLATE-K-COMPR-CLAMPED-U"
                    MOVE "alpha" TO W-NAMES
-                 WHEN "RM-STABILITY-PLATE-K-COMPRESSION-FREE-EDGE-U"
+                 WHEN "RM-PLATE-K-COMPR-FREE-EDGE-U"
                    MOVE "alpha,nu" TO W-NAMES
-                 WHEN "RM-STABILITY-PLATE-CRITICAL-STRESS-U"
+                 WHEN "RM-PLATE-CRITICAL-STRESS-U"
                    MOVE "k,e,nu,t,b" TO W-NAMES
-                 WHEN "RM-STABILITY-SECANT-MAX-STRESS-U"
+                 WHEN "RM-SECANT-MAX-STRESS-U"
                    MOVE "sigma,e,slenderness,ecc" TO W-NAMES
-                 WHEN "RM-STABILITY-SECANT-YIELD-STRESS-U"
+                 WHEN "RM-SECANT-YIELD-STRESS-U"
                    MOVE "yield_stress,e,slenderness,ecc" TO W-NAMES
-                 WHEN "RM-STABILITY-SECANT-MAX-STRESS-UNEQUAL-U"
+                 WHEN "RM-SECANT-MAX-STRESS-UNEQ-U"
                    MOVE "sigma,e,slenderness,ecc_a,ecc_b" TO W-NAMES
-                 WHEN "RM-STABILITY-SECANT-YIELD-STRESS-UNEQUAL-U"
+                 WHEN "RM-SECANT-YIELD-STRESS-UNEQ-U"
                    MOVE "yield_stress,e,slenderness,ecc_a,ecc_b" TO W-NAMES
-                 WHEN "RM-STABILITY-FLEXURAL-TORSIONAL-SYMMETRIC-U"
+                 WHEN "RM-FLEX-TORS-SYM-U"
                    MOVE "py,pz,h" TO W-NAMES
-                 WHEN "RM-STABILITY-FLEXURAL-TORSIONAL-LOAD-U"
+                 WHEN "RM-FLEX-TORS-LOAD-U"
                    MOVE "px,py,pz,x0,y0,r0" TO W-NAMES
-                 WHEN "RM-STABILITY-TORSIONAL-LOAD-U"
+                 WHEN "RM-TORS-LOAD-U"
                    MOVE "e,g,j,cw,l_z,r0" TO W-NAMES
                  WHEN OTHER
                    CONTINUE
