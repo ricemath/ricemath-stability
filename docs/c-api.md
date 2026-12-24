@@ -38,13 +38,25 @@ Get the archives from [GitHub Releases](https://github.com/ricemath/ricemath-sta
 The file name is `ricemath-stability-capi-<version>-<target>.tar.gz`.
 On Windows, the file name is `ricemath-stability-capi-<version>-<target>.zip`.
 
-| Target | System | Archive |
-| --- | --- | --- |
-| `x86_64-unknown-linux-gnu` | Linux, x86-64 | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | Linux, ARM64 | `.tar.gz` |
-| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
-| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| Archive name ends with | System | Level | Format |
+| --- | --- | --- | --- |
+| `x86_64-unknown-linux-gnu` (normal, recommended) | Linux, x86-64 | baseline | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | baseline | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | baseline | `.tar.gz` |
+| `x86_64-pc-windows-msvc` (normal, recommended) | Windows, x86-64, MSVC | baseline | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | baseline | `.zip` |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64 | x86-64-v3 | `.tar.gz` |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64 | x86-64-v4 | `.tar.gz` |
+| `x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64, MSVC | x86-64-v3 | `.zip` |
+| `x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64, MSVC | x86-64-v4 | `.zip` |
+
+Use the normal archive of your system. It is built for the baseline processor and runs everywhere.
+The level archives are named `ricemath-stability-capi-<version>-<target>-<level>`.
+They are built for a fixed processor level, with fused multiply-add turned off, so the results have the same bits as the normal archive.
+A program stops on a processor below the level of its archive.
+On Linux, run `/lib64/ld-linux-x86-64.so.2 --help` and read the list of supported levels near the end.
+The release text says when a level archive was built and not run on its test runner.
 
 Each archive has one folder named `ricemath-stability-capi-<version>-<target>`.
 It contains `include/ricemath_stability.h` and the libraries in `lib/`.
@@ -56,7 +68,7 @@ The Linux builds use Ubuntu 24.04 with glibc.
 Use a system with compatible system libraries.
 Use the MSVC tools for the Windows libraries.
 
-Download all five archives and `SHA256SUMS.txt` from the same release.
+Download all ten archives and `SHA256SUMS.txt` from the same release.
 Put the files in one directory.
 Run this command in that directory before you extract an archive:
 

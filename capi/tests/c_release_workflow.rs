@@ -164,3 +164,36 @@ fn all_workflows_use_pinned_actions_and_portable_targets() {
         }
     }
 }
+
+#[test]
+fn c_release_matrix_has_ten_entries_with_levels_and_no_fma() {
+    // Given the workflow, when the matrix is read, then it has 10 entries, level flags and the count 10.
+    let text = workflow();
+    let (build, release) = text.split_once("\n  release:\n").unwrap();
+    let matrix = build.split_once("        include:\n").unwrap().1;
+    let matrix = matrix.split_once("    runs-on:").unwrap().0;
+    let entries: Vec<&str> = matrix.split("          - target: ").skip(1).collect();
+    assert_eq!(entries.len(), 10);
+    let count = |level: &str| entries.iter().filter(|e| e.contains(&format!("level: {level}\n"))).count();
+    assert_eq!(count("baseline"), 6);
+    assert_eq!(count("x86-64-v3"), 2);
+    assert_eq!(count("x86-64-v4"), 2);
+    assert!(entries.iter().any(|e| e.starts_with("aarch64-pc-windows-msvc\n") && e.contains("windows-11-arm")));
+    assert!(build.contains("RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(build.contains("-arch=$arch -host_arch=$arch"));
+    assert!(build.contains("built and not run"));
+    assert!(build.contains("RICEMATH_STABILITY_LIB"));
+    assert!(release.contains("-eq 10"));
+    assert!(!release.contains("-eq 5"));
+}
+
+#[test]
+fn c_archive_documentation_lists_ten_archives_normal_first() {
+    // Given the C page, when read, then the normal archive comes before the level archives.
+    let page = include_str!("../../docs/c-api.md");
+    let normal = page.find("`x86_64-unknown-linux-gnu` (normal").unwrap();
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert!(normal < page.find(&format!("-gnu-{level}`")).unwrap());
+    }
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}
