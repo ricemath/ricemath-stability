@@ -18,7 +18,13 @@ fn build(program: &str, tag: &str) -> Option<PathBuf> {
     let exe = dir.join(tag);
     let lib = Path::new("target/release").canonicalize().ok()?;
     let built = Command::new("gfortran")
-        .args(["-std=f2018", "-Wall", "-Wextra", "-Wno-compare-reals", "-Werror"])
+        .args([
+            "-std=f2018",
+            "-Wall",
+            "-Wextra",
+            "-Wno-compare-reals",
+            "-Werror",
+        ])
         .arg("-J")
         .arg(&dir)
         .args([
@@ -32,8 +38,16 @@ fn build(program: &str, tag: &str) -> Option<PathBuf> {
         .arg("-o")
         .arg(&exe)
         .output();
-    let built = built.map(|o| (o.status.success(), String::from_utf8_lossy(&o.stderr).into_owned()));
-    assert!(matches!(&built, Ok((true, _))), "gfortran failed: {built:?}");
+    let built = built.map(|o| {
+        (
+            o.status.success(),
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        )
+    });
+    assert!(
+        matches!(&built, Ok((true, _))),
+        "gfortran failed: {built:?}"
+    );
     Some(exe)
 }
 
