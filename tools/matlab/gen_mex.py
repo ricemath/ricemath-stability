@@ -25,7 +25,8 @@ def propagate_wrappers(name: str, n: int, k: int) -> list[str]:
     """Wrappers that give the C propagate exports one double-based signature."""
     head = ("(const double *a, const double *s, double *ov, double *os, int32_t *note,\n"
             "    double *grad, rm_stability_error_detail *detail) {")
-    lines = [f"static int32_t propagate_{name}{head}",
+    call = "fa, fs, NULL, fov, fos, note, fgrad, detail"
+    return [f"static int32_t propagate_{name}{head}",
              f"    return rm_stability_{name}_propagate(a, s, NULL, ov, os, note, grad, detail);",
              "}",
              f"static int32_t propagate_{name}_f32{head}",
@@ -34,8 +35,7 @@ def propagate_wrappers(name: str, n: int, k: int) -> list[str]:
              "        fa[j] = (float)a[j];",
              "        fs[j] = (float)s[j];",
              "    }",
-             f"    const int32_t code = rm_stability_{name}_propagate_f32("
-             "fa, fs, NULL, fov, fos, note, fgrad, detail);",
+             f"    const int32_t code = rm_stability_{name}_propagate_f32({call});",
              "    if (code == 0) {",
              f"        for (int j = 0; j < {k}; ++j) {{",
              "            ov[j] = (double)fov[j];",
@@ -47,7 +47,6 @@ def propagate_wrappers(name: str, n: int, k: int) -> list[str]:
              "    }",
              "    return code;",
              "}"]
-    return lines
 
 
 def generate() -> dict[str, str]:
