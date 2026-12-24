@@ -16,7 +16,7 @@ PARAMS = ("const {t} *value, const {t} *std_dev, const {t} *corr, {t} *out_value
 
 
 def block() -> str:
-    """Declarations in source order, from the prop! invocations."""
+    """Return declarations in source order, from the prop! invocations."""
     source = (ROOT / SOURCE).read_text(encoding="utf-8")
     lines = [BEGIN]
     for match in re.finditer(r'^prop! \{"[^"\n]*", (\w+), (\w+),', source, re.MULTILINE):
