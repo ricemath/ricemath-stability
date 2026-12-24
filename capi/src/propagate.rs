@@ -77,7 +77,7 @@ struct Ptrs<T> {
     out_grad: *mut T,
 }
 
-fn null_fault(field: &'static str) -> Fault {
+pub(crate) fn null_fault(field: &'static str) -> Fault {
     Fault {
         code: RM_STABILITY_NULL_POINTER,
         field,
