@@ -2,6 +2,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RMUNCERTAIN.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-SYMBOL PIC X(96).
+       01 W-FUNCTION USAGE PROGRAM-POINTER.
        LINKAGE SECTION.
        01 L-VALUE.
           05 LV COMP-2 OCCURS 16.
@@ -25,280 +28,400 @@
            GOBACK.
        ENTRY "RM-K-BRACED-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_k_braced_propagate"
+           MOVE Z"rm_stability_k_braced_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-K-SWAY-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_k_sway_propagate"
+           MOVE Z"rm_stability_k_sway_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-G-FOR-K-BRACED-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_g_for_k_braced_propagate"
+           MOVE Z"rm_stability_g_for_k_braced_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-G-FOR-K-SWAY-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_g_for_k_sway_propagate"
+           MOVE Z"rm_stability_g_for_k_sway_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-STABILITY-FUNCTIONS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_stability_functions_propagate"
+           MOVE Z"rm_stability_stability_functions_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-AMPL-END-MOMENTS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_amplification_end_moments_propagate"
+           MOVE Z"rm_stability_amplification_end_moments_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-AMPL-UNIF-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_amplification_uniform_load_propagate"
+           MOVE Z"rm_stability_amplification_uniform_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-AMPL-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_amplification_point_load_propagate"
+           MOVE Z"rm_stability_amplification_point_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-AMPL-FIXED-UNIF-END-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_amplification_fixed_uniform_end_propagate"
+           MOVE Z"rm_stability_amplification_fixed_uniform_end_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-AMPL-FIXED-UNIF-MID-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_amplification_fixed_uniform_mid_propagate"
+           MOVE Z"rm_stability_amplification_fixed_uniform_mid_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-AMPL-FIXED-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_amplification_fixed_point_load_propagate"
+           MOVE Z"rm_stability_amplification_fixed_point_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-DEFL-AMPL-UNIF-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_deflection_amplification_uniform_load_propagate"
+           MOVE Z"rm_stability_deflection_amplification_uniform_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-DEFL-AMPL-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_deflection_amplification_point_load_propagate"
+           MOVE Z"rm_stability_deflection_amplification_point_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-DEFL-AMPL-FIXED-UNIF-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_deflection_amplification_fixed_uniform_load_propagate"
+           MOVE Z"rm_stability_deflection_amplification_fixed_uniform_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-DEFL-AMPL-FIXED-POINT-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_deflection_amplification_fixed_point_load_propagate"
+           MOVE Z"rm_stability_deflection_amplification_fixed_point_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-EULER-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_euler_load_propagate"
+           MOVE Z"rm_stability_euler_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-EULER-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_euler_stress_propagate"
+           MOVE Z"rm_stability_euler_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-EULER-SLENDERNESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_euler_slenderness_propagate"
+           MOVE Z"rm_stability_euler_slenderness_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-STEPPED-COLUMN-FACTOR-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_stepped_column_factor_propagate"
+           MOVE Z"rm_stability_stepped_column_factor_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-EULER-LOAD-FOUND-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_euler_load_foundation_propagate"
+           MOVE Z"rm_stability_euler_load_foundation_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-JOHNSON-TRANSITION-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_johnson_transition_propagate"
+           MOVE Z"rm_stability_johnson_transition_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-JOHNSON-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_johnson_stress_propagate"
+           MOVE Z"rm_stability_johnson_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-RANKINE-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_rankine_stress_propagate"
+           MOVE Z"rm_stability_rankine_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-TANGENT-MODULUS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_tangent_modulus_propagate"
+           MOVE Z"rm_stability_tangent_modulus_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-TANGENT-MODULUS-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_tangent_modulus_stress_propagate"
+           MOVE Z"rm_stability_tangent_modulus_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-LTB-MOMENT-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_ltb_moment_propagate"
+           MOVE Z"rm_stability_ltb_moment_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-LTB-LENGTH-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_ltb_length_propagate"
+           MOVE Z"rm_stability_ltb_length_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-LTB-MOMENT-MONO-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_ltb_moment_monosymmetric_propagate"
+           MOVE Z"rm_stability_ltb_moment_monosymmetric_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-PLATE-K-COMPR-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_plate_k_compression_propagate"
+           MOVE Z"rm_stability_plate_k_compression_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-PLATE-K-BIAXIAL-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_plate_k_biaxial_propagate"
+           MOVE Z"rm_stability_plate_k_biaxial_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-PLATE-K-COMPR-CLAMPED-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_plate_k_compression_clamped_propagate"
+           MOVE Z"rm_stability_plate_k_compression_clamped_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-PLATE-K-COMPR-FREE-EDGE-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_plate_k_compression_free_edge_propagate"
+           MOVE Z"rm_stability_plate_k_compression_free_edge_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-PLATE-CRITICAL-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_plate_critical_stress_propagate"
+           MOVE Z"rm_stability_plate_critical_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-SECANT-MAX-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_secant_max_stress_propagate"
+           MOVE Z"rm_stability_secant_max_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-SECANT-YIELD-STRESS-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_secant_yield_stress_propagate"
+           MOVE Z"rm_stability_secant_yield_stress_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-SECANT-MAX-STRESS-UNEQ-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_secant_max_stress_unequal_propagate"
+           MOVE Z"rm_stability_secant_max_stress_unequal_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-SECANT-YIELD-STRESS-UNEQ-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_secant_yield_stress_unequal_propagate"
+           MOVE Z"rm_stability_secant_yield_stress_unequal_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-FLEX-TORS-SYM-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_flexural_torsional_symmetric_propagate"
+           MOVE Z"rm_stability_flexural_torsional_symmetric_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-FLEX-TORS-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_flexural_torsional_load_propagate"
+           MOVE Z"rm_stability_flexural_torsional_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL
            GOBACK.
        ENTRY "RM-TORS-LOAD-U" USING L-VALUE L-STD-DEV L-CORR
            L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.
-           CALL "rm_stability_torsional_load_propagate"
+           MOVE Z"rm_stability_torsional_load_propagate" TO W-SYMBOL
+           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
+             RETURNING W-FUNCTION END-CALL
+           CALL W-FUNCTION
              USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD
              L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE
            END-CALL

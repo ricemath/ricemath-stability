@@ -175,6 +175,9 @@ def uncertain_source(items: list[tuple[str, list[str], int]]) -> str:
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RMUNCERTAIN.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-SYMBOL PIC X(96).
+       01 W-FUNCTION USAGE PROGRAM-POINTER.
        LINKAGE SECTION.
        01 L-VALUE.
           05 LV COMP-2 OCCURS 16.
@@ -200,7 +203,10 @@ def uncertain_source(items: list[tuple[str, list[str], int]]) -> str:
     for short, _, _ in items:
         out.append(f'       ENTRY "{cobol_name(short)}" USING L-VALUE L-STD-DEV L-CORR\n')
         out.append("           L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.\n")
-        out.append(f'           CALL "rm_stability_{short}_propagate"\n')
+        out.append(f'           MOVE Z"rm_stability_{short}_propagate" TO W-SYMBOL\n')
+        out.append('           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL\n')
+        out.append("             RETURNING W-FUNCTION END-CALL\n")
+        out.append("           CALL W-FUNCTION\n")
         out.append("             USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD\n")
         out.append("             L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE\n")
         out.append("           END-CALL\n           GOBACK.\n")
