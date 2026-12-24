@@ -1,7 +1,0 @@
-STAB-UNCERTAIN-07-GO-2: Go uncertainty forms and replay for the smooth function group
-
-Add U and Propagate forms for euler_load, euler_stress, euler_slenderness,
-rankine_stress, ltb_moment, ltb_length, plate_critical_stress and
-torsional_load, with replay tests of tests/data/uncertain_reference.tsv.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
