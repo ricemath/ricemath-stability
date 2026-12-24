@@ -87,16 +87,20 @@ def dispatch(text: str) -> str:
         short = name.removeprefix("rm_stability_")
         out.append(f'             WHEN "{short}"\n')
         if len(name) > 31:
-            out.append(f'               MOVE Z"{name}" TO W-SYMBOL\n')
-            out.append('               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL\n')
-            out.append("                 RETURNING W-FUNCTION END-CALL\n")
-            out.append("               CALL W-FUNCTION\n")
+            out.extend((
+                f'               MOVE Z"{name}" TO W-SYMBOL\n',
+                '               CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL\n',
+                "                 RETURNING W-FUNCTION END-CALL\n",
+                "               CALL W-FUNCTION\n",
+            ))
         else:
             out.append(f'               CALL "{name}"\n')
-        out.append(f"                 USING BY VALUE {args}\n")
-        out.append(f"                 BY REFERENCE {outs} RM-DETAIL\n")
-        out.append("                 RETURNING L-CODE\n")
-        out.append("               END-CALL\n")
+        out.extend((
+            f"                 USING BY VALUE {args}\n",
+            f"                 BY REFERENCE {outs} RM-DETAIL\n",
+            "                 RETURNING L-CODE\n",
+            "               END-CALL\n",
+        ))
     out.append("""\
              WHEN OTHER
                MOVE 0 TO L-KNOWN
@@ -113,8 +117,10 @@ def names(text: str) -> str:
     out = [NOTE, f"       01 RM-FUNCTION-COUNT CONSTANT AS {len(short)}.\n"]
     out.append("       01 RM-FUNCTION-NAMES.\n")
     out.extend(f'          05 FILLER PIC X(64) VALUE "{item}".\n' for item in short)
-    out.append("       01 RM-FUNCTION-TABLE REDEFINES RM-FUNCTION-NAMES.\n")
-    out.append("          05 RM-FUNCTION-NAME PIC X(64) OCCURS 136.\n")
+    out.extend((
+        "       01 RM-FUNCTION-TABLE REDEFINES RM-FUNCTION-NAMES.\n",
+        "          05 RM-FUNCTION-NAME PIC X(64) OCCURS 136.\n",
+    ))
     return "".join(out)
 
 
@@ -127,10 +133,7 @@ def uncertain_functions(plain: str, text: str) -> list[tuple[str, list[str], int
         parts = [p.split() for p in params.split(", ")[:-1]]
         ins = [p[-1] for p in parts if not p[1].startswith("*")]
         found[name.removeprefix("rm_stability_")] = (ins, len(parts) - len(ins))
-    out = []
-    for short in re.findall(r"^int32_t rm_stability_(\w+)_propagate\(const double", text, re.MULTILINE):
-        out.append((short, *found[short]))
-    return out
+    return [(short, *found[short]) for short in re.findall(r"^int32_t rm_stability_(\w+)_propagate\(const double", text, re.MULTILINE)]
 
 
 SHORT = {
@@ -156,12 +159,16 @@ def uncertain_copy(items: list[tuple[str, list[str], int]]) -> str:
            "       01 RM-NOTE-UNAVAILABLE CONSTANT AS 2.\n",
            f"       01 RM-U-COUNT CONSTANT AS {len(items)}.\n", "       01 RM-U-NAMES.\n"]
     out.extend(f'          05 FILLER PIC X(64) VALUE "{cobol_name(i[0])}".\n' for i in items)
-    out.append("       01 RM-U-TABLE REDEFINES RM-U-NAMES.\n")
-    out.append("          05 RM-U-NAME PIC X(64) OCCURS " + str(len(items)) + ".\n")
-    out.append("       01 RM-U-PLAIN-NAMES.\n")
+    out.extend((
+        "       01 RM-U-TABLE REDEFINES RM-U-NAMES.\n",
+        "          05 RM-U-NAME PIC X(64) OCCURS " + str(len(items)) + ".\n",
+        "       01 RM-U-PLAIN-NAMES.\n",
+    ))
     out.extend(f'          05 FILLER PIC X(64) VALUE "{i[0]}".\n' for i in items)
-    out.append("       01 RM-U-PLAIN-TABLE REDEFINES RM-U-PLAIN-NAMES.\n")
-    out.append("          05 RM-U-PLAIN PIC X(64) OCCURS " + str(len(items)) + ".\n")
+    out.extend((
+        "       01 RM-U-PLAIN-TABLE REDEFINES RM-U-PLAIN-NAMES.\n",
+        "          05 RM-U-PLAIN PIC X(64) OCCURS " + str(len(items)) + ".\n",
+    ))
     return "".join(out)
 
 
@@ -210,17 +217,21 @@ def uncertain_source(items: list[tuple[str, list[str], int]]) -> str:
            GOBACK.
 """]
     for short, _, _ in items:
-        out.append(f'       ENTRY "{cobol_name(short)}" USING L-VALUE L-STD-DEV L-CORR\n')
-        out.append("           L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.\n")
-        out.append(f'           MOVE Z"rm_stability_{short}_propagate" TO W-SYMBOL\n')
-        out.append('           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL\n')
-        out.append("             RETURNING W-FUNCTION END-CALL\n")
-        out.append("           CALL W-FUNCTION\n")
-        out.append("             USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD\n")
-        out.append("             L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE\n")
-        out.append("           END-CALL\n           GOBACK.\n")
-    out.append("       END PROGRAM RMUNCERTAIN.\n")
-    out.append(note_text(items))
+        out.extend((
+            f'       ENTRY "{cobol_name(short)}" USING L-VALUE L-STD-DEV L-CORR\n',
+            "           L-OUT L-OUT-SD L-NOTE L-GRAD RM-DETAIL L-CODE.\n",
+            f'           MOVE Z"rm_stability_{short}_propagate" TO W-SYMBOL\n',
+            '           CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL\n',
+            "             RETURNING W-FUNCTION END-CALL\n",
+            "           CALL W-FUNCTION\n",
+            "             USING BY REFERENCE L-VALUE L-STD-DEV L-CORR L-OUT L-OUT-SD\n",
+            "             L-NOTE L-GRAD RM-DETAIL RETURNING L-CODE\n",
+            "           END-CALL\n           GOBACK.\n",
+        ))
+    out.extend((
+        "       END PROGRAM RMUNCERTAIN.\n",
+        note_text(items),
+    ))
     return "".join(out)
 
 
@@ -252,8 +263,10 @@ def note_text(items: list[tuple[str, list[str], int]]) -> str:
                EVALUATE FUNCTION TRIM(L-NAME)
 """]
     for short, ins, _ in items:
-        out.append(f'                 WHEN "{cobol_name(short)}"\n')
-        out.append(f'                   MOVE "{",".join(ins)}" TO W-NAMES\n')
+        out.extend((
+            f'                 WHEN "{cobol_name(short)}"\n',
+            f'                   MOVE "{",".join(ins)}" TO W-NAMES\n',
+        ))
     out.append("""\
                  WHEN OTHER
                    CONTINUE
