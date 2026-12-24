@@ -14,6 +14,9 @@ record_layout_1(
 
 package Math::RiceMath::Stability::FFI;
 use FFI::Platypus 2.00;
+use Carp ();
+use Scalar::Util ();
+use FFI::Platypus::Buffer qw(scalar_to_pointer);
 use Math::RiceMath::Stability::Error;
 
 sub library { return Math::RiceMath::Stability::library(); }
@@ -31,7 +34,7 @@ sub ffi {
 sub text { my ($text) = @_; $text =~ s/\x00.*\z//xms; return $text; }
 
 sub failure {
-    my ( $status, $detail ) = @_;
+    my ( $status, $detail, $names ) = @_;
     my $kind = ffi()->function( 'rm_stability_error_kind', ['sint32'] => 'sint32' )->call($status);
     my $name
         = ffi()->function( 'rm_stability_error_kind_name', ['sint32'] => 'string' )->call($status);
@@ -45,6 +48,9 @@ sub failure {
         reason    => text( $detail->reason ),
         position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
     );
+    if ( $names && !length $fields{field} && defined $fields{position} && $fields{kind} == 1 ) {
+        $fields{field} = $names->[ $fields{position} ] // q{};
+    }
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
         $fields{$field} = $detail->$field() if $detail->set & $bit;
@@ -87,18 +93,6 @@ sub measured {
     return ( $argument->{value}, $argument->{std_dev} );
 }
 
-# Reads the outputs of an uncertain call: one record for each output.
-sub propagated {
-    my ( $count, $size, $buffers, $arguments ) = @_;
-    my ( $value, $dev, $note, $grad ) = map { unpack $_->[0], ${ $_->[1] } } (
-        [ "(a$size)*", $buffers->[0] ],
-        [ "(a$size)*", $buffers->[1] ],
-        [ 'l*',        $buffers->[2] ],
-        [ "(a$size)*", $buffers->[3] ],
-    );
-    return ( $value, $dev, $note, $grad );
-}
-
 sub uncertain_binding {
     my ( $name, $arguments, $pair, $type ) = @_;
     my $count    = $pair ? 2 : 1;
@@ -118,7 +112,6 @@ sub uncertain_binding {
         my $os    = $ov;
         my $on    = pack 'l*', (0) x $count;
         my $og    = pack "${letter}*", (0) x ( $count * $inputs );
-        my $point = sub { return scalar_to_pointer( ${ $_[0] } ) };
         my $detail = Math::RiceMath::Stability::FFI::Detail->new;
         my $status = $function->call(
             ( map { scalar_to_pointer($_) } $in, $sd ),
@@ -169,15 +162,12 @@ sub binding {
     push @types, "$type*" if $pair;
     push @types, 'detail';
     my $function = ffi()->function( $name, \@types => 'sint32' );
-    my $uncertain
-        = ( $name =~ /_f32\z/xms ? 1 : 0 )
-        ? 1
-        : 1;
     my $propagate;
     return sub {
         die "Expected arguments: @{$arguments}\n" if @_ != @{$arguments};
         if ( grep { ref } @_ ) {
-            $propagate //= uncertain_binding( $name . '_propagate', $arguments, $pair, $type );
+            my $c_name = $name =~ s/(_f32)?\z/_propagate@{[ $1 // q{} ]}/xmsr;
+            $propagate //= uncertain_binding( $c_name, $arguments, $pair, $type );
             return $propagate->(@_);
         }
         my $detail = Math::RiceMath::Stability::FFI::Detail->new;
