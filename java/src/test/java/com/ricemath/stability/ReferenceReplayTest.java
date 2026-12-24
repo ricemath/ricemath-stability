@@ -50,7 +50,12 @@ public final class ReferenceReplayTest {
         Object[] boxed = Arrays.stream(values).boxed().toArray();
         try {
             Object result = method.invoke(null, boxed);
-            return result instanceof double[] list ? list[0] : (Double) result;
+            if (result instanceof double[] list) return list[0];
+            if (result instanceof Record record) {
+                // A record result: the first component is the reference value.
+                return (Double) record.getClass().getRecordComponents()[0].getAccessor().invoke(record);
+            }
+            return (Double) result;
         } catch (InvocationTargetException error) {
             throw new AssertionError(name + " plain failed: " + error.getCause(), error.getCause());
         }
