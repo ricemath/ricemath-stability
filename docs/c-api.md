@@ -910,6 +910,19 @@ output argument in `field` and gives the null-pointer reason in `reason`.
 Text is UTF-8, NUL-terminated and padded with zeros. The f32 and f64 functions
 use the same detail layout; the two value members are always `double`.
 
+## Uncertainty propagation
+
+The optional header `ricemath_stability_uncertain.h` declares a `_propagate`
+function (and an `_f32` form) for each function that
+`docs/uncertainty-scope.md` marks in scope. Arguments: `value`, `std_dev`,
+optional row-major `corr` (NULL means identity), `out_value`, `out_std_dev`,
+`out_note`, optional `out_grad` (NULL is accepted; otherwise the full
+output-by-input gradient in row-major order) and `detail`. Real inputs are
+flattened in plain parameter order. On any error no output buffer changes.
+A seam within two standard deviations is reported in `out_note`; a lost output
+gives NaN value and deviation with the unavailable note, and loss of every
+output returns error code 7.
+
 ## Number types
 
 - `f64` functions use `double`. `f32` functions use `float`, with the suffix `_f32`.
