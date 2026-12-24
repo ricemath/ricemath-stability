@@ -76,3 +76,4 @@ like( $text, qr/^\#\#\ Measured\ inputs/xms,        'separate section' );
 like( $text, qr/independent/xms,                    'independence statement' );
 like( $text, qr/plain\ calls\ do\ not\ change/xmsi, 'plain calls unchanged statement' );
 done_testing;
+1;
