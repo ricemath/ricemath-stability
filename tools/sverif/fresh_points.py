@@ -538,7 +538,7 @@ async def run_program(
         stdin=asyncio.subprocess.PIPE if data is not None else None,
     )
     try:
-        await asyncio.wait_for(child.communicate(data), timeout=55)
+        await asyncio.wait_for(child.communicate(data), timeout=240)
     except TimeoutError:
         child.kill()
         await child.wait()
