@@ -109,7 +109,7 @@ sub uncertain_binding {
         my $in    = pack "${letter}*", @value;
         my $sd    = pack "${letter}*", @dev;
         my $ov    = pack "${letter}*", (0) x $count;
-        my $os    = $ov;
+        my $os    = pack "${letter}*", (0) x $count;
         my $on    = pack 'l*', (0) x $count;
         my $og    = pack "${letter}*", (0) x ( $count * $inputs );
         my $detail = Math::RiceMath::Stability::FFI::Detail->new;
