@@ -5,7 +5,9 @@
 !! with the ending _propagate.
 module ricemath_stability_uncertain
     use, intrinsic :: iso_c_binding, only: c_char, c_double, c_int32_t
-    use ricemath_stability
+    use ricemath_stability, rm_plain_euler_load => rm_stability_euler_load, &
+        rm_plain_euler_stress => rm_stability_euler_stress, &
+        rm_plain_euler_slenderness => rm_stability_euler_slenderness
     implicit none
     public
 
@@ -69,12 +71,15 @@ module ricemath_stability_uncertain
 
     !> The plain functions stay specific procedures of the generic names.
     interface rm_stability_euler_load
+        procedure rm_plain_euler_load
         module procedure rm_stability_euler_load_u
     end interface rm_stability_euler_load
     interface rm_stability_euler_stress
+        procedure rm_plain_euler_stress
         module procedure rm_stability_euler_stress_u
     end interface rm_stability_euler_stress
     interface rm_stability_euler_slenderness
+        procedure rm_plain_euler_slenderness
         module procedure rm_stability_euler_slenderness_u
     end interface rm_stability_euler_slenderness
 
