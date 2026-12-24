@@ -9,8 +9,10 @@ import (
 // effective length factors are roots, so their gradients are implicit slopes
 // of the chart equations, evaluated in float64 at the float64 root.
 
-var gNames = []string{"ga", "gb"}
-var gForKNames = []string{"k", "gb"}
+var (
+	gNames     = []string{"ga", "gb"}
+	gForKNames = []string{"k", "gb"}
+)
 
 // kSlopes turns the partial derivatives of the residual into dk/dga, dk/dgb.
 func kSlopes(x, rX float64, rG [2]float64) ([]float64, error) {

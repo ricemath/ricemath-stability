@@ -16,6 +16,7 @@ func (a dual) mul(b dual) dual      { return dual{a.v * b.v, a.d*b.v + a.v*b.d} 
 func (a dual) quo(b dual) dual {
 	return dual{a.v / b.v, (a.d*b.v - a.v*b.d) / (b.v * b.v)}
 }
+
 func (a dual) sqrt() dual {
 	r := math.Sqrt(a.v)
 	return dual{r, a.d / (2.0 * r)}
@@ -51,12 +52,15 @@ func signF(k int) float64 {
 func sincD(z dual) dual {
 	return seriesD(z, 0, func(k int) float64 { return signF(k) / factorialF(2*k+1) })
 }
+
 func cosD(z dual) dual {
 	return seriesD(z, 0, func(k int) float64 { return signF(k) / factorialF(2*k) })
 }
+
 func restSincD(z dual) dual {
 	return seriesD(z, 1, func(k int) float64 { return -signF(k) / factorialF(2*k+1) })
 }
+
 func sincMinusCosD(z dual) dual {
 	return seriesD(z, 1, func(k int) float64 { return -signF(k) * float64(2*k) / factorialF(2*k+1) })
 }
@@ -78,10 +82,12 @@ func kFixedEnd(p float64) dual {
 	z := zp(p, kP)
 	return sincMinusCosD(z).scale(3.0).quo(sincD(z))
 }
+
 func kFixedMid(p float64) dual {
 	z := zp(p, kP)
 	return restSincD(z).scale(6.0).quo(sincD(z))
 }
+
 func kFixedPoint(p float64) dual {
 	h := zp(p, kP).scale(0.25)
 	return sincD(h).quo(cosD(h))
