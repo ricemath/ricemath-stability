@@ -58,9 +58,9 @@ fn run(exe: &Path, args: &[&str]) -> String {
 }
 
 /// Given the Fortran test program and the reference table, when it runs, then the values,
-/// std_dev and gradient agree, the value has the bits of the plain result, the correlation
-/// matrix is optional, near_limit gives a note with the input name, and a bad std_dev is an error
-/// that names std_dev.
+/// `std_dev` and gradient agree, the value has the bits of the plain result, the correlation
+/// matrix is optional, `near_limit` gives a note with the input name, and a bad `std_dev` is an error
+/// that names `std_dev`.
 #[test]
 fn fortran_agrees_with_the_reference_table() {
     let Some(exe) = build("fortran/test/uncertain.f90", "uncertain") else {
