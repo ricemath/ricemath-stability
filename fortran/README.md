@@ -327,6 +327,36 @@ Growth of the mid-span deflection, fixed ends and one load at mid-span. Input: `
 
 Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar
 
+## Numbers with an uncertainty
+
+This section is optional. Plain calls do not change: same names, same arguments, same results. You do not need it to use the library.
+
+`euler_load`, `euler_stress` and `euler_slenderness` also take numbers with a standard deviation. Use the module `ricemath_stability_uncertain` instead of `ricemath_stability`; it has everything that the plain module has. The generic name is the same as the plain name. Give one `type(measured)` (value, std_dev) for each input, in the order of the plain function. The standard deviation has the unit of its input. The other functions follow.
+
+```fortran
+! Plain call:
+code = rm_stability_euler_load(e, i, l_eff, load)
+
+! Uncertain call: one measured number for each input.
+type(measured_result) :: r
+code = rm_stability_euler_load(measured(e, 0.0_c_double), measured(i, 2.0e-8_c_double), &
+    rm_stability_exact(l_eff), r)
+print '(a,es12.4,a,es12.4)', 'load ', r%value, ' +/- ', r%std_dev
+```
+
+`r%value` has the same bits as the plain result. `r%gradient(k)` is the partial derivative for input k. The optional last argument `corr` is the correlation matrix of the inputs (symmetric, n by n). Without it the identity matrix applies, and the inputs are independent. A `std_dev` of 0 is an exact input; `rm_stability_exact(x)` gives it.
+
+### How to read the note
+
+`rm_stability_note_image(r)` gives the text of the note of an output: an empty text, `near_limit: <input name>` or `unavailable: <reason>`.
+
+- `near_limit` means that the nominal value plus or minus 2 standard deviations of that input leaves its range. The result is complete and the status is `RM_STABILITY_OK`. It is a warning, not an error.
+- `unavailable` means that the output has no valid uncertainty at a jump of the formula. The other outputs are normal.
+
+A nominal value outside its range, or a `std_dev` that is negative, infinite or not a number, gives an error code. The `field` of the detail names `std_dev` for a bad standard deviation.
+
+Plain calls do not change.
+
 ## Source
 
 [The Fortran source folder](https://github.com/ricemath/ricemath-stability/tree/main/fortran)

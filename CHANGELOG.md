@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fortran: the module `ricemath_stability_uncertain` adds `type(measured)`, `type(measured_result)`, an optional correlation matrix and `rm_stability_note_image` under the plain names of `rm_stability_euler_load`, `rm_stability_euler_stress` and `rm_stability_euler_slenderness`. The other Fortran functions follow. Plain calls do not change.
+
 - Ada: `Measured` inputs, a result with std_dev, gradient and note, and `Image` of the note for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. The other Ada functions follow. Plain calls do not change.
 
 - Ada: the machine epsilon is now `Real'Model_Epsilon` (it was `Real'Epsilon`, which is 8 times too large for `Float` and 4 times for `Long_Float`). Stop rules and tolerances that use it get tighter, so a few results near a tolerance can change in the last digits.
