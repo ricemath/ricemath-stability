@@ -160,6 +160,7 @@ export interface Functions {
 export interface Precision extends Functions {
   /** Call a function by its name in the module; status 100 for an unknown name. */
   call(name: string, args: readonly number[]): number | Pair;
+  call(name: string, args: readonly (number | Measured)[]): number | Pair | Uncertain | UncertainPair;
 }
 
 /** The loaded module. */
