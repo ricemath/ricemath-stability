@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- COBOL: calls with the ending `-U` (for example `RM-EULER-LOAD-U`) take a value and a standard deviation for each input and call the C `_propagate` functions. A note field and the call `RM-STABILITY-NOTE-TEXT` give the text `near_limit: <input>` or `unavailable: <reason>`. Plain calls do not change. The `f32` forms are not in COBOL yet. Example: `cobol/example/uncertain.cob`.
+
 - Fortran: the module `ricemath_stability_uncertain` adds `type(measured)`, `type(measured_result)`, an optional correlation matrix and `rm_stability_note_image` under the plain names of `rm_stability_euler_load`, `rm_stability_euler_stress` and `rm_stability_euler_slenderness`. The other Fortran functions follow. Plain calls do not change.
 
 - Ada: `Measured` inputs, a result with std_dev, gradient and note, and `Image` of the note for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. The other Ada functions follow. Plain calls do not change.

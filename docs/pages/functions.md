@@ -512,6 +512,26 @@ The output has the plain value, a standard deviation, the gradient and a note. `
 when two standard deviations reach an input limit. The other Ada functions follow later. Plain calls do not change.
 
 
+## Uncertainty in COBOL
+
+Plain calls do not change. The COBOL calls with the ending `-U` take one measured number for each input, a value and a standard deviation, in the order of the plain function. Copy `ricemath-stability-uncertain.cpy` and `ricemath-stability-result.cpy` from `cobol/copy/`, and link `cobol/src/uncertain.cob`. Here are the plain call and the uncertain call side by side:
+
+```cobol
+*> Plain call: the Euler load of a column.
+CALL "rm_stability_euler_load" USING BY VALUE E I L-EFF
+    BY REFERENCE OUT RM-DETAIL RETURNING RM-CODE
+END-CALL
+*> Uncertain call: the same inputs, each with a standard deviation (0 is exact).
+CALL "RM-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1) OMITTED
+    RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
+    RM-DETAIL RM-CODE
+END-CALL
+```
+
+`RM-U-OUT` has the same value as the plain call. `RM-U-OUT-SD` is its standard deviation. `RM-U-GRADIENT` has the partial derivatives. Put a correlation matrix in `RM-U-CORR` by rows and pass it in the place of `OMITTED`.
+
+To read the note, call `RM-STABILITY-NOTE-TEXT` with the entry name, the note and a text field. A note of 0 gives an empty text. The text `near_limit: e` means that an input, here `e`, is within two standard deviations of its limit; the result is complete and the status is 0. The text `unavailable: <reason>` means that this output has no sure standard deviation; the other outputs are normal. The example `cobol/example/uncertain.cob` shows it; run it with `bash cobol/run.sh uncertain-example`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
