@@ -6,8 +6,8 @@ function test_uncertain()
     checked = 0;
     for line = 1:numel(rows)
         columns = strsplit(rows{line}, '\t');
-        if rows{line}(1) == '#' || numel(columns) ~= 6 || ~strcmp(columns{4}, 'identity') ...
-                || ~any(strcmp(bound, columns{1}))
+        skip = rows{line}(1) == '#' || numel(columns) ~= 6 || ~strcmp(columns{4}, 'identity');
+        if skip || ~any(strcmp(bound, columns{1}))
             continue
         end
         checked = checked + check_row(columns);
@@ -92,8 +92,9 @@ function check_warnings()
     assert(~isempty(strfind(message, 'input e')));
     assert(isfinite(result.value));
     lastwarn('');
-    moments = ricemath.stability.amplification_end_moments( ...
-        struct('value', 0.194013851784509, 'std_dev', 0.003), struct('value', 0.2, 'std_dev', 0.01));
+    first = struct('value', 0.194013851784509, 'std_dev', 0.003);
+    second = struct('value', 0.2, 'std_dev', 0.01);
+    moments = ricemath.stability.amplification_end_moments(first, second);
     [~, identifier] = lastwarn();
     assert(strcmp(identifier, 'ricemath:stability:near_limit'));
     assert(moments.std_dev > 0 && isempty(fieldnames(moments.unavailable)));
