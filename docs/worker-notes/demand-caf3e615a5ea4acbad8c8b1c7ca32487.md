@@ -13,3 +13,4 @@ doing 9 p-only beamcolumn funcs (analytic dfdu + forward stencil small u); rest 
 - 2026-12-25T06:13:43Z launcher: no commit for 60 s; 638 s elapsed. Files changed so far: ada/src/ricemath_stability-beamcolumn.adb, ada/src/ricemath_stability-beamcolumn.ads, ada/tests/uncertain_check.adb, docs/worker-notes/demand-caf3e615a5ea4acbad8c8b1c7ca32487.md.
 - 2026-12-25T06:14:44Z launcher: no commit for 60 s; 699 s elapsed. Files changed so far: ada/src/ricemath_stability-beamcolumn.adb, ada/src/ricemath_stability-beamcolumn.ads, ada/tests/uncertain_check.adb, docs/worker-notes/demand-caf3e615a5ea4acbad8c8b1c7ca32487.md.
 - 2026-12-25T06:15:44Z launcher: no commit for 60 s; 759 s elapsed. Files changed so far: ada/src/ricemath_stability-beamcolumn.adb, ada/src/ricemath_stability-beamcolumn.ads, ada/tests/uncertain_check.adb, docs/worker-notes/demand-caf3e615a5ea4acbad8c8b1c7ca32487.md.
+gate green; final commit
