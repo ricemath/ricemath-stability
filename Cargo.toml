@@ -28,7 +28,7 @@ name = "ricemath_stability"
 [features]
 default = ["std"]
 std = []
-# AVX2 kernels of the batch functions (x86_64 only). Off by default: without it no unsafe code is compiled.
+# AVX2 kernels of the batch functions (x86_64 only). Off by default: without it no unsafe code is compiled. With it, unsafe code is in `src/simd/` only.
 simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
