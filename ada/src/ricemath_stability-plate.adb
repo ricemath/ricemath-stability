@@ -452,8 +452,7 @@ is
 
    --  Seam test: g within two deviations of 0 (the Rust near_seam).
    function Near_Seam
-     (Us : U.Vector; Corr : U.Matrix; Diff : Real; G : U.Vector)
-      return Boolean
+     (Us : U.Vector; Corr : U.Matrix; Diff : Real; G : U.Vector) return Boolean
    is
       Sigma : constant Real := U.Combine (G, Us, Corr);
    begin
@@ -519,23 +518,30 @@ is
          raise U.Invalid_Input with Display (F.Fault);
       end if;
       declare
-         Al   : constant Real := Alpha.Value;
-         Sel  : constant Real := F.M;
-         Oth  : constant Real := Other_Mode (Sel, Al);
-         V1   : constant Real := Sel / Al + Al / Sel;
-         V2   : constant Real := Oth / Al + Al / Oth;
-         K1   : constant Real := V1 * V1;
-         K2   : constant Real := V2 * V2;
-         G1   : constant U.Vector :=
+         Al    : constant Real := Alpha.Value;
+         Sel   : constant Real := F.M;
+         Oth   : constant Real := Other_Mode (Sel, Al);
+         V1    : constant Real := Sel / Al + Al / Sel;
+         V2    : constant Real := Oth / Al + Al / Oth;
+         K1    : constant Real := V1 * V1;
+         K2    : constant Real := V2 * V2;
+         G1    : constant U.Vector :=
            [2.0 * V1 * (1.0 / Sel - Sel / (Al * Al))];
-         G2   : constant U.Vector :=
+         G2    : constant U.Vector :=
            [2.0 * V2 * (1.0 / Oth - Oth / (Al * Al))];
          Cross : constant Boolean :=
            Near_Seam (Us, Corr, K1 - K2, [G1 (1) - G2 (1)]);
       begin
          return
            K_And_M
-             (Names, Us, Corr, F.K, F.M, G1, Cross, G2,
+             (Names,
+              Us,
+              Corr,
+              F.K,
+              F.M,
+              G1,
+              Cross,
+              G2,
               U.Positive_Note (Names, [Al], Us));
       end;
    end Plate_K_Compression;
@@ -548,8 +554,7 @@ is
    is
       Names : constant String := "alpha,phi";
       Us    : constant U.Vector := [Alpha.Std_Dev, Phi.Std_Dev];
-      F     : constant Pair_Result :=
-        Plate_K_Biaxial (Alpha.Value, Phi.Value);
+      F     : constant Pair_Result := Plate_K_Biaxial (Alpha.Value, Phi.Value);
    begin
       U.Check_Std_Dev (Names, Us);
       if not F.Success then
@@ -590,8 +595,10 @@ is
          if not Ok1 then
             return
               Unavailable_Pair
-                (2, F.K, F.M, "alpha: the selected mode has a zero"
-                 & " denominator");
+                (2,
+                 F.K,
+                 F.M,
+                 "alpha: the selected mode has a zero" & " denominator");
          end if;
          Candidate (Other_Mode (F.M, X), Ok2, K2, G2);
          if Ok2 then
@@ -601,11 +608,17 @@ is
          end if;
          return
            K_And_M
-             (Names, Us, Corr, F.K, F.M, G1, Cross, G2,
+             (Names,
+              Us,
+              Corr,
+              F.K,
+              F.M,
+              G1,
+              Cross,
+              G2,
               U.First
                 (U.Positive_Note ("alpha", [Al], [Alpha.Std_Dev]),
-                 Range_Note
-                   ("phi", Ph, Phi.Std_Dev, -H.Infinity, 2.0)));
+                 Range_Note ("phi", Ph, Phi.Std_Dev, -H.Infinity, 2.0)));
       end;
    end Plate_K_Biaxial;
 
@@ -638,7 +651,11 @@ is
          Th    : constant Real := Math.Tanh (R);
          Sech2 : constant Real := 1.0 - Th * Th;
          H_Z   : constant Real :=
-           2.0 * Q * Q / (R * R * R) * Sz
+           2.0
+           * Q
+           * Q
+           / (R * R * R)
+           * Sz
            + (Z / R) * Cz * (1.0 + Sech2)
            - Th * Sz;
          H_Q   : constant Real :=
@@ -665,10 +682,10 @@ is
          raise U.Invalid_Input with Display (F.Fault);
       end if;
       declare
-         Al    : constant Real := Alpha.Value;
-         Own   : constant Slope_Result := Clamped_Slope (Al, F.M);
-         Cross : Boolean := False;
-         Other : U.Vector (1 .. 1) := [0.0];
+         Al     : constant Real := Alpha.Value;
+         Own    : constant Slope_Result := Clamped_Slope (Al, F.M);
+         Cross  : Boolean := False;
+         Other  : U.Vector (1 .. 1) := [0.0];
          Widest : Real := 0.0;
       begin
          if not Own.Success then
@@ -706,7 +723,14 @@ is
          end if;
          return
            K_And_M
-             (Names, Us, Corr, F.K, F.M, [Own.Slope], Cross, Other,
+             (Names,
+              Us,
+              Corr,
+              F.K,
+              F.M,
+              [Own.Slope],
+              Cross,
+              Other,
               U.Positive_Note (Names, [Al], Us));
       end;
    end Plate_K_Compression_Clamped;
