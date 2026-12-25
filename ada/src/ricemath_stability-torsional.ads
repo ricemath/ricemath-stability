@@ -47,7 +47,7 @@ is
    --  within two std_dev of Py = Pz it has a corner and the note is
    --  near_limit; with a std_dev on H there the output is unavailable.
    function Flexural_Torsional_Symmetric
-     (Py, Pz, H : U.Measured) return U.Output;
+     (Py, Pz, Hh : U.Measured) return U.Output;
    function Flexural_Torsional_Symmetric
-     (Py, Pz, H : U.Measured; Corr : U.Matrix) return U.Output;
+     (Py, Pz, Hh : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Torsional;
