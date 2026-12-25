@@ -21,11 +21,11 @@ interface Listed {
   functions: { id: string }[];
 }
 
-await test("functions-json --check passes and lists 40 functions", () => {
+await test("functions-json --check passes and lists 40 functions and 40 _U twins", () => {
   const { run, dir } = sandbox();
   assert.equal(run("functions-json", "--check").status, 0);
   const listed = JSON.parse(readFileSync(join(dir, "generated/functions.json"), "utf8")) as Listed;
-  assert.equal(listed.functions.length, 40);
+  assert.equal(listed.functions.length, 80);
 });
 
 await test("one changed @param makes --check fail and name the function", () => {

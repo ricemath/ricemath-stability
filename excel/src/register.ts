@@ -2,6 +2,7 @@ import { load } from "../../wasm/js/stability.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import type { ExcelErrorCode } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./uncertain.ts";
 
 // Ambient declarations of the few host objects used here (no typings package).
 declare const Office: { onReady(callback: () => void): unknown };
@@ -18,7 +19,10 @@ interface Fetched {
 type Fetch = (url: string) => Promise<Fetched>;
 
 /** The one map from function id (the function name in `functions.json`) to its implementation. */
-export const table: Readonly<Record<string, (...args: never[]) => unknown>> = { ...functions };
+export const table: Readonly<Record<string, (...args: never[]) => unknown>> = {
+  ...functions,
+  ...uncertain,
+};
 
 /** The module file, a relative URL: next to the page. */
 const MODULE_URL = "ricemath_stability_wasm.wasm";
