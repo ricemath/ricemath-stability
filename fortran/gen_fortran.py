@@ -163,10 +163,70 @@ def uncertain() -> str:
     return NOTE + template.replace("!@FUNCTIONS@\n", "\n".join(p[2] for p in parts))
 
 
+def uncertain_dispatch() -> str:
+    """Return the source of the test helper that calls the plain and the uncertain form by name."""
+    cases = ""
+    for short, inputs, outputs in uncertain_functions():
+        n, m = len(inputs), len(outputs)
+        cases += f"        case ('{short}')\n"
+        pargs = [f"v({i + 1})" for i in range(n)] + [f"plain({j + 1})" for j in range(m)]
+        cases += wrap(f"pc = rm_stability_{short}(", pargs, ")", " " * 12)
+        mine = [f"measured(v({i + 1}), u({i + 1}))" for i in range(n)] + [f"r({j + 1})" for j in range(m)]
+        cases += f"            if (linked) then\n"
+        cases += wrap(f"code = rm_stability_{short}(", [*mine, "corr=c"], ")", " " * 16)
+        cases += "            else\n"
+        cases += wrap(f"code = rm_stability_{short}(", mine, ")", " " * 16)
+        cases += "            end if\n"
+        cases += f"            n_out = {m}\n"
+    text = NOTE + """!> Test helper: call the plain and the uncertain form of a function by its short name.
+module uncertain_dispatch
+    use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+    use ricemath_stability_uncertain
+    implicit none
+    private
+    public :: call_both
+
+contains
+
+    !> known is false when there is no uncertain function of this name. All inputs are linked by the
+    !> matrix of ones when linked is true.
+    subroutine call_both(name, v, u, linked, plain, code, r, n_out, known)
+        character(len=*), intent(in) :: name
+        real(c_double), intent(in) :: v(:), u(:)
+        logical, intent(in) :: linked
+        real(c_double), intent(out) :: plain(2)
+        integer(c_int32_t), intent(out) :: code
+        type(measured_result), intent(out) :: r(2)
+        integer, intent(out) :: n_out
+        logical, intent(out) :: known
+        real(c_double) :: c(size(v), size(v))
+        integer(c_int32_t) :: pc
+
+        known = .true.
+        c = 1
+        plain = 0
+        code = -1
+        n_out = 0
+        select case (name)
+"""
+    text += cases
+    text += """        case default
+            known = .false.
+            return
+        end select
+        if (pc /= 0) code = pc
+    end subroutine call_both
+
+end module uncertain_dispatch
+"""
+    return text
+
+
 def main() -> int:
     """Write the two files, or with --check compare them."""
     wanted = {"src/ricemath_stability.f90": module(), "test/dispatch.f90": dispatch(),
-              "src/ricemath_stability_uncertain.f90": uncertain()}
+              "src/ricemath_stability_uncertain.f90": uncertain(),
+              "test/uncertain_dispatch.f90": uncertain_dispatch()}
     stale = []
     for rel, text in wanted.items():
         path = HERE / rel
