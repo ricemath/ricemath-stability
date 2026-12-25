@@ -10,7 +10,7 @@ correlation matrix passed to C.
 import ctypes as ct
 import functools
 import warnings
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import field, fields, make_dataclass
 from importlib import import_module
 from numbers import Real
@@ -23,7 +23,7 @@ from ._types import FoundationResult, PlateResult, StabilityFunctions
 NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE, JUMP = 1, 2, 7
 
 
-def _bind(function: Any, restype: Any, argtypes: list[Any]) -> None:
+def _bind(function: object, restype: object, argtypes: list[object]) -> None:
     """Set the ctypes signature of a C function."""
     for key, value in (("restype", restype), ("argtypes", argtypes)):
         setattr(function, key, value)
@@ -69,7 +69,7 @@ RESULTS = {
 }
 
 
-def classify(name: str, value: Any) -> tuple[Any, float, float] | None:
+def classify(name: str, value: object) -> tuple[Any, float, float] | None:
     """Return (object, nominal, std_dev) for a measured input, None for a plain number."""
     if isinstance(value, Real):
         return None
@@ -85,7 +85,8 @@ def classify(name: str, value: Any) -> tuple[Any, float, float] | None:
     return value, float(nominal), float(deviation)
 
 
-def correlation(inputs: list[Any], measured: list[Any], deviations: list[float]) -> Any:
+def correlation(inputs: list[Any], measured: list[Any], deviations: list[float]
+) -> list[float] | None:
     """Build the row-major correlation matrix from covariance functions, or None (identity)."""
     count = len(inputs)
     if not any(
@@ -104,7 +105,7 @@ def correlation(inputs: list[Any], measured: list[Any], deviations: list[float])
                     and measured[b] is not None
                     and callable(method)
                 ):
-                    cov = float(cast(Any, method(inputs[b])))
+                    cov = float(cast("Any", method(inputs[b])))
                     break
             scale = deviations[i] * deviations[j]
             value = cov / scale if scale > 0.0 else 0.0
@@ -152,7 +153,7 @@ def measured_call(
     spec: tuple[str, Sequence[str], int, type],
     arguments: tuple[tuple[Any, ...], dict[str, Any]],
     error: TypeError,
-) -> Any:
+) -> object:
     """Evaluate a call whose plain dispatch raised error; re-raise error if nothing is measured."""
     name, names, count, result_type = spec
     args, kwargs = arguments
@@ -197,12 +198,16 @@ def measured_call(
 
 
 def wrap(
-    name: str, plain: Any, names: Sequence[str], count: int, result_type: type
-) -> Any:
+    name: str,
+    plain: Callable[..., object],
+    names: Sequence[str],
+    count: int,
+    result_type: type,
+) -> Callable[..., object]:
     """Return plain with the measured path after a TypeError; the plain path is the first try."""
 
     @functools.wraps(plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except TypeError as error:
