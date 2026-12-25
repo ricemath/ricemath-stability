@@ -113,7 +113,7 @@ static int read_correlation(const XLOPER12 *operand, size_t count, double *matri
 static XLOPER12 *call_uncertain(Propagate function, size_t inputs, size_t outputs,
                                 const double *values, const double *sds, const XLOPER12 *operand)
 {
-    double matrix[36] = {0};
+    double matrix[64] = {0};
     double out_value[2] = {0}; double out_sd[2] = {0}; int32_t out_note[2] = {0};
     int mode = read_correlation(operand, inputs, matrix);
     if (mode == 0) { result.xltype = xltypeErr; result.val.err = xlerrValue; return &result; }
