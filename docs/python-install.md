@@ -119,7 +119,7 @@ If the package finds no library, it raises `LibraryNotFoundError`.
 The message has this form:
 
 ```text
-Library not found: RICEMATH_STABILITY_LIB=None; wheel=<path>; default=<path>
+Library not found: RICEMATH_STABILITY_LIB=None; wheel=<path>; default=<path>; module=<path>
 ```
 
 Build the C library and set `RICEMATH_STABILITY_LIB` to its path.
