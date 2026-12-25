@@ -172,7 +172,7 @@ def uncertain_dispatch() -> str:
         pargs = [f"v({i + 1})" for i in range(n)] + [f"plain({j + 1})" for j in range(m)]
         cases += wrap(f"pc = rm_stability_{short}(", pargs, ")", " " * 12)
         mine = [f"measured(v({i + 1}), u({i + 1}))" for i in range(n)] + [f"r({j + 1})" for j in range(m)]
-        cases += f"            if (linked) then\n"
+        cases += "            if (linked) then\n"
         cases += wrap(f"code = rm_stability_{short}(", [*mine, "corr=c"], ")", " " * 16)
         cases += "            else\n"
         cases += wrap(f"code = rm_stability_{short}(", mine, ")", " " * 16)
