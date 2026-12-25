@@ -44,17 +44,14 @@ fn first_half_is_present() {
     // BTreeSet<String> orders by bytes, as the task asks.
     let take = all.len().div_ceil(2);
     let first: BTreeSet<String> = all.iter().take(take).cloned().collect();
-    assert_eq!(
-        listed_names(),
-        first,
-        "excel-xll holds exactly the first half"
-    );
+    let listed = listed_names();
+    assert!(first.is_subset(&listed), "excel-xll holds the first half");
     let harness = read("excel-xll/tests/harness.c");
     assert!(
         harness.contains("#include \"udf_u_list.h\""),
         "the harness builds a case for each name"
     );
-    assert!(harness.contains("registrations == 41"));
+    assert!(harness.contains("registrations == 61"));
     let source = read("excel-xll/src/xll.c");
     assert!(source.contains("#include \"udf_u_list.h\""));
     // A function without an uncertainty form in Excel would need a stated reason; none is excluded.

@@ -734,7 +734,7 @@ The Excel name, its arguments, the C function and the result. [The C library](ht
 
 ## Uncertain forms
 
-The worksheet functions with the suffix `_U` give a value with its standard deviation. The arguments are the values of the inputs in call order, then the standard deviation of each input, then an optional square range with the correlation matrix (leave it out for uncorrelated inputs). The result is a block of one row per output with three columns: value, standard deviation and note (0, or kind + 256 × (input position + 1); kind 1 is near a limit, kind 2 is unavailable and shows `#NUM!`). The value has the bits of the plain result. The block is an array formula. An error of the core gives `#NUM!` or `#VALUE!` as for the plain function; a correlation range of the wrong size gives `#VALUE!`. The first half of the uncertain functions (by sorted C name) is written; the rest follows.
+The worksheet functions with the suffix `_U` give a value with its standard deviation. The arguments are the values of the inputs in call order, then the standard deviation of each input, then an optional square range with the correlation matrix (leave it out for uncorrelated inputs). The result is a block of one row per output with three columns: value, standard deviation and note (0, or kind + 256 × (input position + 1); kind 1 is near a limit, kind 2 is unavailable and shows `#NUM!`). The value has the bits of the plain result. The block is an array formula. An error of the core gives `#NUM!` or `#VALUE!` as for the plain function; a correlation range of the wrong size gives `#VALUE!`. Every function of the C header that has an uncertainty form has a `_U` worksheet function.
 
 | Excel name | Arguments | C function | Result |
 |---|---|---|---|
@@ -758,6 +758,26 @@ The worksheet functions with the suffix `_U` give a value with its standard devi
 | `STABILITY.G_FOR_K_SWAY_U` | k, gb, sd_k, sd_gb, corr | `rm_stability_g_for_k_sway_propagate` | 1 row(s) of value, std_dev, note |
 | `STABILITY.JOHNSON_STRESS_U` | yield_stress, e, slenderness, sd_yield_stress, sd_e, sd_slenderness, corr | `rm_stability_johnson_stress_propagate` | 1 row(s) of value, std_dev, note |
 | `STABILITY.JOHNSON_TRANSITION_U` | yield_stress, e, sd_yield_stress, sd_e, corr | `rm_stability_johnson_transition_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.K_BRACED_U` | ga, gb, sd_ga, sd_gb, corr | `rm_stability_k_braced_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.K_SWAY_U` | ga, gb, sd_ga, sd_gb, corr | `rm_stability_k_sway_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.LTB_LENGTH_U` | e, g, iy, j, cw, m, sd_e, sd_g, sd_iy, sd_j, sd_cw, sd_m, corr | `rm_stability_ltb_length_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.LTB_MOMENT_U` | e, g, iy, j, cw, l, k, kw, sd_e, sd_g, sd_iy, sd_j, sd_cw, sd_l, sd_k, sd_kw, corr | `rm_stability_ltb_moment_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.LTB_MOMENT_MONOSYMMETRIC_U` | e, g, iy, j, cw, beta_x, l, sd_e, sd_g, sd_iy, sd_j, sd_cw, sd_beta_x, sd_l, corr | `rm_stability_ltb_moment_monosymmetric_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.PLATE_CRITICAL_STRESS_U` | k, e, nu, t, b, sd_k, sd_e, sd_nu, sd_t, sd_b, corr | `rm_stability_plate_critical_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.PLATE_K_BIAXIAL_U` | alpha, phi, sd_alpha, sd_phi, corr | `rm_stability_plate_k_biaxial_propagate` | 2 row(s) of value, std_dev, note |
+| `STABILITY.PLATE_K_COMPRESSION_U` | alpha, sd_alpha, corr | `rm_stability_plate_k_compression_propagate` | 2 row(s) of value, std_dev, note |
+| `STABILITY.PLATE_K_COMPRESSION_CLAMPED_U` | alpha, sd_alpha, corr | `rm_stability_plate_k_compression_clamped_propagate` | 2 row(s) of value, std_dev, note |
+| `STABILITY.PLATE_K_COMPRESSION_FREE_EDGE_U` | alpha, nu, sd_alpha, sd_nu, corr | `rm_stability_plate_k_compression_free_edge_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.RANKINE_STRESS_U` | yield_stress, e, slenderness, sd_yield_stress, sd_e, sd_slenderness, corr | `rm_stability_rankine_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.SECANT_MAX_STRESS_U` | sigma, e, slenderness, ecc, sd_sigma, sd_e, sd_slenderness, sd_ecc, corr | `rm_stability_secant_max_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.SECANT_MAX_STRESS_UNEQUAL_U` | sigma, e, slenderness, ecc_a, ecc_b, sd_sigma, sd_e, sd_slenderness, sd_ecc_a, sd_ecc_b, corr | `rm_stability_secant_max_stress_unequal_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.SECANT_YIELD_STRESS_U` | yield_stress, e, slenderness, ecc, sd_yield_stress, sd_e, sd_slenderness, sd_ecc, corr | `rm_stability_secant_yield_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.SECANT_YIELD_STRESS_UNEQUAL_U` | yield_stress, e, slenderness, ecc_a, ecc_b, sd_yield_stress, sd_e, sd_slenderness, sd_ecc_a, sd_ecc_b, corr | `rm_stability_secant_yield_stress_unequal_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.STABILITY_FUNCTIONS_U` | p, sd_p, corr | `rm_stability_stability_functions_propagate` | 2 row(s) of value, std_dev, note |
+| `STABILITY.STEPPED_COLUMN_FACTOR_U` | e, i1, l1, n1, i2, l2, n2, sd_e, sd_i1, sd_l1, sd_n1, sd_i2, sd_l2, sd_n2, corr | `rm_stability_stepped_column_factor_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.TANGENT_MODULUS_U` | e, sigma_02, n, sigma, sd_e, sd_sigma_02, sd_n, sd_sigma, corr | `rm_stability_tangent_modulus_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.TANGENT_MODULUS_STRESS_U` | e, sigma_02, n, slenderness, sd_e, sd_sigma_02, sd_n, sd_slenderness, corr | `rm_stability_tangent_modulus_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.TORSIONAL_LOAD_U` | e, g, j, cw, l_z, r0, sd_e, sd_g, sd_j, sd_cw, sd_l_z, sd_r0, corr | `rm_stability_torsional_load_propagate` | 1 row(s) of value, std_dev, note |
 
 The adapter's ABI enums (not worksheet arguments) are pinned in
 [`xll_abi.h`](https://github.com/ricemath/ricemath-stability/blob/main/excel-xll/src/xll_abi.h):

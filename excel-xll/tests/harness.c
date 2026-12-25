@@ -19,7 +19,7 @@
 
 static unsigned registrations;
 static unsigned failures;
-static unsigned seen[41];
+static unsigned seen[61];
 static int reject_registration;
 static const char *const names[] = {
 #define UDF(name, id, shape, inputs, help) "STABILITY." #id,
@@ -223,7 +223,7 @@ static int32_t compare_core(HMODULE module, const struct UncertainEntry *entry, 
                             const double *matrix, double *first_sd, double *first_value)
 {
     size_t n = entry->inputs;
-    XLOPER12 cells_in[36] = {{{0}, 0}};
+    XLOPER12 cells_in[64] = {{{0}, 0}};
     XLOPER12 operand = {.val.num = 0, .xltype = xltypeMissing};
     if (matrix != NULL) {
         for (size_t i = 0; i < n * n; ++i) { cells_in[i].xltype = xltypeNum; cells_in[i].val.num = matrix[i]; }
@@ -270,11 +270,11 @@ static int reference_row(HMODULE module, char *line, double *identity_sd, int *i
     const struct UncertainEntry *entry = uncertain_entry(fields[0]);
     if (entry == NULL) { return 1; }
     double v[8] = {0}; double s[8] = {0}; double g[8] = {0};
-    size_t n = decimal_list(fields[1], v, 6);
-    CHECK(n == entry->inputs); CHECK(decimal_list(fields[2], s, 6) == n);
-    CHECK(decimal_list(fields[4], g, 6) == n);
+    size_t n = decimal_list(fields[1], v, 8);
+    CHECK(n == entry->inputs); CHECK(decimal_list(fields[2], s, 8) == n);
+    CHECK(decimal_list(fields[4], g, 8) == n);
     double expected = strtod(fields[5], NULL);
-    double matrix[36]; int linked = strcmp(fields[3], "linked") == 0;
+    double matrix[64]; int linked = strcmp(fields[3], "linked") == 0;
     CHECK(linked || strcmp(fields[3], "identity") == 0);
     if (n != entry->inputs) { return 1; }
     for (size_t i = 0; i < n * n; ++i) { matrix[i] = 1.0; if (linked == 0 && i % (n + 1) != 0) { matrix[i] = 0.0; } }
@@ -324,6 +324,19 @@ static void test_uncertain(HMODULE module, const char *fixtures)
         for (size_t i = 0; i < sizeof(limits) / sizeof(*limits); ++i) {
             CHECK(compare_core(module, entry, &limits[i][0], &limits[i][1], NULL, &sd, &value) == (int32_t)limits[i][2]);
         }
+    }
+    /* Second half: a smooth point with a linked matrix and an outside-domain point, against the core. */
+    entry = uncertain_entry("rankine_stress");
+    CHECK(entry != NULL);
+    if (entry != NULL) {
+        const double vr[3] = {250e6, 200e9, 100.0}; const double sr[3] = {1e6, 1e9, 1.0};
+        const double linked[9] = {1, 0.5, 0.2, 0.5, 1, 0.3, 0.2, 0.3, 1};
+        double sd_plain = 0.0; double sd_linked = 0.0;
+        CHECK(compare_core(module, entry, vr, sr, NULL, &sd_plain, &value) >= 0);
+        CHECK(compare_core(module, entry, vr, sr, linked, &sd_linked, &value) >= 0);
+        CHECK(fabs(sd_plain - sd_linked) > 0.0);
+        const double vbad[3] = {250e6, 200e9, -1.0};
+        CHECK(compare_core(module, entry, vbad, sr, NULL, &sd, &value) == -1);
     }
     /* A wrong-size or non-numeric matrix is #VALUE!; a missing operand means no correlation. */
     entry = uncertain_entry("euler_stress");
@@ -377,7 +390,7 @@ int main(int argc, char **argv)
     _Static_assert(sizeof(open) == sizeof(open_address), "function pointer ABI");
     memcpy((void *)&open, (const void *)&open_address, sizeof(open)); CHECK(open != NULL);
     if (open != NULL) { CHECK(open() == 1); }
-    CHECK(registrations == 41);
+    CHECK(registrations == 61);
     replay_file(module, argc > 2 ? argv[2] : NULL);
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
     test_euler_load(module); test_euler_stress(module);
@@ -396,6 +409,6 @@ int main(int argc, char **argv)
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
     CHECK(FreeLibrary(module) != 0);
-    printf("XLL: %u registrations, 41 UDFs, %u failures\n", registrations, failures);
+    printf("XLL: %u registrations, 61 UDFs, %u failures\n", registrations, failures);
     return failures == 0 ? 0 : 1;
 }
