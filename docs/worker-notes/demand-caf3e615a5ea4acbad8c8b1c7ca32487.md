@@ -4,3 +4,4 @@ plan: beamcolumn uncertain overloads w/ analytic gradients, test via uncertain_c
 doing 9 p-only beamcolumn funcs (analytic dfdu + forward stencil small u); rest PARTIAL
 9 beamcolumn overloads + tests pass (UNCERTAIN OK). running gate, commit.
 - 2026-12-25T06:06:07Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: ada/src/ricemath_stability-beamcolumn.adb, ada/src/ricemath_stability-beamcolumn.ads, ada/tests/uncertain_check.adb, docs/worker-notes/demand-caf3e615a5ea4acbad8c8b1c7ca32487.md.
+- 2026-12-25T06:07:07Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: ada/src/ricemath_stability-beamcolumn.adb, ada/src/ricemath_stability-beamcolumn.ads, ada/tests/uncertain_check.adb, docs/worker-notes/demand-caf3e615a5ea4acbad8c8b1c7ca32487.md.
