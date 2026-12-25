@@ -27,7 +27,7 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
-  perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -36,6 +36,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 require_tool gfortran
@@ -606,6 +607,11 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target
 
 step "R: uncertain S3 inputs (testthat scenarios run under pytest)"
 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_stability_r.py
+
+step "R: build and install the package into a temporary library, then run all testthat tests of r/ (r/check.sh)"
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/r/fixture_results.tsv" bash r/check.sh
 
 step "Python: source package holds the Rust sources and no built library; install it without _lib/ and replay"
 {
