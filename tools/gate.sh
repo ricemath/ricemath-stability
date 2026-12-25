@@ -261,6 +261,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "Excel XLL coverage: each function with a _u or _propagate form in the C header has a _U form in excel-xll/ (or a reason)"
+cargo test --offline --locked $J --test excel_xll_uncertain_coverage
+
 step "benchmark document and README format (timings stay manual)"
 cargo test --offline --locked $J --bench batch
 

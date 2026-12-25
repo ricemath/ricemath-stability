@@ -779,6 +779,53 @@ The worksheet functions with the suffix `_U` give a value with its standard devi
 | `STABILITY.TANGENT_MODULUS_STRESS_U` | e, sigma_02, n, slenderness, sd_e, sd_sigma_02, sd_n, sd_slenderness, corr | `rm_stability_tangent_modulus_stress_propagate` | 1 row(s) of value, std_dev, note |
 | `STABILITY.TORSIONAL_LOAD_U` | e, g, j, cw, l_z, r0, sd_e, sd_g, sd_j, sd_cw, sd_l_z, sd_r0, corr | `rm_stability_torsional_load_propagate` | 1 row(s) of value, std_dev, note |
 
+### Examples of uncertain forms
+
+Put the input values in row 1 (columns A, B, C and on) and their standard deviations in row 2, in the same order. The first example gives a standard deviation of 0 to each input: it is a plain call. The second example gives the standard deviations from row 2.
+
+| Function | Plain call | With uncertainty |
+|---|---|---|
+| `amplification_end_moments` | `=STABILITY.AMPLIFICATION_END_MOMENTS_U(A1,B1,0,0)` | `=STABILITY.AMPLIFICATION_END_MOMENTS_U(A1,B1,A2,B2)` |
+| `amplification_fixed_point_load` | `=STABILITY.AMPLIFICATION_FIXED_POINT_LOAD_U(A1,0)` | `=STABILITY.AMPLIFICATION_FIXED_POINT_LOAD_U(A1,A2)` |
+| `amplification_fixed_uniform_end` | `=STABILITY.AMPLIFICATION_FIXED_UNIFORM_END_U(A1,0)` | `=STABILITY.AMPLIFICATION_FIXED_UNIFORM_END_U(A1,A2)` |
+| `amplification_fixed_uniform_mid` | `=STABILITY.AMPLIFICATION_FIXED_UNIFORM_MID_U(A1,0)` | `=STABILITY.AMPLIFICATION_FIXED_UNIFORM_MID_U(A1,A2)` |
+| `amplification_point_load` | `=STABILITY.AMPLIFICATION_POINT_LOAD_U(A1,0)` | `=STABILITY.AMPLIFICATION_POINT_LOAD_U(A1,A2)` |
+| `amplification_uniform_load` | `=STABILITY.AMPLIFICATION_UNIFORM_LOAD_U(A1,0)` | `=STABILITY.AMPLIFICATION_UNIFORM_LOAD_U(A1,A2)` |
+| `deflection_amplification_fixed_point_load` | `=STABILITY.DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD_U(A1,0)` | `=STABILITY.DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD_U(A1,A2)` |
+| `deflection_amplification_fixed_uniform_load` | `=STABILITY.DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD_U(A1,0)` | `=STABILITY.DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD_U(A1,A2)` |
+| `deflection_amplification_point_load` | `=STABILITY.DEFLECTION_AMPLIFICATION_POINT_LOAD_U(A1,0)` | `=STABILITY.DEFLECTION_AMPLIFICATION_POINT_LOAD_U(A1,A2)` |
+| `deflection_amplification_uniform_load` | `=STABILITY.DEFLECTION_AMPLIFICATION_UNIFORM_LOAD_U(A1,0)` | `=STABILITY.DEFLECTION_AMPLIFICATION_UNIFORM_LOAD_U(A1,A2)` |
+| `euler_load_foundation` | `=STABILITY.EULER_LOAD_FOUNDATION_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.EULER_LOAD_FOUNDATION_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
+| `euler_load` | `=STABILITY.EULER_LOAD_U(A1,B1,C1,0,0,0)` | `=STABILITY.EULER_LOAD_U(A1,B1,C1,A2,B2,C2)` |
+| `euler_slenderness` | `=STABILITY.EULER_SLENDERNESS_U(A1,B1,0,0)` | `=STABILITY.EULER_SLENDERNESS_U(A1,B1,A2,B2)` |
+| `euler_stress` | `=STABILITY.EULER_STRESS_U(A1,B1,0,0)` | `=STABILITY.EULER_STRESS_U(A1,B1,A2,B2)` |
+| `flexural_torsional_load` | `=STABILITY.FLEXURAL_TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,0,0,0,0,0,0)` | `=STABILITY.FLEXURAL_TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,A2,B2,C2,D2,E2,F2)` |
+| `flexural_torsional_symmetric` | `=STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC_U(A1,B1,C1,0,0,0)` | `=STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC_U(A1,B1,C1,A2,B2,C2)` |
+| `g_for_k_braced` | `=STABILITY.G_FOR_K_BRACED_U(A1,B1,0,0)` | `=STABILITY.G_FOR_K_BRACED_U(A1,B1,A2,B2)` |
+| `g_for_k_sway` | `=STABILITY.G_FOR_K_SWAY_U(A1,B1,0,0)` | `=STABILITY.G_FOR_K_SWAY_U(A1,B1,A2,B2)` |
+| `johnson_stress` | `=STABILITY.JOHNSON_STRESS_U(A1,B1,C1,0,0,0)` | `=STABILITY.JOHNSON_STRESS_U(A1,B1,C1,A2,B2,C2)` |
+| `johnson_transition` | `=STABILITY.JOHNSON_TRANSITION_U(A1,B1,0,0)` | `=STABILITY.JOHNSON_TRANSITION_U(A1,B1,A2,B2)` |
+| `k_braced` | `=STABILITY.K_BRACED_U(A1,B1,0,0)` | `=STABILITY.K_BRACED_U(A1,B1,A2,B2)` |
+| `k_sway` | `=STABILITY.K_SWAY_U(A1,B1,0,0)` | `=STABILITY.K_SWAY_U(A1,B1,A2,B2)` |
+| `ltb_length` | `=STABILITY.LTB_LENGTH_U(A1,B1,C1,D1,E1,F1,0,0,0,0,0,0)` | `=STABILITY.LTB_LENGTH_U(A1,B1,C1,D1,E1,F1,A2,B2,C2,D2,E2,F2)` |
+| `ltb_moment` | `=STABILITY.LTB_MOMENT_U(A1,B1,C1,D1,E1,F1,G1,H1,0,0,0,0,0,0,0,0)` | `=STABILITY.LTB_MOMENT_U(A1,B1,C1,D1,E1,F1,G1,H1,A2,B2,C2,D2,E2,F2,G2,H2)` |
+| `ltb_moment_monosymmetric` | `=STABILITY.LTB_MOMENT_MONOSYMMETRIC_U(A1,B1,C1,D1,E1,F1,G1,0,0,0,0,0,0,0)` | `=STABILITY.LTB_MOMENT_MONOSYMMETRIC_U(A1,B1,C1,D1,E1,F1,G1,A2,B2,C2,D2,E2,F2,G2)` |
+| `plate_critical_stress` | `=STABILITY.PLATE_CRITICAL_STRESS_U(A1,B1,C1,D1,E1,0,0,0,0,0)` | `=STABILITY.PLATE_CRITICAL_STRESS_U(A1,B1,C1,D1,E1,A2,B2,C2,D2,E2)` |
+| `plate_k_biaxial` | `=STABILITY.PLATE_K_BIAXIAL_U(A1,B1,0,0)` | `=STABILITY.PLATE_K_BIAXIAL_U(A1,B1,A2,B2)` |
+| `plate_k_compression` | `=STABILITY.PLATE_K_COMPRESSION_U(A1,0)` | `=STABILITY.PLATE_K_COMPRESSION_U(A1,A2)` |
+| `plate_k_compression_clamped` | `=STABILITY.PLATE_K_COMPRESSION_CLAMPED_U(A1,0)` | `=STABILITY.PLATE_K_COMPRESSION_CLAMPED_U(A1,A2)` |
+| `plate_k_compression_free_edge` | `=STABILITY.PLATE_K_COMPRESSION_FREE_EDGE_U(A1,B1,0,0)` | `=STABILITY.PLATE_K_COMPRESSION_FREE_EDGE_U(A1,B1,A2,B2)` |
+| `rankine_stress` | `=STABILITY.RANKINE_STRESS_U(A1,B1,C1,0,0,0)` | `=STABILITY.RANKINE_STRESS_U(A1,B1,C1,A2,B2,C2)` |
+| `secant_max_stress` | `=STABILITY.SECANT_MAX_STRESS_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.SECANT_MAX_STRESS_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
+| `secant_max_stress_unequal` | `=STABILITY.SECANT_MAX_STRESS_UNEQUAL_U(A1,B1,C1,D1,E1,0,0,0,0,0)` | `=STABILITY.SECANT_MAX_STRESS_UNEQUAL_U(A1,B1,C1,D1,E1,A2,B2,C2,D2,E2)` |
+| `secant_yield_stress` | `=STABILITY.SECANT_YIELD_STRESS_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.SECANT_YIELD_STRESS_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
+| `secant_yield_stress_unequal` | `=STABILITY.SECANT_YIELD_STRESS_UNEQUAL_U(A1,B1,C1,D1,E1,0,0,0,0,0)` | `=STABILITY.SECANT_YIELD_STRESS_UNEQUAL_U(A1,B1,C1,D1,E1,A2,B2,C2,D2,E2)` |
+| `stability_functions` | `=STABILITY.STABILITY_FUNCTIONS_U(A1,0)` | `=STABILITY.STABILITY_FUNCTIONS_U(A1,A2)` |
+| `stepped_column_factor` | `=STABILITY.STEPPED_COLUMN_FACTOR_U(A1,B1,C1,D1,E1,F1,G1,0,0,0,0,0,0,0)` | `=STABILITY.STEPPED_COLUMN_FACTOR_U(A1,B1,C1,D1,E1,F1,G1,A2,B2,C2,D2,E2,F2,G2)` |
+| `tangent_modulus` | `=STABILITY.TANGENT_MODULUS_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.TANGENT_MODULUS_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
+| `tangent_modulus_stress` | `=STABILITY.TANGENT_MODULUS_STRESS_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.TANGENT_MODULUS_STRESS_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
+| `torsional_load` | `=STABILITY.TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,0,0,0,0,0,0)` | `=STABILITY.TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,A2,B2,C2,D2,E2,F2)` |
+
 The adapter's ABI enums (not worksheet arguments) are pinned in
 [`xll_abi.h`](https://github.com/ricemath/ricemath-stability/blob/main/excel-xll/src/xll_abi.h):
 
