@@ -734,6 +734,8 @@ The Excel name, its arguments, the C function and the result. [The C library](ht
 
 ## Uncertain forms
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 The worksheet functions with the suffix `_U` give a value with its standard deviation. The arguments are the values of the inputs in call order, then the standard deviation of each input, then an optional square range with the correlation matrix (leave it out for uncorrelated inputs). The result is a block of one row per output with three columns: value, standard deviation and note (0, or kind + 256 × (input position + 1); kind 1 is near a limit, kind 2 is unavailable and shows `#NUM!`). The value has the bits of the plain result. The block is an array formula. An error of the core gives `#NUM!` or `#VALUE!` as for the plain function; a correlation range of the wrong size gives `#VALUE!`. Every function of the C header that has an uncertainty form has a `_U` worksheet function.
 
 | Excel name | Arguments | C function | Result |

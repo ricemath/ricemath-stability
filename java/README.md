@@ -90,6 +90,8 @@ INVALID_INPUT: l_eff: must be finite and greater than 0
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 Every in-scope method also takes one `Measured` number `(value, stdDev)` for each input, in the order of the plain method.
 `Measured.exact(x)` has a `stdDev` of 0.
 

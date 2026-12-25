@@ -747,6 +747,8 @@ Prints:
 
 ## Uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 The plain call above is unchanged. Each function also accepts a `{ value, stdDev }` record in place of a
 number, in the original argument order. The two calls below are side by side: the plain call returns a
 number, the call with a record returns the nominal value, the standard deviation and the gradient.

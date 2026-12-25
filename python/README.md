@@ -1504,6 +1504,8 @@ They return the 32-bit result as an exact Python `float`.
 
 ## Measured inputs
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 A measured number is any object with a real `nominal` and a real `std_dev` attribute,
 for example a number type from an uncertainty package. Plain calls do not change: the
 plain call is tried first, and only a call that fails for a measured argument takes this path.

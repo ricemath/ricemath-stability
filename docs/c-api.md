@@ -937,6 +937,8 @@ output returns error code 7.
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 Each function in `docs/uncertainty-scope.md` has two measured forms in the optional header
 `ricemath_stability_uncertain.h`: `rm_stability_<name>_u` for `double` and
 `rm_stability_<name>_f32_u` for `float`. The plain functions do not change. A measured call has the

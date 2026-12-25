@@ -16,6 +16,10 @@ This index lists every how-to page of ricemath-stability, grouped like the [READ
 - [Simply supported plate buckling](simply-supported-plate-buckling.md): buckling coefficient and critical stress of a plate.
 - [Beam-column moment amplification](beam-column-moment-amplification.md): P-delta amplification of a pinned member.
 
+## Numbers with an uncertainty
+
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): give each input a value and a `std_dev`, and get the result with its `std_dev`.
+
 ## Which function do I need?
 
 | Question or synonym | Function | Page |

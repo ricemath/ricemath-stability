@@ -329,6 +329,8 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 This section is optional. Plain calls do not change: same names, same arguments, same results. You do not need it to use the library.
 
 `euler_load`, `euler_stress` and `euler_slenderness` also take numbers with a standard deviation. Use the module `ricemath_stability_uncertain` instead of `ricemath_stability`; it has everything that the plain module has. The generic name is the same as the plain name. Give one `type(measured)` (value, std_dev) for each input, in the order of the plain function. The standard deviation has the unit of its input. The other functions follow.
