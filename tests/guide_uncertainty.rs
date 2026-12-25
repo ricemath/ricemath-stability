@@ -51,3 +51,10 @@ fn plain_value_has_the_bits_of_the_uncertain_value() -> Result<(), Box<dyn core:
     assert_eq!(plain.to_bits(), u.value.to_bits());
     Ok(())
 }
+
+#[test]
+fn zz_print() -> Result<(), Box<dyn core::error::Error>> {
+    let l = euler_load_u(Measured::new(200_000.0_f64, 20.0)?, Measured::new(8.0, 0.0008)?, Measured::new(4.0, 2.0)?)?;
+    std::println!("P {} | {} | {}", plain_program()?, uncertain_program()?, l);
+    Ok(())
+}
