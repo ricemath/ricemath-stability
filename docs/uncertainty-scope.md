@@ -298,3 +298,5 @@ The following are right value minus left value and derivatives with respect to t
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+The gate runs `tests/excel_xll_uncertain_coverage.rs`: each function with a `_u` or `_propagate` form in the C header (a `_f32` form counts with its `f64` form) has a `_U` function in `excel-xll/`, or a reason in the test. No function is excluded today.
