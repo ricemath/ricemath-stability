@@ -27,7 +27,8 @@ decode_values <- function(text) {
 results_file <- Sys.getenv("RICEMATH_STABILITY_RESULTS", unset = "")
 
 # Given the native fixture results, when every row is replayed through the R functions, then the
-# result bits, the status and the error field equal the native ones.
+# result bits, the status kind (the native code modulo 256, as the binding reports it) and the error
+# field equal the native ones.
 test_that("every fixture row is replayed with equal bits, status and field", {
   skip_if(!nzchar(results_file), "RICEMATH_STABILITY_RESULTS is not set")
   lines <- readLines(results_file)
@@ -55,7 +56,7 @@ test_that("every fixture row is replayed with equal bits, status and field", {
     } else {
       actual <- paste(vapply(unlist(value), double_to_hex, character(1)), collapse = ",")
     }
-    if (!identical(actual, col[6]) || status != as.integer(col[7]) || !identical(field, col[8])) {
+    if (!identical(actual, col[6]) || status != bitwAnd(as.integer(col[7]), 255L) || !identical(field, col[8])) {
       differences <- c(differences, paste(prec, name, col[4], actual, status, field))
     }
     seen <- c(seen, paste(prec, name))
