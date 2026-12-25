@@ -79,6 +79,12 @@ use crate::float::Float;
 /// - [`ltb_length`]: inverse span for unit effective length factors.
 /// - [`crate::torsional_load`]: axial torsional buckling load.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_moment`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -142,6 +148,12 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 ///
 /// - [`ltb_moment`]: forward critical moment with effective length factors.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_length`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -191,6 +203,13 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 ///
 /// - [`ltb_moment`]: the doubly symmetric section with effective length factors.
 /// - [`ltb_length`]: the length for a given moment.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_moment_monosymmetric`.
+/// - Trahair (missing), the monosymmetric uniform-moment equation (as named in the spec): formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -380,6 +399,10 @@ fn ltb_moment_monosymmetric_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `ltb_moment`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -434,6 +457,10 @@ pub fn ltb_moment_u<T: Float>(
 /// partial derivative of every input, also of an exact input.
 /// # Errors
 /// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `ltb_moment`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -459,6 +486,10 @@ pub fn ltb_moment_propagate<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `ltb_length`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -507,6 +538,10 @@ pub fn ltb_length_u<T: Float>(
 /// partial derivative of every input, also of an exact input.
 /// # Errors
 /// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `ltb_length`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -532,6 +567,10 @@ pub fn ltb_length_propagate<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `ltb_moment_monosymmetric`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -583,6 +622,10 @@ pub fn ltb_moment_monosymmetric_u<T: Float>(
 /// partial derivative of every input, also of an exact input.
 /// # Errors
 /// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `ltb_moment_monosymmetric`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also

@@ -88,6 +88,13 @@ use crate::solve::bisect;
 /// - [`k_sway`]: effective length when sway is possible.
 /// - [`crate::euler_load`]: critical load from effective length.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/alignment.md#k_braced`.
+/// - Julian and Lawrence (1959), the alignment chart equations (as cited in textbooks): formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -168,6 +175,13 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// - [`k_braced`]: effective length when sway is prevented.
 /// - [`crate::euler_load`]: critical load from effective length.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/alignment.md#k_sway`.
+/// - Julian and Lawrence (1959), the alignment chart equations (as cited in textbooks): formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -222,6 +236,12 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 ///
 /// - [`k_braced`]: the forward chart.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/alignment.md#g_for_k_braced`.
+/// - Julian and Lawrence (1959), the alignment chart equations (as cited in textbooks): see-also; locator missing; not read.
+/// - Status: complete.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -266,6 +286,12 @@ pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`k_sway`]: the forward chart.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/alignment.md#g_for_k_sway`.
+/// - Julian and Lawrence (1959), the alignment chart equations (as cited in textbooks): see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -349,6 +375,12 @@ fn fun_g<T: Float>(w: T) -> T {
 /// # See also
 ///
 /// - [`crate::euler_load`]: the Euler load that scales `p`.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/alignment.md#stability_functions`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -471,6 +503,10 @@ fn k_braced_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching zero warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `k_braced`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -501,6 +537,10 @@ pub fn k_braced_u<T: Float>(
 /// A two-standard-deviation interval reaching zero warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `k_braced`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -556,6 +596,10 @@ fn k_sway_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching zero warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `k_sway`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -586,6 +630,10 @@ pub fn k_sway_u<T: Float>(
 /// A two-standard-deviation interval reaching zero warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `k_sway`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -647,6 +695,10 @@ fn g_for_k_braced_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `g_for_k_braced`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -677,6 +729,10 @@ pub fn g_for_k_braced_u<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `g_for_k_braced`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -732,6 +788,10 @@ fn g_for_k_sway_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `g_for_k_sway`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -762,6 +822,10 @@ pub fn g_for_k_sway_u<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input, or a result of zero, warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `g_for_k_sway`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -866,6 +930,10 @@ fn stability_functions_uncertainty<T: Float>(
 /// # Errors
 /// Plain input errors or invalid standard deviations. A field is unavailable with a reason
 /// when its slope is not finite.
+/// # References
+///
+/// Same method as `stability_functions`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -901,6 +969,10 @@ pub fn stability_functions_u<T: Float>(
 /// The input follows the plain call. A two-standard-deviation interval leaving `[0, 4)` warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations or a nonfinite derivative.
+/// # References
+///
+/// Same method as `stability_functions`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.

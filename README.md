@@ -1145,3 +1145,7 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- bibliography:begin -->
+Sources: 24 of 119 public functions in the first modules have a complete source entry; 95 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
+<!-- bibliography:end -->

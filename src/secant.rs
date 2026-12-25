@@ -76,6 +76,13 @@ use crate::solve::bisect;
 /// - [`secant_yield_stress`]: inverse at first yield.
 /// - [`crate::euler_stress`]: elastic upper load limit expressed as stress.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/secant.md#secant_max_stress`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Young and Budynas (missing), Roark's Formulas for Stress and Strain: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -137,6 +144,13 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 /// - [`secant_max_stress`]: forward maximum stress.
 /// - [`crate::euler_stress`]: elastic upper load limit expressed as stress.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/secant.md#secant_yield_stress`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Young and Budynas (missing), Roark's Formulas for Stress and Strain: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -190,6 +204,12 @@ pub fn secant_yield_stress<T: Float>(
 /// # See also
 ///
 /// [`secant_yield_stress_unequal`] inverts this relation at first yield.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/secant.md#secant_max_stress_unequal`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -263,6 +283,12 @@ fn check_ends<T: Float>(a: T, b: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`secant_max_stress_unequal`] computes the forward largest stress.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/secant.md#secant_yield_stress_unequal`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see docs/missing-citations.txt.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -393,6 +419,10 @@ fn secant_max_stress_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_max_stress`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -430,6 +460,10 @@ pub fn secant_max_stress_u<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_max_stress`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -481,6 +515,10 @@ fn secant_yield_stress_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_yield_stress`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -523,6 +561,10 @@ pub fn secant_yield_stress_u<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_yield_stress`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -595,6 +637,10 @@ fn secant_max_stress_unequal_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_max_stress_unequal`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -640,6 +686,10 @@ pub fn secant_max_stress_unequal_u<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_max_stress_unequal`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -741,6 +791,10 @@ fn secant_yield_stress_unequal_uncertainty<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns, and a corner of the Euler-stress limit warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_yield_stress_unequal`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
@@ -786,6 +840,10 @@ pub fn secant_yield_stress_unequal_u<T: Float>(
 /// A two-standard-deviation interval reaching a limit of an input warns with the input name. The ends limit `|ecc_a| <= ecc_b` also warns, and a corner of the Euler-stress limit warns.
 /// # Errors
 /// Plain input errors, invalid standard deviations/correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `secant_yield_stress_unequal`; see its References.
+///
 /// # Arithmetic
 /// Nominal caller-type arithmetic preserves the plain bits; derivatives and covariance
 /// use f64 evaluation and return the final rounded result in `T`.
