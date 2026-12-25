@@ -56,9 +56,10 @@ def render() -> str:
         "",
         "/// A pointer to every exported C function; nothing reads it.",
         "#[used]",
+        "#[rustfmt::skip]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(paths)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({p} as *const () as *mut ())," for p in paths]
+    lines += [f"    AtomicPtr::new(({p} as *const ()).cast_mut())," for p in paths]
     return "\n".join([*lines, "];", ""])
 
 

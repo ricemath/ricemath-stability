@@ -373,7 +373,10 @@ const TYPES: [&str; 4] = [
 /// the result classes of `pyrmathstability._types`, every function of the ctypes layer, the error
 /// hook `raise_status`, `__version__` and `__all__`.
 #[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
-#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyModule::import(m.py(), "pyrmathstability._errors")?;
     for name in ["StabilityError"].into_iter().chain(CLASSES) {
