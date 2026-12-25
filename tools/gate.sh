@@ -761,6 +761,8 @@ tar -xzf "$PERL_DIST_TMP/perl/Math-RiceMath-Stability-v0.1.2.tar.gz" -C "$PERL_U
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB coverage: each function of the C header has a wrapper and an uncertain row in matlab/ (or a reason); a copy with one function left out is reported"
+cargo test --offline --locked $J --test matlab_coverage
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 python3 -I - <<'PYEX'
 import pathlib
