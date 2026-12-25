@@ -83,12 +83,10 @@ fn removed_form_fails_the_test() {
     let ada = ada_text();
     let victim = "plate_k_biaxial";
     assert!(ada_names(&ada).contains(victim));
-    // Copy of the names text with every declaration of the victim left out.
+    // Copy of the names text with every uncertain declaration of the victim left out.
     let copy: Vec<&str> = ada
         .split(';')
-        .filter(|d| {
-            !(d.contains("U.Measured") && d.to_lowercase().contains(&format!("function {victim} ")))
-        })
+        .filter(|d| !(d.contains("U.Measured") && ada_names(d).contains(victim)))
         .collect();
     assert_eq!(missing(&h, &copy.join(";")), vec![victim.to_string()]);
 }
