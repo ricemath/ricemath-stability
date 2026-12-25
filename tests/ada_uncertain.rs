@@ -74,9 +74,15 @@ fn column_and_frame_functions_have_ada_uncertainty_forms() {
         std::fs::read_to_string(format!("ada/src/ricemath_stability-{n}.ads")).unwrap_or_default()
     };
     let cases = [
-        ("beamcolumn", "Amplification_End_Moments (P, Beta : U.Measured)"),
+        (
+            "beamcolumn",
+            "Amplification_End_Moments (P, Beta : U.Measured)",
+        ),
         ("euler", "K_F : U.Measured) return Foundation_Output"),
-        ("torsional", "(Px, Py, Pz, X0, Y0, R0 : U.Measured) return U.Output"),
+        (
+            "torsional",
+            "(Px, Py, Pz, X0, Y0, R0 : U.Measured) return U.Output",
+        ),
         ("alignment", "function G_For_K_Braced (K, Gb : U.Measured)"),
         ("alignment", "function G_For_K_Sway (K, Gb : U.Measured)"),
         ("alignment", "function K_Braced (Ga, Gb : U.Measured)"),
