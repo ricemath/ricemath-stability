@@ -514,6 +514,8 @@ when two standard deviations reach an input limit. The other Ada functions follo
 
 ## Uncertainty in COBOL
 
+The COBOL page is [cobol/README.md](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md).
+
 Plain calls do not change. The COBOL calls with the ending `-U` take one measured number for each input, a value and a standard deviation, in the order of the plain function. Copy `ricemath-stability-uncertain.cpy` and `ricemath-stability-result.cpy` from `cobol/copy/`, and link `cobol/src/uncertain.cob`. Here are the plain call and the uncertain call side by side:
 
 ```cobol
