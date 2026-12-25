@@ -194,11 +194,24 @@ SEXP rm_propagate(SEXP name, SEXP precision, SEXP values, SEXP devs, SEXP corr) 
     return R_NilValue;
 }
 
+SEXP rm_note_text(SEXP note) {
+    const char *(*fn)(int32_t) = NULL;
+    if (rm_handle == NULL || TYPEOF(note) != INTSXP || LENGTH(note) != 1) {
+        Rf_error("bad call");
+    }
+    *(void **)(&fn) = dlsym(rm_handle, "rm_stability_note_text");
+    if (fn == NULL) {
+        Rf_error("the library of the C interface has no function rm_stability_note_text");
+    }
+    return Rf_mkString(fn((int32_t)INTEGER(note)[0]));
+}
+
 static const R_CallMethodDef call_methods[] = {
     {"rm_load", (DL_FUNC)&rm_load, 1},
     {"rm_version", (DL_FUNC)&rm_version, 0},
     {"rm_call", (DL_FUNC)&rm_call, 3},
     {"rm_propagate", (DL_FUNC)&rm_propagate, 5},
+    {"rm_note_text", (DL_FUNC)&rm_note_text, 1},
     {NULL, NULL, 0}};
 
 void R_init_ricemathstability(DllInfo *info) {
