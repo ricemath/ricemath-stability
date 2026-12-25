@@ -23,7 +23,7 @@ from ._types import FoundationResult, PlateResult, StabilityFunctions
 NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE, JUMP = 1, 2, 7
 
 
-def _bind(function: object, restype: object, argtypes: list[object]) -> None:
+def _bind(function: object, restype: object, argtypes: Sequence[object]) -> None:
     """Set the ctypes signature of a C function."""
     for key, value in (("restype", restype), ("argtypes", argtypes)):
         setattr(function, key, value)
@@ -228,6 +228,6 @@ def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
         for full in (name, name + "_f32"):
             if full in exports:
                 wrapped[full] = wrap(
-                    full, exports[full], list(params.split()), int(count), result_type
+                    full, exports[full], params.split(), int(count), result_type
                 )
     return wrapped | EXPORTS
