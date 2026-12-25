@@ -13,7 +13,7 @@ import time
 import warnings
 from importlib import import_module
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Protocol, cast
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -45,14 +45,14 @@ class Lin:
 
     def __sub__(self, other: object) -> "Lin":
         """Subtract a number or another Lin."""
-        o = other if isinstance(other, Lin) else Lin.make(float(cast(Any, other)), {})
+        o = other if isinstance(other, Lin) else Lin.make(float(cast("Any", other)), {})
         keys = self.terms.keys() | o.terms.keys()
         terms = {k: self.terms.get(k, 0.0) - o.terms.get(k, 0.0) for k in keys}
         return Lin.make(self.nominal - o.nominal, terms)
 
     def __add__(self, other: object) -> "Lin":
         """Add a number or another Lin."""
-        o = other if isinstance(other, Lin) else Lin.make(float(cast(Any, other)), {})
+        o = other if isinstance(other, Lin) else Lin.make(float(cast("Any", other)), {})
         keys = self.terms.keys() | o.terms.keys()
         terms = {k: self.terms.get(k, 0.0) + o.terms.get(k, 0.0) for k in keys}
         return Lin.make(self.nominal + o.nominal, terms)
@@ -88,13 +88,19 @@ def reference_rows() -> list[tuple[str, list[float], list[float], str, list[floa
     return rows
 
 
-def first(result: Any) -> Any:
+class Out(Protocol):
+    """The attributes the tests read from an output."""
+
+    nominal: float
+    std_dev: float
+
+
+def first(result: object) -> Out:
     """Return the first output of a result."""
-    return (
-        (getattr(result, "__dataclass_fields__", None)
-        and next(iter(vars(result).values())))
-        or result
-    )
+    found = (
+        getattr(result, "__dataclass_fields__", None) and next(iter(vars(result).values()))
+    ) or result
+    return cast("Out", found)
 
 
 def test_plain_python_compatibility() -> None:
