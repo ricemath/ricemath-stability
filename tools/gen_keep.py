@@ -75,7 +75,7 @@ def main() -> None:
         if not target.is_file() or target.read_text(encoding="utf-8") != text:
             print(f"gen_keep: {OUTPUT} is not current; run tools/gen_keep.py", file=sys.stderr)
             raise SystemExit(1)
-    elif sys.argv[1:] == []:
+    elif not sys.argv[1:]:
         target.write_text(text, encoding="utf-8")
     else:
         print("usage: python3 -I tools/gen_keep.py [--check]", file=sys.stderr)
