@@ -318,7 +318,8 @@ is
          end if;
          declare
             Scale  : constant Real :=
-              (L.Value * L.Value / Pi2) * (L.Value * L.Value / Pi2)
+              (L.Value * L.Value / Pi2)
+              * (L.Value * L.Value / Pi2)
               / (E.Value * I.Value);
             Z      : constant Real := K_F.Value * Scale;
             Dz     : constant U.Vector :=
@@ -329,7 +330,8 @@ is
             Lower  : constant Real := Boundary_Index (Z - Radius);
             Upper  : constant Real := Boundary_Index (Z + Radius);
             Low    : constant Real :=
-              (if Lower <= Real'Floor (Lower) then Real'Max (Lower, 1.0)
+              (if Lower <= Real'Floor (Lower)
+               then Real'Max (Lower, 1.0)
                else Real'Floor (Lower) + 1.0);
             High   : constant Real := Real'Max (Real'Floor (Upper) + 1.0, 1.0);
             Note   : constant U.Note := U.Positive_Note (Names, Xs, Us);
@@ -353,18 +355,23 @@ is
                begin
                   Grad :=
                     (if U.Combine (Left, Us, Corr)
-                        >= U.Combine (Right, Us, Corr)
+                       >= U.Combine (Right, Us, Corr)
                      then Left
                      else Right);
                end;
                return
                  (Load =>
                     U.Finish
-                      (Names, Us, F.Value, Grad, Corr,
+                      (Names,
+                       Us,
+                       F.Value,
+                       Grad,
+                       Corr,
                        U.Near_Limit_Note ("k_f mode crossing")),
                   Mode =>
                     U.Unavailable_Result
-                      (4, F.Waves,
+                      (4,
+                       F.Waves,
                        "k_f mode crossing has a discontinuous half-wave"
                        & " number"));
             end if;

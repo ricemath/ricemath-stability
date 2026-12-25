@@ -181,16 +181,21 @@ is
          then (True, [S.Value, SC.Value])
          else (False, SC.Fault));
    end Stability_Functions;
-   Slope_Reason : constant String :=
-     "the root has no finite single slope";
+   Slope_Reason : constant String := "the root has no finite single slope";
 
    --  Implicit slopes of k = pi / x where R (x; ga, gb) = 0.
    function K_Output
-     (Plain : Result; Xs, Us : U.Vector; X, R_X : Real; R_G : U.Vector;
-      Corr : U.Matrix) return U.Output;
+     (Plain  : Result;
+      Xs, Us : U.Vector;
+      X, R_X : Real;
+      R_G    : U.Vector;
+      Corr   : U.Matrix) return U.Output;
    function K_Output
-     (Plain : Result; Xs, Us : U.Vector; X, R_X : Real; R_G : U.Vector;
-      Corr : U.Matrix) return U.Output
+     (Plain  : Result;
+      Xs, Us : U.Vector;
+      X, R_X : Real;
+      R_G    : U.Vector;
+      Corr   : U.Matrix) return U.Output
    is
       Names : constant String := "ga,gb";
    begin
@@ -203,9 +208,12 @@ is
       end if;
       return
         U.Finish
-          (Names, Us, Plain.Value,
+          (Names,
+           Us,
+           Plain.Value,
            [H.Pi / (X * X) * R_G (1) / R_X, H.Pi / (X * X) * R_G (2) / R_X],
-           Corr, U.Positive_Note (Names, Xs, Us));
+           Corr,
+           U.Positive_Note (Names, Xs, Us));
    end K_Output;
 
    function K_Braced (Ga, Gb : U.Measured; Corr : U.Matrix) return U.Output is
@@ -218,20 +226,27 @@ is
          return K_Output (F, Xs, Us, 1.0, 1.0, [0.0, 0.0], Corr);
       end if;
       declare
-         X    : constant Real := H.Pi / F.Value;
-         S    : constant Real := Math.Sin (X);
-         C    : constant Real := Math.Cos (X);
-         A    : constant Real := Ga.Value * Gb.Value * 0.25;
-         B    : constant Real := (Ga.Value + Gb.Value) * 0.5;
-         R_X  : constant Real :=
-           A * (3.0 * X * X * S + X * X * X * C)
-           + B * (S - X * C + X * X * S) + S - X * C;
-         R_A  : constant Real := X * X * X * S;
-         R_B  : constant Real := X * S - X * X * C;
+         X   : constant Real := H.Pi / F.Value;
+         S   : constant Real := Math.Sin (X);
+         C   : constant Real := Math.Cos (X);
+         A   : constant Real := Ga.Value * Gb.Value * 0.25;
+         B   : constant Real := (Ga.Value + Gb.Value) * 0.5;
+         R_X : constant Real :=
+           A
+           * (3.0 * X * X * S + X * X * X * C)
+           + B * (S - X * C + X * X * S)
+           + S
+           - X * C;
+         R_A : constant Real := X * X * X * S;
+         R_B : constant Real := X * S - X * X * C;
       begin
          return
            K_Output
-             (F, Xs, Us, X, R_X,
+             (F,
+              Xs,
+              Us,
+              X,
+              R_X,
               [R_A * Gb.Value * 0.25 + R_B * 0.5,
                R_A * Ga.Value * 0.25 + R_B * 0.5],
               Corr);
@@ -251,24 +266,29 @@ is
          return K_Output (F, Xs, Us, 1.0, 1.0, [0.0, 0.0], Corr);
       end if;
       declare
-         X     : constant Real := H.Pi / F.Value;
-         S     : constant Real := Math.Sin (X);
-         C     : constant Real := Math.Cos (X);
-         Prod  : constant Real := Ga.Value * Gb.Value;
-         Sum   : constant Real := Ga.Value + Gb.Value;
-         Sc    : constant Real := S / X;
-         Sc_X  : constant Real :=
-           (if X < 1.0E-3 then -X / 3.0 + X * X * X / 30.0
+         X    : constant Real := H.Pi / F.Value;
+         S    : constant Real := Math.Sin (X);
+         C    : constant Real := Math.Cos (X);
+         Prod : constant Real := Ga.Value * Gb.Value;
+         Sum  : constant Real := Ga.Value + Gb.Value;
+         Sc   : constant Real := S / X;
+         Sc_X : constant Real :=
+           (if X < 1.0E-3
+            then -X / 3.0 + X * X * X / 30.0
             else (X * C - S) / (X * X));
-         R_X   : constant Real :=
-           2.0 * Prod * X * Sc + (Prod * X * X - 36.0) * Sc_X
-           + 6.0 * Sum * S;
-         R_P   : constant Real := X * S;
-         R_S   : constant Real := -6.0 * C;
+         R_X  : constant Real :=
+           2.0 * Prod * X * Sc + (Prod * X * X - 36.0) * Sc_X + 6.0 * Sum * S;
+         R_P  : constant Real := X * S;
+         R_S  : constant Real := -6.0 * C;
       begin
          return
            K_Output
-             (F, Xs, Us, X, R_X, [R_P * Gb.Value + R_S, R_P * Ga.Value + R_S],
+             (F,
+              Xs,
+              Us,
+              X,
+              R_X,
+              [R_P * Gb.Value + R_S, R_P * Ga.Value + R_S],
               Corr);
       end;
    end K_Sway;
@@ -279,21 +299,28 @@ is
    --  Note of the G functions: k near its range, gb near 0, then the output
    --  within two std_dev of 0 (named for the largest term of the slope).
    function G_Note
-     (K, Gb : U.Measured; K_Low, K_High : Real; Ga : Real; G : U.Vector;
-      Corr : U.Matrix) return U.Note;
+     (K, Gb         : U.Measured;
+      K_Low, K_High : Real;
+      Ga            : Real;
+      G             : U.Vector;
+      Corr          : U.Matrix) return U.Note;
    function G_Note
-     (K, Gb : U.Measured; K_Low, K_High : Real; Ga : Real; G : U.Vector;
-      Corr : U.Matrix) return U.Note
+     (K, Gb         : U.Measured;
+      K_Low, K_High : Real;
+      Ga            : Real;
+      G             : U.Vector;
+      Corr          : U.Matrix) return U.Note
    is
-      Us    : constant U.Vector := [K.Std_Dev, Gb.Std_Dev];
-      Sd    : constant Real := U.Combine (G, Us, Corr);
+      Us         : constant U.Vector := [K.Std_Dev, Gb.Std_Dev];
+      Sd         : constant Real := U.Combine (G, Us, Corr);
       Range_Note : constant U.Note :=
         (if K.Std_Dev > 0.0
            and then (K.Value - 2.0 * K.Std_Dev <= K_Low
                      or else K.Value + 2.0 * K.Std_Dev >= K_High)
          then U.Near_Limit_Note ("k")
-         else U.First
-                (U.Positive_Note ("gb", [Gb.Value], [Gb.Std_Dev]), U.Clear));
+         else
+           U.First
+             (U.Positive_Note ("gb", [Gb.Value], [Gb.Std_Dev]), U.Clear));
    begin
       if Range_Note.Kind /= U.None then
          return Range_Note;
@@ -302,7 +329,8 @@ is
          return
            U.Near_Limit_Note
              (if abs (G (2) * Gb.Std_Dev) > abs (G (1) * K.Std_Dev)
-              then "gb" else "k");
+              then "gb"
+              else "k");
       end if;
       return U.Clear;
    end G_Note;
@@ -333,22 +361,19 @@ is
            -2.0 * (0.5 * X * Sec2 - T) / (X * X) - Gb.Value * 0.5 * One_X;
          Den_X  : constant Real := Gb.Value * 0.5 * X + 0.5 * One_X;
          Ga_K   : constant Real := (Num_X - Ga * Den_X) / Den * (-X / K.Value);
-         Ga_Gb  : constant Real :=
-           (-0.5 * One_Ct - Ga * 0.25 * X * X) / Den;
+         Ga_Gb  : constant Real := (-0.5 * One_Ct - Ga * 0.25 * X * X) / Den;
          G      : constant U.Vector := [Ga_K, Ga_Gb];
       begin
          return
            U.Finish
-             (Names, Us, Ga, G, Corr,
-              G_Note (K, Gb, 0.5, 1.0, Ga, G, Corr));
+             (Names, Us, Ga, G, Corr, G_Note (K, Gb, 0.5, 1.0, Ga, G, Corr));
       end;
    end G_For_K_Braced;
 
    function G_For_K_Braced (K, Gb : U.Measured) return U.Output
    is (G_For_K_Braced (K, Gb, U.Identity (2)));
 
-   function G_For_K_Sway
-     (K, Gb : U.Measured; Corr : U.Matrix) return U.Output
+   function G_For_K_Sway (K, Gb : U.Measured; Corr : U.Matrix) return U.Output
    is
       Names : constant String := "k,gb";
       Us    : constant U.Vector := [K.Std_Dev, Gb.Std_Dev];

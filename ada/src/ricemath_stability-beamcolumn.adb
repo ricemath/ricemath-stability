@@ -421,12 +421,11 @@ is
 
    --  Gradient of the active branch in (p, beta); false where it has no
    --  finite slope (p = 0, beta < 1).
-   procedure End_Gradient
-     (P, Beta : Real; G : out U.Vector; Ok : out Boolean);
-   procedure End_Gradient
-     (P, Beta : Real; G : out U.Vector; Ok : out Boolean) is
+   procedure End_Gradient (P, Beta : Real; G : out U.Vector; Ok : out Boolean);
+   procedure End_Gradient (P, Beta : Real; G : out U.Vector; Ok : out Boolean)
+   is
    begin
-      G  := [0.0, 0.0];
+      G := [0.0, 0.0];
       Ok := True;
       if P <= 0.0 then
          if Beta < 1.0 then
@@ -437,13 +436,13 @@ is
          return;
       end if;
       declare
-         Uu : constant Real := Half_Turn (P);
-         Sn : constant Real := Sin (Uu);
-         Cs : constant Real := Cos (Uu);
-         D  : constant Real := 1.0 - Beta;
-         Q  : constant Real := D * D + 4.0 * Beta * Sn * Sn;
-         N  : constant Real := Sqrt (Q);
-         Dn : constant Real := 2.0 * Sn * Cs;
+         Uu  : constant Real := Half_Turn (P);
+         Sn  : constant Real := Sin (Uu);
+         Cs  : constant Real := Cos (Uu);
+         D   : constant Real := 1.0 - Beta;
+         Q   : constant Real := D * D + 4.0 * Beta * Sn * Sn;
+         N   : constant Real := Sqrt (Q);
+         Dn  : constant Real := 2.0 * Sn * Cs;
          Dnu : constant Real := Beta * Sin (2.0 * Uu) * 2.0 / N;
          Ddu : constant Real := 2.0 * Cos (2.0 * Uu);
          Dfu : constant Real := (Dnu * Dn - N * Ddu) / (Dn * Dn);
@@ -456,12 +455,12 @@ is
    function Amplification_End_Moments
      (P, Beta : U.Measured; Corr : U.Matrix) return U.Output
    is
-      Names : constant String := "p,beta";
-      Us    : constant U.Vector := [P.Std_Dev, Beta.Std_Dev];
-      F     : constant Result :=
+      Names      : constant String := "p,beta";
+      Us         : constant U.Vector := [P.Std_Dev, Beta.Std_Dev];
+      F          : constant Result :=
         Amplification_End_Moments (P.Value, Beta.Value);
-      Pv    : constant Real := P.Value;
-      Bv    : constant Real := Beta.Value;
+      Pv         : constant Real := P.Value;
+      Bv         : constant Real := Beta.Value;
       Range_Note : U.Note;
    begin
       U.Check_Std_Dev (Names, Us);
@@ -489,8 +488,7 @@ is
             else 0.0);
          Gg     : constant U.Vector := [-4.0 * Cu * Dcu, 1.0];
          Sigma  : constant Real := U.Combine (Gg, Us, Corr);
-         Seam_P : constant Real :=
-           (Arccos (Bv) / H.Pi) * (Arccos (Bv) / H.Pi);
+         Seam_P : constant Real := (Arccos (Bv) / H.Pi) * (Arccos (Bv) / H.Pi);
          Act    : U.Vector (1 .. 2);
          Ok     : Boolean;
       begin
@@ -500,19 +498,20 @@ is
             if not Ok then
                return
                  U.Unavailable_Result
-                   (2, F.Value,
+                   (2,
+                    F.Value,
                     "beta: the end-moment branch has no finite slope"
                     & " at p = 0");
             end if;
             declare
                Step   : Real :=
                  (if Seam_P > 0.0
-                  then abs (End_Active (Seam_P, Bv) - 1.0) else 0.0);
+                  then abs (End_Active (Seam_P, Bv) - 1.0)
+                  else 0.0);
                Window : Real := 0.0;
                Ua     : constant Real := U.Combine (Act, Us, Corr);
                Reach  : constant Real :=
-                 (if Gg (1) = 0.0 then 0.0
-                  else 2.0 * Sigma / abs Gg (1));
+                 (if Gg (1) = 0.0 then 0.0 else 2.0 * Sigma / abs Gg (1));
                Factor : Real;
                Qs     : constant U.Vector := [Pv - Reach, Pv + Reach];
             begin
@@ -534,7 +533,8 @@ is
                if Step > 0.01 * Ua then
                   return
                     U.Unavailable_Result
-                      (2, F.Value,
+                      (2,
+                       F.Value,
                        "jump across a formula seam within two standard"
                        & " deviations");
                end if;
@@ -542,8 +542,12 @@ is
                Factor := (if Ua > 0.0 then (Ua + Step) / Ua else 1.0);
                return
                  U.Finish
-                   (Names, Us, F.Value, [Act (1) * Factor, Act (2) * Factor],
-                    Corr, U.Near_Limit_Note ("beta"));
+                   (Names,
+                    Us,
+                    F.Value,
+                    [Act (1) * Factor, Act (2) * Factor],
+                    Corr,
+                    U.Near_Limit_Note ("beta"));
             end;
          end if;
          if G > 0.0 then
@@ -551,7 +555,8 @@ is
             if not Ok then
                return
                  U.Unavailable_Result
-                   (2, F.Value,
+                   (2,
+                    F.Value,
                     "beta: the end-moment branch has no finite slope"
                     & " at p = 0");
             end if;

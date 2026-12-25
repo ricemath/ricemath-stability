@@ -248,7 +248,11 @@ is
    is
       Names : constant String := "px,py,pz,x0,y0,r0";
       Us    : constant U.Vector :=
-        [Px.Std_Dev, Py.Std_Dev, Pz.Std_Dev, X0.Std_Dev, Y0.Std_Dev,
+        [Px.Std_Dev,
+         Py.Std_Dev,
+         Pz.Std_Dev,
+         X0.Std_Dev,
+         Y0.Std_Dev,
          R0.Std_Dev];
       F     : constant Result :=
         Flexural_Torsional_Load
@@ -266,9 +270,14 @@ is
          P     : constant Real := F.Value;
          Rho_U : constant Real :=
            U.Combine
-             ([0.0, 0.0, 0.0, 2.0 * X / (Rr * Rr), 2.0 * Y / (Rr * Rr),
+             ([0.0,
+               0.0,
+               0.0,
+               2.0 * X / (Rr * Rr),
+               2.0 * Y / (Rr * Rr),
                -2.0 * Rho / Rr],
-              Us, Corr);
+              Us,
+              Corr);
          Warn  : constant U.Note :=
            U.First
              (U.Positive_Note
@@ -276,11 +285,14 @@ is
                  [Px.Value, Py.Value, Pz.Value, Rr],
                  [Px.Std_Dev, Py.Std_Dev, Pz.Std_Dev, R0.Std_Dev]),
               (if Rho_U > 0.0 and then Rho + 2.0 * Rho_U >= 1.0
-               then U.Near_Limit_Note ("r0") else U.Clear));
+               then U.Near_Limit_Note ("r0")
+               else U.Clear));
          A     : constant Real := X * X / (Rr * Rr);
          B     : constant Real := Y * Y / (Rr * Rr);
          Gp    : constant Real :=
-           (P - Py.Value) * (P - Pz.Value) + (P - Px.Value) * (P - Pz.Value)
+           (P - Py.Value)
+           * (P - Pz.Value)
+           + (P - Px.Value) * (P - Pz.Value)
            + (P - Px.Value) * (P - Py.Value)
            - 2.0 * P * (A * (P - Py.Value) + B * (P - Px.Value))
            - P * P * (A + B);
@@ -305,8 +317,7 @@ is
                   if J /= Own_I then
                      declare
                         Diff : constant U.Vector :=
-                          [for K in 1 .. 6 =>
-                             Unit (J) (K) - Unit (Own_I) (K)];
+                          [for K in 1 .. 6 => Unit (J) (K) - Unit (Own_I) (K)];
                         Sg   : constant Real := U.Combine (Diff, Us, Corr);
                         W    : constant Real := U.Combine (Unit (J), Us, Corr);
                      begin
@@ -325,17 +336,22 @@ is
                end if;
                return
                  U.Finish
-                   (Names, Us, P,
+                   (Names,
+                    Us,
+                    P,
                     (if U.Combine (Unit (Own_I), Us, Corr)
-                        >= U.Combine (Unit (Best), Us, Corr)
-                     then Unit (Own_I) else Unit (Best)),
-                    Corr, U.Near_Limit_Note ("px"));
+                       >= U.Combine (Unit (Best), Us, Corr)
+                     then Unit (Own_I)
+                     else Unit (Best)),
+                    Corr,
+                    U.Near_Limit_Note ("px"));
             end;
          end if;
          if abs Gp <= 0.0 or else not H.Is_Finite (Gp) then
             return
               U.Unavailable_Result
-                (6, P,
+                (6,
+                 P,
                  "px, py, pz: the lowest root is a double root, so the slope"
                  & " has no single value");
          end if;
@@ -350,7 +366,11 @@ is
          begin
             return
               U.Finish
-                (Names, Us, P, [for K in Gx'Range => -Gx (K) / Gp], Corr,
+                (Names,
+                 Us,
+                 P,
+                 [for K in Gx'Range => -Gx (K) / Gp],
+                 Corr,
                  Warn);
          end;
       end;
