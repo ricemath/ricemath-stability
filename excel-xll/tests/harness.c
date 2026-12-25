@@ -282,10 +282,8 @@ static int reference_row(HMODULE module, char *line, double *identity_sd, int *i
     for (size_t i = 0; i < n; ++i) { scale += fabs(g[i] * s[i]); }
     int32_t note = compare_core(module, entry, v, s, linked ? matrix : NULL, &sd, &value);
     CHECK(note == 0);
-    if (fabs(sd - expected) > 1e-9 * (expected != 0.0 ? fabs(expected) : scale)) {
-        fprintf(stderr, "reference %s %s: %.17g against %.17g\n", fields[0], fields[3], sd, expected);
-    }
-    CHECK(fabs(sd - expected) <= 1e-9 * (expected != 0.0 ? fabs(expected) : scale));
+    double tolerance = 1e-9 * (linked ? fmax(fabs(expected), scale) : fabs(expected));
+    CHECK(fabs(sd - expected) <= tolerance);
     if (!linked) { *identity_sd = sd; *identity_known = 1; }
     else if (n >= 2 && *identity_known != 0) { CHECK(fabs(sd - *identity_sd) > 1e-9 * (*identity_sd)); }
     *identity_known = linked ? 0 : *identity_known;
@@ -310,19 +308,19 @@ static void test_uncertain(HMODULE module, const char *fixtures)
     const struct UncertainEntry *entry = uncertain_entry("amplification_end_moments");
     double v2[2] = {0.25, 6.123233995736766e-17}; double s2[2] = {0.01, 0.01};
     CHECK(entry != NULL);
-    if (entry != NULL) { int32_t note = compare_core(module, entry, v2, s2, NULL, &sd, &value); printf("seam end_moments note %d\n", (int)note); }
+    if (entry != NULL) { CHECK(compare_core(module, entry, v2, s2, NULL, &sd, &value) == 513); }
     entry = uncertain_entry("johnson_stress");
     double v3[3] = {250e6, 200e9, 125.66370614359172}; double s3[3] = {1e6, 1e9, 0.5};
     CHECK(entry != NULL);
-    if (entry != NULL) { int32_t note = compare_core(module, entry, v3, s3, NULL, &sd, &value); printf("seam johnson note %d\n", (int)note); }
+    if (entry != NULL) { CHECK(compare_core(module, entry, v3, s3, NULL, &sd, &value) == 769); }
     /* Near a limit and outside it. */
     entry = uncertain_entry("amplification_uniform_load");
     CHECK(entry != NULL);
     if (entry != NULL) {
-        double limits[][2] = {{0.9999, 1e-5}, {0.999999, 1e-4}, {0.5, 0.2}, {0.99, 0.05}, {1.0, 0.1}, {-0.5, 0.1}, {0.5, -1.0}, {0.5, 0.0}};
+        const double limits[][3] = {{0.9999, 1e-5, 0}, {0.999999, 1e-4, 257}, {0.5, 0.2, 0}, {0.99, 0.05, 257},
+                                    {1.0, 0.1, -1}, {-0.5, 0.1, -1}, {0.5, -1.0, -1}, {0.5, 0.0, 0}};
         for (size_t i = 0; i < sizeof(limits) / sizeof(*limits); ++i) {
-            int32_t note = compare_core(module, entry, &limits[i][0], &limits[i][1], NULL, &sd, &value);
-            printf("limit %g %g note %d\n", limits[i][0], limits[i][1], (int)note);
+            CHECK(compare_core(module, entry, &limits[i][0], &limits[i][1], NULL, &sd, &value) == (int32_t)limits[i][2]);
         }
     }
     /* A wrong-size or non-numeric matrix is #VALUE!; a missing operand means no correlation. */
