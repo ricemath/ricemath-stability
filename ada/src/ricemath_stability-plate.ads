@@ -56,6 +56,24 @@ is
    --  the plain function. The value has the bits of the plain result. Corr
    --  is the correlation matrix (identity when absent). Note is near_limit
    --  when nominal -/+ 2 std_dev leaves the range of an input.
+   --  K and M of the plate coefficient: two outputs, each with the gradient
+   --  of the inputs. M has standard deviation 0 away from a mode crossing;
+   --  within two standard deviations of a crossing K carries near_limit:
+   --  alpha and M is unavailable. A plain input error raises
+   --  U.Invalid_Input.
+   type K_Output (Count : Positive) is record
+      K, M : U.Output (Count);
+   end record;
+
+   function Plate_K_Compression (Alpha : U.Measured) return K_Output;
+   function Plate_K_Compression
+     (Alpha : U.Measured; Corr : U.Matrix) return K_Output;
+   function Plate_K_Biaxial (Alpha, Phi : U.Measured) return K_Output;
+   function Plate_K_Biaxial
+     (Alpha, Phi : U.Measured; Corr : U.Matrix) return K_Output;
+   function Plate_K_Compression_Clamped (Alpha : U.Measured) return K_Output;
+   function Plate_K_Compression_Clamped
+     (Alpha : U.Measured; Corr : U.Matrix) return K_Output;
    function Plate_Critical_Stress
      (K, E, Nu, T, B : U.Measured) return U.Output;
    function Plate_Critical_Stress
