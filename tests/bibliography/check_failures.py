@@ -15,7 +15,8 @@ import tempfile
 
 PATH = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 _SPEC = importlib.util.spec_from_file_location("bibliography", PATH)
-assert _SPEC is not None and _SPEC.loader is not None
+assert _SPEC is not None
+assert _SPEC.loader is not None
 TOOL = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(TOOL)
 SRC = (
