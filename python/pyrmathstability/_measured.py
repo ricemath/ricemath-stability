@@ -23,13 +23,16 @@ from ._types import FoundationResult, PlateResult, StabilityFunctions
 NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE, JUMP = 1, 2, 7
 
 
+def _bind(function: Any, restype: Any, argtypes: list[Any]) -> None:
+    """Set the ctypes signature of a C function."""
+    for key, value in (("restype", restype), ("argtypes", argtypes)):
+        setattr(function, key, value)
+
+
 def note_text(note: int) -> str:
     """Return the static C text of a note."""
     lib = import_module("pyrmathstability._native").LIB
-    lib.rm_stability_note_text.restype, lib.rm_stability_note_text.argtypes = (
-        ct.c_char_p,
-        [ct.c_int32],
-    )
+    _bind(lib.rm_stability_note_text, ct.c_char_p, [ct.c_int32])
     return lib.rm_stability_note_text(note).decode()
 
 
@@ -70,7 +73,10 @@ def classify(name: str, value: Any) -> tuple[Any, float, float] | None:
     """Return (object, nominal, std_dev) for a measured input, None for a plain number."""
     if isinstance(value, Real):
         return None
-    nominal, deviation = getattr(value, "nominal", None), getattr(value, "std_dev", None)
+    nominal, deviation = (
+        getattr(value, "nominal", None),
+        getattr(value, "std_dev", None),
+    )
     if nominal is None or deviation is None:
         return None
     if not isinstance(nominal, Real) or not isinstance(deviation, Real):
@@ -82,7 +88,9 @@ def classify(name: str, value: Any) -> tuple[Any, float, float] | None:
 def correlation(inputs: list[Any], measured: list[Any], deviations: list[float]) -> Any:
     """Build the row-major correlation matrix from covariance functions, or None (identity)."""
     count = len(inputs)
-    if not any(callable(getattr(m, "covariance", None)) for m in measured if m is not None):
+    if not any(
+        callable(getattr(m, "covariance", None)) for m in measured if m is not None
+    ):
         return None
     matrix = [0.0] * (count * count)
     for i in range(count):
@@ -91,7 +99,11 @@ def correlation(inputs: list[Any], measured: list[Any], deviations: list[float])
             cov = 0.0
             for a, b in ((i, j), (j, i)):
                 method = getattr(measured[a], "covariance", None)
-                if measured[a] is not None and measured[b] is not None and callable(method):
+                if (
+                    measured[a] is not None
+                    and measured[b] is not None
+                    and callable(method)
+                ):
                     cov = float(cast(Any, method(inputs[b])))
                     break
             scale = deviations[i] * deviations[j]
@@ -107,7 +119,9 @@ def propagate(
     marks: list[tuple[Any, float, float] | None],
 ) -> tuple[list[float], list[float], list[int]]:
     """Call the C _propagate function; return values, gradient rows and notes per output."""
-    native_module = import_module("pyrmathstability._native")  # the C library loads here only
+    native_module = import_module(
+        "pyrmathstability._native"
+    )  # the C library loads here only
     lib, detail_type = native_module.LIB, native_module.Detail
 
     scalar = ct.c_float if name.endswith("_f32") else ct.c_double
@@ -118,14 +132,18 @@ def propagate(
     deviations = [m[2] if m else 0.0 for m in marks]
     matrix = correlation(inputs, [m[0] if m else None for m in marks], deviations)
     pointer = ct.POINTER(scalar)
-    native.argtypes = [pointer, pointer, pointer, pointer, pointer, ct.POINTER(ct.c_int32)]
-    native.argtypes += [pointer, ct.POINTER(detail_type)]
-    native.restype = ct.c_int32
+    _bind(
+        native,
+        ct.c_int32,
+        [pointer] * 5 + [ct.POINTER(ct.c_int32), pointer, ct.POINTER(detail_type)],
+    )
     array = scalar * size
     flat = None if matrix is None else (scalar * len(matrix))(*matrix)
     outputs = (scalar * count)(), (scalar * count)(), (ct.c_int32 * count)()
     gradient, detail = (scalar * (count * size))(), detail_type()
-    code = native(array(*values), array(*deviations), flat, *outputs, gradient, ct.byref(detail))
+    code = native(
+        array(*values), array(*deviations), flat, *outputs, gradient, ct.byref(detail)
+    )
     check(code, detail)
     return list(outputs[0]), list(gradient), list(outputs[2])
 
@@ -152,7 +170,9 @@ def measured_call(
     values, gradient, notes = propagate(name, count, inputs, marks)
     for note in dict.fromkeys(n for n in notes if n & 255 == NOTE_NEAR_LIMIT):
         where = f" at input {names[(note >> 8) - 1]}" if note >> 8 else ""
-        warnings.warn(f"{name}: near a limit or corner{where}", NearLimitWarning, stacklevel=3)
+        warnings.warn(
+            f"{name}: near a limit or corner{where}", NearLimitWarning, stacklevel=3
+        )
     results, unavailable = [], {}
     labels = [f.name for f in fields(result_type)] if count > 1 else [name]
     for k in range(count):
@@ -176,7 +196,9 @@ def measured_call(
     return RESULTS[result_type](*results, unavailable)
 
 
-def wrap(name: str, plain: Any, names: Sequence[str], count: int, result_type: type) -> Any:
+def wrap(
+    name: str, plain: Any, names: Sequence[str], count: int, result_type: type
+) -> Any:
     """Return plain with the measured path after a TypeError; the plain path is the first try."""
 
     @functools.wraps(plain)
@@ -184,7 +206,9 @@ def wrap(name: str, plain: Any, names: Sequence[str], count: int, result_type: t
         try:
             return plain(*args, **kwargs)
         except TypeError as error:
-            return measured_call((name, names, count, result_type), (args, kwargs), error)
+            return measured_call(
+                (name, names, count, result_type), (args, kwargs), error
+            )
 
     return call
 
@@ -198,5 +222,7 @@ def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
             result_type = PlateResult
         for full in (name, name + "_f32"):
             if full in exports:
-                wrapped[full] = wrap(full, exports[full], list(params.split()), int(count), result_type)
+                wrapped[full] = wrap(
+                    full, exports[full], list(params.split()), int(count), result_type
+                )
     return wrapped | EXPORTS

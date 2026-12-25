@@ -17,14 +17,14 @@ from typing import Any, Protocol, cast
 from unittest import TestCase
 from unittest.mock import patch
 
-import pyrmathstability as rm
 import pytest
-from pyrmathstability import _measured
-from pyrmathstability._native import Detail
 
 verify = TestCase().assertTrue
 ROOT = Path(__file__).resolve().parents[1]
-MEASURED: Any = import_module("pyrmathstability._measured")
+rm: Any = import_module("pyrmathstability")
+_measured: Any = import_module("pyrmathstability._measured")
+Detail: Any = import_module("pyrmathstability._native").Detail
+MEASURED = _measured
 TOLERANCE = 1e-9
 
 
@@ -61,14 +61,18 @@ class Lin:
 
     def __rmul__(self, scale: float) -> "Lin":
         """Multiply by a plain number."""
-        return Lin.make(scale * self.nominal, {k: scale * c for k, c in self.terms.items()})
+        return Lin.make(
+            scale * self.nominal, {k: scale * c for k, c in self.terms.items()}
+        )
 
     def covariance(self, other: "Lin") -> float:
         """Return the covariance with another Lin."""
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
 
-def reference_rows() -> list[tuple[str, list[float], list[float], str, list[float], float]]:
+def reference_rows() -> list[
+    tuple[str, list[float], list[float], str, list[float], float]
+]:
     """Read the independent reference rows of tests/data/uncertain_reference.tsv."""
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
@@ -98,19 +102,30 @@ class Out(Protocol):
 def first(result: object) -> Out:
     """Return the first output of a result."""
     found = (
-        getattr(result, "__dataclass_fields__", None) and next(iter(vars(result).values()))
+        getattr(result, "__dataclass_fields__", None)
+        and next(iter(vars(result).values()))
     ) or result
     return cast("Out", found)
 
 
 def test_plain_python_compatibility() -> None:
     """Plain calls keep signature, return type, bits and error text; no uncertainty import."""
-    for name in ("euler_load", "euler_load_f32", "plate_k_compression", "stability_functions"):
+    for name in (
+        "euler_load",
+        "euler_load_f32",
+        "plate_k_compression",
+        "stability_functions",
+    ):
         wrapper = getattr(rm, name)
-        verify(inspect.signature(wrapper) == inspect.signature(wrapper.__wrapped__), name)
+        verify(
+            inspect.signature(wrapper) == inspect.signature(wrapper.__wrapped__), name
+        )
     verify(type(rm.euler_load(200000.0, 8.0, 4.0)) is float)
     verify(type(rm.plate_k_compression(1.8)) is rm.PlateResult)
-    verify(rm.euler_load(200000.0, 8.0, 4.0) == rm.euler_load.__wrapped__(200000.0, 8.0, 4.0))
+    verify(
+        rm.euler_load(200000.0, 8.0, 4.0)
+        == rm.euler_load.__wrapped__(200000.0, 8.0, 4.0)
+    )
     verify("pyrmathuncertain" not in sys.modules)
     with pytest.raises(TypeError) as plain:
         rm.euler_load.__wrapped__("x", 1.0, 1.0)
@@ -133,7 +148,9 @@ def test_python_measured_arguments() -> None:
             args[position] = Lin(values[position], devs[position])
             out = first(getattr(rm, name)(*args))
             nominal = first(plain)
-            verify(out.nominal == nominal, f"{name} {position}: {out.nominal} != {nominal}")
+            verify(
+                out.nominal == nominal, f"{name} {position}: {out.nominal} != {nominal}"
+            )
         every = [Lin(v, d) for v, d in zip(values, devs, strict=True)]
         out = first(getattr(rm, name)(*every))
         verify(out.nominal == first(plain), name)
@@ -144,7 +161,9 @@ def test_python_measured_arguments() -> None:
     t1, t2 = Lin(20.0, 0.5), Lin(25.0, 0.5)
     delta = t2 - t1
     verify(abs(delta.std_dev - math.sqrt(0.5)) < TOLERANCE)
-    out = rm.euler_load(200000.0, 8.0, 4.0 + 0 * delta.nominal + delta.nominal * 0 + delta)
+    out = rm.euler_load(
+        200000.0, 8.0, 4.0 + 0 * delta.nominal + delta.nominal * 0 + delta
+    )
     verify(out.nominal == rm.euler_load(200000.0, 8.0, 4.0 + 5.0))
     f32 = rm.euler_load_f32(Lin(200000.0, 20.0), 8.0, 4.0)
     verify(f32.nominal == rm.euler_load_f32(200000.0, 8.0, 4.0))
@@ -203,7 +222,9 @@ def test_python_near_limit_warning() -> None:
     verify(issubclass(rm.NearLimitWarning, UserWarning))
     transition = math.pi * math.sqrt(2 * 200000.0 / 250.0)
     with pytest.warns(rm.NearLimitWarning, match="slenderness"):
-        out = rm.johnson_stress(250.0, 200000.0, Lin(transition * 1.0001, 0.01 * transition))
+        out = rm.johnson_stress(
+            250.0, 200000.0, Lin(transition * 1.0001, 0.01 * transition)
+        )
     plain = rm.johnson_stress(250.0, 200000.0, transition * 1.0001)
     verify(out.nominal == plain)
     with warnings.catch_warnings():
@@ -221,7 +242,9 @@ def test_python_unavailable_outputs() -> None:
     verify(plate.m is None and isinstance(plate.k, Lin) and "m" in plate.unavailable)
     # No remaining output: the C library reports status 7, and an all-None result does the same.
     notes = [2]
-    fake = patch.object(_measured, "propagate", return_value=([math.nan], [math.nan], notes))
+    fake = patch.object(
+        _measured, "propagate", return_value=([math.nan], [math.nan], notes)
+    )
     with fake, pytest.raises(rm.StabilityError):
         rm.euler_load(Lin(200000.0, 20.0), 8.0, 4.0)
     verify(Detail().code == 0)
@@ -240,7 +263,10 @@ def test_python_signatures_and_examples() -> None:
         index = text.index("## Measured inputs")
         verify(index > text.index("## Install"), page)
         verify("Plain calls do not change" in text[index:], page)
-        verify("euler_load(Lin(" in text[index:] or "euler_load(Measured(" in text[index:], page)
+        verify(
+            "euler_load(Lin(" in text[index:] or "euler_load(Measured(" in text[index:],
+            page,
+        )
 
 
 def test_python_regression_gate() -> None:
