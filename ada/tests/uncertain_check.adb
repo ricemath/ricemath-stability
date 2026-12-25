@@ -8,6 +8,7 @@ with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Johnson;
 with Ricemath_Stability.Ltb;
+with Ricemath_Stability.Torsional;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
 --  tests/data/uncertain_reference.tsv (argument 1). Prints "UNCERTAIN OK" or
@@ -21,6 +22,7 @@ is
    package B is new Ricemath_Stability.Beamcolumn (Real);
    package J is new Ricemath_Stability.Johnson (Real);
    package T is new Ricemath_Stability.Ltb (Real);
+   package TO is new Ricemath_Stability.Torsional (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    use type E.U.Note_Kind;
@@ -287,7 +289,50 @@ is
       end;
    end Ltb_Row;
 
+   --  One row of the torsional package: value bits against the plain call,
+   --  gradient and std_dev against the reference.
+   procedure Torsional_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive := (if Name = "torsional_load" then 6 else 3);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant TO.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else TO.U.Identity (N));
+      M    : array (1 .. 6) of TO.U.Measured := [others => (1.0, 0.0)];
+      Got  : TO.U.Output (N);
+      Plain : TO.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "torsional_load" then
+         Got := TO.Torsional_Load (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         Plain := TO.Torsional_Load
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value);
+      else
+         Got := TO.Flexural_Torsional_Symmetric (M (1), M (2), M (3), Corr);
+         Plain := TO.Flexural_Torsional_Symmetric
+           (M (1).Value, M (2).Value, M (3).Value);
+      end if;
+      Check (TO.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+                Name & ": gradient" & K'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Torsional_Row;
+
    File  : Ada.Text_IO.File_Type;
+   Tors_Rows : Natural := 0;
    Ltb_Rows : Natural := 0;
    Johnson_Rows : Natural := 0;
    Rows  : Natural := 0;
@@ -317,6 +362,9 @@ begin
          elsif Is_Ltb (Name) then
             Ltb_Row (Line);
             Ltb_Rows := Ltb_Rows + 1;
+         elsif Name in "torsional_load" | "flexural_torsional_symmetric" then
+            Torsional_Row (Line);
+            Tors_Rows := Tors_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -325,6 +373,22 @@ begin
    end loop;
    Ada.Text_IO.Close (File);
    Check (Rows = 18, "reference rows read");
+   Check (Tors_Rows = 8, "torsional reference rows read");
+   --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
+   declare
+      Seam : constant TO.U.Output :=
+        TO.Flexural_Torsional_Symmetric ((100.0, 1.0), (100.0, 1.0), (1.0, 0.0));
+      Lost : constant TO.U.Output :=
+        TO.Flexural_Torsional_Symmetric ((100.0, 1.0), (100.0, 1.0), (1.0, 0.01));
+      Near : constant TO.U.Output :=
+        TO.Torsional_Load
+          ((2.0E5, 0.0), (8.0E4, 0.0), (1.0E4, 0.0), (1.0E10, 6.0E9),
+           (3000.0, 0.0), (50.0, 0.0));
+   begin
+      Check (TO.U.Image (Seam.Note) = "near_limit: py", "torsional seam note");
+      Check (Lost.Note.Kind = TO.U.Unavailable, "torsional seam with h std_dev");
+      Check (TO.U.Image (Near.Note) = "near_limit: cw", "torsional near_limit cw");
+   end;
    Check (Johnson_Rows = 26, "Johnson reference rows read");
 
    --  Johnson seam: slenderness within two std_dev of the transition. The
