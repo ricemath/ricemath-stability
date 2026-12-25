@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- R: every function also accepts S3 uncertain objects (found by `nominal(x)` and `std_dev(x)` methods, with an optional `covariance(x, y)`) mixed with plain numbers, with caller operators, a classed `ricemath_stability_near_limit` warning and an `unavailable` element on paired results. The new page `r/README.md` shows both calls. Plain calls do not change.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library (the pyo3 module file keeps the C exports; `tools/gen_keep.py` writes the list) and wheels for free-threaded Python 3.14t (feature `free-threaded`). Their artifacts are named `extra-...`, so `publish` does not take them.
 - COBOL: the user page `cobol/README.md`, the example `cobol/example/column.cob`, and the gate runs the error test and the replay of all fixtures (`bash cobol/run.sh replay`). The test dispatch passes `COMP-1` inputs of long names correctly.
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline.

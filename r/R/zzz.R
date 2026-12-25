@@ -26,6 +26,7 @@ stability_version <- function() {
   if (is.null(.state$loaded)) stability_load()
   ok <- vapply(args, function(x) is.numeric(x) && length(x) == 1L, logical(1))
   if (!all(ok)) {
+    if (.rm_any_measured(args)) return(.rm_measured(name, precision, args))
     stop(.rm_error(paste0(name, ": every input must be one number"), 1L, "", "not one number"))
   }
   res <- .Call(rm_call, name, precision, as.numeric(unlist(args)))

@@ -202,4 +202,211 @@ is
 
    function Deflection_Amplification_Fixed_Point_Load (P : Real) return Result
    is (Deflection_Amplification_Fixed_Uniform_Load (P));
+
+   --  Uncertain calls. Slope is d(value)/dP: closed form in u = pi/2 sqrt(P)
+   --  for u >= 0.1; a five-point forward difference of the plain call below,
+   --  where the closed forms cancel.
+   type Kind is
+     (Uniform,
+      Point,
+      Fixed_End,
+      Fixed_Mid,
+      Fixed_Point,
+      D_Uniform,
+      D_Point,
+      D_Fixed_Uniform,
+      D_Fixed_Point);
+
+   function Plain_Of (K : Kind; P : Real) return Real;
+   function Plain_Of (K : Kind; P : Real) return Real is
+      R : constant Result :=
+        (case K is
+           when Uniform         => Amplification_Uniform_Load (P),
+           when Point           => Amplification_Point_Load (P),
+           when Fixed_End       => Amplification_Fixed_Uniform_End (P),
+           when Fixed_Mid       => Amplification_Fixed_Uniform_Mid (P),
+           when Fixed_Point     => Amplification_Fixed_Point_Load (P),
+           when D_Uniform       => Deflection_Amplification_Uniform_Load (P),
+           when D_Point         => Deflection_Amplification_Point_Load (P),
+           when D_Fixed_Uniform =>
+             Deflection_Amplification_Fixed_Uniform_Load (P),
+           when D_Fixed_Point   =>
+             Deflection_Amplification_Fixed_Point_Load (P));
+   begin
+      return (if R.Success then R.Value else 0.0);
+   end Plain_Of;
+
+   function Slope (K : Kind; P : Real) return Real;
+   function Slope (K : Kind; P : Real) return Real is
+      Du   : constant Real := Half_Turn (P);
+      --  Half-angle kinds use w = u / 2.
+      Half : constant Boolean :=
+        K in Fixed_Point | D_Fixed_Uniform | D_Fixed_Point;
+      A    : constant Real := (if Half then Du * 0.5 else Du);
+      Sn   : constant Real := Sin (A);
+      Cs   : constant Real := Cos (A);
+      Tn   : constant Real := Tan (A);
+      Sec  : constant Real := 1.0 / Cs;
+      Dfda : Real;
+   begin
+      if Du < 0.1 then
+         declare
+            Hs : constant Real := 0.005;
+            F  : array (0 .. 4) of Real;
+         begin
+            for I in F'Range loop
+               F (I) := Plain_Of (K, P + Real (I) * Hs);
+            end loop;
+            return
+              (-25.0 * F (0)
+               + 48.0 * F (1)
+               - 36.0 * F (2)
+               + 16.0 * F (3)
+               - 3.0 * F (4))
+              / (12.0 * Hs);
+         end;
+      end if;
+      case K is
+         when Uniform                                   =>
+            Dfda := 2.0 * Sec * Tn / (A * A) - 4.0 * (Sec - 1.0) / (A * A * A);
+
+         when Point | Fixed_Point                       =>
+            Dfda := Sec * Sec / A - Tn / (A * A);
+
+         when Fixed_End                                 =>
+            Dfda :=
+              3.0
+              * ((A * Sn)
+                 / (A * A * Sn)
+                 - (Sn - A * Cs)
+                   * (2.0 * A * Sn + A * A * Cs)
+                   / ((A * A * Sn) * (A * A * Sn)));
+
+         when Fixed_Mid                                 =>
+            Dfda :=
+              6.0
+              * ((1.0 - Cs)
+                 / (A * A * Sn)
+                 - (A - Sn)
+                   * (2.0 * A * Sn + A * A * Cs)
+                   / ((A * A * Sn) * (A * A * Sn)));
+
+         when D_Uniform                                 =>
+            Dfda :=
+              24.0
+              / 5.0
+              * ((Sec * Tn - A)
+                 / (A**4)
+                 - 4.0 * (Sec - 1.0 - A * A * 0.5) / (A**5));
+
+         when D_Point | D_Fixed_Uniform | D_Fixed_Point =>
+            Dfda := 3.0 * (Tn * Tn / A**3 - 3.0 * (Tn - A) / A**4);
+      end case;
+      --  dA/dP = A / (2 P) for both argument forms.
+      return Dfda * A / (2.0 * P);
+   end Slope;
+
+   function Run
+     (K : Kind; P : U.Measured; Limit : Real; Corr : U.Matrix) return U.Output;
+   function Run
+     (K : Kind; P : U.Measured; Limit : Real; Corr : U.Matrix) return U.Output
+   is
+      Note  : U.Note;
+      Check : constant Result :=
+        (if Limit > 1.0 then Fixed (P.Value) else Pinned (P.Value));
+   begin
+      U.Check_Std_Dev ("p", [P.Std_Dev]);
+      if not Check.Success then
+         raise U.Invalid_Input with Display (Check.Fault);
+      end if;
+      declare
+         R : constant Result :=
+           (case K is
+              when Uniform         => Amplification_Uniform_Load (P.Value),
+              when Point           => Amplification_Point_Load (P.Value),
+              when Fixed_End       =>
+                Amplification_Fixed_Uniform_End (P.Value),
+              when Fixed_Mid       =>
+                Amplification_Fixed_Uniform_Mid (P.Value),
+              when Fixed_Point     => Amplification_Fixed_Point_Load (P.Value),
+              when D_Uniform       =>
+                Deflection_Amplification_Uniform_Load (P.Value),
+              when D_Point         =>
+                Deflection_Amplification_Point_Load (P.Value),
+              when D_Fixed_Uniform =>
+                Deflection_Amplification_Fixed_Uniform_Load (P.Value),
+              when D_Fixed_Point   =>
+                Deflection_Amplification_Fixed_Point_Load (P.Value));
+         G : constant Real :=
+           (if P.Value > 0.0 then Slope (K, P.Value) else Slope (K, 0.0));
+      begin
+         if not R.Success then
+            raise U.Invalid_Input with Display (R.Fault);
+         end if;
+         if P.Std_Dev > 0.0
+           and then (P.Value - 2.0 * P.Std_Dev < 0.0
+                     or else P.Value + 2.0 * P.Std_Dev >= Limit)
+         then
+            Note := U.Near_Limit_Note ("p");
+         end if;
+         if not H.Is_Finite (G) then
+            raise U.Invalid_Input with "p: derivative is not finite";
+         end if;
+         return
+           (Count    => 1,
+            Plain    => R.Value,
+            Std_Dev  => U.Combine ([G], [P.Std_Dev], Corr),
+            Gradient => [G],
+            Note     => Note);
+      end;
+   end Run;
+   function Amplification_Uniform_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (Uniform, P, 1.0, Corr));
+   function Amplification_Uniform_Load (P : U.Measured) return U.Output
+   is (Run (Uniform, P, 1.0, U.Identity (1)));
+   function Amplification_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (Point, P, 1.0, Corr));
+   function Amplification_Point_Load (P : U.Measured) return U.Output
+   is (Run (Point, P, 1.0, U.Identity (1)));
+   function Amplification_Fixed_Uniform_End
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (Fixed_End, P, 4.0, Corr));
+   function Amplification_Fixed_Uniform_End (P : U.Measured) return U.Output
+   is (Run (Fixed_End, P, 4.0, U.Identity (1)));
+   function Amplification_Fixed_Uniform_Mid
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (Fixed_Mid, P, 4.0, Corr));
+   function Amplification_Fixed_Uniform_Mid (P : U.Measured) return U.Output
+   is (Run (Fixed_Mid, P, 4.0, U.Identity (1)));
+   function Amplification_Fixed_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (Fixed_Point, P, 4.0, Corr));
+   function Amplification_Fixed_Point_Load (P : U.Measured) return U.Output
+   is (Run (Fixed_Point, P, 4.0, U.Identity (1)));
+   function Deflection_Amplification_Uniform_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (D_Uniform, P, 1.0, Corr));
+   function Deflection_Amplification_Uniform_Load
+     (P : U.Measured) return U.Output
+   is (Run (D_Uniform, P, 1.0, U.Identity (1)));
+   function Deflection_Amplification_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (D_Point, P, 1.0, Corr));
+   function Deflection_Amplification_Point_Load
+     (P : U.Measured) return U.Output
+   is (Run (D_Point, P, 1.0, U.Identity (1)));
+   function Deflection_Amplification_Fixed_Uniform_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (D_Fixed_Uniform, P, 4.0, Corr));
+   function Deflection_Amplification_Fixed_Uniform_Load
+     (P : U.Measured) return U.Output
+   is (Run (D_Fixed_Uniform, P, 4.0, U.Identity (1)));
+   function Deflection_Amplification_Fixed_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output
+   is (Run (D_Fixed_Point, P, 4.0, Corr));
+   function Deflection_Amplification_Fixed_Point_Load
+     (P : U.Measured) return U.Output
+   is (Run (D_Fixed_Point, P, 4.0, U.Identity (1)));
 end Ricemath_Stability.Beamcolumn;
