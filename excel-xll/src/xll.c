@@ -2,11 +2,14 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <math.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_stability.h"
+#include "ricemath_stability_uncertain.h" // IWYU pragma: keep
+#include "udf_u_shapes.h" // IWYU pragma: keep
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback excel;
 /* Excel12v exposes result first; the host callback takes result last. */
@@ -83,12 +86,65 @@ PAIR_HELPER(P2)
     XLOPER12 *xll_##name(shape##_ARGS) { return call_##shape(rm_stability_##name, shape##_CALL); }
 #include "udf_list.h"
 #undef UDF
+/* Uncertain forms: one row of value, std_dev, note for each output. A NaN value (an unavailable
+ * output) is shown as #NUM!. The correlation operand is a square range, or missing for none. */
+typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *,
+                             int32_t *, double *, rm_stability_error_detail *);
+static _Thread_local XLOPER12 cells[6];
+static void number_cell(XLOPER12 *cell, double value)
+{
+    if (isnan(value)) { cell->xltype = xltypeErr; cell->val.err = xlerrNum; }
+    else { cell->xltype = xltypeNum; cell->val.num = value; }
+}
+/* Returns 0 for a bad operand, 1 for no matrix and 2 for a matrix in the array. */
+static int read_correlation(const XLOPER12 *operand, size_t count, double *matrix)
+{
+    if (operand == NULL || operand->xltype == xltypeMissing || operand->xltype == xltypeNil) { return 1; }
+    if (operand->xltype != xltypeMulti || operand->val.array.lparray == NULL ||
+        operand->val.array.rows < 0 || operand->val.array.columns < 0 ||
+        (size_t)operand->val.array.rows != count || (size_t)operand->val.array.columns != count) { return 0; }
+    for (size_t index = 0; index < count * count; ++index) {
+        const XLOPER12 *cell = &operand->val.array.lparray[index];
+        if (cell->xltype != xltypeNum) { return 0; }
+        matrix[index] = cell->val.num;
+    }
+    return 2;
+}
+static XLOPER12 *call_uncertain(Propagate function, size_t inputs, size_t outputs,
+                                const double *values, const double *sds, const XLOPER12 *operand)
+{
+    double matrix[36] = {0};
+    double out_value[2] = {0}; double out_sd[2] = {0}; int32_t out_note[2] = {0};
+    int mode = read_correlation(operand, inputs, matrix);
+    if (mode == 0) { result.xltype = xltypeErr; result.val.err = xlerrValue; return &result; }
+    int32_t code = function(values, sds, mode == 2 ? matrix : NULL, out_value, out_sd, out_note, NULL, NULL);
+    if (code != 0) { return finish(code, 0); }
+    for (size_t index = 0; index < outputs; ++index) {
+        number_cell(&cells[3 * index], out_value[index]);
+        number_cell(&cells[3 * index + 1], out_sd[index]);
+        number_cell(&cells[3 * index + 2], (double)out_note[index]);
+    }
+    result.xltype = xltypeMulti;
+    result.val.array.lparray = cells; result.val.array.rows = (int32_t)outputs; result.val.array.columns = 3;
+    return &result;
+}
+#define UUDF(name, id, shape, outs, inputs, help) \
+    __declspec(dllexport) XLOPER12 *xll_##name##_u(shape##_ARGS); \
+    XLOPER12 *xll_##name##_u(shape##_ARGS) { \
+        const double values[shape##_COUNT] = {shape##_VLIST}; \
+        const double sds[shape##_COUNT] = {shape##_SLIST}; \
+        return call_uncertain(rm_stability_##name##_propagate, shape##_COUNT, outs, values, sds, corr); }
+#include "udf_u_list.h"
+#undef UUDF
 struct Registration { const char *procedure; const char *type; const char *name;
                       const char *inputs; const char *help; };
 static const struct Registration registrations[] = {
 #define UDF(name, id, shape, inputs, help) {"xll_" #name, shape##_TYPE, "STABILITY." #id, inputs, help},
 #include "udf_list.h"
 #undef UDF
+#define UUDF(name, id, shape, outs, inputs, help) {"xll_" #name "_u", shape##_TYPE, "STABILITY." #id "_U", inputs, help},
+#include "udf_u_list.h"
+#undef UUDF
 };
 static int string_operand(XLOPER12 *operand, XCHAR *buffer, size_t capacity, const char *text)
 {
