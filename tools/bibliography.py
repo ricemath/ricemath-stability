@@ -17,8 +17,18 @@ import sys
 import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["src/alignment.rs", "src/batch.rs", "src/beamcolumn.rs", "src/euler.rs", "src/johnson.rs",
-           "src/ltb.rs", "src/plate.rs", "src/secant.rs", "src/torsional.rs", "src/uncertain.rs"]
+MODULES = [
+    "src/alignment.rs",
+    "src/batch.rs",
+    "src/beamcolumn.rs",
+    "src/euler.rs",
+    "src/johnson.rs",
+    "src/ltb.rs",
+    "src/plate.rs",
+    "src/secant.rs",
+    "src/torsional.rs",
+    "src/uncertain.rs",
+]
 BIB = "docs/bibliography/"
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = ("none", "via", "direct")
@@ -57,6 +67,7 @@ def scan_source(root: pathlib.Path, modules: list[str]) -> dict[str, tuple[str, 
 
 def load(root: pathlib.Path) -> dict:
     """Read the register files."""
+
     def toml(name: str) -> dict:
         path = root / BIB / name
         return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -64,20 +75,25 @@ def load(root: pathlib.Path) -> dict:
     def table(path: pathlib.Path) -> dict[str, str]:
         if not path.is_file():
             return {}
-        rows = [ln.split("\t", 1) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        rows = [
+            ln.split("\t", 1) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()
+        ]
         return {r[0]: (r[1] if len(r) > 1 else "") for r in rows}
 
     first = root / BIB / "first-gaps.txt"
-    return {"works": toml("works.toml"), "funcs": toml("functions.toml"),
-            "gaps": table(root / "docs/missing-citations.txt"),
-            "first": set(first.read_text(encoding="utf-8").split()) if first.is_file() else set()}
+    return {
+        "works": toml("works.toml"),
+        "funcs": toml("functions.toml"),
+        "gaps": table(root / "docs/missing-citations.txt"),
+        "first": set(first.read_text(encoding="utf-8").split()) if first.is_file() else set(),
+    }
 
 
 def entry_of(funcs: dict, name: str) -> dict | None:
     """Return the entry of a function, or of its type wildcard."""
     if name in funcs:
         return funcs[name]
-    return funcs.get(name.split("::")[0] + "::*") if "::" in name else None
+    return funcs.get(name.split("::", maxsplit=1)[0] + "::*") if "::" in name else None
 
 
 def section(root: pathlib.Path, method: str) -> str | None:
@@ -112,8 +128,10 @@ def complete_map(root: pathlib.Path, data: dict, names: list[str]) -> dict[str, 
             text = section(root, e.get("method", "")) or ""
             word = "**Definition.**" if kind == "definition" else "**Derivation.**"
             return any(ln.startswith(word) for ln in text.splitlines())
-        return any(r.get("read") in ("direct", "via") and r.get("locator", "missing") != "missing"
-                   for r in e.get("refs", []))
+        return any(
+            r.get("read") in ("direct", "via") and r.get("locator", "missing") != "missing"
+            for r in e.get("refs", [])
+        )
 
     for n in names:
         done[n] = is_complete(n)
@@ -129,31 +147,45 @@ def faults(root: pathlib.Path, modules: list[str]) -> list[str]:
     for name in sorted(src):
         e = entry_of(funcs, name)
         if e is None and name not in gaps:
-            bad.append(f"{name}: no entry; add [\"{name}\"] to {BIB}functions.toml or a line to docs/missing-citations.txt")
+            bad.append(
+                f'{name}: no entry; add ["{name}"] to {BIB}functions.toml or a line to docs/missing-citations.txt'
+            )
         elif e is None:
-            bad.append(f"{name}: in the gap list but has no entry; add its entry to {BIB}functions.toml")
+            bad.append(
+                f"{name}: in the gap list but has no entry; add its entry to {BIB}functions.toml"
+            )
         elif done[name] and name in gaps:
             bad.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
         elif not done[name] and name not in gaps:
-            bad.append(f"{name}: not complete and not in docs/missing-citations.txt; write name<TAB>reason")
+            bad.append(
+                f"{name}: not complete and not in docs/missing-citations.txt; write name<TAB>reason"
+            )
     for name in sorted(gaps):
         if name not in first:
-            bad.append(f"{name}: gap name is not in {BIB}first-gaps.txt; the list only gets shorter")
+            bad.append(
+                f"{name}: gap name is not in {BIB}first-gaps.txt; the list only gets shorter"
+            )
         if name not in src:
             bad.append(f"{name}: gap name does not exist in the source")
     for name, e in sorted(funcs.items()):
         owner = name.split("::")[0] + "::" if name.endswith("::*") else None
-        if (owner is None and name not in src) or (owner and not any(s.startswith(owner) for s in src)):
+        if (owner is None and name not in src) or (
+            owner and not any(s.startswith(owner) for s in src)
+        ):
             bad.append(f"{name}: no such public function in the source; remove the entry")
         if e.get("kind") not in KINDS:
             bad.append(f"{name}: kind must be one of {sorted(KINDS)}")
         if e.get("kind") == "same-as":
             if e.get("of") not in src:
-                bad.append(f"{name}: of = \"{e.get('of')}\" is not a public function; write the plain function")
+                bad.append(
+                    f'{name}: of = "{e.get("of")}" is not a public function; write the plain function'
+                )
             continue
         method = e.get("method", "")
         if section(root, method) is None:
-            bad.append(f"{name}: method heading missing; write the section {method or 'docs/methods/<module>.md#<heading>'}")
+            bad.append(
+                f"{name}: method heading missing; write the section {method or 'docs/methods/<module>.md#<heading>'}"
+            )
         for r in e.get("refs", []):
             w = r.get("work")
             if w not in works:
@@ -174,7 +206,9 @@ def read_rank(data: dict) -> dict[str, int]:
     rank: dict[str, int] = {}
     for e in data["funcs"].values():
         for r in e.get("refs", []):
-            rank[r.get("work", "")] = max(rank.get(r.get("work", ""), 0), READS.index(r.get("read", "none")))
+            rank[r.get("work", "")] = max(
+                rank.get(r.get("work", ""), 0), READS.index(r.get("read", "none"))
+            )
     return rank
 
 
@@ -192,38 +226,74 @@ def spec_faults(root: pathlib.Path, data: dict) -> list[str]:
                 if work not in data["works"]:
                     bad.append(f"{spec.name}: work {work} is not in works.toml")
             m = re.match(r"^    read:\s*(\w+)", line)
-            if m and work in data["works"] and m.group(1) in READS and READS.index(m.group(1)) > rank.get(work, 0):
-                bad.append(f"{spec.name}: citation of {work} says read: {m.group(1)}; the register says {READS[rank.get(work, 0)]}")
+            if (
+                m
+                and work in data["works"]
+                and m.group(1) in READS
+                and READS.index(m.group(1)) > rank.get(work, 0)
+            ):
+                bad.append(
+                    f"{spec.name}: citation of {work} says read: {m.group(1)}; the register says {READS[rank.get(work, 0)]}"
+                )
     return bad
 
 
 def surname(a: str) -> str:
-    return a.split(",")[0].strip()
+    return a.split(",", maxsplit=1)[0].strip()
 
 
 def short(w: dict) -> str:
     """Return a short author and year text."""
     au = w.get("authors", [])
-    who = surname(au[0]) if len(au) == 1 else (f"{surname(au[0])} and {surname(au[1])}" if len(au) == 2 else
-                                               f"{surname(au[0])} et al." if au else "unknown")
+    who = (
+        surname(au[0])
+        if len(au) == 1
+        else (
+            f"{surname(au[0])} and {surname(au[1])}"
+            if len(au) == 2
+            else f"{surname(au[0])} et al."
+            if au
+            else "unknown"
+        )
+    )
     return f"{who} ({w.get('year', 'missing')})"
 
 
 def plain_read(r: dict) -> str:
-    return {"none": "not read", "direct": "read directly", "via": f"read through {r.get('via', '?')}"}[r.get("read", "none")]
+    return {
+        "none": "not read",
+        "direct": "read directly",
+        "via": f"read through {r.get('via', '?')}",
+    }[r.get("read", "none")]
 
 
 def bib_text(data: dict) -> str:
-    kinds = {"paper": "article", "book": "book", "report": "techreport", "standard": "misc", "dataset": "misc",
-             "web": "misc", "code": "misc"}
+    kinds = {
+        "paper": "article",
+        "book": "book",
+        "report": "techreport",
+        "standard": "misc",
+        "dataset": "misc",
+        "web": "misc",
+        "code": "misc",
+    }
     out = ["% Written by tools/bibliography.py --write; do not edit by hand.\n"]
     for key, w in sorted(data["works"].items()):
         out.append(f"@{kinds.get(w.get('kind'), 'misc')}{{{key},")
-        fields = [("author", " and ".join(w.get("authors", []))), ("title", w.get("title")), ("year", w.get("year")),
-                  ("journal" if w.get("kind") == "paper" else "howpublished", w.get("container")),
-                  ("volume", w.get("volume")), ("number", w.get("issue")), ("pages", w.get("pages")),
-                  ("publisher", w.get("publisher")), ("edition", w.get("edition")), ("doi", w.get("doi")),
-                  ("url", w.get("url")), ("note", "checked: " + str(w.get("checked", "no")))]
+        fields = [
+            ("author", " and ".join(w.get("authors", []))),
+            ("title", w.get("title")),
+            ("year", w.get("year")),
+            ("journal" if w.get("kind") == "paper" else "howpublished", w.get("container")),
+            ("volume", w.get("volume")),
+            ("number", w.get("issue")),
+            ("pages", w.get("pages")),
+            ("publisher", w.get("publisher")),
+            ("edition", w.get("edition")),
+            ("doi", w.get("doi")),
+            ("url", w.get("url")),
+            ("note", "checked: " + str(w.get("checked", "no"))),
+        ]
         out += [f"  {k} = {{{v}}}," for k, v in fields if v not in (None, "")]
         out.append("}\n")
     return "\n".join(out)
@@ -233,15 +303,30 @@ def page_text(data: dict, src: dict, done: dict) -> str:
     uses: dict[str, list[str]] = {}
     for name, e in sorted(data["funcs"].items()):
         for r in e.get("refs", []):
-            uses.setdefault(r.get("work", ""), []).append(f"`{name}` ({r.get('role')}; locator {r.get('locator', 'missing')}; {plain_read(r)})")
-    out = ["# Sources of the functions", "",
-           "Written by `tools/bibliography.py --write`; do not edit by hand. A work with the state \"not read\" "
-           "is a name that the authors of this crate did not read: its function stays in the gap list.", ""]
+            uses.setdefault(r.get("work", ""), []).append(
+                f"`{name}` ({r.get('role')}; locator {r.get('locator', 'missing')}; {plain_read(r)})"
+            )
+    out = [
+        "# Sources of the functions",
+        "",
+        'Written by `tools/bibliography.py --write`; do not edit by hand. A work with the state "not read" '
+        "is a name that the authors of this crate did not read: its function stays in the gap list.",
+        "",
+    ]
     for key, w in sorted(data["works"].items()):
-        out += [f"## {key}", "", f"{short(w)}, {w.get('title', '')} ({w.get('kind')}). Data checked: {w.get('checked', 'no')}.", ""]
+        out += [
+            f"## {key}",
+            "",
+            f"{short(w)}, {w.get('title', '')} ({w.get('kind')}). Data checked: {w.get('checked', 'no')}.",
+            "",
+        ]
         out += [f"- {u}" for u in uses.get(key, [])] or ["- No function uses it."]
         out.append("")
-    out += ["## Gaps", ""] + [f"- `{n}`: {data['gaps'].get(n, '')}" for n in sorted(data["gaps"])] + [""]
+    out += (
+        ["## Gaps", ""]
+        + [f"- `{n}`: {data['gaps'].get(n, '')}" for n in sorted(data["gaps"])]
+        + [""]
+    )
     return "\n".join(out)
 
 
@@ -257,8 +342,12 @@ def ref_lines(data: dict, name: str, indent: str, done: dict) -> list[str]:
     out.append(f"{p} - Kind: {e.get('kind')}. Method: `{e.get('method')}`.")
     for r in e.get("refs", []):
         w = data["works"].get(r.get("work"), {})
-        out.append(f"{p} - {short(w)}, {w.get('title', '')}: {r.get('role')}; locator {r.get('locator', 'missing')}; {plain_read(r)}.")
-    out.append(f"{p} - Status: {'complete' if done.get(name) else 'open gap, see docs/missing-citations.txt'}.")
+        out.append(
+            f"{p} - {short(w)}, {w.get('title', '')}: {r.get('role')}; locator {r.get('locator', 'missing')}; {plain_read(r)}."
+        )
+    out.append(
+        f"{p} - Status: {'complete' if done.get(name) else 'open gap, see docs/missing-citations.txt'}."
+    )
     return out
 
 
@@ -301,7 +390,10 @@ def page_sources(text: str, data: dict, done: dict) -> str:
         if e.get("kind") == "same-as":
             line = f"**Sources:** same method as `{e.get('of')}`."
         else:
-            refs = "; ".join(f"{short(data['works'].get(r.get('work'), {}))} ({plain_read(r)})" for r in e.get("refs", []))
+            refs = "; ".join(
+                f"{short(data['works'].get(r.get('work'), {}))} ({plain_read(r)})"
+                for r in e.get("refs", [])
+            )
             state = "complete" if done.get(m.group(1)) else "open gap"
             line = f"**Sources:** {refs or 'none'}. Method: `{e.get('method')}`. Status: {state}."
         at = next((k + 1 for k, p in enumerate(paras) if p.startswith("**Method:**")), 1)
@@ -314,7 +406,10 @@ def generate(root: pathlib.Path, modules: list[str]) -> dict[str, str]:
     """Return path -> the text that --write puts there."""
     src, data = scan_source(root, modules), load(root)
     done = complete_map(root, data, sorted(src))
-    out = {BIB + "works.bib": bib_text(data), "docs/pages/bibliography.md": page_text(data, src, done)}
+    out = {
+        BIB + "works.bib": bib_text(data),
+        "docs/pages/bibliography.md": page_text(data, src, done),
+    }
     for rel in modules:
         items = [(i, n) for n, (f, i) in src.items() if f == rel and entry_of(data["funcs"], n)]
         text = (root / rel).read_text(encoding="utf-8")
@@ -325,12 +420,14 @@ def generate(root: pathlib.Path, modules: list[str]) -> dict[str, str]:
     readme = root / "README.md"
     if readme.is_file():
         n, c = len(src), sum(done.values())
-        block = (f"{BEGIN}\nSources: {c} of {n} public functions in the first modules have a complete source entry; "
-                 f"{n - c} are open gaps. See [the source register](docs/pages/bibliography.md) and "
-                 f"[its form](docs/bibliography/README.md).\n{END}")
+        block = (
+            f"{BEGIN}\nSources: {c} of {n} public functions in the first modules have a complete source entry; "
+            f"{n - c} are open gaps. See [the source register](docs/pages/bibliography.md) and "
+            f"[its form](docs/bibliography/README.md).\n{END}"
+        )
         t = readme.read_text(encoding="utf-8")
         if BEGIN in t and END in t:
-            t = t[:t.index(BEGIN)] + block + t[t.index(END) + len(END):]
+            t = t[: t.index(BEGIN)] + block + t[t.index(END) + len(END) :]
         else:
             t = t.rstrip("\n") + "\n\n" + block + "\n"
         out["README.md"] = t
@@ -355,7 +452,9 @@ def main(argv: list[str]) -> int:
         if not bad:
             for rel, text in generate(root, modules).items():
                 if not (root / rel).is_file() or (root / rel).read_text(encoding="utf-8") != text:
-                    bad.append(f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write")
+                    bad.append(
+                        f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
+                    )
         for line in bad:
             print(f"bibliography: {line}")
         print("bibliography: FAIL" if bad else "bibliography: ok")
