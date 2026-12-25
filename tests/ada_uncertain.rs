@@ -106,7 +106,10 @@ fn plate_and_stability_functions_have_ada_uncertainty_forms() {
             "plate",
             "function Plate_K_Compression\n     (Alpha : U.Measured; Corr : U.Matrix)",
         ),
-        ("plate", "function Plate_K_Biaxial (Alpha, Phi : U.Measured)"),
+        (
+            "plate",
+            "function Plate_K_Biaxial (Alpha, Phi : U.Measured)",
+        ),
         (
             "plate",
             "function Plate_K_Biaxial\n     (Alpha, Phi : U.Measured; Corr : U.Matrix)",
