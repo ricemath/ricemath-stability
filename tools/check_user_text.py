@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that a user can read for words of the work on the library.
 
 Fails, with file and line, on:
