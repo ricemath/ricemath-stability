@@ -139,7 +139,7 @@ def names(text: str) -> str:
 
 
 def uncertain_functions(plain: str, text: str) -> list[tuple[str, list[str], int]]:
-    """Return (short name, input names, output count) of each f64 function with a propagate export."""
+    """Return (short name, input names, output count) of each f64 function with propagate."""
     found = {}
     for name, params in PROTO.findall(plain):
         if name.endswith("_f32"):
@@ -147,7 +147,9 @@ def uncertain_functions(plain: str, text: str) -> list[tuple[str, list[str], int
         parts = [p.split() for p in params.split(", ")[:-1]]
         ins = [p[-1] for p in parts if not p[1].startswith("*")]
         found[name.removeprefix("rm_stability_")] = (ins, len(parts) - len(ins))
-    return [(short, *found[short]) for short in re.findall(r"^int32_t rm_stability_(\w+)_propagate\(const double", text, re.MULTILINE)]
+    pattern = r"^int32_t rm_stability_(\w+)_propagate\(const double"
+    shorts = re.findall(pattern, text, re.MULTILINE)
+    return [(short, *found[short]) for short in shorts]
 
 
 SHORT = {
@@ -158,8 +160,11 @@ SHORT = {
 
 
 def cobol_name(short: str) -> str:
-    """Return the entry name of the uncertain call: RM-, the function name in upper case with
-    hyphens and short words, then -U. A COBOL entry name has at most 31 characters."""
+    """Return the entry name of the uncertain call.
+
+    It is RM-, the function name in upper case with hyphens and short words, then -U.
+    A COBOL entry name has at most 31 characters.
+    """
     words = [SHORT.get(w, w) for w in short.upper().split("_")]
     name = "RM-" + "-".join(words) + "-U"
     assert len(name) <= 31, name
@@ -187,7 +192,7 @@ def uncertain_copy(items: list[tuple[str, list[str], int]]) -> str:
 
 
 def result() -> str:
-    """Return the copybook of the arguments of a -U call, with the note field, under a level 01 item."""
+    """Return the copybook of the arguments of a -U call, with the note field, under level 01."""
     return NOTE + """\
           05 RM-U-VALUE    COMP-2 OCCURS 16.
           05 RM-U-STD-DEV  COMP-2 OCCURS 16.

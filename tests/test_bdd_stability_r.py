@@ -8,6 +8,7 @@ target/release/libricemath_stability_capi.so).
 
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -36,7 +37,7 @@ def installed() -> dict[str, str]:
     env = r_env()
     LIBDIR.mkdir(parents=True, exist_ok=True)
     done = subprocess.run(
-        ["R", "CMD", "INSTALL", "--no-docs", f"--library={LIBDIR}", "r"],
+        [shutil.which("R") or "R", "CMD", "INSTALL", "--no-docs", f"--library={LIBDIR}", "r"],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -57,7 +58,7 @@ def run_scenario(env: dict[str, str], scenario: str) -> None:
         "cat('RESULT', sum(r$failed), sum(r$error), sum(r$passed), '\\n')"
     )
     done = subprocess.run(
-        ["Rscript", "-e", code],
+        [shutil.which("Rscript") or "Rscript", "-e", code],
         cwd=ROOT / "r/tests/testthat",
         env=env,
         capture_output=True,

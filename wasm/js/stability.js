@@ -180,7 +180,9 @@ function precision(instance, exportName, names, bad) {
       throw new StabilityError(bad, 'bad_call', { input: '', reason: 'uncertain calls need the f64 object' });
     }
     const names = inputs[name];
+    /** @type {number[]} */
     const values = [];
+    /** @type {number[]} */
     const devs = [];
     args.forEach((a, k) => {
       if (typeof a === 'number') {
@@ -218,6 +220,7 @@ function precision(instance, exportName, names, bad) {
     const n = names.length;
     const list = Array.from(new Float64Array(memory.buffer, x.rm_stability_wasm_result_ptr(), x.rm_stability_wasm_result_len()));
     const outputs = [];
+    /** @type {{ type: string, input: string }[]} */
     const warnings = [];
     const unavailable = [];
     for (let j = 0; j * (n + 3) < list.length; j++) {
@@ -257,8 +260,7 @@ function precision(instance, exportName, names, bad) {
       if (!args.every((a) => typeof a === 'number')) {
         return propagate(name, args);
       }
-      args = /** @type {readonly number[]} */ (args);
-      const status = run(numbers[name], args);
+      const status = run(numbers[name], /** @type {readonly number[]} */ (args));
       if (status !== 0) {
         throw fail(status);
       }
