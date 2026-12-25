@@ -324,7 +324,8 @@ is
             Dz     : constant U.Vector :=
               [-Z / E.Value, -Z / I.Value, 4.0 * Z / L.Value, Scale];
             Uz_C   : constant Real := U.Combine (Dz, Us, Corr);
-            Radius : constant Real := 2.0 * Uz_C + 16.0 * Real'Model_Epsilon * Z;
+            Radius : constant Real :=
+              2.0 * Uz_C + 16.0 * Real'Model_Epsilon * Z;
             Lower  : constant Real := Boundary_Index (Z - Radius);
             Upper  : constant Real := Boundary_Index (Z + Radius);
             Low    : constant Real :=
