@@ -90,8 +90,8 @@ def reference_rows() -> list[tuple[str, list[float], list[float], str, list[floa
 def first(result: object) -> object:
     """Return the first output of a result."""
     return (
-        getattr(result, "__dataclass_fields__", None)
-        and next(iter(vars(result).values()))
+        (getattr(result, "__dataclass_fields__", None)
+        and next(iter(vars(result).values())))
         or result
     )
 
@@ -238,7 +238,6 @@ def test_python_signatures_and_examples() -> None:
 
 def test_python_regression_gate() -> None:
     """The measured path stays within one second for a full reference replay."""
-
     start = time.perf_counter()
     test_python_measured_arguments()
     verify(time.perf_counter() - start < 1.0)
