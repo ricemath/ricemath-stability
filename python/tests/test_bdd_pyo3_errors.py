@@ -77,7 +77,10 @@ def test_pyo3_package_lints_and_features_match_the_owner_rules() -> None:
     verify(package["lib"]["crate-type"] == ["cdylib"], "crate-type is not cdylib")
     pyo3 = package["dependencies"]["pyo3"]
     verify(pyo3["version"].startswith("="), f"pyo3 is not pinned: {pyo3['version']}")
-    verify(set(pyo3["features"]) == {"abi3-py311", "extension-module"}, f"{pyo3['features']}")
+    verify(set(pyo3["features"]) == {"extension-module"}, f"{pyo3['features']}")
+    verify(package["features"]["abi3"] == ["pyo3/abi3-py311"], "feature abi3 is wrong")
+    verify(package["features"]["default"] == ["abi3"], "abi3 is not the default feature")
+    verify(package["features"]["free-threaded"] == [], "feature free-threaded is wrong")
     core = package["dependencies"]["ricemath-stability"]
     verify(core == {"path": "../.."}, f"core dependency: {core}")
     verify((ROOT / "python/pyo3/Cargo.lock").is_file(), "python/pyo3/Cargo.lock is missing")

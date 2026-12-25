@@ -74,7 +74,10 @@ def test_pyproject_builds_with_maturin_pyo3_abi3() -> None:
     maturin = project["tool"]["maturin"]
     verify(maturin["bindings"] == "pyo3")
     verify(maturin["module-name"] == "pyrmathstability._native_pyo3")
-    verify("pyo3/abi3-py311" in maturin["features"])
+    cargo = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    verify(cargo["features"]["default"] == ["abi3"])
+    verify(cargo["features"]["abi3"] == ["pyo3/abi3-py311"])
+    verify("pyo3/abi3-py311" not in maturin["features"], "abi3 must stay a default feature only")
     verify(maturin["manifest-path"] == "pyo3/Cargo.toml")
     verify(any(item["path"] == "pyrmathstability/_lib/*" for item in maturin["include"]))
     verify(not (ROOT / "python" / "setup.py").exists(), "setup.py of the old backend remains")
