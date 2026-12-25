@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: the gate runs a coverage test (`tests/ada_uncertain_coverage.rs`): each function of the C header with a `_u` or `_propagate` form (the `_f32` form counts with its f64 form) has a `Measured` overload in `ada/`, or is in a short reasoned list in the test. Tests with a copy of the names and of the header show that a removed form is reported.
 - R: every function also accepts S3 uncertain objects (found by `nominal(x)` and `std_dev(x)` methods, with an optional `covariance(x, y)`) mixed with plain numbers, with caller operators, a classed `ricemath_stability_near_limit` warning and an `unavailable` element on paired results. The new page `r/README.md` shows both calls. Plain calls do not change.
 - Python: the workflow `wheels.yml` builds a source package that needs no built C library (the pyo3 module file keeps the C exports; `tools/gen_keep.py` writes the list) and wheels for free-threaded Python 3.14t (feature `free-threaded`). Their artifacts are named `extra-...`, so `publish` does not take them.
 - COBOL: the user page `cobol/README.md`, the example `cobol/example/column.cob`, and the gate runs the error test and the replay of all fixtures (`bash cobol/run.sh replay`). The test dispatch passes `COMP-1` inputs of long names correctly.

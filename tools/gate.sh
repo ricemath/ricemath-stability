@@ -849,6 +849,8 @@ if command -v gprbuild >/dev/null 2>&1; then
 else
   echo "SKIPPED: gprbuild"
 fi
+step "Ada: every function with an uncertain form in the C header has one in ada/ (coverage test)"
+cargo test --offline --locked $J --test ada_uncertain_coverage
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "no excel/tools/addin.mjs yet: nothing to check"; fi
 step "Excel: tsc --strict --noEmit"
 require_tool tsc
