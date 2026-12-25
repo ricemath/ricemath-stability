@@ -55,6 +55,28 @@ is
    function Smaller (K0, M0, K1, M1 : Real) return Pair_Result;
    function Clamped_K (Alpha, M : Real) return Result;
    function Free_Edge_F (Alpha, Nu, K : Real) return Result;
+   type Slope_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            K, Slope : Real;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   function Clamped_Slope (Alpha, M : Real) return Slope_Result;
+   function Near_Seam
+     (Us : U.Vector; Corr : U.Matrix; Diff : Real; G : U.Vector)
+      return Boolean;
+   function K_And_M
+     (Names     : String;
+      Us        : U.Vector;
+      Corr      : U.Matrix;
+      K, M      : Real;
+      Own       : U.Vector;
+      Has_Cross : Boolean;
+      Other     : U.Vector;
+      Note      : U.Note) return K_Output;
 
    function Compression_K (M, Alpha : Real) return Real is
       V : constant Real := M / Alpha + Alpha / M;
@@ -480,7 +502,7 @@ is
        else Selected + 1.0);
 
    function Unavailable_Pair
-     (Count : Positive; K, M : Real; Reason : String) return K_Output
+     (Count : Standard.Positive; K, M : Real; Reason : String) return K_Output
    is (Count => Count,
        K     => U.Unavailable_Result (Count, K, Reason),
        M     => U.Unavailable_Result (Count, M, Reason));
@@ -592,16 +614,6 @@ is
 
    --  K of the clamped mode M and its slope in alpha, from the implicit
    --  derivative of z/r sin z + tanh r cos z = 0, r = sqrt (z^2 + 2 q^2).
-   type Slope_Result (Success : Boolean := False) is record
-      case Success is
-         when True =>
-            K, Slope : Real;
-
-         when False =>
-            Fault : Error;
-      end case;
-   end record;
-
    function Clamped_Slope (Alpha, M : Real) return Slope_Result is
       Q    : constant Real := H.Pi * M / (2.0 * Alpha);
       Root : S.Result;
@@ -610,7 +622,8 @@ is
       function Residual (Z : Real) return Real is
          Radius : constant Real := S.Hypot (Z, Sqrt (2.0) * Q);
       begin
-         return -(Z / Radius * Math.Sin (Z) + Math.Tanh (Radius) * Math.Cos (Z));
+         return
+           -(Z / Radius * Math.Sin (Z) + Math.Tanh (Radius) * Math.Cos (Z));
       end Residual;
    begin
       Root := S.Bisect (Residual'Access, H.Frac_Pi_2, H.Pi);
