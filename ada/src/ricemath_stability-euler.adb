@@ -385,4 +385,58 @@ is
    function Euler_Load_Foundation
      (E, I, L, K_F : U.Measured) return Foundation_Output
    is (Euler_Load_Foundation (E, I, L, K_F, U.Identity (4)));
+
+   function Stepped_Column_Factor
+     (E, I1, L1, N1, I2, L2, N2 : U.Measured; Corr : U.Matrix)
+      return U.Output
+   is
+      Names : constant String := "e,i1,l1,n1,i2,l2,n2";
+      Xs    : constant U.Vector :=
+        [E.Value, I1.Value, L1.Value, N1.Value, I2.Value, L2.Value, N2.Value];
+      Us    : constant U.Vector :=
+        [E.Std_Dev,
+         I1.Std_Dev,
+         L1.Std_Dev,
+         N1.Std_Dev,
+         I2.Std_Dev,
+         L2.Std_Dev,
+         N2.Std_Dev];
+      F     : constant Result :=
+        Stepped_Column_Factor
+          (E.Value, I1.Value, L1.Value, N1.Value, I2.Value, L2.Value,
+           N2.Value);
+   begin
+      if not F.Success then
+         return Propagate (Names, [1.0], [1.0], F, [1.0], Corr);
+      end if;
+      declare
+         Y     : constant Real := F.Value;
+         A     : constant Real :=
+           Math.Sqrt (Y * N1.Value / (E.Value * I1.Value)) * L1.Value;
+         B     : constant Real :=
+           Math.Sqrt (Y * N2.Value / (E.Value * I2.Value)) * L2.Value;
+         Wa    : constant Real := A / (Math.Sin (A) * Math.Cos (A));
+         Wb    : constant Real := B / (Math.Sin (B) * Math.Cos (B));
+         Scale : constant Real := -Y / (Wa + Wb);
+      begin
+         return
+           Propagate
+             (Names,
+              Xs,
+              Us,
+              F,
+              [Scale * (-(Wa + Wb) / E.Value),
+               Scale * (-(Wa + 1.0) / I1.Value),
+               Scale * 2.0 * Wa / L1.Value,
+               Scale * (Wa - 1.0) / N1.Value,
+               Scale * (1.0 - Wb) / I2.Value,
+               Scale * 2.0 * Wb / L2.Value,
+               Scale * (Wb + 1.0) / N2.Value],
+              Corr);
+      end;
+   end Stepped_Column_Factor;
+
+   function Stepped_Column_Factor
+     (E, I1, L1, N1, I2, L2, N2 : U.Measured) return U.Output
+   is (Stepped_Column_Factor (E, I1, L1, N1, I2, L2, N2, U.Identity (7)));
 end Ricemath_Stability.Euler;
