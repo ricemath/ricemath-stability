@@ -1,4 +1,4 @@
-"""Generate the frozen initial MATLAB binding from the C header, without dependencies."""
+"""Generate the MATLAB binding from the C headers, without dependencies."""
 
 from __future__ import annotations
 
@@ -10,14 +10,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
-BOUND = {
-    "euler_load", "euler_stress", "euler_slenderness", "secant_max_stress", "secant_yield_stress",
-    "johnson_transition", "johnson_stress", "rankine_stress", "k_braced", "k_sway",
-    "torsional_load",
-    "flexural_torsional_symmetric", "flexural_torsional_load", "ltb_moment", "ltb_length",
-    "plate_k_compression", "plate_k_biaxial", "plate_critical_stress", "amplification_uniform_load",
-    "amplification_point_load", "amplification_end_moments",
-}
+
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
@@ -50,21 +43,20 @@ def propagate_wrappers(name: str, n: int, k: int) -> list[str]:
 
 
 def generate() -> dict[str, str]:
-    """Parse the initial header section; later appended exports are outside this row."""
+    """Parse the header: bind each plain function that has a propagate export."""
     header = (ROOT / "capi/include/ricemath_stability.h").read_text()
     functions = re.findall(r"int32_t rm_stability_(\w+)\(([^;]+)\);", header)
-    if BOUND - {name for name, _ in functions}:
-        msg = "A bound function was removed from the C header"
-        raise ValueError(msg)
     uncertain = (ROOT / "capi/include/ricemath_stability_uncertain.h").read_text()
     propagated = set(re.findall(r"int32_t rm_stability_(\w+)_propagate\(", uncertain))
-    if BOUND - propagated:
-        msg = "A bound function has no propagate export"
+    # Every double function of the header with a propagate export is bound.
+    bound = {name for name, _ in functions if name in propagated}
+    if not bound or propagated - bound:
+        msg = "A propagate export has no plain function in the C header"
         raise ValueError(msg)
     files = {"miss_hit.cfg": "enable: false\n"}
     table, entries = [], []
     for name, signature in functions:
-        if name not in BOUND:
+        if name not in bound:
             continue
         args = re.findall(r"double (\w+)", signature)
         outs = re.findall(r"double \*(\w+)", signature)

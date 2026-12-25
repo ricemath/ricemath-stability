@@ -86,23 +86,15 @@ function same = replay_row(name, columns, values)
 end
 
 function check_coverage(names, bound, seen)
-    % CHECK_COVERAGE Freeze the initial binding gaps until a later owner-approved row.
-    unbound = {'amplification_fixed_point_load', 'amplification_fixed_uniform_end', ...
-               'amplification_fixed_uniform_mid', 'deflection_amplification_fixed_point_load', ...
-               'deflection_amplification_fixed_uniform_load', ...
-               'deflection_amplification_point_load', 'deflection_amplification_uniform_load', ...
-               'euler_load_foundation', 'g_for_k_braced', 'g_for_k_sway', ...
-               'ltb_moment_monosymmetric', 'plate_k_compression_clamped', ...
-               'plate_k_compression_free_edge', 'secant_max_stress_unequal', ...
-               'secant_yield_stress_unequal', 'stability_functions', 'stepped_column_factor', ...
-               'tangent_modulus', 'tangent_modulus_stress'};
-    assert(setdiff(names, bound), unbound);
-    assert(setdiff(bound, names), cell(0, 1));
+    % CHECK_COVERAGE Every function of the native producer is bound; each bound function has rows.
+    unbound = setdiff(names, bound);
+    assert(isempty(unbound), ['Functions without bindings: ' strjoin(unbound, ', ')]);
+    assert(isempty(setdiff(bound, names)), 'Bound functions that the producer lacks');
     for precision = 1:2
         missing = setdiff(bound, names(seen(precision, :)));
         assert(isempty(missing), ['Functions without rows: ' strjoin(missing, ', ')]);
     end
-    fprintf('Functions without bindings: %s\n', strjoin(unbound, ', '));
+    fprintf('Functions without bindings: none\n');
     fprintf('Bound functions without rows: none\n');
 end
 

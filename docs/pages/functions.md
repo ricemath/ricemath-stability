@@ -566,6 +566,22 @@ The output has the plain value, a standard deviation, the gradient and a note. `
 when two standard deviations reach an input limit. The other Ada functions follow later. Plain calls do not change.
 
 
+## Uncertainty in Fortran
+
+The Fortran page is [fortran/README.md](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md).
+
+Every function that has a `_propagate` form in the C library takes `type(measured)` inputs in the module
+`ricemath_stability_uncertain`, under the plain name. A function with two outputs gives two `type(measured_result)`
+values. The plain calls do not change.
+
+## Uncertainty in MATLAB and Octave
+
+The page is [docs/matlab.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md).
+
+Every function on that page has a plain call and takes measured inputs: pass a scalar struct with the fields `value`
+and `std_dev` in place of a number. The wrappers exist for every function of the C header, including
+`stepped_column_factor`, `tangent_modulus`, `euler_load_foundation` and the `deflection_amplification_*` functions.
+
 ## Uncertainty in COBOL
 
 The COBOL page is [cobol/README.md](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md).

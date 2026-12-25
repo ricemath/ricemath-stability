@@ -494,6 +494,9 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Fortran coverage: each function with a _u or _propagate form in the C header has an uncertainty form in fortran/ (or a reason); a copy with one form left out is reported"
+cargo test --offline --locked $J --test fortran_uncertain_coverage
+
 step "Fortran: module and test dispatch are generated from the C header (fortran/)"
 python3 -I fortran/gen_fortran.py --check
 step "Fortran: fpm tests (including test/uncertain.f90 against tests/data/uncertain_reference.tsv), and the example with the output of fortran/README.md"
@@ -763,6 +766,8 @@ tar -xzf "$PERL_DIST_TMP/perl/Math-RiceMath-Stability-v0.1.2.tar.gz" -C "$PERL_U
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB coverage: each function of the C header has a wrapper and an uncertain row in matlab/ (or a reason); a copy with one function left out is reported"
+cargo test --offline --locked $J --test matlab_coverage
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 python3 -I - <<'PYEX'
 import pathlib

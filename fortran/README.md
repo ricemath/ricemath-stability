@@ -333,7 +333,7 @@ The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-
 
 This section is optional. Plain calls do not change: same names, same arguments, same results. You do not need it to use the library.
 
-`euler_load`, `euler_stress` and `euler_slenderness` also take numbers with a standard deviation. Use the module `ricemath_stability_uncertain` instead of `ricemath_stability`; it has everything that the plain module has. The generic name is the same as the plain name. Give one `type(measured)` (value, std_dev) for each input, in the order of the plain function. The standard deviation has the unit of its input. The other functions follow.
+Every function that has a `_propagate` form in the C library also takes numbers with a standard deviation. Use the module `ricemath_stability_uncertain` instead of `ricemath_stability`; it has everything that the plain module has. The generic name is the same as the plain name. Give one `type(measured)` (value, std_dev) for each input, in the order of the plain function. The standard deviation has the unit of its input. A function with two outputs, such as `plate_k_compression`, takes two `type(measured_result)` arguments, one for each output, in the order of the plain outputs. The module is written by `python3 -I fortran/gen_fortran.py` from the C header, so no function is left out.
 
 ```fortran
 ! Plain call:

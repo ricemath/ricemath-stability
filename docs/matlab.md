@@ -113,25 +113,44 @@ Use `result = ricemath.stability.function(arguments)` to get an error when an in
 Input class and size: each input is a full real `double` or `single` array. Arrays of different sizes expand if each size is 1 or equal, as in MATLAB arithmetic. The result has the expanded size. Other classes, such as integers, complex numbers and sparse arrays, give the error `ricemath:stability:invalid_input`.
 
 - [`ricemath.stability.amplification_end_moments`](#amplification_end_moments)
+- [`ricemath.stability.amplification_fixed_point_load`](#amplification_fixed_point_load)
+- [`ricemath.stability.amplification_fixed_uniform_end`](#amplification_fixed_uniform_end)
+- [`ricemath.stability.amplification_fixed_uniform_mid`](#amplification_fixed_uniform_mid)
 - [`ricemath.stability.amplification_point_load`](#amplification_point_load)
 - [`ricemath.stability.amplification_uniform_load`](#amplification_uniform_load)
+- [`ricemath.stability.deflection_amplification_fixed_point_load`](#deflection_amplification_fixed_point_load)
+- [`ricemath.stability.deflection_amplification_fixed_uniform_load`](#deflection_amplification_fixed_uniform_load)
+- [`ricemath.stability.deflection_amplification_point_load`](#deflection_amplification_point_load)
+- [`ricemath.stability.deflection_amplification_uniform_load`](#deflection_amplification_uniform_load)
 - [`ricemath.stability.euler_load`](#euler_load)
+- [`ricemath.stability.euler_load_foundation`](#euler_load_foundation)
 - [`ricemath.stability.euler_slenderness`](#euler_slenderness)
 - [`ricemath.stability.euler_stress`](#euler_stress)
 - [`ricemath.stability.flexural_torsional_load`](#flexural_torsional_load)
 - [`ricemath.stability.flexural_torsional_symmetric`](#flexural_torsional_symmetric)
+- [`ricemath.stability.g_for_k_braced`](#g_for_k_braced)
+- [`ricemath.stability.g_for_k_sway`](#g_for_k_sway)
 - [`ricemath.stability.johnson_stress`](#johnson_stress)
 - [`ricemath.stability.johnson_transition`](#johnson_transition)
 - [`ricemath.stability.k_braced`](#k_braced)
 - [`ricemath.stability.k_sway`](#k_sway)
 - [`ricemath.stability.ltb_length`](#ltb_length)
 - [`ricemath.stability.ltb_moment`](#ltb_moment)
+- [`ricemath.stability.ltb_moment_monosymmetric`](#ltb_moment_monosymmetric)
 - [`ricemath.stability.plate_critical_stress`](#plate_critical_stress)
 - [`ricemath.stability.plate_k_biaxial`](#plate_k_biaxial)
 - [`ricemath.stability.plate_k_compression`](#plate_k_compression)
+- [`ricemath.stability.plate_k_compression_clamped`](#plate_k_compression_clamped)
+- [`ricemath.stability.plate_k_compression_free_edge`](#plate_k_compression_free_edge)
 - [`ricemath.stability.rankine_stress`](#rankine_stress)
 - [`ricemath.stability.secant_max_stress`](#secant_max_stress)
+- [`ricemath.stability.secant_max_stress_unequal`](#secant_max_stress_unequal)
 - [`ricemath.stability.secant_yield_stress`](#secant_yield_stress)
+- [`ricemath.stability.secant_yield_stress_unequal`](#secant_yield_stress_unequal)
+- [`ricemath.stability.stability_functions`](#stability_functions)
+- [`ricemath.stability.stepped_column_factor`](#stepped_column_factor)
+- [`ricemath.stability.tangent_modulus`](#tangent_modulus)
+- [`ricemath.stability.tangent_modulus_stress`](#tangent_modulus_stress)
 - [`ricemath.stability.torsional_load`](#torsional_load)
 - [`ricemath.stability.version`](#version)
 
@@ -172,6 +191,96 @@ Printed result:
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `amplification_fixed_point_load`
+
+- **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when both ends are fixed and one sideways load acts at mid-span.
+- **Call:** `result = ricemath.stability.amplification_fixed_point_load(p)` or `[result, err] = ricemath.stability.amplification_fixed_point_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 4. |
+
+- **Result:** The factor by which the bending grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 4 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.amplification_fixed_point_load(1.0));
+```
+
+Printed result:
+
+```text
+1.27323954474
+```
+
+- **Method:** A closed formula from the beam-column equation.
+
+### `amplification_fixed_uniform_end`
+
+- **In plain words:** Tells you by how much a compression force makes the bending at the ends of a column grow, when both ends are fixed and the sideways load is spread along the column.
+- **Call:** `result = ricemath.stability.amplification_fixed_uniform_end(p)` or `[result, err] = ricemath.stability.amplification_fixed_uniform_end(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 4. |
+
+- **Result:** The factor by which the bending at the ends grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 4 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.amplification_fixed_uniform_end(1.0));
+```
+
+Printed result:
+
+```text
+1.21585420371
+```
+
+- **Method:** A closed formula from the beam-column equation.
+
+### `amplification_fixed_uniform_mid`
+
+- **In plain words:** Tells you by how much a compression force makes the bending at mid-span of a column grow, when both ends are fixed and the sideways load is spread along the column.
+- **Call:** `result = ricemath.stability.amplification_fixed_uniform_mid(p)` or `[result, err] = ricemath.stability.amplification_fixed_uniform_mid(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 4. |
+
+- **Result:** The factor by which the bending at mid-span grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 4 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.amplification_fixed_uniform_mid(1.0));
+```
+
+Printed result:
+
+```text
+1.38801022679
+```
+
+- **Method:** A closed formula from the beam-column equation.
 
 ### `amplification_point_load`
 
@@ -233,6 +342,126 @@ Printed result:
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
 
+### `deflection_amplification_fixed_point_load`
+
+- **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when both ends are fixed and one sideways load acts at mid-span.
+- **Call:** `result = ricemath.stability.deflection_amplification_fixed_point_load(p)` or `[result, err] = ricemath.stability.deflection_amplification_fixed_point_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 4. |
+
+- **Result:** The factor by which the sideways deflection grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 4 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.deflection_amplification_fixed_point_load(1.0));
+```
+
+Printed result:
+
+```text
+1.32887779634
+```
+
+- **Method:** A closed formula from the beam-column equation.
+
+### `deflection_amplification_fixed_uniform_load`
+
+- **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when both ends are fixed and the sideways load is spread along the column.
+- **Call:** `result = ricemath.stability.deflection_amplification_fixed_uniform_load(p)` or `[result, err] = ricemath.stability.deflection_amplification_fixed_uniform_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 4. |
+
+- **Result:** The factor by which the sideways deflection grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 4 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.deflection_amplification_fixed_uniform_load(1.0));
+```
+
+Printed result:
+
+```text
+1.32887779634
+```
+
+- **Method:** A closed formula from the beam-column equation.
+
+### `deflection_amplification_point_load`
+
+- **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when the ends are pinned and one sideways load acts at mid-span.
+- **Call:** `result = ricemath.stability.deflection_amplification_point_load(p)` or `[result, err] = ricemath.stability.deflection_amplification_point_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 1. |
+
+- **Result:** The factor by which the sideways deflection grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 1 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.deflection_amplification_point_load(0.5));
+```
+
+Printed result:
+
+```text
+1.98628782418
+```
+
+- **Method:** A closed formula from the beam-column equation.
+
+### `deflection_amplification_uniform_load`
+
+- **In plain words:** Tells you by how much a compression force makes the sideways deflection of a column grow, when the ends are pinned and the sideways load is spread along the column.
+- **Call:** `result = ricemath.stability.deflection_amplification_uniform_load(p)` or `[result, err] = ricemath.stability.deflection_amplification_uniform_load(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force of the column | Finite, 0 or more, and below 1. |
+
+- **Result:** The factor by which the sideways deflection grows (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 1 or more, or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.deflection_amplification_uniform_load(0.5));
+```
+
+Printed result:
+
+```text
+2.00362001104
+```
+
+- **Method:** A closed formula from the beam-column equation.
+
 ### `euler_load`
 
 - **In plain words:** Tells you the force at which a long, thin, straight column starts to bend sideways. You need it when you check that a column is not too slim for its load.
@@ -264,6 +493,39 @@ Printed result:
 ```
 
 - **Method:** Euler's elastic buckling formula: pi squared times stiffness over effective length squared.
+
+### `euler_load_foundation`
+
+- **In plain words:** Tells you the force at which a column that rests on an elastic bed starts to bend, and how many half waves the bent shape has. The bed can be soil or a row of springs along the column.
+- **Call:** `s = ricemath.stability.euler_load_foundation(e, i, l, k_f)` or `[s, err] = ricemath.stability.euler_load_foundation(e, i, l, k_f)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `i` | real `double` or `single` array | length to the power 4 | second moment of area | Finite, above 0. |
+| `l` | real `double` or `single` array | length | length of the column | Finite, above 0. |
+| `k_f` | real `double` or `single` array | force per length squared | stiffness of the bed | Finite, 0 or more. |
+
+- **Result:** Two numbers. Field `out_k` is the critical force (force). Field `out_m` is the number of half waves (no unit). In MATLAB and Octave the result is a scalar struct. Each field has the size of the expanded inputs.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `e`, `i` or `l` is 0 or less; `k_f` is below 0; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+r = ricemath.stability.euler_load_foundation(200000.0, 1000000.0, 3000.0, 0.5); fprintf('%.12g %.12g\n', r.out_k, r.out_m);
+```
+
+Printed result:
+
+```text
+675269.868637 1
+```
+
+- **Method:** Tries whole numbers of half waves and takes the one with the lowest force.
 
 ### `euler_slenderness`
 
@@ -393,6 +655,68 @@ Printed result:
 ```
 
 - **Method:** Solves a quadratic equation and takes the smaller root.
+
+### `g_for_k_braced`
+
+- **In plain words:** Tells you what end stiffness ratio one end of a braced frame column needs to reach a target effective length factor. It is the reverse of `k_braced`.
+- **Call:** `result = ricemath.stability.g_for_k_braced(k, gb)` or `[result, err] = ricemath.stability.g_for_k_braced(k, gb)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | real `double` or `single` array | no unit | target effective length factor | Finite, above 0.5 and below 1. |
+| `gb` | real `double` or `single` array | no unit | end stiffness ratio of the other end | Finite, above 0. |
+
+- **Result:** The end stiffness ratio of the first end (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `k` is not above 0.5 and below 1; `gb` is 0 or less; an input is not finite; the target cannot be reached with this `gb`. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.g_for_k_braced(0.8, 1.0));
+```
+
+Printed result:
+
+```text
+1.54403178987
+```
+
+- **Method:** Solves the alignment equation of the braced frame for the stiffness ratio of one end.
+
+### `g_for_k_sway`
+
+- **In plain words:** Tells you what end stiffness ratio one end of a sway frame column needs to reach a target effective length factor. It is the reverse of `k_sway`.
+- **Call:** `result = ricemath.stability.g_for_k_sway(k, gb)` or `[result, err] = ricemath.stability.g_for_k_sway(k, gb)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | real `double` or `single` array | no unit | target effective length factor | Finite, above 1. |
+| `gb` | real `double` or `single` array | no unit | end stiffness ratio of the other end | Finite, above 0. |
+
+- **Result:** The end stiffness ratio of the first end (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `k` is not above 1; `gb` is 0 or less; an input is not finite; the target cannot be reached with this `gb`. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.g_for_k_sway(1.5, 1.0));
+```
+
+Printed result:
+
+```text
+2.46912662474
+```
+
+- **Method:** Solves the alignment equation of the sway frame for the stiffness ratio of one end.
 
 ### `johnson_stress`
 
@@ -591,6 +915,42 @@ Printed result:
 
 - **Method:** The elastic formula for a beam with equal end moments, with one term for twisting and one for warping.
 
+### `ltb_moment_monosymmetric`
+
+- **In plain words:** Tells you the bending moment at which a beam with unequal flanges twists and falls sideways. Use it when the section has one line of symmetry.
+- **Call:** `result = ricemath.stability.ltb_moment_monosymmetric(e, g, iy, j, cw, beta_x, l)` or `[result, err] = ricemath.stability.ltb_moment_monosymmetric(e, g, iy, j, cw, beta_x, l)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `g` | real `double` or `single` array | stress | shear modulus | Finite, above 0. |
+| `iy` | real `double` or `single` array | length to the power 4 | second moment of area about the weak axis | Finite, above 0. |
+| `j` | real `double` or `single` array | length to the power 4 | torsion constant | Finite, above 0. |
+| `cw` | real `double` or `single` array | length to the power 6 | warping constant | Finite, 0 or more. |
+| `beta_x` | real `double` or `single` array | length | asymmetry length of the section | Finite; it may be negative. A positive value puts the larger flange in compression. |
+| `l` | real `double` or `single` array | length | span between side supports | Finite, above 0. |
+
+- **Result:** The critical moment (force times length). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `cw` is below 0; `e`, `g`, `iy`, `j` or `l` is 0 or less; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.ltb_moment_monosymmetric(200000.0, 77000.0, 1000000.0, 10000.0, 1000000000.0, 50.0, 3000.0));
+```
+
+Printed result:
+
+```text
+21200864.2423
+```
+
+- **Method:** The elastic formula for a beam with one line of symmetry, with a term for the asymmetry of the section.
+
 ### `plate_critical_stress`
 
 - **In plain words:** Tells you the stress at which a flat plate starts to buckle, when you know its coefficient, material, thickness and width.
@@ -684,6 +1044,69 @@ Printed result:
 
 - **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
 
+### `plate_k_compression_clamped`
+
+- **In plain words:** Tells you the buckling coefficient of a plate that is pressed on two opposite edges and clamped on its long sides, and the number of half waves.
+- **Call:** `s = ricemath.stability.plate_k_compression_clamped(alpha)` or `[s, err] = ricemath.stability.plate_k_compression_clamped(alpha)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | real `double` or `single` array | no unit | plate length over plate width | Finite, above 0. |
+
+- **Result:** Two numbers. Field `out_k` is the buckling coefficient (no unit). Field `out_m` is the number of half waves, as a number (no unit). In MATLAB and Octave the result is a scalar struct. Each field has the size of the expanded inputs.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `alpha` is 0 or less or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+- `ricemath:stability:not_converged`: the root search ended before it found a result. Check the inputs; they may be extreme.
+
+- **Example:**
+
+```matlab
+r = ricemath.stability.plate_k_compression_clamped(2.4); fprintf('%.12g %.12g\n', r.out_k, r.out_m);
+```
+
+Printed result:
+
+```text
+7.05521463789 4
+```
+
+- **Method:** Solves the buckling equation of the clamped plate for each half-wave count and takes the lowest coefficient.
+
+### `plate_k_compression_free_edge`
+
+- **In plain words:** Tells you the buckling coefficient of a plate that is pressed on two opposite edges, held on one long side and free on the other.
+- **Call:** `result = ricemath.stability.plate_k_compression_free_edge(alpha, nu)` or `[result, err] = ricemath.stability.plate_k_compression_free_edge(alpha, nu)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `alpha` | real `double` or `single` array | no unit | plate length over plate width | Finite, above 0. |
+| `nu` | real `double` or `single` array | no unit | Poisson's ratio | Finite, 0 or more and at most 0.5. |
+
+- **Result:** The buckling coefficient `k` (no unit). It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `alpha` is 0 or less; `nu` is outside 0 to 0.5; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+- `ricemath:stability:not_converged`: the root search ended before it found a result. Check the inputs; they may be extreme.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.plate_k_compression_free_edge(2.4, 0.3));
+```
+
+Printed result:
+
+```text
+0.593828938529
+```
+
+- **Method:** Finds the lowest root of the buckling equation of the plate with one free edge.
+
 ### `rankine_stress`
 
 - **In plain words:** Tells you the failure stress of a column by a second rule. This rule blends yielding and sideways bending in one smooth curve.
@@ -749,6 +1172,40 @@ Printed result:
 
 - **Method:** The secant formula of a column with pinned ends and an offset load.
 
+### `secant_max_stress_unequal`
+
+- **In plain words:** Tells you the largest stress in a column when the load is offset by different amounts at the two ends. Use it when the load does not push at the same distance from the centre line at both ends.
+- **Call:** `result = ricemath.stability.secant_max_stress_unequal(sigma, e, slenderness, ecc_a, ecc_b)` or `[result, err] = ricemath.stability.secant_max_stress_unequal(sigma, e, slenderness, ecc_a, ecc_b)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sigma` | real `double` or `single` array | stress | average stress, force over area | Finite, 0 or more, and below the Euler stress. |
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `slenderness` | real `double` or `single` array | no unit | effective length over radius of gyration | Finite, above 0. |
+| `ecc_a` | real `double` or `single` array | no unit | offset ratio at end A | Finite; its size is at most `ecc_b`; it may be negative. |
+| `ecc_b` | real `double` or `single` array | no unit | offset ratio at end B | Finite, 0 or more. |
+
+- **Result:** The largest compressive stress, in the unit of `sigma`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `sigma` is below 0 or not below the Euler stress; `e` or `slenderness` is 0 or less; `ecc_b` is below 0; the size of `ecc_a` is above `ecc_b`; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.secant_max_stress_unequal(100.0, 200000.0, 100.0, 0.1, 0.2));
+```
+
+Printed result:
+
+```text
+134.73742466
+```
+
+- **Method:** The secant formula with a different offset at each end. It uses the plain secant formula when the two offsets are equal.
+
 ### `secant_yield_stress`
 
 - **In plain words:** Tells you the average stress at which an offset column first starts to yield (the material starts to deform for good). It is the reverse of `secant_max_stress`.
@@ -781,6 +1238,174 @@ Printed result:
 ```
 
 - **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
+
+### `secant_yield_stress_unequal`
+
+- **In plain words:** Tells you the average stress at which the largest stress of a column with different end offsets reaches the yield stress.
+- **Call:** `result = ricemath.stability.secant_yield_stress_unequal(yield_stress, e, slenderness, ecc_a, ecc_b)` or `[result, err] = ricemath.stability.secant_yield_stress_unequal(yield_stress, e, slenderness, ecc_a, ecc_b)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `yield_stress` | real `double` or `single` array | stress | yield stress | Finite, above 0. |
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `slenderness` | real `double` or `single` array | no unit | effective length over radius of gyration | Finite, above 0. |
+| `ecc_a` | real `double` or `single` array | no unit | offset ratio at end A | Finite; its size is at most `ecc_b`; it may be negative. |
+| `ecc_b` | real `double` or `single` array | no unit | offset ratio at end B | Finite, 0 or more. |
+
+- **Result:** The average stress at first yield, in the unit of `yield_stress`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `yield_stress`, `e` or `slenderness` is 0 or less; `ecc_b` is below 0; the size of `ecc_a` is above `ecc_b`; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+- `ricemath:stability:not_converged`: the root search ended before it found a result. Check the inputs; they may be extreme.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.secant_yield_stress_unequal(250.0, 200000.0, 100.0, 0.1, 0.2));
+```
+
+Printed result:
+
+```text
+146.8688607
+```
+
+- **Method:** Searches by bisection for the average stress at which the largest stress equals the yield stress.
+
+### `stability_functions`
+
+- **In plain words:** Tells you the two stiffness numbers of a beam that carries a compression force. They change the stiffness of a member in a frame analysis when it is loaded in compression.
+- **Call:** `s = ricemath.stability.stability_functions(p)` or `[s, err] = ricemath.stability.stability_functions(p)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | real `double` or `single` array | no unit | compression force over the Euler force | Finite, 0 or more, and below 4. |
+
+- **Result:** Two numbers. Field `out_k` is `s`, the first stability function. Field `out_m` is `c`, the second one (no unit). In MATLAB and Octave the result is a scalar struct. Each field has the size of the expanded inputs.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `p` is below 0, is 4 or more, or is not finite; or a result is not finite. Correct that input.
+
+- **Example:**
+
+```matlab
+r = ricemath.stability.stability_functions(0.5); fprintf('%.12g %.12g\n', r.out_k, r.out_m);
+```
+
+Printed result:
+
+```text
+3.29446547431 2.19364588102
+```
+
+- **Method:** Closed formulas with sine and cosine of the load ratio; a series avoids loss of digits for small arguments.
+
+### `stepped_column_factor`
+
+- **In plain words:** Tells you by what factor you must multiply the force pattern of a column made of two segments of different stiffness to reach its buckling load. Use it for a column that has a thicker part and a thinner part.
+- **Call:** `result = ricemath.stability.stepped_column_factor(e, i1, l1, n1, i2, l2, n2)` or `[result, err] = ricemath.stability.stepped_column_factor(e, i1, l1, n1, i2, l2, n2)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `i1` | real `double` or `single` array | length to the power 4 | second moment of area of segment 1 | Finite, above 0. |
+| `l1` | real `double` or `single` array | length | length of segment 1 | Finite, above 0. |
+| `n1` | real `double` or `single` array | force | axial force in segment 1 | Finite, above 0. |
+| `i2` | real `double` or `single` array | length to the power 4 | second moment of area of segment 2 | Finite, above 0. |
+| `l2` | real `double` or `single` array | length | length of segment 2 | Finite, above 0. |
+| `n2` | real `double` or `single` array | force | axial force in segment 2 | Finite, above 0. |
+
+- **Result:** The factor (no unit). Multiply `n1` and `n2` by it to get the buckling forces. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: An input is 0 or less or is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+- `ricemath:stability:not_converged`: the root search ended before it found a result. Check the inputs; they may be extreme.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.stepped_column_factor(200000.0, 1000000.0, 1500.0, 1000.0, 500000.0, 1500.0, 1000.0));
+```
+
+Printed result:
+
+```text
+45.9385088164
+```
+
+- **Method:** Finds the first root of the buckling condition of the two segments by a root search.
+
+### `tangent_modulus`
+
+- **In plain words:** Tells you how stiff a material is at a given stress, when its stress-strain curve bends. Steel and aluminium without a clear yield point behave like this.
+- **Call:** `result = ricemath.stability.tangent_modulus(e, sigma_02, n, sigma)` or `[result, err] = ricemath.stability.tangent_modulus(e, sigma_02, n, sigma)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `sigma_02` | real `double` or `single` array | stress | stress at 0.2 percent permanent strain | Finite, above 0. |
+| `n` | real `double` or `single` array | no unit | shape number of the curve | Finite, above 1. |
+| `sigma` | real `double` or `single` array | stress | stress at which you want the stiffness | Finite, 0 or more. |
+
+- **Result:** The tangent modulus, in the unit of `e`. At `sigma` = 0 it equals `e`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `e` or `sigma_02` is 0 or less; `n` is 1 or less; `sigma` is below 0; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.tangent_modulus(200000.0, 250.0, 10.0, 200.0));
+```
+
+Printed result:
+
+```text
+63542.8241628
+```
+
+- **Method:** The tangent of a Ramberg-Osgood stress-strain curve.
+
+### `tangent_modulus_stress`
+
+- **In plain words:** Tells you the stress at which a column of a given slenderness starts to bend sideways, when the material stiffness falls as the stress grows.
+- **Call:** `result = ricemath.stability.tangent_modulus_stress(e, sigma_02, n, slenderness)` or `[result, err] = ricemath.stability.tangent_modulus_stress(e, sigma_02, n, slenderness)`. Use `single` inputs to call the single precision function.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `e` | real `double` or `single` array | stress | elastic modulus | Finite, above 0. |
+| `sigma_02` | real `double` or `single` array | stress | stress at 0.2 percent permanent strain | Finite, above 0. |
+| `n` | real `double` or `single` array | no unit | shape number of the curve | Finite, above 1. |
+| `slenderness` | real `double` or `single` array | no unit | effective length over radius of gyration | Finite, above 0. |
+
+- **Result:** The critical stress, in the unit of `e`. It is a numeric array with the size of the expanded inputs. It is `single` when any input is `single`, else `double`.
+- **Errors:**
+
+- `ricemath:stability:invalid_input`: `e`, `sigma_02` or `slenderness` is 0 or less; `n` is 1 or less; an input is not finite. Correct that input.
+- `ricemath:stability:not_finite`: the result is too large for the type. Use smaller values.
+- `ricemath:stability:not_converged`: the root search ended before it found a result. Check the inputs; they may be extreme.
+
+- **Example:**
+
+```matlab
+fprintf('%.12g\n', ricemath.stability.tangent_modulus_stress(200000.0, 250.0, 10.0, 60.0));
+```
+
+Printed result:
+
+```text
+196.072948791
+```
+
+- **Method:** Searches by bisection for the stress at which the Euler stress with the tangent modulus equals the stress.
 
 ### `torsional_load`
 
