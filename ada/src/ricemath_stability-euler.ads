@@ -57,4 +57,19 @@ is
    function Euler_Slenderness (E, Stress : U.Measured) return U.Output;
    function Euler_Slenderness
      (E, Stress : U.Measured; Corr : U.Matrix) return U.Output;
+
+   --  Uncertain critical load and half-wave number of Euler_Load_Foundation,
+   --  inputs in the order E, I, L, K_F. Each output stands alone: near a mode
+   --  crossing the load keeps a std_dev with a near_limit note and the mode
+   --  is unavailable (its read raises U.Unavailable_Output). An exact point
+   --  on a crossing makes both unavailable. Raises U.Invalid_Input for a bad
+   --  std_dev or a nominal value that the plain call refuses.
+   type Foundation_Output is record
+      Load : U.Output (4);
+      Mode : U.Output (4);
+   end record;
+   function Euler_Load_Foundation
+     (E, I, L, K_F : U.Measured) return Foundation_Output;
+   function Euler_Load_Foundation
+     (E, I, L, K_F : U.Measured; Corr : U.Matrix) return Foundation_Output;
 end Ricemath_Stability.Euler;

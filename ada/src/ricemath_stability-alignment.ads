@@ -1,10 +1,13 @@
 --  Elastic alignment equations and member stability functions.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Alignment with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -45,4 +48,22 @@ is
    --  Dimensionless; p=P/P_euler. Invalid_Input: p outside finite [0,4).
    --  Not_Finite: nonfinite component, checked in result order.
    function Stability_Functions (P : Real) return Pair_Result;
+
+   --  Uncertain calls: one Measured number for each input, in the order of
+   --  the plain function (Ga, Gb for the K functions; K, Gb for the G
+   --  functions). The value has the bits of the plain result. The slope is
+   --  the implicit derivative of the defining equation. The note is
+   --  near_limit when nominal -/+ 2 std_dev reaches the edge of an input
+   --  range, or the output reaches 0 for the G functions. A bad std_dev or an
+   --  input that the plain call refuses raises U.Invalid_Input; a slope that
+   --  is not finite makes the output unavailable.
+   function K_Braced (Ga, Gb : U.Measured) return U.Output;
+   function K_Braced (Ga, Gb : U.Measured; Corr : U.Matrix) return U.Output;
+   function K_Sway (Ga, Gb : U.Measured) return U.Output;
+   function K_Sway (Ga, Gb : U.Measured; Corr : U.Matrix) return U.Output;
+   function G_For_K_Braced (K, Gb : U.Measured) return U.Output;
+   function G_For_K_Braced
+     (K, Gb : U.Measured; Corr : U.Matrix) return U.Output;
+   function G_For_K_Sway (K, Gb : U.Measured) return U.Output;
+   function G_For_K_Sway (K, Gb : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Alignment;

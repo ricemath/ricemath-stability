@@ -9,6 +9,7 @@ with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Johnson;
 with Ricemath_Stability.Ltb;
 with Ricemath_Stability.Torsional;
+with Ricemath_Stability.Alignment;
 with Ricemath_Stability.Plate;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
@@ -24,6 +25,7 @@ is
    package J is new Ricemath_Stability.Johnson (Real);
    package T is new Ricemath_Stability.Ltb (Real);
    package TO is new Ricemath_Stability.Torsional (Real);
+   package AL is new Ricemath_Stability.Alignment (Real);
    package PL is new Ricemath_Stability.Plate (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -77,6 +79,9 @@ is
    end Item;
 
    function Linked (N : Positive) return E.U.Matrix
+   is [1 .. N => [1 .. N => 1.0]];
+
+   function Linked_B (N : Positive) return B.U.Matrix
    is [1 .. N => [1 .. N => 1.0]];
 
    procedure Row (Line : String) is
@@ -296,7 +301,8 @@ is
    --  gradient and std_dev against the reference.
    procedure Torsional_Row (Line : String) is
       Name : constant String := Field (Line, 1);
-      N    : constant Positive := (if Name = "torsional_load" then 6 else 3);
+      N    : constant Positive :=
+        (if Name in "torsional_load" | "flexural_torsional_load" then 6 else 3);
       Link : constant Boolean := Field (Line, 4) = "linked";
       Corr : constant TO.U.Matrix :=
         (if Link then [1 .. N => [1 .. N => 1.0]] else TO.U.Identity (N));
@@ -311,6 +317,12 @@ is
       if Name = "torsional_load" then
          Got := TO.Torsional_Load (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
          Plain := TO.Torsional_Load
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value);
+      elsif Name = "flexural_torsional_load" then
+         Got := TO.Flexural_Torsional_Load
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         Plain := TO.Flexural_Torsional_Load
            (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
             M (6).Value);
       else
@@ -333,6 +345,112 @@ is
                 Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
       end;
    end Torsional_Row;
+
+   --  One row of the end-moment factor: value bits against the plain call,
+   --  gradient and std_dev against the reference.
+   procedure End_Moments_Row (Line : String) is
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant B.U.Matrix :=
+        (if Link then Linked_B (2) else B.U.Identity (2));
+      P    : constant B.U.Measured :=
+        (Item (Field (Line, 2), 1), Item (Field (Line, 3), 1));
+      Beta : constant B.U.Measured :=
+        (Item (Field (Line, 2), 2), Item (Field (Line, 3), 2));
+      Got  : constant B.U.Output := B.Amplification_End_Moments (P, Beta, Corr);
+      Plain : constant B.Result :=
+        B.Amplification_End_Moments (P.Value, Beta.Value);
+      Want : constant Real := Item (Field (Line, 6), 1);
+      Scale : constant Real :=
+        abs (Got.Gradient (1) * P.Std_Dev) + abs (Got.Gradient (2) * Beta.Std_Dev);
+   begin
+      Check (B.U.Value (Got) = Plain.Value, "end_moments: value bits");
+      for K in 1 .. 2 loop
+         Check (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+                "end_moments: gradient" & K'Image);
+      end loop;
+      Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+             "end_moments: std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+   end End_Moments_Row;
+
+   --  One row of the foundation load: value bits against the plain call,
+   --  gradient and std_dev against the reference; the mode of a smooth row
+   --  has the bits of the plain mode and no std_dev.
+   procedure Foundation_Row (Line : String) is
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant E.U.Matrix :=
+        (if Link then Linked (4) else E.U.Identity (4));
+      M    : array (1 .. 4) of E.U.Measured;
+   begin
+      for K in 1 .. 4 loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      declare
+         Got   : constant E.Foundation_Output :=
+           E.Euler_Load_Foundation (M (1), M (2), M (3), M (4), Corr);
+         Plain : constant E.Result :=
+           E.Euler_Load_Foundation
+             (M (1).Value, M (2).Value, M (3).Value, M (4).Value);
+         Want  : constant Real := Item (Field (Line, 6), 1);
+         Scale : Real := 0.0;
+      begin
+         Check (E.U.Value (Got.Load) = Plain.Value, "foundation: value bits");
+         Check (E.U.Value (Got.Mode) = Plain.Waves, "foundation: mode bits");
+         for K in 1 .. 4 loop
+            Check (Near (Got.Load.Gradient (K), Item (Field (Line, 5), K)),
+                   "foundation: gradient" & K'Image);
+            Scale := Scale + abs (Got.Load.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Load.Std_Dev - Want)
+                <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                "foundation: std_dev " & Got.Load.Std_Dev'Image
+                & " want " & Want'Image);
+      end;
+   end Foundation_Row;
+
+   --  The reference table has no row of the alignment functions. Each form
+   --  is checked against the plain call: value bits, and the gradient
+   --  against a central difference of the plain call, with a correlated
+   --  std_dev, a near-limit note and a refused input.
+   type Align_Kind is (Kb, Ks, Gb_Kind, Gs);
+
+   function Plain_Align (K : Align_Kind; A, B : Real) return AL.Result
+   is (case K is
+         when Kb      => AL.K_Braced (A, B),
+         when Ks      => AL.K_Sway (A, B),
+         when Gb_Kind => AL.G_For_K_Braced (A, B),
+         when Gs      => AL.G_For_K_Sway (A, B));
+
+   function Form_Align
+     (K : Align_Kind; A, B : AL.U.Measured; Corr : AL.U.Matrix)
+      return AL.U.Output
+   is (case K is
+         when Kb      => AL.K_Braced (A, B, Corr),
+         when Ks      => AL.K_Sway (A, B, Corr),
+         when Gb_Kind => AL.G_For_K_Braced (A, B, Corr),
+         when Gs      => AL.G_For_K_Sway (A, B, Corr));
+
+   procedure Align_Case (K : Align_Kind; A, B : Real) is
+      Tag   : constant String := K'Image & A'Image & B'Image;
+      Got   : constant AL.U.Output :=
+        Form_Align
+          (K, (A, 0.001 * A), (B, 0.002 * B), [[1.0, 0.5], [0.5, 1.0]]);
+      Plain : constant AL.Result := Plain_Align (K, A, B);
+      Ha    : constant Real := 1.0E-6 * A;
+      Hb    : constant Real := 1.0E-6 * B;
+      Da    : constant Real :=
+        (Plain_Align (K, A + Ha, B).Value - Plain_Align (K, A - Ha, B).Value)
+        / (2.0 * Ha);
+      Db    : constant Real :=
+        (Plain_Align (K, A, B + Hb).Value - Plain_Align (K, A, B - Hb).Value)
+        / (2.0 * Hb);
+   begin
+      Check (AL.U.Value (Got) = Plain.Value, Tag & ": value bits");
+      Check (abs (Got.Gradient (1) - Da) <= 1.0E-5 * abs Da + 1.0E-9,
+             Tag & ": gradient 1" & Got.Gradient (1)'Image & Da'Image);
+      Check (abs (Got.Gradient (2) - Db) <= 1.0E-5 * abs Db + 1.0E-9,
+             Tag & ": gradient 2" & Got.Gradient (2)'Image & Db'Image);
+      Check (Got.Std_Dev > 0.0, Tag & ": std_dev");
+   end Align_Case;
 
    --  One row of the plate functions with a single output.
    procedure Plate_Row (Line : String) is
@@ -380,6 +498,8 @@ is
    Johnson_Rows : Natural := 0;
    Rows  : Natural := 0;
    Beam_Rows : Natural := 0;
+   End_Rows : Natural := 0;
+   Found_Rows : Natural := 0;
 begin
    --  Plain literals compile without a qualified expression.
    declare
@@ -405,12 +525,20 @@ begin
          elsif Is_Ltb (Name) then
             Ltb_Row (Line);
             Ltb_Rows := Ltb_Rows + 1;
-         elsif Name in "torsional_load" | "flexural_torsional_symmetric" then
+         elsif Name in "torsional_load" | "flexural_torsional_symmetric"
+           | "flexural_torsional_load"
+         then
             Torsional_Row (Line);
             Tors_Rows := Tors_Rows + 1;
          elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
             Plate_Row (Line);
             Plate_Rows := Plate_Rows + 1;
+         elsif Name = "euler_load_foundation" then
+            Foundation_Row (Line);
+            Found_Rows := Found_Rows + 1;
+         elsif Name = "amplification_end_moments" then
+            End_Moments_Row (Line);
+            End_Rows := End_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -426,7 +554,7 @@ begin
    begin
       Check (PL.U.Image (O.Note) = "near_limit: nu", "plate near_limit nu");
    end;
-   Check (Tors_Rows = 8, "torsional reference rows read");
+   Check (Tors_Rows = 12, "torsional reference rows read");
    --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
    declare
       Seam : constant TO.U.Output :=
@@ -441,6 +569,27 @@ begin
       Check (TO.U.Image (Seam.Note) = "near_limit: py", "torsional seam note");
       Check (Lost.Note.Kind = TO.U.Unavailable, "torsional seam with h std_dev");
       Check (TO.U.Image (Near.Note) = "near_limit: cw", "torsional near_limit cw");
+   end;
+   --  Flexural-torsional load: decoupled tie, near r0 limit, refused input.
+   declare
+      Tie  : constant TO.U.Output :=
+        TO.Flexural_Torsional_Load
+          ((100.0, 1.0), (100.0, 1.0), (200.0, 0.0), (0.0, 0.0), (0.0, 0.0),
+           (10.0, 0.0));
+      Near : constant TO.U.Output :=
+        TO.Flexural_Torsional_Load
+          ((100.0, 0.0), (150.0, 0.0), (200.0, 0.0), (6.0, 0.0), (0.0, 0.0),
+           (6.5, 0.4));
+      Bad  : TO.U.Output (6);
+   begin
+      Check (TO.U.Image (Tie.Note) = "near_limit: px", "load tie note");
+      Check (TO.U.Image (Near.Note) = "near_limit: r0", "load r0 note");
+      Bad := TO.Flexural_Torsional_Load
+          ((100.0, 0.0), (150.0, 0.0), (200.0, 0.0), (9.0, 0.0), (0.0, 0.0),
+           (5.0, 0.0));
+      Check (False, "load refused input raises " & Bad.Plain'Image);
+   exception
+      when TO.U.Invalid_Input => null;
    end;
    Check (Johnson_Rows = 26, "Johnson reference rows read");
 
@@ -481,6 +630,8 @@ begin
       Check (T.U.Image (O.Note) = "near_limit: cw", "LTB near_limit cw");
    end;
    --  Identity and linked rows: a single input has no correlation to apply.
+   Check (Found_Rows = 6, "foundation reference rows read");
+   Check (End_Rows = 6, "end-moment reference rows read");
    Check (Beam_Rows = 54, "beam-column reference rows read");
 
    --  Beam-column near limit: p + 2 std_dev reaches 1 (pinned) or 4 (fixed).
@@ -504,6 +655,89 @@ begin
       Check (False, "beam p out of range raises " & O.Std_Dev'Image);
    exception
       when B.U.Invalid_Input => null;
+   end;
+
+   --  End-moment seam (beta = cos (2 u)), range note and refused input.
+   declare
+      Seam : constant B.U.Output :=
+        B.Amplification_End_Moments ((1.0 / 9.0, 0.001), (0.5, 0.0));
+      Far  : constant B.U.Output :=
+        B.Amplification_End_Moments ((0.5, 0.001), (0.5, 0.0));
+      Edge : constant B.U.Output :=
+        B.Amplification_End_Moments ((0.3, 0.0), (0.99, 0.01));
+      Bad  : B.U.Output (2);
+   begin
+      Check (Seam.Note.Kind /= B.U.None, "end_moments seam has a note");
+      Check (Far.Note.Kind = B.U.None, "end_moments no note away from seam");
+      Check (B.U.Image (Edge.Note) = "near_limit: beta", "end_moments beta limit");
+      Bad := B.Amplification_End_Moments ((1.5, 0.0), (0.5, 0.0));
+      Check (False, "end_moments p out of range raises " & Bad.Std_Dev'Image);
+   exception
+      when B.U.Invalid_Input => null;
+   end;
+
+   --  Foundation: mode crossing, exact crossing, near zero and refusal.
+   declare
+      --  z = k_f L^4 / (pi^4 E I) = m^2 (m+1)^2 = 4 for m = 1: the loads of
+      --  mode 1 and mode 2 are equal there.
+      Zk    : constant Real := 4.0 * H.Pi ** 4 * 200.0 * 3.0 / 16.0;
+      Cross : constant E.Foundation_Output :=
+        E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (2.0, 0.0), (Zk, 0.01 * Zk));
+      Exact : constant E.Foundation_Output :=
+        E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (2.0, 0.0), (Zk, 0.0));
+      Near0 : constant E.Foundation_Output :=
+        E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (2.0, 0.0), (0.001, 0.001));
+      Bad   : E.Foundation_Output;
+   begin
+      Check (E.U.Image (Cross.Load.Note) = "near_limit: k_f mode crossing",
+             "foundation crossing note");
+      Check (Cross.Mode.Note.Kind = E.U.Unavailable,
+             "foundation crossing mode unavailable");
+      Check (Exact.Load.Note.Kind = E.U.Unavailable,
+             "foundation exact crossing unavailable");
+      Check (E.U.Image (Near0.Load.Note) = "near_limit: k_f",
+             "foundation near zero note");
+      Bad := E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (-2.0, 0.0), (1.0, 0.0));
+      Check (False, "foundation refused input raises " & Bad.Load.Plain'Image);
+   exception
+      when E.U.Invalid_Input => null;
+   end;
+
+   --  Alignment forms: value bits, gradient by difference, near limit, refusal.
+   for Kind in Align_Kind loop
+      Align_Case (Kind, (if Kind = Kb or else Kind = Ks then 1.5 elsif Kind = Gs then 1.5 else 0.75), 2.0);
+      Align_Case
+        (Kind,
+         (if Kind = Gs then 2.0 elsif Kind = Gb_Kind then 0.9 else 4.0),
+         5.0);
+   end loop;
+   --  The sway k exceeds 1, so g_for_k_sway takes k above 1.
+   Align_Case (Gs, 1.5, 1.0);
+   declare
+      Near : constant AL.U.Output :=
+        AL.K_Braced ((1.0, 0.6), (2.0, 0.0));
+      Edge : constant AL.U.Output :=
+        AL.G_For_K_Braced ((0.8, 0.2), (1.0, 0.0));
+      Bad  : AL.U.Output (2);
+   begin
+      Check (AL.U.Image (Near.Note) = "near_limit: ga", "k_braced near ga");
+      Check (AL.U.Image (Edge.Note) = "near_limit: k", "g_for_k_braced near k");
+      Bad := AL.K_Sway ((-1.0, 0.0), (2.0, 0.0));
+      Check (False, "k_sway refused input raises " & Bad.Plain'Image);
+   exception
+      when AL.U.Invalid_Input => null;
+   end;
+   declare
+      Bad : AL.U.Output (2);
+   begin
+      Bad := AL.G_For_K_Sway ((0.5, 0.0), (1.0, 0.0));
+      Check (False, "g_for_k_sway refused input raises " & Bad.Plain'Image);
+   exception
+      when AL.U.Invalid_Input => null;
    end;
 
    --  Near limit: a result and a note that names the input, no exception.

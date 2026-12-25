@@ -65,3 +65,30 @@ fn plain_ada_signatures_do_not_change() {
     assert!(spec.contains("function Euler_Stress (E, Slenderness : Real) return Result;"));
     assert!(spec.contains("function Euler_Slenderness (E, Stress : Real) return Result;"));
 }
+
+/// Given the Ada specs, when each of the 7 column and frame functions is looked
+/// up, then each has a `U.Measured` form and a correlated form.
+#[test]
+fn column_and_frame_functions_have_ada_uncertainty_forms() {
+    let read = |n: &str| {
+        std::fs::read_to_string(format!("ada/src/ricemath_stability-{n}.ads")).unwrap_or_default()
+    };
+    let cases = [
+        (
+            "beamcolumn",
+            "Amplification_End_Moments (P, Beta : U.Measured)",
+        ),
+        ("euler", "K_F : U.Measured) return Foundation_Output"),
+        (
+            "torsional",
+            "(Px, Py, Pz, X0, Y0, R0 : U.Measured) return U.Output",
+        ),
+        ("alignment", "function G_For_K_Braced (K, Gb : U.Measured)"),
+        ("alignment", "function G_For_K_Sway (K, Gb : U.Measured)"),
+        ("alignment", "function K_Braced (Ga, Gb : U.Measured)"),
+        ("alignment", "function K_Sway (Ga, Gb : U.Measured)"),
+    ];
+    for (unit, needle) in cases {
+        assert!(read(unit).contains(needle), "{unit}: {needle}");
+    }
+}
