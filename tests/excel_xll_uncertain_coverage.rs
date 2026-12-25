@@ -88,6 +88,10 @@ fn user_page_has_two_examples_per_function() {
         let plain = format!("| `{name}` | `=STABILITY.{up}_U(");
         assert_eq!(doc.matches(&plain).count(), 1, "{name}: example row");
         let row = doc.lines().find(|l| l.starts_with(&plain)).expect("row");
-        assert_eq!(row.matches("=STABILITY.").count(), 2, "{name}: two examples");
+        assert_eq!(
+            row.matches("=STABILITY.").count(),
+            2,
+            "{name}: two examples"
+        );
     }
 }
