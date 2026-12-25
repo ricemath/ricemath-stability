@@ -37,7 +37,7 @@ func runSeam[T Float](f *seamFn, plain func(v []T) (T, error), values, devs []T,
 	for i := range values {
 		v[i], u[i] = float64(values[i]), float64(devs[i])
 	}
-	if _, err := f.plain(v); err != nil {
+	if _, err = f.plain(v); err != nil {
 		return Propagated[T]{}, err
 	}
 	p, err := f.body(c, v, u, float64(value), full)

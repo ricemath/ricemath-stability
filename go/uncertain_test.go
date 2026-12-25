@@ -109,7 +109,10 @@ func TestUncertainSeams(t *testing.T) {
 	if got := c.deviation(r.Gradient); !closeTo(got, r.StdDev) {
 		t.Fatalf("gradient scale %v vs %v", got, r.StdDev)
 	}
-	zero, _ := newCovariance([]float64{0, 0}, nil, []string{"a", "b"})
+	zero, covErr := newCovariance([]float64{0, 0}, nil, []string{"a", "b"})
+	if covErr != nil {
+		t.Fatalf("%v", covErr)
+	}
 	z := seamResult(zero, 10.0, sides, 0, 0, "seam", true)
 	if z.Err != nil || z.StdDev != 0 || z.Warning == nil {
 		t.Fatalf("%v", z)
@@ -118,7 +121,10 @@ func TestUncertainSeams(t *testing.T) {
 
 // Given a seam step above 0.01 u, when outputs are evaluated, then the output is NaN with an Err and others stay.
 func TestUncertainJumpAvailability(t *testing.T) {
-	c, _ := newCovariance([]float64{0.1}, nil, []string{"a"})
+	c, covErr := newCovariance([]float64{0.1}, nil, []string{"a"})
+	if covErr != nil {
+		t.Fatalf("%v", covErr)
+	}
 	bad := seamResult(c, 10.0, [][]float64{{1}, {2}}, 0.5, 0, "seam", true)
 	var ue *UnavailableError
 	if !errors.As(bad.Err, &ue) || !math.IsNaN(bad.Value) || !math.IsNaN(bad.StdDev) {
