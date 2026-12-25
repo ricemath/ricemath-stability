@@ -197,6 +197,8 @@
                RETURNING RM-KIND
            END-CALL
            MOVE FLD(6) TO WANT
+      *> The C library ends the texts of the detail with a zero byte.
+           INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
            EVALUATE TRUE
                WHEN WANT(1:13) = "InvalidInput:"
                    IF RM-KIND = RM-STABILITY-INVALID-INPUT

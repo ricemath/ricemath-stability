@@ -30,6 +30,9 @@
                BY REFERENCE LOAD RM-DETAIL RETURNING RM-CODE
            END-CALL
            IF RM-CODE NOT = RM-STABILITY-OK
+      *> The C library ends the texts of the detail with a zero byte.
+               INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
+               INSPECT RM-DETAIL-REASON REPLACING ALL X"00" BY SPACE
                DISPLAY "Error: " FUNCTION TRIM(RM-DETAIL-REASON)
                    " in " FUNCTION TRIM(RM-DETAIL-FIELD)
            END-IF
