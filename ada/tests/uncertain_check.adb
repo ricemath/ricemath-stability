@@ -1,10 +1,15 @@
 with Ada.Command_Line;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Stability.Beamcolumn;
 with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
+with Ricemath_Stability.Johnson;
+with Ricemath_Stability.Ltb;
+with Ricemath_Stability.Torsional;
+with Ricemath_Stability.Plate;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
 --  tests/data/uncertain_reference.tsv (argument 1). Prints "UNCERTAIN OK" or
@@ -16,9 +21,16 @@ is
    subtype Real is Long_Float;
    package E is new Ricemath_Stability.Euler (Real);
    package B is new Ricemath_Stability.Beamcolumn (Real);
+   package J is new Ricemath_Stability.Johnson (Real);
+   package T is new Ricemath_Stability.Ltb (Real);
+   package TO is new Ricemath_Stability.Torsional (Real);
+   package PL is new Ricemath_Stability.Plate (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    use type E.U.Note_Kind;
    use type B.U.Note_Kind;
+   use type J.U.Note_Kind;
+   use type TO.U.Note_Kind;
    Failures : Natural := 0;
 
    procedure Check (Ok : Boolean; What : String) is
@@ -165,7 +177,207 @@ is
              Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
    end Beam_Row;
 
+   function Is_Johnson (Name : String) return Boolean
+   is (Name in "johnson_transition" | "johnson_stress" | "rankine_stress"
+              | "tangent_modulus" | "tangent_modulus_stress");
+
+   --  One row of the Johnson package: value bits against the plain call,
+   --  gradient and std_dev against the reference.
+   procedure Johnson_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive :=
+        (if Name = "johnson_transition" then 2
+         elsif Name in "johnson_stress" | "rankine_stress" then 3 else 4);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant J.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else J.U.Identity (N));
+      M    : array (1 .. 4) of J.U.Measured := [others => (1.0, 0.0)];
+      Got  : J.U.Output (N);
+      Plain : J.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "johnson_transition" then
+         Got := J.Johnson_Transition (M (1), M (2), Corr);
+         Plain := J.Johnson_Transition (M (1).Value, M (2).Value);
+      elsif Name = "johnson_stress" then
+         Got := J.Johnson_Stress (M (1), M (2), M (3), Corr);
+         Plain := J.Johnson_Stress (M (1).Value, M (2).Value, M (3).Value);
+      elsif Name = "rankine_stress" then
+         Got := J.Rankine_Stress (M (1), M (2), M (3), Corr);
+         Plain := J.Rankine_Stress (M (1).Value, M (2).Value, M (3).Value);
+      elsif Name = "tangent_modulus" then
+         Got := J.Tangent_Modulus (M (1), M (2), M (3), M (4), Corr);
+         Plain :=
+           J.Tangent_Modulus
+             (M (1).Value, M (2).Value, M (3).Value, M (4).Value);
+      else
+         Got := J.Tangent_Modulus_Stress (M (1), M (2), M (3), M (4), Corr);
+         Plain :=
+           J.Tangent_Modulus_Stress
+             (M (1).Value, M (2).Value, M (3).Value, M (4).Value);
+      end if;
+      Check (J.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check
+           (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+            Name & ": gradient" & K'Image & Got.Gradient (K)'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Johnson_Row;
+
+   function Is_Ltb (Name : String) return Boolean
+   is (Name in "ltb_moment" | "ltb_length" | "ltb_moment_monosymmetric");
+
+   --  One row of the lateral-torsional buckling package.
+   procedure Ltb_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive :=
+        (if Name = "ltb_moment" then 8
+         elsif Name = "ltb_length" then 6 else 7);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant T.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else T.U.Identity (N));
+      M    : array (1 .. 8) of T.U.Measured := [others => (1.0, 0.0)];
+      Got  : T.U.Output (N);
+      Plain : T.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "ltb_moment" then
+         Got := T.Ltb_Moment
+           (M (1), M (2), M (3), M (4), M (5), M (6), M (7), M (8), Corr);
+         Plain := T.Ltb_Moment
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value, M (7).Value, M (8).Value);
+      elsif Name = "ltb_length" then
+         Got := T.Ltb_Length
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         Plain := T.Ltb_Length
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value);
+      else
+         Got := T.Ltb_Moment_Monosymmetric
+           (M (1), M (2), M (3), M (4), M (5), M (6), M (7), Corr);
+         Plain := T.Ltb_Moment_Monosymmetric
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value, M (7).Value);
+      end if;
+      Check (T.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check
+           (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+            Name & ": gradient" & K'Image & Got.Gradient (K)'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Ltb_Row;
+
+   --  One row of the torsional package: value bits against the plain call,
+   --  gradient and std_dev against the reference.
+   procedure Torsional_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive := (if Name = "torsional_load" then 6 else 3);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant TO.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else TO.U.Identity (N));
+      M    : array (1 .. 6) of TO.U.Measured := [others => (1.0, 0.0)];
+      Got  : TO.U.Output (N);
+      Plain : TO.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "torsional_load" then
+         Got := TO.Torsional_Load (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         Plain := TO.Torsional_Load
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value);
+      else
+         Got := TO.Flexural_Torsional_Symmetric (M (1), M (2), M (3), Corr);
+         Plain := TO.Flexural_Torsional_Symmetric
+           (M (1).Value, M (2).Value, M (3).Value);
+      end if;
+      Check (TO.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+                Name & ": gradient" & K'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Torsional_Row;
+
+   --  One row of the plate functions with a single output.
+   procedure Plate_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive := (if Name = "plate_critical_stress" then 5 else 2);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant PL.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else PL.U.Identity (N));
+      M    : array (1 .. 5) of PL.U.Measured := [others => (1.0, 0.0)];
+      Got  : PL.U.Output (N);
+      Plain : PL.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "plate_critical_stress" then
+         Got := PL.Plate_Critical_Stress (M (1), M (2), M (3), M (4), M (5), Corr);
+         Plain := PL.Plate_Critical_Stress
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value);
+      else
+         Got := PL.Plate_K_Compression_Free_Edge (M (1), M (2), Corr);
+         Plain := PL.Plate_K_Compression_Free_Edge (M (1).Value, M (2).Value);
+      end if;
+      Check (PL.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+                Name & ": gradient" & K'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Plate_Row;
+
    File  : Ada.Text_IO.File_Type;
+   Plate_Rows : Natural := 0;
+   Tors_Rows : Natural := 0;
+   Ltb_Rows : Natural := 0;
+   Johnson_Rows : Natural := 0;
    Rows  : Natural := 0;
    Beam_Rows : Natural := 0;
 begin
@@ -187,6 +399,18 @@ begin
          if Name in "euler_load" | "euler_stress" | "euler_slenderness" then
             Row (Line);
             Rows := Rows + 1;
+         elsif Is_Johnson (Name) then
+            Johnson_Row (Line);
+            Johnson_Rows := Johnson_Rows + 1;
+         elsif Is_Ltb (Name) then
+            Ltb_Row (Line);
+            Ltb_Rows := Ltb_Rows + 1;
+         elsif Name in "torsional_load" | "flexural_torsional_symmetric" then
+            Torsional_Row (Line);
+            Tors_Rows := Tors_Rows + 1;
+         elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
+            Plate_Row (Line);
+            Plate_Rows := Plate_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -195,6 +419,67 @@ begin
    end loop;
    Ada.Text_IO.Close (File);
    Check (Rows = 18, "reference rows read");
+   Check (Plate_Rows = 8, "plate reference rows read");
+   declare
+      O : constant PL.U.Output :=
+        PL.Plate_K_Compression_Free_Edge ((20.0, 0.0), (0.49, 0.01));
+   begin
+      Check (PL.U.Image (O.Note) = "near_limit: nu", "plate near_limit nu");
+   end;
+   Check (Tors_Rows = 8, "torsional reference rows read");
+   --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
+   declare
+      Seam : constant TO.U.Output :=
+        TO.Flexural_Torsional_Symmetric ((100.0, 1.0), (100.0, 1.0), (1.0, 0.0));
+      Lost : constant TO.U.Output :=
+        TO.Flexural_Torsional_Symmetric ((100.0, 1.0), (100.0, 1.0), (1.0, 0.01));
+      Near : constant TO.U.Output :=
+        TO.Torsional_Load
+          ((2.0E5, 0.0), (8.0E4, 0.0), (1.0E4, 0.0), (1.0E10, 6.0E9),
+           (3000.0, 0.0), (50.0, 0.0));
+   begin
+      Check (TO.U.Image (Seam.Note) = "near_limit: py", "torsional seam note");
+      Check (Lost.Note.Kind = TO.U.Unavailable, "torsional seam with h std_dev");
+      Check (TO.U.Image (Near.Note) = "near_limit: cw", "torsional near_limit cw");
+   end;
+   Check (Johnson_Rows = 26, "Johnson reference rows read");
+
+   --  Johnson seam: slenderness within two std_dev of the transition. The
+   --  formulas meet with no step, so the result is a warning, not a jump.
+   declare
+      Lt : constant Real :=
+        H.Pi * Math.Sqrt (2.0 * 200000.0 / 250.0);
+      O : J.U.Output (3);
+   begin
+      O := J.Johnson_Stress ((250.0, 0.0), (200000.0, 0.0), (Lt, 1.0));
+      Check (J.U.Image (O.Note) = "near_limit: slenderness", "seam note");
+      Check (O.Std_Dev > 0.0, "seam gives a std_dev");
+   end;
+   --  Near limit and the unavailable output of tangent_modulus at sigma 0.
+   declare
+      O : constant J.U.Output :=
+        J.Rankine_Stress ((250.0, 0.0), (200000.0, 0.0), (1.0, 0.6));
+      P : constant J.U.Output :=
+        J.Tangent_Modulus ((200000.0, 0.0), (250.0, 0.0), (1.5, 0.0), (0.0, 1.0));
+      V : Real;
+   begin
+      Check (J.U.Image (O.Note) = "near_limit: slenderness", "johnson near_limit");
+      Check (P.Note.Kind = J.U.Unavailable, "sigma 0 with n < 2 is unavailable");
+      V := J.U.Value (P);
+      Check (False, "unavailable read raises " & V'Image);
+   exception
+      when J.U.Unavailable_Output => null;
+   end;
+   Check (Ltb_Rows = 14, "LTB reference rows read");
+   --  LTB near limit: Cw may be 0 (closed limit), a deviation reaches below.
+   declare
+      O : constant T.U.Output :=
+        T.Ltb_Length
+          ((2.0E5, 0.0), (8.0E4, 0.0), (1.0E6, 0.0), (1.0E4, 0.0),
+           (1.0E10, 6.0E9), (1.0E8, 0.0));
+   begin
+      Check (T.U.Image (O.Note) = "near_limit: cw", "LTB near_limit cw");
+   end;
    --  Identity and linked rows: a single input has no correlation to apply.
    Check (Beam_Rows = 54, "beam-column reference rows read");
 

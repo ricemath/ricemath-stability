@@ -56,4 +56,39 @@ is
    --  Std_Dev from the gradient G, the deviations U and the correlation R.
    function Combine (G, U : Vector; R : Matrix) return Real;
    function Identity (N : Positive) return Matrix;
+
+   --  A note with no warning.
+   Clear : constant Note :=
+     (Kind => None, Length => 0, Text => [others => ' ']);
+
+   --  The first note of A, or B when A has none.
+   function First (A, B : Note) return Note;
+
+   --  Near_limit of one input with a std_dev: nominal -/+ 2 std_dev reaches
+   --  Low (or goes below Low when Closed).
+   function Limit
+     (Name : String; V, Sd, Low : Real; Closed : Boolean) return Note;
+
+   --  Near_limit of the first input (in the order of Names, a list with
+   --  commas) whose range is value > 0, except the input At_Closed, whose
+   --  range is value >= 0 (0 for none), and the input Skip (0 for none).
+   function Positive_Note
+     (Names     : String;
+      Xs, Us    : Vector;
+      At_Closed : Natural := 0;
+      Skip      : Natural := 0) return Note;
+
+   --  The output of a call whose plain result succeeded: checks the std_dev,
+   --  combines G, and gives the unavailable note for a nonfinite gradient.
+   function Finish
+     (Names : String;
+      Us    : Vector;
+      Plain : Real;
+      G     : Vector;
+      Corr  : Matrix;
+      N     : Note) return Output;
+
+   --  An output whose note is unavailable (the value read raises).
+   function Unavailable_Result
+     (Count : Positive; Plain : Real; Reason : String) return Output;
 end Ricemath_Stability.Uncertain;

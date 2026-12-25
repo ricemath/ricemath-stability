@@ -1,10 +1,13 @@
 --  Johnson parabola, Rankine-Gordon and Ramberg-Osgood tangent modulus.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Johnson with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -35,4 +38,33 @@ is
    --  Not_Converged when the bisection fails.
    function Tangent_Modulus_Stress
      (E, Sigma_02, N, Slenderness : Real) return Result;
+   --  Uncertain calls: one Measured number for each input, in the order of
+   --  the plain function; Corr is the correlation matrix (identity when
+   --  absent). The value has the bits of the plain result. The Note is
+   --  near_limit when nominal -/+ 2 std_dev leaves the range of an input,
+   --  and also at the seam of Johnson_Stress. Unavailable is the note of a
+   --  jump at the seam or of an infinite slope; reading its value raises
+   --  U.Unavailable_Output. A bad std_dev raises U.Invalid_Input.
+   function Johnson_Transition (Yield_Stress, E : U.Measured) return U.Output;
+   function Johnson_Transition
+     (Yield_Stress, E : U.Measured; Corr : U.Matrix) return U.Output;
+   function Johnson_Stress
+     (Yield_Stress, E, Slenderness : U.Measured) return U.Output;
+   function Johnson_Stress
+     (Yield_Stress, E, Slenderness : U.Measured; Corr : U.Matrix)
+      return U.Output;
+   function Rankine_Stress
+     (Yield_Stress, E, Slenderness : U.Measured) return U.Output;
+   function Rankine_Stress
+     (Yield_Stress, E, Slenderness : U.Measured; Corr : U.Matrix)
+      return U.Output;
+   function Tangent_Modulus
+     (E, Sigma_02, N, Sigma : U.Measured) return U.Output;
+   function Tangent_Modulus
+     (E, Sigma_02, N, Sigma : U.Measured; Corr : U.Matrix) return U.Output;
+   function Tangent_Modulus_Stress
+     (E, Sigma_02, N, Slenderness : U.Measured) return U.Output;
+   function Tangent_Modulus_Stress
+     (E, Sigma_02, N, Slenderness : U.Measured; Corr : U.Matrix)
+      return U.Output;
 end Ricemath_Stability.Johnson;
