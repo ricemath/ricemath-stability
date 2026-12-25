@@ -282,6 +282,9 @@ static int reference_row(HMODULE module, char *line, double *identity_sd, int *i
     for (size_t i = 0; i < n; ++i) { scale += fabs(g[i] * s[i]); }
     int32_t note = compare_core(module, entry, v, s, linked ? matrix : NULL, &sd, &value);
     CHECK(note == 0);
+    if (fabs(sd - expected) > 1e-9 * (expected != 0.0 ? fabs(expected) : scale)) {
+        fprintf(stderr, "reference %s %s: %.17g against %.17g\n", fields[0], fields[3], sd, expected);
+    }
     CHECK(fabs(sd - expected) <= 1e-9 * (expected != 0.0 ? fabs(expected) : scale));
     if (!linked) { *identity_sd = sd; *identity_known = 1; }
     else if (n >= 2 && *identity_known != 0) { CHECK(fabs(sd - *identity_sd) > 1e-9 * (*identity_sd)); }
