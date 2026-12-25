@@ -1,31 +1,95 @@
-Angle::shear_centre	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-Angle::filleted	derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read
-ZShape::shear_centre	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-ZShape::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-rectangle_batch	bulk form of Shape::section of Rectangle; that trait method is not an entry of this register yet; no source text was read
-Channel::shear_centre_x	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-Channel::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-Channel::filleted	derived in src/fillets.rs, not written out here as a full derivation; no source text was read
-Channel::tapered	derived in src/tapered.rs, not written out here as a full derivation; no source text was read
-Tee::shear_centre_y	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-Tee::filleted	derived in src/fillets.rs, not written out here as a full derivation; no source text was read
-Composite::add	textbook parallel-axis sums; the derivation from the parallel-axis rule is not written out in this file; no source text was read
-Composite::section	textbook parallel-axis sums; the derivation is not written out in this file; no source text was read
-torsion_constant_fem	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
-shear_centre_trefftz	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
-warping_constant_fem	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
-shear_areas_pilkey	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
-shear_areas_cowper	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
-IShape::shear_centre_y	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-IShape::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-IShape::symmetric_tapered	derived in src/tapered.rs, not written out here as a full derivation; no source text was read
-polygon_plastic	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-polygon	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-torsion_equilateral_triangle	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-torsion_rectangle	series of the Prandtl stress function; no source text was read and the series is not derived here
-torsion_thin_wall_open_approx	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
-polygon_batch	same method as polygon, which is a gap
-torsion_equilateral_triangle_u	same method as torsion_equilateral_triangle, which is a gap
-torsion_equilateral_triangle_propagate	same method as torsion_equilateral_triangle, which is a gap
-torsion_rectangle_u	same method as torsion_rectangle, which is a gap
-torsion_rectangle_propagate	same method as torsion_rectangle, which is a gap
+amplification_end_moments	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+amplification_end_moments_propagate	same as `amplification_end_moments`, which is an open gap
+amplification_end_moments_u	same as `amplification_end_moments`, which is an open gap
+amplification_fixed_point_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+amplification_fixed_point_load_propagate	same as `amplification_fixed_point_load`, which is an open gap
+amplification_fixed_point_load_u	same as `amplification_fixed_point_load`, which is an open gap
+amplification_fixed_uniform_end	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+amplification_fixed_uniform_end_propagate	same as `amplification_fixed_uniform_end`, which is an open gap
+amplification_fixed_uniform_end_u	same as `amplification_fixed_uniform_end`, which is an open gap
+amplification_fixed_uniform_mid	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+amplification_fixed_uniform_mid_propagate	same as `amplification_fixed_uniform_mid`, which is an open gap
+amplification_fixed_uniform_mid_u	same as `amplification_fixed_uniform_mid`, which is an open gap
+amplification_point_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+amplification_point_load_propagate	same as `amplification_point_load`, which is an open gap
+amplification_point_load_u	same as `amplification_point_load`, which is an open gap
+amplification_uniform_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+amplification_uniform_load_propagate	same as `amplification_uniform_load`, which is an open gap
+amplification_uniform_load_u	same as `amplification_uniform_load`, which is an open gap
+deflection_amplification_fixed_point_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+deflection_amplification_fixed_point_load_propagate	same as `deflection_amplification_fixed_point_load`, which is an open gap
+deflection_amplification_fixed_point_load_u	same as `deflection_amplification_fixed_point_load`, which is an open gap
+deflection_amplification_fixed_uniform_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+deflection_amplification_fixed_uniform_load_propagate	same as `deflection_amplification_fixed_uniform_load`, which is an open gap
+deflection_amplification_fixed_uniform_load_u	same as `deflection_amplification_fixed_uniform_load`, which is an open gap
+deflection_amplification_point_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+deflection_amplification_point_load_propagate	same as `deflection_amplification_point_load`, which is an open gap
+deflection_amplification_point_load_u	same as `deflection_amplification_point_load`, which is an open gap
+deflection_amplification_uniform_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+deflection_amplification_uniform_load_propagate	same as `deflection_amplification_uniform_load`, which is an open gap
+deflection_amplification_uniform_load_u	same as `deflection_amplification_uniform_load`, which is an open gap
+euler_load_foundation	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+flexural_torsional_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+flexural_torsional_load_propagate	same as `flexural_torsional_load`, which is an open gap
+flexural_torsional_load_u	same as `flexural_torsional_load`, which is an open gap
+flexural_torsional_symmetric	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+flexural_torsional_symmetric_propagate	same as `flexural_torsional_symmetric`, which is an open gap
+flexural_torsional_symmetric_u	same as `flexural_torsional_symmetric`, which is an open gap
+johnson_stress	only sources not read (read: none), no locator, no full derivation: johnson, timoshenko1961
+johnson_stress_propagate	same as `johnson_stress`, which is an open gap
+johnson_stress_u	same as `johnson_stress`, which is an open gap
+johnson_transition	only sources not read (read: none), no locator, no full derivation: johnson, timoshenko1961
+johnson_transition_propagate	same as `johnson_transition`, which is an open gap
+johnson_transition_u	same as `johnson_transition`, which is an open gap
+k_braced	only sources not read (read: none), no locator, no full derivation: julian1959, timoshenko1961
+k_braced_propagate	same as `k_braced`, which is an open gap
+k_braced_u	same as `k_braced`, which is an open gap
+k_sway	only sources not read (read: none), no locator, no full derivation: julian1959, timoshenko1961
+k_sway_propagate	same as `k_sway`, which is an open gap
+k_sway_u	same as `k_sway`, which is an open gap
+ltb_length	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+ltb_length_propagate	same as `ltb_length`, which is an open gap
+ltb_length_u	same as `ltb_length`, which is an open gap
+ltb_moment	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+ltb_moment_monosymmetric	only sources not read (read: none), no locator, no full derivation: trahair, timoshenko1961
+ltb_moment_monosymmetric_propagate	same as `ltb_moment_monosymmetric`, which is an open gap
+ltb_moment_monosymmetric_u	same as `ltb_moment_monosymmetric`, which is an open gap
+ltb_moment_propagate	same as `ltb_moment`, which is an open gap
+ltb_moment_u	same as `ltb_moment`, which is an open gap
+plate_critical_stress	only sources not read (read: none), no locator, no full derivation: timoshenko_plates, timoshenko1961
+plate_critical_stress_propagate	same as `plate_critical_stress`, which is an open gap
+plate_critical_stress_u	same as `plate_critical_stress`, which is an open gap
+plate_k_biaxial	only sources not read (read: none), no locator, no full derivation: timoshenko_plates, timoshenko1961
+plate_k_biaxial_propagate	same as `plate_k_biaxial`, which is an open gap
+plate_k_biaxial_u	same as `plate_k_biaxial`, which is an open gap
+plate_k_compression	only sources not read (read: none), no locator, no full derivation: timoshenko_plates, timoshenko1961
+plate_k_compression_clamped	only sources not read (read: none), no locator, no full derivation: timoshenko_plates, timoshenko1961
+plate_k_compression_clamped_propagate	same as `plate_k_compression_clamped`, which is an open gap
+plate_k_compression_clamped_u	same as `plate_k_compression_clamped`, which is an open gap
+plate_k_compression_free_edge	only sources not read (read: none), no locator, no full derivation: timoshenko_plates, timoshenko1961
+plate_k_compression_free_edge_propagate	same as `plate_k_compression_free_edge`, which is an open gap
+plate_k_compression_free_edge_u	same as `plate_k_compression_free_edge`, which is an open gap
+plate_k_compression_propagate	same as `plate_k_compression`, which is an open gap
+plate_k_compression_u	same as `plate_k_compression`, which is an open gap
+rankine_stress	only sources not read (read: none), no locator, no full derivation: johnson, timoshenko1961
+rankine_stress_propagate	same as `rankine_stress`, which is an open gap
+rankine_stress_u	same as `rankine_stress`, which is an open gap
+secant_max_stress	only sources not read (read: none), no locator, no full derivation: timoshenko1961, young_roark
+secant_max_stress_propagate	same as `secant_max_stress`, which is an open gap
+secant_max_stress_u	same as `secant_max_stress`, which is an open gap
+secant_max_stress_unequal	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+secant_max_stress_unequal_propagate	same as `secant_max_stress_unequal`, which is an open gap
+secant_max_stress_unequal_u	same as `secant_max_stress_unequal`, which is an open gap
+secant_yield_stress	only sources not read (read: none), no locator, no full derivation: timoshenko1961, young_roark
+secant_yield_stress_propagate	same as `secant_yield_stress`, which is an open gap
+secant_yield_stress_u	same as `secant_yield_stress`, which is an open gap
+secant_yield_stress_unequal	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+secant_yield_stress_unequal_propagate	same as `secant_yield_stress_unequal`, which is an open gap
+secant_yield_stress_unequal_u	same as `secant_yield_stress_unequal`, which is an open gap
+stability_functions	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+stability_functions_propagate	same as `stability_functions`, which is an open gap
+stability_functions_u	same as `stability_functions`, which is an open gap
+stepped_column_factor	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+torsional_load	only sources not read (read: none), no locator, no full derivation: timoshenko1961
+torsional_load_propagate	same as `torsional_load`, which is an open gap
+torsional_load_u	same as `torsional_load`, which is an open gap

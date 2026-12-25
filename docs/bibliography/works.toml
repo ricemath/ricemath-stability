@@ -1,25 +1,60 @@
-# One table for each work. checked = where the data were checked and the date, or "no".
-# year = "unknown" when the year is not known (never guessed).
+# Written by hand. `checked` = where the data were checked and the date, or "no". No work here was
+# read by the authors of this crate; a year or title that the specs do not give is "missing".
 
-[gere_goodno]
-kind = "textbook"
-authors = ["Gere", "Goodno"]
-title = "Mechanics of Materials"
-year = "unknown"
-checked = "no"
-
-[pilkey2002]
+[timoshenko1961]
 kind = "book"
-authors = ["Pilkey"]
-title = "Analysis and Design of Elastic Beams"
-year = 2002
+authors = ["Timoshenko, S. P.", "Gere, J. M."]
+title = "Theory of Elastic Stability"
+year = "1961"
+edition = "2"
+publisher = "McGraw-Hill"
 checked = "no"
 
-[cowper1966]
+[euler1744]
+kind = "book"
+authors = ["Euler, L."]
+title = "the elastic column (1744; as cited in textbooks)"
+year = "1744"
+checked = "no"
+
+[julian1959]
 kind = "paper"
-authors = ["Cowper"]
-title = "The shear coefficient in Timoshenko's beam theory"
-container = "Journal of Applied Mechanics"
-year = 1966
+authors = ["Julian, O. G.", "Lawrence, L. S."]
+title = "the alignment chart equations (as cited in textbooks)"
+year = "1959"
 checked = "no"
 
+[johnson]
+kind = "paper"
+authors = ["Johnson, J. B."]
+title = "the parabolic column formula (as cited in textbooks)"
+year = "missing"
+checked = "no"
+
+[timoshenko_plates]
+kind = "book"
+authors = ["Timoshenko, S. P.", "Woinowsky-Krieger, S."]
+title = "Theory of Plates and Shells"
+year = "missing"
+checked = "no"
+
+[young_roark]
+kind = "book"
+authors = ["Young, W. C.", "Budynas, R. G."]
+title = "Roark's Formulas for Stress and Strain"
+year = "missing"
+checked = "no"
+
+[ramberg1943]
+kind = "report"
+authors = ["Ramberg, W.", "Osgood, W. R."]
+title = "the stress-strain curve (Ramberg and Osgood)"
+year = "1943"
+checked = "no"
+
+[trahair]
+kind = "book"
+authors = ["Trahair, N. S."]
+title = "the monosymmetric uniform-moment equation (as named in the spec)"
+year = "missing"
+checked = "no"
