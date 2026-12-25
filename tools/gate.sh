@@ -839,8 +839,24 @@ else
   echo "SKIPPED: gnatformat"
 fi
 step "Ada: gnatcheck"
+# gnatcheck writes its findings to gnatcheck.out in the object folder (Object_Dir of the project) and
+# prints nothing with -q. Remove an old file first, so that no earlier finding is printed.
+gc_out="$ada_obj/lib/gnatcheck.out"
+rm -f "$gc_out"
 if command -v gnatcheck >/dev/null 2>&1; then
-  RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_stability.gpr -rules -from=ada/gnatcheck.rules
+  if ! RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_stability.gpr -rules -from=ada/gnatcheck.rules; then
+    gc_findings=""
+    if [ -f "$gc_out" ]; then
+      gc_findings=$(grep -E '^[^[:space:]]+\.(ads|adb|ada):[0-9]+:[0-9]+:' "$gc_out" || true)
+    fi
+    if [ -n "$gc_findings" ]; then
+      printf '%s\n' "$gc_findings" >&2
+    else
+      echo "gnatcheck: no finding with a file, line and column was found; the file looked for is $gc_out" >&2
+      if [ -f "$gc_out" ]; then cat "$gc_out" >&2; else echo "gnatcheck: the file $gc_out does not exist" >&2; fi
+    fi
+    fail "gnatcheck reported rule violations (the findings are printed above)"
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
