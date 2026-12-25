@@ -1,6 +1,6 @@
 # Sources of the functions
 
-Written by `tools/bibliography.py --write`; do not edit by hand. A work with the state "not read" is a name that the authors of this crate did not read: its function stays in the gap list.
+Written by `tools/bibliography.py --write`; do not edit by hand. A work that is not read is a name that the authors of this crate did not read; its function stays in the gap list.
 
 ## euler1744
 

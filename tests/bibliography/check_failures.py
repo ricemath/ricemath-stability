@@ -6,12 +6,17 @@ tree and expects `--check` to fail with the name and the fix; the good sample pa
 
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import pathlib
-import subprocess
 import sys
 import tempfile
 
-TOOL = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
+PATH = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
+_SPEC = importlib.util.spec_from_file_location("bibliography", PATH)
+TOOL = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(TOOL)
 SRC = (
     "/// Adds.\n/// # Arithmetic\npub fn plain(x: f64) -> f64 { x }\n\n"
     "/// Same.\npub fn plain_u(x: f64) -> f64 { x }\n"
@@ -30,13 +35,10 @@ METHODS = "# M\n\n## plain\n\n**What it calculates.** x.\n"
 
 def run(root: pathlib.Path, flag: str) -> tuple[int, str]:
     """Run the tool and return the exit code and the output."""
-    p = subprocess.run(
-        [sys.executable, "-I", str(TOOL), flag, "--root", str(root), "--modules", "src/m.rs"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return p.returncode, p.stdout
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = TOOL.main([flag, "--root", str(root), "--modules", "src/m.rs"])
+    return code, out.getvalue()
 
 
 def sample(root: pathlib.Path, **change: str) -> None:
@@ -58,6 +60,7 @@ def sample(root: pathlib.Path, **change: str) -> None:
 
 
 def expect_fail(name: str, needle: str, **change: str) -> list[str]:
+    """Return a fault text when the changed sample is not rejected."""
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)
         sample(root, **change)
@@ -119,6 +122,7 @@ NEEDLES = {
 
 
 def main() -> int:
+    """Run all cases."""
     bad: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         root = pathlib.Path(tmp)

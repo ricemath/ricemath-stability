@@ -124,7 +124,7 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 ///
 /// - Kind: textbook. Method: `docs/methods/euler.md#stepped_column_factor`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -200,7 +200,7 @@ pub fn stepped_column_factor<T: Float>(
 ///
 /// - Kind: textbook. Method: `docs/methods/euler.md#euler_load_foundation`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

@@ -66,7 +66,7 @@ use crate::solve::bisect;
 ///
 /// - Kind: textbook. Method: `docs/methods/torsional.md#torsional_load`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -132,7 +132,7 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
 ///
 /// - Kind: textbook. Method: `docs/methods/torsional.md#flexural_torsional_symmetric`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -204,7 +204,7 @@ pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, E
 ///
 /// - Kind: textbook. Method: `docs/methods/torsional.md#flexural_torsional_load`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

@@ -93,7 +93,7 @@ use crate::solve::bisect;
 /// - Kind: textbook. Method: `docs/methods/alignment.md#k_braced`.
 /// - Julian and Lawrence (1959), the alignment chart equations (as cited in textbooks): formula; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -180,7 +180,7 @@ pub fn k_braced<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// - Kind: textbook. Method: `docs/methods/alignment.md#k_sway`.
 /// - Julian and Lawrence (1959), the alignment chart equations (as cited in textbooks): formula; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -380,7 +380,7 @@ fn fun_g<T: Float>(w: T) -> T {
 ///
 /// - Kind: textbook. Method: `docs/methods/alignment.md#stability_functions`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

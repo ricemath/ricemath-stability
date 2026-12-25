@@ -83,7 +83,7 @@ use crate::float::Float;
 ///
 /// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_moment`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -152,7 +152,7 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 ///
 /// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_length`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -209,7 +209,7 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 /// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_moment_monosymmetric`.
 /// - Trahair (missing), the monosymmetric uniform-moment equation (as named in the spec): formula; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

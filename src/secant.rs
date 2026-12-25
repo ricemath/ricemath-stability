@@ -81,7 +81,7 @@ use crate::solve::bisect;
 /// - Kind: textbook. Method: `docs/methods/secant.md#secant_max_stress`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
 /// - Young and Budynas (missing), Roark's Formulas for Stress and Strain: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -149,7 +149,7 @@ pub fn secant_max_stress<T: Float>(sigma: T, e: T, slenderness: T, ecc: T) -> Re
 /// - Kind: textbook. Method: `docs/methods/secant.md#secant_yield_stress`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
 /// - Young and Budynas (missing), Roark's Formulas for Stress and Strain: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -209,7 +209,7 @@ pub fn secant_yield_stress<T: Float>(
 ///
 /// - Kind: textbook. Method: `docs/methods/secant.md#secant_max_stress_unequal`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -288,7 +288,7 @@ fn check_ends<T: Float>(a: T, b: T) -> Result<(), Error> {
 ///
 /// - Kind: textbook. Method: `docs/methods/secant.md#secant_yield_stress_unequal`.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see docs/missing-citations.txt.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

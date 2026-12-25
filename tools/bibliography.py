@@ -330,8 +330,10 @@ def page_text(data: dict) -> str:
         out += [
             f"## {key}",
             "",
-            f"{short(w)}, {w.get('title', '')} ({w.get('kind')}). "
-            f"Data checked: {w.get('checked', 'no')}.",
+            (
+                f"{short(w)}, {w.get('title', '')} ({w.get('kind')}). "
+                f"Data checked: {w.get('checked', 'no')}."
+            ),
             "",
         ]
         out += [f"- {u}" for u in uses.get(key, [])] or ["- No function uses it."]
