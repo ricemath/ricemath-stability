@@ -28,7 +28,8 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "r/README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 PAGES += ["fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md"]
-PAGES += ["docs/*.md", "docs/pages/*.md"]
+PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
+LONE = ("docs/guide/numbers-with-an-uncertainty.md",)
 OWN = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 HEAD = re.compile(r"^(#{1,6})\s+(.*)$")
 PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", re.DOTALL)
@@ -122,7 +123,7 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
         faults.append(f"{rel}: the '## Release notes' section is missing")
     main = text[: m.start()] if (m := TECH.search(text)) else text
     faults.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in main)
-    if rel in OWN:
+    if rel in OWN or rel in LONE:
         return faults
     fkeys = {key(n) for n in names}
     found = documented(main, fkeys)

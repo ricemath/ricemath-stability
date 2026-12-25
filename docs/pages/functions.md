@@ -90,6 +90,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 ## Column buckling (Euler)
 
+For the uncertain form of each function, read the [guide on numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md).
+
 ### euler_load
 
 **In plain words:** Tells you the force at which a long, thin, straight column starts to bend sideways. You need it when you check that a column is not too slim for its load.

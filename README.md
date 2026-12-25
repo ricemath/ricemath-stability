@@ -1069,6 +1069,18 @@ Every function accepts `f32` or `f64` through the sealed trait `Float`. All argu
 
 `VERSION` is the package version, as a string.
 
+## Numbers with an uncertainty
+
+If your inputs are measured numbers, give each one a value and a standard deviation. The call gives back the result with its own standard deviation. The plain call stays as it is.
+
+```text
+plain:      euler_load(200_000.0, 8.0, 4.0)?
+uncertain:  euler_load_u(Measured::new(200_000.0, 20.0)?, Measured::new(8.0, 0.0008)?, Measured::new(4.0, 0.0004)?)?
+result:     986960.4401089358 +/- 241.75494745796098
+```
+
+The value is the same as in the plain call. Read the [guide on numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) for warnings, unavailable outputs and linked inputs.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-stability/blob/main/docs/validation-report.json) records 656 `f64` test rows and 655 `f32` test rows. These include 72 and 76 error rows (inputs that must give an error).
