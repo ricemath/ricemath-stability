@@ -1,0 +1,2 @@
+- Plan: change matlab/tests/run_tests.m so a file with fewer passes than tests prints name + counts and reruns test(file,'verbose'). Keep return value. Prove by temporarily breaking an expected value, then restoring.
+- Done: runner prints FAILED line + verbose run; MISS_HIT style/lint/metric green on matlab/. Octave run showed 'FAILED: test_replay.m: 1 of 2 tests passed' with messages. Committing.
