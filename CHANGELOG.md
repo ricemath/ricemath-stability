@@ -7,6 +7,7 @@
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline.
 - COBOL: calls with the ending `-U` (for example `RM-EULER-LOAD-U`) take a value and a standard deviation for each input and call the C `_propagate` functions. A note field and the call `RM-STABILITY-NOTE-TEXT` give the text `near_limit: <input>` or `unavailable: <reason>`. Plain calls do not change. The `f32` forms are not in COBOL yet. Example: `cobol/example/uncertain.cob`.
 - Java: `Measured` overloads with the same name for every in-scope `Stability` method, returning `UncertainResult` (value, std_dev, gradient, `near_limit` warnings). New tests check plain `double` and `float` calls and replay `tests/data/uncertain_reference.tsv`. Plain calls do not change.
+- Python: every function with a C `_propagate` form also accepts objects with `nominal` and `std_dev` attributes, with caller arithmetic, `NearLimitWarning` and an `unavailable` mapping on paired results. Plain calls do not change.
 
 - Fortran: the module `ricemath_stability_uncertain` adds `type(measured)`, `type(measured_result)`, an optional correlation matrix and `rm_stability_note_image` under the plain names of `rm_stability_euler_load`, `rm_stability_euler_stress` and `rm_stability_euler_slenderness`. The other Fortran functions follow. Plain calls do not change.
 

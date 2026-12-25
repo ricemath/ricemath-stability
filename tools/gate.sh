@@ -602,7 +602,7 @@ cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
 step "Python: package tests under pytest (ctypes over the C library; pyo3 error classes)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so" RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so" RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests tests/test_bdd_stability_python.py
 
 step "Python: source package holds the Rust sources and no built library; install it without _lib/ and replay"
 {

@@ -19,4 +19,5 @@ else:
     BACKEND = "pyo3"
     __version__ = _pyo3.__version__
     _exports = {name: getattr(_pyo3, name) for name in _pyo3.__all__}
+_exports = import_module("pyrmathstability._measured").wrap_all(_exports)
 globals().update(_exports, __all__=[*_exports])
