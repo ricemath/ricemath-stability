@@ -1,6 +1,6 @@
 # ricemath.stability, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong. A thin ruler that you push on its ends does this. Engineers who design columns, beams, steel frames and thin plates need these numbers. So do students and people who write tools for them. You give the library sizes, material values and loads, and it gives back a force, a stress or a length. For example, you give the stiffness of a steel column and its length, and `euler_load` tells you the force at which the column starts to bend sideways. The library has no design rules and no safety factors: it gives the pure physical values.
 
@@ -824,6 +824,34 @@ Printed result:
 - **Result:** a character vector with the version of the C library, for example `0.1.2`.
 - **Errors:** none that you can correct.
 - **Method:** it returns the version string of the C library.
+
+## Measured inputs
+
+A function that has a plain call also takes measured inputs. Pass a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument position. Numbers and structs can be mixed. A plain number is exact and adds no uncertainty. The function name does not change. The `std_dev` is in the same unit as the `value` (N, mm or MPa in the examples of this page). A struct array is refused: pass one scalar struct for each input.
+
+Plain calls do not change: a call with numbers only returns the same number, with the same errors, as before. The gateway looks at the arguments for structs only when it finds a value that is not a number.
+
+```matlab
+% Plain call: a number.
+plain = ricemath.stability.euler_load(200000, 1e6, 3000);
+
+% Measured call: e and l_eff have a standard deviation, i is exact.
+measured = ricemath.stability.euler_load(struct('value', 200000, 'std_dev', 2000), 1e6, ...
+                                         struct('value', 3000, 'std_dev', 15));
+fprintf('%.10g N, std_dev %.6g N\n', measured.value, measured.std_dev);
+```
+
+```text
+219324.5422 N, std_dev 3101.72 N
+```
+
+The result of a measured call is a struct with `value`, `std_dev` and `gradient` (one partial derivative for each input, in argument order, as a row), and the struct `unavailable`. A function with two results (for example `plate_k_compression`) gives `out_k` and `out_m`, each with `value`, `std_dev` and `gradient`.
+
+The inputs are treated as independent: the gateway assumes that no input is correlated with another. If your inputs are correlated, use the `gradient` to combine the variances yourself: the variance of the result is the sum over all input pairs of `gradient(i) * gradient(j) * cov(i, j)`.
+
+An error in `std_dev` (negative, infinite or not a number) names `std_dev`. When the interval of two standard deviations around an input leaves the valid range of that input, the call still returns the full result and raises the warning `ricemath:stability:near_limit` that names the input. Near a formula seam, an output that cannot be given has NaN values and a reason in `unavailable`. A call with no available output raises an error.
+
+A RiceMath Uncertain handle that is held as a plain `double` cannot be recognized: MATLAB passes a `double` and the gateway cannot see where it came from, so it is used as an exact number. Pass structs to give a standard deviation.
 
 ## Errors
 

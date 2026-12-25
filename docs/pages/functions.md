@@ -1,6 +1,6 @@
 # ricemath-stability
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -497,6 +497,54 @@ Each form also has a `_propagate` form taking value and standard-deviation array
 in plain argument order, plus optional correlations, and returning the full gradient.
 The five Euler forms are available in Rust. Secant and alignment uncertainty forms
 are pending. Plain functions and their use are unchanged.
+
+## Uncertainty in Ada
+
+In Ada, `Euler_Load`, `Euler_Stress` and `Euler_Slenderness` also accept one measured number `(Value, Std_Dev)` for each input:
+
+```ada
+Plain     : constant Euler.Result := Euler.Euler_Load (200_000.0, 8.0, 4.0);
+Uncertain : constant Euler.U.Output :=
+  Euler.Euler_Load ((200_000.0, 20.0), (8.0, 0.0008), (4.0, 0.0004));
+```
+
+The output has the plain value, a standard deviation, the gradient and a note. `Euler.U.Image` shows `near_limit: <input>`
+when two standard deviations reach an input limit. The other Ada functions follow later. Plain calls do not change.
+
+
+## Uncertainty in COBOL
+
+The COBOL page is [cobol/README.md](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md).
+
+Plain calls do not change. The COBOL calls with the ending `-U` take one measured number for each input, a value and a standard deviation, in the order of the plain function. Copy `ricemath-stability-uncertain.cpy` and `ricemath-stability-result.cpy` from `cobol/copy/`, and link `cobol/src/uncertain.cob`. Here are the plain call and the uncertain call side by side:
+
+```cobol
+*> Plain call: the Euler load of a column.
+CALL "rm_stability_euler_load" USING BY VALUE E I L-EFF
+    BY REFERENCE OUT RM-DETAIL RETURNING RM-CODE
+END-CALL
+*> Uncertain call: the same inputs, each with a standard deviation (0 is exact).
+CALL "RM-EULER-LOAD-U" USING RM-U-VALUE(1) RM-U-STD-DEV(1) OMITTED
+    RM-U-OUT(1) RM-U-OUT-SD(1) RM-U-NOTE(1) RM-U-GRADIENT(1)
+    RM-DETAIL RM-CODE
+END-CALL
+```
+
+`RM-U-OUT` has the same value as the plain call. `RM-U-OUT-SD` is its standard deviation. `RM-U-GRADIENT` has the partial derivatives. Put a correlation matrix in `RM-U-CORR` by rows and pass it in the place of `OMITTED`.
+
+To read the note, call `RM-STABILITY-NOTE-TEXT` with the entry name, the note and a text field. A note of 0 gives an empty text. The text `near_limit: e` means that an input, here `e`, is within two standard deviations of its limit; the result is complete and the status is 0. The text `unavailable: <reason>` means that this output has no sure standard deviation; the other outputs are normal. The example `cobol/example/uncertain.cob` shows it; run it with `bash cobol/run.sh uncertain-example`.
+
+## Uncertainty in Java
+
+In Java, every in-scope method of `Stability` also takes one `Measured` number `(value, stdDev)` for each input, in the order of the plain method. The plain call and the uncertain call stand side by side:
+
+```java
+double plain = Stability.eulerLoad(200000.0, 8.0, 4.0);
+UncertainResult uncertain = Stability.eulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 0.0004));
+```
+
+`uncertain.value()` has the same bits as `plain`. `uncertain.stdDev()` is the standard deviation of the output and `uncertain.gradient()` holds the partial derivatives in the order of the inputs. `uncertain.warnings()` holds `near_limit: input <n>` when two standard deviations reach an input limit or a corner; the call then still gives the result. A point where the C function gives an error raises `StabilityException`, which names the reason and the input. Plain calls do not change.
 
 
 ---

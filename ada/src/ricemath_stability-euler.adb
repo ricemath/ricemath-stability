@@ -5,6 +5,13 @@ with Ricemath_Stability.Float_Helpers;
 package body Ricemath_Stability.Euler
   with SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   use type U.Note_Kind;
+   function Propagate
+     (Names  : String;
+      Xs, Us : U.Vector;
+      Plain  : Result;
+      G      : U.Vector;
+      Corr   : U.Matrix) return U.Output;
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Vector is array (Positive range <>) of Real;
@@ -180,4 +187,99 @@ is
       end if;
       return Bisect (Residual'Access, Hi);
    end Stepped_Column_Factor;
+   --  Shared path of the uncertain calls. Names are the input names, Xs the
+   --  nominal values, Us the deviations, Plain the plain result and G the
+   --  gradient from the nominal values.
+   function Propagate
+     (Names  : String;
+      Xs, Us : U.Vector;
+      Plain  : Result;
+      G      : U.Vector;
+      Corr   : U.Matrix) return U.Output
+   is
+      Note  : U.Note;
+      First : Positive := Names'First;
+      Last  : Natural;
+   begin
+      U.Check_Std_Dev (Names, Us);
+      if not Plain.Success then
+         raise U.Invalid_Input with Display (Plain.Fault);
+      end if;
+      for K in Xs'Range loop
+         Last := First;
+         while Last <= Names'Last and then Names (Last) /= ',' loop
+            Last := Last + 1;
+         end loop;
+         --  Every input of this module has the range value > 0.
+         if Note.Kind = U.None and then Xs (K) - 2.0 * Us (K) <= 0.0 then
+            Note := U.Near_Limit_Note (Names (First .. Last - 1));
+         end if;
+         First := Last + 1;
+      end loop;
+      return
+        (Count    => G'Length,
+         Plain    => Plain.Value,
+         Std_Dev  => U.Combine (G, Us, Corr),
+         Gradient => G,
+         Note     => Note);
+   end Propagate;
+   function Euler_Load
+     (E, I, L_Eff : U.Measured; Corr : U.Matrix) return U.Output
+   is
+      F : constant Result := Euler_Load (E.Value, I.Value, L_Eff.Value);
+   begin
+      if not F.Success then
+         return Propagate ("e,i,l_eff", [1.0], [1.0], F, [1.0], Corr);
+      end if;
+      return
+        Propagate
+          ("e,i,l_eff",
+           [E.Value, I.Value, L_Eff.Value],
+           [E.Std_Dev, I.Std_Dev, L_Eff.Std_Dev],
+           F,
+           [F.Value / E.Value,
+            F.Value / I.Value,
+            -2.0 * F.Value / L_Eff.Value],
+           Corr);
+   end Euler_Load;
+   function Euler_Load (E, I, L_Eff : U.Measured) return U.Output
+   is (Euler_Load (E, I, L_Eff, U.Identity (3)));
+   function Euler_Stress
+     (E, Slenderness : U.Measured; Corr : U.Matrix) return U.Output
+   is
+      F : constant Result := Euler_Stress (E.Value, Slenderness.Value);
+   begin
+      if not F.Success then
+         return Propagate ("e,slenderness", [1.0], [1.0], F, [1.0], Corr);
+      end if;
+      return
+        Propagate
+          ("e,slenderness",
+           [E.Value, Slenderness.Value],
+           [E.Std_Dev, Slenderness.Std_Dev],
+           F,
+           [F.Value / E.Value, -2.0 * F.Value / Slenderness.Value],
+           Corr);
+   end Euler_Stress;
+   function Euler_Stress (E, Slenderness : U.Measured) return U.Output
+   is (Euler_Stress (E, Slenderness, U.Identity (2)));
+   function Euler_Slenderness
+     (E, Stress : U.Measured; Corr : U.Matrix) return U.Output
+   is
+      F : constant Result := Euler_Slenderness (E.Value, Stress.Value);
+   begin
+      if not F.Success then
+         return Propagate ("e,stress", [1.0], [1.0], F, [1.0], Corr);
+      end if;
+      return
+        Propagate
+          ("e,stress",
+           [E.Value, Stress.Value],
+           [E.Std_Dev, Stress.Std_Dev],
+           F,
+           [F.Value / (2.0 * E.Value), -F.Value / (2.0 * Stress.Value)],
+           Corr);
+   end Euler_Slenderness;
+   function Euler_Slenderness (E, Stress : U.Measured) return U.Output
+   is (Euler_Slenderness (E, Stress, U.Identity (2)));
 end Ricemath_Stability.Euler;

@@ -1,6 +1,6 @@
 # ricemath-stability for Excel (Office.js add-in)
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
 
 ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong. A thin ruler that you push on its ends does this. Engineers who design columns, beams, steel frames and thin plates need these numbers. So do students and people who write tools for them. You give the library sizes, material values and loads, and it gives back a force, a stress or a length. For example, you give the stiffness of a steel column and its length, and `euler_load` tells you the force at which the column starts to bend sideways. The library has no design rules and no safety factors: it gives the pure physical values.
 
@@ -1199,11 +1199,72 @@ The tests compared each function with an independent calculation (mpmath at 60 d
 
 Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar
 
+## Uncertainty
+
+Each function above has a twin with `_U` at the end of its name. The twin takes the same inputs in the same order, then one standard deviation for each input in the same order. A cell holds one number, so the plain name cannot take a number with a standard deviation: the `_U` name is needed. Existing formulas do not change.
+
+Plain formula and `_U` formula, side by side (E = 200000, I = 1000000, effective length 3000, with standard deviations 2000, 10000 and 30):
+
+```text
+A1: 200000   A2: 1000000   A3: 3000
+B1: =STABILITY.EULER_LOAD(A1, A2, A3)
+B2: =STABILITY.EULER_LOAD_U(A1, A2, A3, 2000, 10000, 30)
+```
+
+B1 shows the plain result. B2 shows a row of three cells that spills to the right: the value (the same number as B1), the standard deviation of the result, and a note. A function with two outputs gives two rows. The note cell is empty, or it holds `near_limit: <input>` when the nominal value plus or minus 2 standard deviations of that input leaves the range of the input. The result is still complete. When an output is unavailable (the formula changes across the standard deviation of an input), the first two cells show `#N/A` and the note cell holds the reason.
+
+An empty standard deviation cell counts as 0. A standard deviation that is negative, infinite or not a number gives `#NUM!` with a message that names `std_dev`. The standard deviation has the unit of its input. For a temperature it is a difference. The inputs are independent. The tests compare each `_U` function with the reference table `tests/data/uncertain_reference.tsv`.
+
+The `_U` functions:
+
+- `STABILITY.EULER_LOAD_U(e, i, lEff, u_e, u_i, u_lEff)`
+- `STABILITY.STEPPED_COLUMN_FACTOR_U(e, i1, l1, n1, i2, l2, n2, u_e, u_i1, u_l1, u_n1, u_i2, u_l2, u_n2)`
+- `STABILITY.EULER_LOAD_FOUNDATION_U(e, i, l, kF, u_e, u_i, u_l, u_kF)`
+- `STABILITY.EULER_STRESS_U(e, slenderness, u_e, u_slenderness)`
+- `STABILITY.EULER_SLENDERNESS_U(e, stress, u_e, u_stress)`
+- `STABILITY.SECANT_MAX_STRESS_U(sigma, e, slenderness, ecc, u_sigma, u_e, u_slenderness, u_ecc)`
+- `STABILITY.SECANT_YIELD_STRESS_U(yield_stress, e, slenderness, ecc, u_yield_stress, u_e, u_slenderness, u_ecc)`
+- `STABILITY.SECANT_MAX_STRESS_UNEQUAL_U(sigma, e, slenderness, ecc_a, ecc_b, u_sigma, u_e, u_slenderness, u_ecc_a, u_ecc_b)`
+- `STABILITY.SECANT_YIELD_STRESS_UNEQUAL_U(yield_stress, e, slenderness, ecc_a, ecc_b, u_yield_stress, u_e, u_slenderness, u_ecc_a, u_ecc_b)`
+- `STABILITY.K_BRACED_U(ga, gb, u_ga, u_gb)`
+- `STABILITY.K_SWAY_U(ga, gb, u_ga, u_gb)`
+- `STABILITY.G_FOR_K_BRACED_U(k, gb, u_k, u_gb)`
+- `STABILITY.G_FOR_K_SWAY_U(k, gb, u_k, u_gb)`
+- `STABILITY.STABILITY_FUNCTIONS_U(p, u_p)`
+- `STABILITY.AMPLIFICATION_UNIFORM_LOAD_U(p, u_p)`
+- `STABILITY.AMPLIFICATION_POINT_LOAD_U(p, u_p)`
+- `STABILITY.AMPLIFICATION_END_MOMENTS_U(p, beta, u_p, u_beta)`
+- `STABILITY.AMPLIFICATION_FIXED_UNIFORM_END_U(p, u_p)`
+- `STABILITY.AMPLIFICATION_FIXED_UNIFORM_MID_U(p, u_p)`
+- `STABILITY.AMPLIFICATION_FIXED_POINT_LOAD_U(p, u_p)`
+- `STABILITY.DEFLECTION_AMPLIFICATION_UNIFORM_LOAD_U(p, u_p)`
+- `STABILITY.DEFLECTION_AMPLIFICATION_POINT_LOAD_U(p, u_p)`
+- `STABILITY.DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD_U(p, u_p)`
+- `STABILITY.DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD_U(p, u_p)`
+- `STABILITY.JOHNSON_TRANSITION_U(yield_stress, e, u_yield_stress, u_e)`
+- `STABILITY.JOHNSON_STRESS_U(yield_stress, e, slenderness, u_yield_stress, u_e, u_slenderness)`
+- `STABILITY.RANKINE_STRESS_U(yield_stress, e, slenderness, u_yield_stress, u_e, u_slenderness)`
+- `STABILITY.TANGENT_MODULUS_U(e, sigma_02, n, sigma, u_e, u_sigma_02, u_n, u_sigma)`
+- `STABILITY.TANGENT_MODULUS_STRESS_U(e, sigma_02, n, slenderness, u_e, u_sigma_02, u_n, u_slenderness)`
+- `STABILITY.LTB_MOMENT_U(e, g, iy, j, cw, l, k, kw, u_e, u_g, u_iy, u_j, u_cw, u_l, u_k, u_kw)`
+- `STABILITY.LTB_LENGTH_U(e, g, iy, j, cw, m, u_e, u_g, u_iy, u_j, u_cw, u_m)`
+- `STABILITY.LTB_MOMENT_MONOSYMMETRIC_U(e, g, iy, j, cw, beta_x, l, u_e, u_g, u_iy, u_j, u_cw, u_beta_x, u_l)`
+- `STABILITY.PLATE_K_COMPRESSION_U(alpha, u_alpha)`
+- `STABILITY.PLATE_K_BIAXIAL_U(alpha, phi, u_alpha, u_phi)`
+- `STABILITY.PLATE_CRITICAL_STRESS_U(k, e, nu, t, b, u_k, u_e, u_nu, u_t, u_b)`
+- `STABILITY.PLATE_K_COMPRESSION_CLAMPED_U(alpha, u_alpha)`
+- `STABILITY.PLATE_K_COMPRESSION_FREE_EDGE_U(alpha, nu, u_alpha, u_nu)`
+- `STABILITY.TORSIONAL_LOAD_U(e, g, j, cw, l_z, r0, u_e, u_g, u_j, u_cw, u_l_z, u_r0)`
+- `STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC_U(py, pz, h, u_py, u_pz, u_h)`
+- `STABILITY.FLEXURAL_TORSIONAL_LOAD_U(px, py, pz, x0, y0, r0, u_px, u_py, u_pz, u_x0, u_y0, u_r0)`
+
+Functions that Excel does not have today have no `_U` twin: A function that is in no custom function is not in scope. The batch functions (euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar) are listed above under "Not in this language".
+
 ## Release notes
 
 Newest first. Only changes that an Excel user can see are listed.
 
-- **Unreleased:** Office.js add-in for Excel with 40 functions. Build it from a checkout. It is in no store and no package registry.
+- **Unreleased:** Office.js add-in for Excel with 40 functions and 40 `_U` twins that take standard deviations. Build it from a checkout. It is in no store and no package registry.
 - **0.1.1 and 0.1.0 (2026-12-08):** no Excel add-in. These releases hold the Rust crate.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

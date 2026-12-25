@@ -54,12 +54,13 @@ await test("docs/excel.md names every function of functions.json and has its sec
     "Errors",
     "Number types",
     "Accuracy",
+    "Uncertainty",
     "Release notes",
     "Help",
     "Technical notes",
   ];
   const banned = ["Status", "Why this route", "Lint and tests", "PLAN.md", "dev-0", "mutants"];
-  for (const entry of listed.functions) {
+  for (const entry of listed.functions.filter((e) => !e.name.endsWith("_U"))) {
     const at = doc.indexOf(`\n### \`STABILITY.${entry.name}\`\n`);
     assert.ok(at >= 0, `section for ${entry.name} is missing`);
     const next = doc.indexOf("\n### ", at + 5);
@@ -68,6 +69,9 @@ await test("docs/excel.md names every function of functions.json and has its sec
     for (const field of fields) {
       assert.ok(part.includes(`**${field}:**`), `${entry.name}: field ${field} is missing`);
     }
+  }
+  for (const entry of listed.functions.filter((e) => e.name.endsWith("_U"))) {
+    assert.ok(doc.includes(`STABILITY.${entry.name}(`), `${entry.name} is not listed`);
   }
   for (const title of titles) {
     assert.ok(doc.includes(`\n## ${title}\n`), `section ${title} is missing`);

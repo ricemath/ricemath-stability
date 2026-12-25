@@ -99,6 +99,41 @@ final class Native {
         }
     }
 
+    /** Call rm_stability_NAME_propagate; corr is a flat row-major matrix or null for identity. */
+    static UncertainResult[] propagate(String name, int outputs, double[] values, double[] devs, double[] corr) {
+        int n = values.length;
+        var layouts = new MemoryLayout[8];
+        java.util.Arrays.fill(layouts, ValueLayout.ADDRESS);
+        var method = handle(name + "_propagate", FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            var inValue = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, values);
+            var inDev = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, devs);
+            var inCorr = corr == null ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, corr);
+            var outValue = arena.allocate(ValueLayout.JAVA_DOUBLE, outputs);
+            var outDev = arena.allocate(ValueLayout.JAVA_DOUBLE, outputs);
+            var outNote = arena.allocate(ValueLayout.JAVA_INT, outputs);
+            var outGrad = arena.allocate(ValueLayout.JAVA_DOUBLE, (long) outputs * n);
+            MemorySegment detail = arena.allocate(208, 8);
+            int status;
+            try { status = (int) method.invokeWithArguments(
+                inValue, inDev, inCorr, outValue, outDev, outNote, outGrad, detail); }
+            catch (RuntimeException | Error error) { throw error; }
+            catch (Throwable error) { throw new IllegalStateException("C invocation failed", error); }
+            if (status != 0) throw new StabilityException(status, detail);
+            var results = new UncertainResult[outputs];
+            for (int j = 0; j < outputs; j++) {
+                int note = outNote.getAtIndex(ValueLayout.JAVA_INT, j);
+                double[] gradient = new double[n];
+                for (int k = 0; k < n; k++) gradient[k] = outGrad.getAtIndex(ValueLayout.JAVA_DOUBLE, (long) j * n + k);
+                String reason = (note & 255) == UncertainResult.UNAVAILABLE
+                    ? (String) utility("note_text", true, note, true) : "";
+                results[j] = UncertainResult.of(outValue.getAtIndex(ValueLayout.JAVA_DOUBLE, j),
+                    outDev.getAtIndex(ValueLayout.JAVA_DOUBLE, j), gradient, note, reason);
+            }
+            return results;
+        }
+    }
+
     // FFM requires native access; the header defines the ABI used at this boundary.
     @SuppressWarnings("restricted")
     static Object utility(String name, boolean argument, int code, boolean string) {

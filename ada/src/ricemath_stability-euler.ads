@@ -1,10 +1,13 @@
 --  Elastic column buckling in consistent units. Arithmetic uses Real.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Euler with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    --  Positive inputs must be finite and greater than zero.
    type Result (Success : Boolean := False) is record
       case Success is
@@ -40,4 +43,18 @@ is
    --  Not_Converged marks a failed bracket or search, with its step count.
    function Stepped_Column_Factor
      (E, I1, L1, N1, I2, L2, N2 : Real) return Result;
+   --  Uncertain calls: one Measured number for each input, in the order of
+   --  the plain function. The value has the bits of the plain result. The
+   --  Note is near_limit when nominal -/+ 2 std_dev leaves the range of an
+   --  input. A bad std_dev or a nominal value outside its range raises
+   --  U.Invalid_Input. Corr is the correlation matrix (identity when absent).
+   function Euler_Load (E, I, L_Eff : U.Measured) return U.Output;
+   function Euler_Load
+     (E, I, L_Eff : U.Measured; Corr : U.Matrix) return U.Output;
+   function Euler_Stress (E, Slenderness : U.Measured) return U.Output;
+   function Euler_Stress
+     (E, Slenderness : U.Measured; Corr : U.Matrix) return U.Output;
+   function Euler_Slenderness (E, Stress : U.Measured) return U.Output;
+   function Euler_Slenderness
+     (E, Stress : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Euler;

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- COBOL: the user page `cobol/README.md`, the example `cobol/example/column.cob`, and the gate runs the error test and the replay of all fixtures (`bash cobol/run.sh replay`). The test dispatch passes `COMP-1` inputs of long names correctly.
+- C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline.
+- COBOL: calls with the ending `-U` (for example `RM-EULER-LOAD-U`) take a value and a standard deviation for each input and call the C `_propagate` functions. A note field and the call `RM-STABILITY-NOTE-TEXT` give the text `near_limit: <input>` or `unavailable: <reason>`. Plain calls do not change. The `f32` forms are not in COBOL yet. Example: `cobol/example/uncertain.cob`.
+- Java: `Measured` overloads with the same name for every in-scope `Stability` method, returning `UncertainResult` (value, std_dev, gradient, `near_limit` warnings). New tests check plain `double` and `float` calls and replay `tests/data/uncertain_reference.tsv`. Plain calls do not change.
+
+- Fortran: the module `ricemath_stability_uncertain` adds `type(measured)`, `type(measured_result)`, an optional correlation matrix and `rm_stability_note_image` under the plain names of `rm_stability_euler_load`, `rm_stability_euler_stress` and `rm_stability_euler_slenderness`. The other Fortran functions follow. Plain calls do not change.
+
+- Ada: `Measured` inputs, a result with std_dev, gradient and note, and `Image` of the note for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. The other Ada functions follow. Plain calls do not change.
+
 - Ada: the machine epsilon is now `Real'Model_Epsilon` (it was `Real'Epsilon`, which is 8 times too large for `Float` and 4 times for `Long_Float`). Stop rules and tolerances that use it get tighter, so a few results near a tolerance can change in the last digits.
 
 - Rust: measured inputs and uncertainty propagation for the five Euler functions, including separate foundation load and mode availability. Secant and alignment uncertainty forms remain pending.

@@ -1,6 +1,6 @@
 # Fortran library
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
 
 ## What the library does
 
@@ -326,6 +326,36 @@ Growth of the mid-span deflection, fixed ends and a spread load. Input: `p`, fro
 Growth of the mid-span deflection, fixed ends and one load at mid-span. Input: `p`, from 0 to below 4.
 
 Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_batch, batch_kernel, batch_force_scalar
+
+## Numbers with an uncertainty
+
+This section is optional. Plain calls do not change: same names, same arguments, same results. You do not need it to use the library.
+
+`euler_load`, `euler_stress` and `euler_slenderness` also take numbers with a standard deviation. Use the module `ricemath_stability_uncertain` instead of `ricemath_stability`; it has everything that the plain module has. The generic name is the same as the plain name. Give one `type(measured)` (value, std_dev) for each input, in the order of the plain function. The standard deviation has the unit of its input. The other functions follow.
+
+```fortran
+! Plain call:
+code = rm_stability_euler_load(e, i, l_eff, load)
+
+! Uncertain call: one measured number for each input.
+type(measured_result) :: r
+code = rm_stability_euler_load(measured(e, 0.0_c_double), measured(i, 2.0e-8_c_double), &
+    rm_stability_exact(l_eff), r)
+print '(a,es12.4,a,es12.4)', 'load ', r%value, ' +/- ', r%std_dev
+```
+
+`r%value` has the same bits as the plain result. `r%gradient(k)` is the partial derivative for input k. The optional last argument `corr` is the correlation matrix of the inputs (symmetric, n by n). Without it the identity matrix applies, and the inputs are independent. A `std_dev` of 0 is an exact input; `rm_stability_exact(x)` gives it.
+
+### How to read the note
+
+`rm_stability_note_image(r)` gives the text of the note of an output: an empty text, `near_limit: <input name>` or `unavailable: <reason>`.
+
+- `near_limit` means that the nominal value plus or minus 2 standard deviations of that input leaves its range. The result is complete and the status is `RM_STABILITY_OK`. It is a warning, not an error.
+- `unavailable` means that the output has no valid uncertainty at a jump of the formula. The other outputs are normal.
+
+A nominal value outside its range, or a `std_dev` that is negative, infinite or not a number, gives an error code. The `field` of the detail names `std_dev` for a bad standard deviation.
+
+Plain calls do not change.
 
 ## Source
 

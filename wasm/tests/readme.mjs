@@ -19,7 +19,7 @@ const work = mkdtempSync(join(tmpdir(), 'rm-stability-readme-'));
 after(() => rmSync(work, { recursive: true, force: true }));
 
 const SECTIONS = ['# @ricemath/stability, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Uncertainty', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-stability-rust';
 
 /** The heading lines of levels 1 and 2 outside the code blocks. */
@@ -75,7 +75,9 @@ test('a line that names the old repository fails and is named', () => {
 test('the function table names every export of stability.d.ts', () => {
   const types = readFileSync(join(pkgDir, 'stability.d.ts'), 'utf8');
   const body = /export interface Functions \{\n([\s\S]*?)\n\}/.exec(types)?.[1] ?? '';
+  const seen = new Set();
   const members = [...body.matchAll(/^ {2}(\w+)\((.*?)\):/gm)]
+    .filter((m) => !seen.has(m[1]) && seen.add(m[1]))
     .map((m) => `${m[1]}(${m[2].replaceAll(': number', '')})`);
   assert.equal(members.length, 40);
   const table = section('## Functions');

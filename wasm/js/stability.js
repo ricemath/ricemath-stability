@@ -94,6 +94,17 @@ const MEMBERS = [
   ['flexuralTorsionalLoad', 'flexural_torsional_load', 'px py pz x0 y0 r0'],
 ];
 
+/** Reason of an output that lost its uncertainty at a jump. */
+const LOST_REASON = 'jump across a formula seam within two standard deviations';
+
+/**
+ * @param {any} r An object argument.
+ * @returns {boolean} True for a RiceMath Uncertain object (it carries correlations).
+ */
+function isUncertainObject(r) {
+  return r.constructor?.name === 'Uncertain' || 'correlation' in r || 'covariance' in r;
+}
+
 /**
  * @param {DataView} view
  * @param {number} address
@@ -146,23 +157,107 @@ function precision(instance, exportName, names, bad) {
   for (const [, full] of MEMBERS) {
     pairs[full.replace('*', '')] = full.endsWith('*');
   }
-  const run = (/** @type {number} */ number, /** @type {readonly number[]} */ args) => {
+  const run = (/** @type {number} */ number, /** @type {readonly number[]} */ args, call = exportName) => {
     const address = x.rm_stability_wasm_args(args.length);
     if (address === 0 && args.length > 0) {
       throw new StabilityError(bad, 'bad_call', { input: '', reason: 'too many values' });
     }
     new Float64Array(memory.buffer, address, args.length).set(args);
-    return x[exportName](number);
+    return x[call](number);
+  };
+  /** @type {Record<string, string[]>} */
+  const inputs = {};
+  for (const [, full, argNames] of MEMBERS) {
+    inputs[full.replace('*', '')] = argNames.split(' ');
+  }
+  /**
+   * The uncertain call: values then deviations (inputs independent), one exported propagate call.
+   * @param {string} name
+   * @param {readonly unknown[]} args
+   */
+  const propagate = (name, args) => {
+    if (exportName !== 'rm_stability_wasm_call') {
+      throw new StabilityError(bad, 'bad_call', { input: '', reason: 'uncertain calls need the f64 object' });
+    }
+    const names = inputs[name];
+    const values = [];
+    const devs = [];
+    args.forEach((a, k) => {
+      if (typeof a === 'number') {
+        values.push(a);
+        devs.push(0);
+        return;
+      }
+      const input = names[k] ?? '';
+      /** @type {any} */
+      const r = a;
+      if (r !== null && typeof r === 'object' && isUncertainObject(r)) {
+        throw new StabilityError(bad, 'bad_call', {
+          input,
+          reason: 'a RiceMath Uncertain object is not accepted: conversion would lose correlations; pass { value, stdDev } records',
+        });
+      }
+      if (r === null || typeof r !== 'object' || typeof r.value !== 'number' || typeof r.stdDev !== 'number') {
+        throw new StabilityError(bad, 'bad_call', {
+          input,
+          reason: 'an argument is a number or a { value, stdDev } record of numbers',
+        });
+      }
+      values.push(r.value);
+      devs.push(r.stdDev);
+    });
+    const status = run(numbers[name], [...values, ...devs], 'rm_stability_wasm_propagate');
+    if (status !== 0) {
+      const e = fail(status);
+      const at = status >> 8;
+      if (e.input === '' && status !== bad && at > 0 && at <= names.length) {
+        e.input = names[at - 1];
+      }
+      throw e;
+    }
+    const n = names.length;
+    const list = Array.from(new Float64Array(memory.buffer, x.rm_stability_wasm_result_ptr(), x.rm_stability_wasm_result_len()));
+    const outputs = [];
+    const warnings = [];
+    const unavailable = [];
+    for (let j = 0; j * (n + 3) < list.length; j++) {
+      const row = list.slice(j * (n + 3), (j + 1) * (n + 3));
+      const note = row[2];
+      if ((note & 255) === 2) {
+        unavailable.push({ output: j, reason: LOST_REASON });
+        outputs.push(null);
+        continue;
+      }
+      if ((note & 255) === 1) {
+        const w = Object.freeze({ type: 'near_limit', input: names[(note >> 8) - 1] ?? '' });
+        if (!warnings.some((o) => o.input === w.input)) {
+          warnings.push(w);
+        }
+      }
+      outputs.push(Object.freeze({ value: row[0], stdDev: row[1], gradient: Object.freeze(row.slice(3)) }));
+    }
+    for (const w of warnings) {
+      console.warn(`near_limit: ${w.input} is within two standard deviations of its range limit`);
+    }
+    const single = !pairs[name];
+    const result = single ? { ...outputs[0] } : [...outputs];
+    Object.defineProperty(result, 'warnings', { value: Object.freeze(warnings), enumerable: single });
+    Object.defineProperty(result, 'unavailable', { value: Object.freeze(unavailable), enumerable: single });
+    return Object.freeze(result);
   };
   const out = {
     /**
      * @param {string} name Function name of the module.
-     * @param {readonly number[]} args
+     * @param {readonly unknown[]} args Numbers; after a non-number is found, records are checked.
      */
     call(name, args) {
       if (!Object.hasOwn(numbers, name)) {
         throw new StabilityError(bad, 'bad_call', { input: '', reason: 'unknown function' });
       }
+      if (!args.every((a) => typeof a === 'number')) {
+        return propagate(name, args);
+      }
+      args = /** @type {readonly number[]} */ (args);
       const status = run(numbers[name], args);
       if (status !== 0) {
         throw fail(status);

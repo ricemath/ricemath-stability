@@ -1002,6 +1002,451 @@ public final class Stability {
         return (float) result[0];
     }
 
+    private static UncertainResult[] propagate(String name, int outputs, Measured... inputs) {
+        UncertainResult[] results = Propagate.call(name, outputs, inputs, null);
+        for (UncertainResult result : results) if (result.isAvailable()) return results;
+        throw new StabilityException(StabilityException.Kind.UNAVAILABLE, "", results[0].reason());
+    }
+
+    /** Calculate euler load with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param i measured i input, in the plain order
+     * @param lEff measured lEff input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult eulerLoad(Measured e, Measured i, Measured lEff) {
+        return propagate("euler_load", 1, e, i, lEff)[0];
+    }
+
+    /** Calculate euler stress with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult eulerStress(Measured e, Measured slenderness) {
+        return propagate("euler_stress", 1, e, slenderness)[0];
+    }
+
+    /** Calculate euler slenderness with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param stress measured stress input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult eulerSlenderness(Measured e, Measured stress) {
+        return propagate("euler_slenderness", 1, e, stress)[0];
+    }
+
+    /** Calculate secant max stress with uncertainty.
+     * @param sigma measured sigma input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @param ecc measured ecc input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult secantMaxStress(Measured sigma, Measured e, Measured slenderness, Measured ecc) {
+        return propagate("secant_max_stress", 1, sigma, e, slenderness, ecc)[0];
+    }
+
+    /** Calculate secant yield stress with uncertainty.
+     * @param yieldStress measured yieldStress input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @param ecc measured ecc input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult secantYieldStress(Measured yieldStress, Measured e, Measured slenderness, Measured ecc) {
+        return propagate("secant_yield_stress", 1, yieldStress, e, slenderness, ecc)[0];
+    }
+
+    /** Calculate johnson transition with uncertainty.
+     * @param yieldStress measured yieldStress input, in the plain order
+     * @param e measured e input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult johnsonTransition(Measured yieldStress, Measured e) {
+        return propagate("johnson_transition", 1, yieldStress, e)[0];
+    }
+
+    /** Calculate johnson stress with uncertainty.
+     * @param yieldStress measured yieldStress input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult johnsonStress(Measured yieldStress, Measured e, Measured slenderness) {
+        return propagate("johnson_stress", 1, yieldStress, e, slenderness)[0];
+    }
+
+    /** Calculate rankine stress with uncertainty.
+     * @param yieldStress measured yieldStress input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult rankineStress(Measured yieldStress, Measured e, Measured slenderness) {
+        return propagate("rankine_stress", 1, yieldStress, e, slenderness)[0];
+    }
+
+    /** Calculate k braced with uncertainty.
+     * @param ga measured ga input, in the plain order
+     * @param gb measured gb input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult kBraced(Measured ga, Measured gb) {
+        return propagate("k_braced", 1, ga, gb)[0];
+    }
+
+    /** Calculate k sway with uncertainty.
+     * @param ga measured ga input, in the plain order
+     * @param gb measured gb input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult kSway(Measured ga, Measured gb) {
+        return propagate("k_sway", 1, ga, gb)[0];
+    }
+
+    /** Calculate torsional load with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param g measured g input, in the plain order
+     * @param j measured j input, in the plain order
+     * @param cw measured cw input, in the plain order
+     * @param lZ measured lZ input, in the plain order
+     * @param r0 measured r0 input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult torsionalLoad(Measured e, Measured g, Measured j, Measured cw, Measured lZ, Measured r0) {
+        return propagate("torsional_load", 1, e, g, j, cw, lZ, r0)[0];
+    }
+
+    /** Calculate flexural torsional symmetric with uncertainty.
+     * @param py measured py input, in the plain order
+     * @param pz measured pz input, in the plain order
+     * @param h measured h input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult flexuralTorsionalSymmetric(Measured py, Measured pz, Measured h) {
+        return propagate("flexural_torsional_symmetric", 1, py, pz, h)[0];
+    }
+
+    /** Calculate flexural torsional load with uncertainty.
+     * @param px measured px input, in the plain order
+     * @param py measured py input, in the plain order
+     * @param pz measured pz input, in the plain order
+     * @param x0 measured x0 input, in the plain order
+     * @param y0 measured y0 input, in the plain order
+     * @param r0 measured r0 input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult flexuralTorsionalLoad(Measured px, Measured py, Measured pz, Measured x0, Measured y0, Measured r0) {
+        return propagate("flexural_torsional_load", 1, px, py, pz, x0, y0, r0)[0];
+    }
+
+    /** Calculate ltb moment with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param g measured g input, in the plain order
+     * @param iy measured iy input, in the plain order
+     * @param j measured j input, in the plain order
+     * @param cw measured cw input, in the plain order
+     * @param l measured l input, in the plain order
+     * @param k measured k input, in the plain order
+     * @param kw measured kw input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult ltbMoment(Measured e, Measured g, Measured iy, Measured j, Measured cw, Measured l, Measured k, Measured kw) {
+        return propagate("ltb_moment", 1, e, g, iy, j, cw, l, k, kw)[0];
+    }
+
+    /** Calculate ltb length with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param g measured g input, in the plain order
+     * @param iy measured iy input, in the plain order
+     * @param j measured j input, in the plain order
+     * @param cw measured cw input, in the plain order
+     * @param m measured m input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult ltbLength(Measured e, Measured g, Measured iy, Measured j, Measured cw, Measured m) {
+        return propagate("ltb_length", 1, e, g, iy, j, cw, m)[0];
+    }
+
+    /** Calculate plate k compression with uncertainty.
+     * @param alpha measured alpha input, in the plain order
+     * @return the results, one per output; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult[] plateKCompression(Measured alpha) {
+        return propagate("plate_k_compression", 2, alpha);
+    }
+
+    /** Calculate plate k biaxial with uncertainty.
+     * @param alpha measured alpha input, in the plain order
+     * @param phi measured phi input, in the plain order
+     * @return the results, one per output; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult[] plateKBiaxial(Measured alpha, Measured phi) {
+        return propagate("plate_k_biaxial", 2, alpha, phi);
+    }
+
+    /** Calculate plate critical stress with uncertainty.
+     * @param k measured k input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param nu measured nu input, in the plain order
+     * @param t measured t input, in the plain order
+     * @param b measured b input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult plateCriticalStress(Measured k, Measured e, Measured nu, Measured t, Measured b) {
+        return propagate("plate_critical_stress", 1, k, e, nu, t, b)[0];
+    }
+
+    /** Calculate amplification uniform load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult amplificationUniformLoad(Measured p) {
+        return propagate("amplification_uniform_load", 1, p)[0];
+    }
+
+    /** Calculate amplification point load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult amplificationPointLoad(Measured p) {
+        return propagate("amplification_point_load", 1, p)[0];
+    }
+
+    /** Calculate amplification end moments with uncertainty.
+     * @param p measured p input, in the plain order
+     * @param beta measured beta input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult amplificationEndMoments(Measured p, Measured beta) {
+        return propagate("amplification_end_moments", 1, p, beta)[0];
+    }
+
+    /** Calculate stepped column factor with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param i1 measured i1 input, in the plain order
+     * @param l1 measured l1 input, in the plain order
+     * @param n1 measured n1 input, in the plain order
+     * @param i2 measured i2 input, in the plain order
+     * @param l2 measured l2 input, in the plain order
+     * @param n2 measured n2 input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult steppedColumnFactor(Measured e, Measured i1, Measured l1, Measured n1, Measured i2, Measured l2, Measured n2) {
+        return propagate("stepped_column_factor", 1, e, i1, l1, n1, i2, l2, n2)[0];
+    }
+
+    /** Calculate euler load foundation with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param i measured i input, in the plain order
+     * @param l measured l input, in the plain order
+     * @param kF measured kF input, in the plain order
+     * @return the results, one per output; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult[] eulerLoadFoundation(Measured e, Measured i, Measured l, Measured kF) {
+        return propagate("euler_load_foundation", 2, e, i, l, kF);
+    }
+
+    /** Calculate secant max stress unequal with uncertainty.
+     * @param sigma measured sigma input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @param eccA measured eccA input, in the plain order
+     * @param eccB measured eccB input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult secantMaxStressUnequal(Measured sigma, Measured e, Measured slenderness, Measured eccA, Measured eccB) {
+        return propagate("secant_max_stress_unequal", 1, sigma, e, slenderness, eccA, eccB)[0];
+    }
+
+    /** Calculate secant yield stress unequal with uncertainty.
+     * @param yieldStress measured yieldStress input, in the plain order
+     * @param e measured e input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @param eccA measured eccA input, in the plain order
+     * @param eccB measured eccB input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult secantYieldStressUnequal(Measured yieldStress, Measured e, Measured slenderness, Measured eccA, Measured eccB) {
+        return propagate("secant_yield_stress_unequal", 1, yieldStress, e, slenderness, eccA, eccB)[0];
+    }
+
+    /** Calculate g for k braced with uncertainty.
+     * @param k measured k input, in the plain order
+     * @param gb measured gb input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult gForKBraced(Measured k, Measured gb) {
+        return propagate("g_for_k_braced", 1, k, gb)[0];
+    }
+
+    /** Calculate g for k sway with uncertainty.
+     * @param k measured k input, in the plain order
+     * @param gb measured gb input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult gForKSway(Measured k, Measured gb) {
+        return propagate("g_for_k_sway", 1, k, gb)[0];
+    }
+
+    /** Calculate stability functions with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the results, one per output; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult[] stabilityFunctions(Measured p) {
+        return propagate("stability_functions", 2, p);
+    }
+
+    /** Calculate amplification fixed uniform end with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult amplificationFixedUniformEnd(Measured p) {
+        return propagate("amplification_fixed_uniform_end", 1, p)[0];
+    }
+
+    /** Calculate amplification fixed uniform mid with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult amplificationFixedUniformMid(Measured p) {
+        return propagate("amplification_fixed_uniform_mid", 1, p)[0];
+    }
+
+    /** Calculate amplification fixed point load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult amplificationFixedPointLoad(Measured p) {
+        return propagate("amplification_fixed_point_load", 1, p)[0];
+    }
+
+    /** Calculate deflection amplification uniform load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult deflectionAmplificationUniformLoad(Measured p) {
+        return propagate("deflection_amplification_uniform_load", 1, p)[0];
+    }
+
+    /** Calculate deflection amplification point load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult deflectionAmplificationPointLoad(Measured p) {
+        return propagate("deflection_amplification_point_load", 1, p)[0];
+    }
+
+    /** Calculate deflection amplification fixed uniform load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult deflectionAmplificationFixedUniformLoad(Measured p) {
+        return propagate("deflection_amplification_fixed_uniform_load", 1, p)[0];
+    }
+
+    /** Calculate deflection amplification fixed point load with uncertainty.
+     * @param p measured p input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult deflectionAmplificationFixedPointLoad(Measured p) {
+        return propagate("deflection_amplification_fixed_point_load", 1, p)[0];
+    }
+
+    /** Calculate tangent modulus with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param sigma02 measured sigma02 input, in the plain order
+     * @param n measured n input, in the plain order
+     * @param sigma measured sigma input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult tangentModulus(Measured e, Measured sigma02, Measured n, Measured sigma) {
+        return propagate("tangent_modulus", 1, e, sigma02, n, sigma)[0];
+    }
+
+    /** Calculate tangent modulus stress with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param sigma02 measured sigma02 input, in the plain order
+     * @param n measured n input, in the plain order
+     * @param slenderness measured slenderness input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult tangentModulusStress(Measured e, Measured sigma02, Measured n, Measured slenderness) {
+        return propagate("tangent_modulus_stress", 1, e, sigma02, n, slenderness)[0];
+    }
+
+    /** Calculate ltb moment monosymmetric with uncertainty.
+     * @param e measured e input, in the plain order
+     * @param g measured g input, in the plain order
+     * @param iy measured iy input, in the plain order
+     * @param j measured j input, in the plain order
+     * @param cw measured cw input, in the plain order
+     * @param betaX measured betaX input, in the plain order
+     * @param l measured l input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult ltbMomentMonosymmetric(Measured e, Measured g, Measured iy, Measured j, Measured cw, Measured betaX, Measured l) {
+        return propagate("ltb_moment_monosymmetric", 1, e, g, iy, j, cw, betaX, l)[0];
+    }
+
+    /** Calculate plate k compression clamped with uncertainty.
+     * @param alpha measured alpha input, in the plain order
+     * @return the results, one per output; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult[] plateKCompressionClamped(Measured alpha) {
+        return propagate("plate_k_compression_clamped", 2, alpha);
+    }
+
+    /** Calculate plate k compression free edge with uncertainty.
+     * @param alpha measured alpha input, in the plain order
+     * @param nu measured nu input, in the plain order
+     * @return the result; the near_limit warning names the input
+     * @throws StabilityException if the C library rejects the call, or no output is available
+     */
+    public static UncertainResult plateKCompressionFreeEdge(Measured alpha, Measured nu) {
+        return propagate("plate_k_compression_free_edge", 1, alpha, nu)[0];
+    }
+
     /** Decode a C status into a category.
      * @param code C status
      * @return the category

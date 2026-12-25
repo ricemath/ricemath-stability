@@ -13,6 +13,7 @@ LANGUAGES = (
     f" | [R]({B}r/README.md) | [Perl]({B}docs/perl.md)"
     f" | [Java]({B}java/README.md) | [Ada]({B}docs/ada.md)"
     f" | [Kotlin (under construction)]({U}kotlin) | [Fortran]({B}fortran/README.md)"
+    f" | [COBOL]({B}cobol/README.md)"
     f" | [MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET]({B}csharp/README.md)"
     f" | [Excel]({B}docs/excel-xll.md) | [PHP (under construction)]({U}php)"
     f" | [Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb)"
@@ -26,7 +27,7 @@ FOOTER = (
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "r/README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-PAGES += ["fortran/README.md", "java/README.md", "csharp/README.md"]
+PAGES += ["fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md"]
 OWN = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 HEAD = re.compile(r"^(#{1,6})\s+(.*)$")

@@ -40,6 +40,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 require_tool gfortran
 require_tool fpm
+require_tool cobc
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -318,6 +319,10 @@ case "$(uname -s)" in
 esac
 java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.InfrastructureTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.UncertainTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.MeasuredOverloadTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.PlainCallTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib="$JAVA_NATIVE" -cp target/java/classes com.ricemath.stability.ReferenceReplayTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc java/src/main/java/com/ricemath/stability/*.java
 
 step "Java: jar for this platform, replay from the jar with no library property and no library path"
@@ -476,7 +481,7 @@ diff -u target/capi/example.expected target/capi/example-shared.actual
 
 step "Fortran: module and test dispatch are generated from the C header (fortran/)"
 python3 -I fortran/gen_fortran.py --check
-step "Fortran: fpm tests, and the example with the output of fortran/README.md"
+step "Fortran: fpm tests (including test/uncertain.f90 against tests/data/uncertain_reference.tsv), and the example with the output of fortran/README.md"
 bash fortran/run.sh test
 bash fortran/run.sh run --example column | grep -E '^(Euler load|Error):' > target/capi/fortran.actual
 awk '
@@ -487,6 +492,24 @@ awk '
 ' fortran/README.md > target/capi/fortran.expected
 test -s target/capi/fortran.expected
 diff -u target/capi/fortran.expected target/capi/fortran.actual
+
+step "COBOL: copybooks and -U entries are generated from the C headers (cobol/)"
+python3 -I cobol/gen_cobol.py --check
+step "COBOL: uncertain calls against tests/data/uncertain_reference.tsv, and the example with a near_limit note"
+bash cobol/run.sh test
+bash cobol/run.sh uncertain-example | grep -qx 'Note: near_limit: e'
+step "COBOL: error test and replay of tests/fixtures and tests/data (cobol/test/errors.cob, cobol/test/replay.cob)"
+bash cobol/run.sh replay
+step "COBOL: example with the output of cobol/README.md"
+bash cobol/run.sh example > target/capi/cobol.actual
+awk '
+  $0 == "<!-- expected output of cobol/example/column.cob -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; marked = 0; next }
+  output && $0 == "```" { exit }
+  output { print }
+' cobol/README.md > target/capi/cobol.expected
+test -s target/capi/cobol.expected
+diff -u target/capi/cobol.expected target/capi/cobol.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
@@ -541,6 +564,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_stability_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_stability_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+STABILITY_WASM=target/wasm/ricemath_stability_wasm.wasm node --test wasm/tests/uncertain.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_stability_wasm.wasm > target/wasm/example.actual
@@ -780,6 +804,14 @@ if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
   grep -q 'Unexpected Errors: 0' "$ada_obj/tests/run.out"
 else
   echo "SKIPPED: aunit"
+fi
+step "Ada: uncertain overloads against the reference table"
+if command -v gprbuild >/dev/null 2>&1; then
+  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_uncertain.gpr
+  "$ada_obj/uncertain/uncertain_check" tests/data/uncertain_reference.tsv | tee "$ada_obj/uncertain/run.out"
+  grep -q '^UNCERTAIN OK$' "$ada_obj/uncertain/run.out"
+else
+  echo "SKIPPED: gprbuild"
 fi
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "no excel/tools/addin.mjs yet: nothing to check"; fi
 step "Excel: tsc --strict --noEmit"

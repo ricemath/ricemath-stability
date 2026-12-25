@@ -1,6 +1,6 @@
 # Ada library
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/under-construction.md#vb)
 
 ## What the library does
 
@@ -42,6 +42,32 @@ effective lengths yourself.
 
 Functions that return two numbers use `Pair_Result`. For a plate, the fields are `K` and `M`. For the alignment functions, `Value` is an
 array of two numbers.
+
+## Numbers with an uncertainty
+
+A function can also take one measured number for each input, in the order of the plain function. A measured number is
+`(Value, Std_Dev)`, in the units of the input. `Exact (x)` is a number with `Std_Dev` 0.
+
+```ada
+package Euler is new Ricemath_Stability.Euler (Long_Float);
+
+Plain     : constant Euler.Result := Euler.Euler_Load (200_000.0, 8.0, 4.0);
+Uncertain : constant Euler.U.Output :=
+  Euler.Euler_Load ((200_000.0, 20.0), (8.0, 0.0008), (4.0, 0.0004));
+```
+
+`Uncertain.Plain` has the same bits as the plain result. `Uncertain.Std_Dev` is the standard deviation of the output, and
+`Uncertain.Gradient` holds the partial derivatives in the order of the inputs. A second form takes a correlation matrix
+`Corr` as the last argument; without it the inputs are independent.
+
+To read the note, call `Euler.U.Image (Uncertain.Note)`. It gives an empty text, `near_limit: <input>` when the nominal value
+plus or minus two standard deviations of that input leaves its range, or `unavailable: <reason>`. A `near_limit` call gives the
+full result and raises no exception. `Euler.U.Value (Output)` raises `Unavailable_Output` when the output is unavailable. A std_dev
+that is negative, infinite or NaN, or a nominal value outside its range, raises `Invalid_Input`; the message names the reason.
+
+Plain calls do not change: same signature, same result bits, no new argument.
+
+Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. The other functions follow in a later release.
 
 ## Functions
 

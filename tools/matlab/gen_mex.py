@@ -21,12 +21,45 @@ BOUND = {
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
+def propagate_wrappers(name: str, n: int, k: int) -> list[str]:
+    """Wrappers that give the C propagate exports one double-based signature."""
+    head = ("(const double *a, const double *s, double *ov, double *os, int32_t *note,\n"
+            "    double *grad, rm_stability_error_detail *detail) {")
+    call = "fa, fs, NULL, fov, fos, note, fgrad, detail"
+    return [f"static int32_t propagate_{name}{head}",
+             f"    return rm_stability_{name}_propagate(a, s, NULL, ov, os, note, grad, detail);",
+             "}",
+             f"static int32_t propagate_{name}_f32{head}",
+             f"    float fa[{n}], fs[{n}], fov[{k}], fos[{k}], fgrad[{k * n}];",
+             f"    for (int j = 0; j < {n}; ++j) {{",
+             "        fa[j] = (float)a[j];",
+             "        fs[j] = (float)s[j];",
+             "    }",
+             f"    const int32_t code = rm_stability_{name}_propagate_f32({call});",
+             "    if (code == 0) {",
+             f"        for (int j = 0; j < {k}; ++j) {{",
+             "            ov[j] = (double)fov[j];",
+             "            os[j] = (double)fos[j];",
+             "        }",
+             f"        for (int j = 0; j < {k * n}; ++j) {{",
+             "            grad[j] = (double)fgrad[j];",
+             "        }",
+             "    }",
+             "    return code;",
+             "}"]
+
+
 def generate() -> dict[str, str]:
     """Parse the initial header section; later appended exports are outside this row."""
     header = (ROOT / "capi/include/ricemath_stability.h").read_text()
     functions = re.findall(r"int32_t rm_stability_(\w+)\(([^;]+)\);", header)
     if BOUND - {name for name, _ in functions}:
         msg = "A bound function was removed from the C header"
+        raise ValueError(msg)
+    uncertain = (ROOT / "capi/include/ricemath_stability_uncertain.h").read_text()
+    propagated = set(re.findall(r"int32_t rm_stability_(\w+)_propagate\(", uncertain))
+    if BOUND - propagated:
+        msg = "A bound function has no propagate export"
         raise ValueError(msg)
     files = {"miss_hit.cfg": "enable: false\n"}
     table, entries = [], []
@@ -47,9 +80,12 @@ def generate() -> dict[str, str]:
                       f"    int32_t code = rm_stability_{name}{suffix}({', '.join(params)});"]
             table += [f"    out[{i}] = (double)v{i};" for i in range(len(outs))]
             table += ["    return code;", "}"]
+        table += propagate_wrappers(name, len(args), len(outs))
         fields = ", ".join(f'"{out}"' for out in outs)
+        names = ", ".join(f'"{arg}"' for arg in args)
         entries += [(f'    {{"{name}", {len(args)}, {len(outs)}, '
-                    f'{{{fields}}}, call_{name}, call_{name}_f32}},')]
+                    f'{{{fields}}}, {{{names}}}, call_{name}, call_{name}_f32, '
+                    f'propagate_{name}, propagate_{name}_f32}},')]
         usage = ", ".join(args)
         files[f"+ricemath/+stability/{name}.m"] = (
             f"function [result, err] = {name}({usage})\n"
