@@ -108,17 +108,18 @@ contains
             if (.not. known) cycle
             rows = rows + 1
             call require(code == 0, trim(f(1)) // ': status')
-            call require(count_items(f(5)) == n_out * n, trim(f(1)) // ': gradient length')
+            call require(count_items(f(5)) == n, trim(f(1)) // ': gradient length')
             do j = 1, n_out
                 call require(r(j)%value == plain(j), trim(f(1)) // ': value has the bits of the plain result')
+                ! The table holds the gradient and std_dev of the first output only.
+                if (j > 1) cycle
                 scale = 0
                 do k = 1, n
-                    call require(close_to(r(j)%gradient(k), g((j - 1) * n + k), 0.0_c_double), &
+                    call require(close_to(r(j)%gradient(k), g(k), 0.0_c_double), &
                         trim(f(1)) // ': gradient')
                     scale = scale + abs(r(j)%gradient(k) * u(k))
                 end do
-                if (j == 1) call require(close_to(r(j)%std_dev, want_sd, scale), &
-                    trim(f(1)) // ': std_dev ' // trim(f(4)))
+                call require(close_to(r(j)%std_dev, want_sd, scale), trim(f(1)) // ': std_dev ' // trim(f(4)))
             end do
         end do
         close (unit)
@@ -176,7 +177,7 @@ contains
     end subroutine unavailable_note
 
     subroutine error_status()
-        type(measured_result) :: r
+        type(measured_result) :: r, r2
         type(rm_stability_error_detail) :: detail
         integer(c_int32_t) :: code
         real(c_double) :: zero, bad(3)
@@ -195,6 +196,11 @@ contains
         code = rm_stability_euler_load(measured(-1.0_c_double, 0.0_c_double), rm_stability_exact(1.0_c_double), &
             rm_stability_exact(10.0_c_double), r, detail)
         call require(code /= 0 .and. rm_stability_text(detail%field) == 'e', 'nominal outside range gives an error')
+        ! A new function: a bad nominal value and a bad std_dev give an error in the same way.
+        code = rm_stability_plate_k_compression(measured(-1.0_c_double, 0.0_c_double), r, r2, detail)
+        call require(code /= 0 .and. rm_stability_text(detail%field) == 'alpha', 'two outputs: invalid alpha')
+        code = rm_stability_k_braced(measured(1.0_c_double, -1.0_c_double), rm_stability_exact(1.0_c_double), r, detail)
+        call require(code /= 0 .and. rm_stability_text(detail%field) == 'std_dev', 'k_braced: bad std_dev')
     end subroutine error_status
 
 end program uncertain
