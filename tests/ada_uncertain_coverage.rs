@@ -86,7 +86,9 @@ fn removed_form_fails_the_test() {
     // Copy of the names text with every declaration of the victim left out.
     let copy: Vec<&str> = ada
         .split(';')
-        .filter(|d| !(d.contains("U.Measured") && d.to_lowercase().contains(&format!("function {victim} "))))
+        .filter(|d| {
+            !(d.contains("U.Measured") && d.to_lowercase().contains(&format!("function {victim} ")))
+        })
         .collect();
     assert_eq!(missing(&h, &copy.join(";")), vec![victim.to_string()]);
 }
@@ -102,4 +104,25 @@ fn every_exclusion_has_a_reason() {
 #[test]
 fn gate_runs_the_coverage_test() {
     assert!(read("tools/gate.sh").contains("--test ada_uncertain_coverage"));
+}
+
+#[test]
+fn user_page_has_plain_and_uncertain_examples() {
+    let doc = read("docs/ada.md");
+    for name in [
+        "Stepped_Column_Factor",
+        "Secant_Max_Stress",
+        "Secant_Yield_Stress",
+        "Secant_Max_Stress_Unequal",
+        "Secant_Yield_Stress_Unequal",
+    ] {
+        let start = doc.find(&format!("### {name}\n")).expect("section");
+        let rest = &doc[start + 4..];
+        let section = &rest[..rest.find("\n### ").unwrap_or(rest.len())];
+        assert!(section.contains("- Example: `"), "{name}: plain example");
+        assert!(
+            section.contains("- Example with an uncertainty: `"),
+            "{name}: uncertain example"
+        );
+    }
 }

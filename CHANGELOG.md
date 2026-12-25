@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: uncertain forms for `Stepped_Column_Factor`, `Secant_Max_Stress`, `Secant_Yield_Stress`, `Secant_Max_Stress_Unequal` and `Secant_Yield_Stress_Unequal`, and a coverage test in the gate (`tests/ada_uncertain_coverage.rs`) that fails when a function with a `_u` or `_propagate` form in the C header has no uncertainty form in `ada/` and no reason in its short list (empty today). The user page `docs/ada.md` shows a plain call and a call with an uncertainty for each new function. Plain calls do not change.
 - Excel: a coverage test in the gate (`tests/excel_xll_uncertain_coverage.rs`) fails when a function with a `_u` or `_propagate` form in the C header has no `_U` worksheet function in `excel-xll/` and no reason in its short list (empty today). The user page `docs/excel-xll.md` gives a plain call and a call with uncertainty for each `_U` function.
 - R: the gate builds and installs the package from `r/` into a temporary library and runs all testthat tests (`r/check.sh`); a missing `Rscript` or `testthat` is an error.
 - R: every function also accepts S3 uncertain objects (found by `nominal(x)` and `std_dev(x)` methods, with an optional `covariance(x, y)`) mixed with plain numbers, with caller operators, a classed `ricemath_stability_near_limit` warning and an `unavailable` element on paired results. The new page `r/README.md` shows both calls. Plain calls do not change.
