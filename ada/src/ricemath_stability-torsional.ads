@@ -1,10 +1,13 @@
 --  Torsional and flexural-torsional buckling loads of an open section.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Torsional with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -31,4 +34,20 @@ is
    --  failed bisection.
    function Flexural_Torsional_Load
      (Px, Py, Pz, X0, Y0, R0 : Real) return Result;
+
+   --  Uncertain calls: one Measured number for each input, in the order of
+   --  the plain function. The value has the bits of the plain result. Corr
+   --  is the correlation matrix (identity when absent). A bad std_dev or a
+   --  nominal value outside its range raises U.Invalid_Input.
+   function Torsional_Load
+     (E, G, J, Cw, L_Z, R0 : U.Measured) return U.Output;
+   function Torsional_Load
+     (E, G, J, Cw, L_Z, R0 : U.Measured; Corr : U.Matrix) return U.Output;
+   --  For h < 1 the result is smooth. At h = 1 the result is min (Py, Pz);
+   --  within two std_dev of Py = Pz it has a corner and the note is
+   --  near_limit; with a std_dev on H there the output is unavailable.
+   function Flexural_Torsional_Symmetric
+     (Py, Pz, H : U.Measured) return U.Output;
+   function Flexural_Torsional_Symmetric
+     (Py, Pz, H : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Torsional;
