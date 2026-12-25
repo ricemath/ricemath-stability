@@ -76,5 +76,12 @@ fn page_shows_the_plain_call_first() {
     assert!(tail.contains("rm_stability_euler_load") && tail.contains("RM-EULER-LOAD-U"));
     assert!(tail.contains("near_limit: e") && tail.contains("RM-STABILITY-NOTE-TEXT"));
     let before = page.get(..page.find("## Uncertainty in Rust").unwrap_or(0));
-    assert!(before.is_some_and(|b| !b.to_lowercase().contains("cobol")));
+    // The Languages line names every language, so it is not part of the check.
+    let plain_text = before.map(|b| {
+        b.lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    });
+    assert!(plain_text.is_some_and(|b| !b.to_lowercase().contains("cobol")));
 }
