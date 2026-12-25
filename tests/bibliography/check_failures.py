@@ -12,8 +12,14 @@ import sys
 import tempfile
 
 TOOL = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
-SRC = "/// Adds.\n/// # Arithmetic\npub fn plain(x: f64) -> f64 { x }\n\n/// Same.\npub fn plain_u(x: f64) -> f64 { x }\n"
-WORKS = '[book1999]\nkind = "book"\nauthors = ["Smith, A."]\ntitle = "T"\nyear = "1999"\nchecked = "no"\n'
+SRC = (
+    "/// Adds.\n/// # Arithmetic\npub fn plain(x: f64) -> f64 { x }\n\n"
+    "/// Same.\npub fn plain_u(x: f64) -> f64 { x }\n"
+)
+WORKS = (
+    '[book1999]\nkind = "book"\nauthors = ["Smith, A."]\ntitle = "T"\n'
+    'year = "1999"\nchecked = "no"\n'
+)
 FUNCS = (
     '["plain"]\nkind = "textbook"\nmethod = "docs/methods/m.md#plain"\n'
     'refs = [{ work = "book1999", locator = "p. 3", read = "direct", role = "formula" }]\n\n'
@@ -23,6 +29,7 @@ METHODS = "# M\n\n## plain\n\n**What it calculates.** x.\n"
 
 
 def run(root: pathlib.Path, flag: str) -> tuple[int, str]:
+    """Run the tool and return the exit code and the output."""
     p = subprocess.run(
         [sys.executable, "-I", str(TOOL), flag, "--root", str(root), "--modules", "src/m.rs"],
         capture_output=True,
@@ -33,6 +40,7 @@ def run(root: pathlib.Path, flag: str) -> tuple[int, str]:
 
 
 def sample(root: pathlib.Path, **change: str) -> None:
+    """Write the good sample tree and the generated files."""
     files = {
         "src/m.rs": SRC,
         "docs/bibliography/works.toml": WORKS,

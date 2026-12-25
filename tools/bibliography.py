@@ -138,66 +138,70 @@ def complete_map(root: pathlib.Path, data: dict, names: list[str]) -> dict[str, 
     return done
 
 
+def status_faults(name: str, e: dict | None, gaps: dict[str, str], *, is_done: bool) -> list[str]:
+    """Return the faults of a function against the gap list."""
+    if e is None and name not in gaps:
+        return [f'{name}: no entry; add ["{name}"] to {BIB}functions.toml or a gap line']
+    if e is None:
+        return [f"{name}: in the gap list but has no entry; add its entry to {BIB}functions.toml"]
+    if is_done and name in gaps:
+        return [f"{name}: complete but in docs/missing-citations.txt; remove that line"]
+    if not is_done and name not in gaps:
+        return [f"{name}: not complete and not in the gap list; write name<TAB>reason"]
+    return []
+
+
+def ref_faults(name: str, r: dict, works: dict) -> list[str]:
+    """Return the faults of one ref of a function."""
+    w, bad = r.get("work"), []
+    if w not in works:
+        bad.append(f"{name}: ref names no work: {w}; add [{w}] to {BIB}works.toml")
+    if r.get("read") not in READS:
+        bad.append(f"{name}: ref {w}: read must be direct, via or none")
+    elif r["read"] == "via" and r.get("via") not in works:
+        bad.append(f"{name}: ref {w}: via must name a work of works.toml")
+    if r.get("read") in ("direct", "via") and r.get("locator", "missing") == "missing":
+        bad.append(f"{name}: ref {w}: a direct or via ref needs a locator that was read")
+    if r.get("role") not in ROLES:
+        bad.append(f"{name}: ref {w}: role must be one of {sorted(ROLES)}")
+    return bad
+
+
+def entry_faults(root: pathlib.Path, name: str, e: dict, src: dict, works: dict) -> list[str]:
+    """Return the faults of one entry of functions.toml."""
+    bad: list[str] = []
+    owner = name[:-1] if name.endswith("::*") else None
+    if (owner is None and name not in src) or (owner and not any(s.startswith(owner) for s in src)):
+        bad.append(f"{name}: no such public function in the source; remove the entry")
+    if e.get("kind") not in KINDS:
+        bad.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    if e.get("kind") == "same-as":
+        if e.get("of") not in src:
+            bad.append(f'{name}: of = "{e.get("of")}" is not a public function')
+        return bad
+    method = e.get("method", "")
+    if section(root, method) is None:
+        bad.append(f"{name}: method heading missing; write the section {method or 'a heading'}")
+    for r in e.get("refs", []):
+        bad += ref_faults(name, r, works)
+    return bad
+
+
 def faults(root: pathlib.Path, modules: list[str]) -> list[str]:
     """Return the faults of the register against the code."""
     src, data = scan_source(root, modules), load(root)
     funcs, works, gaps, first = data["funcs"], data["works"], data["gaps"], data["first"]
-    bad: list[str] = []
     done = complete_map(root, data, sorted(src))
+    bad: list[str] = []
     for name in sorted(src):
-        e = entry_of(funcs, name)
-        if e is None and name not in gaps:
-            bad.append(
-                f'{name}: no entry; add ["{name}"] to {BIB}functions.toml or a line to docs/missing-citations.txt'
-            )
-        elif e is None:
-            bad.append(
-                f"{name}: in the gap list but has no entry; add its entry to {BIB}functions.toml"
-            )
-        elif done[name] and name in gaps:
-            bad.append(f"{name}: complete but in docs/missing-citations.txt; remove that line")
-        elif not done[name] and name not in gaps:
-            bad.append(
-                f"{name}: not complete and not in docs/missing-citations.txt; write name<TAB>reason"
-            )
+        bad += status_faults(name, entry_of(funcs, name), gaps, is_done=done[name])
     for name in sorted(gaps):
         if name not in first:
-            bad.append(
-                f"{name}: gap name is not in {BIB}first-gaps.txt; the list only gets shorter"
-            )
+            bad.append(f"{name}: gap name is not in first-gaps.txt; the list only gets shorter")
         if name not in src:
             bad.append(f"{name}: gap name does not exist in the source")
     for name, e in sorted(funcs.items()):
-        owner = name.split("::")[0] + "::" if name.endswith("::*") else None
-        if (owner is None and name not in src) or (
-            owner and not any(s.startswith(owner) for s in src)
-        ):
-            bad.append(f"{name}: no such public function in the source; remove the entry")
-        if e.get("kind") not in KINDS:
-            bad.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if e.get("kind") == "same-as":
-            if e.get("of") not in src:
-                bad.append(
-                    f'{name}: of = "{e.get("of")}" is not a public function; write the plain function'
-                )
-            continue
-        method = e.get("method", "")
-        if section(root, method) is None:
-            bad.append(
-                f"{name}: method heading missing; write the section {method or 'docs/methods/<module>.md#<heading>'}"
-            )
-        for r in e.get("refs", []):
-            w = r.get("work")
-            if w not in works:
-                bad.append(f"{name}: ref names no work: {w}; add [{w}] to {BIB}works.toml")
-            if r.get("read") not in READS:
-                bad.append(f"{name}: ref {w}: read must be direct, via or none")
-            elif r["read"] == "via" and r.get("via") not in works:
-                bad.append(f"{name}: ref {w}: via must name a work of works.toml")
-            if r.get("read") in ("direct", "via") and r.get("locator", "missing") == "missing":
-                bad.append(f"{name}: ref {w}: a direct or via ref needs a locator that was read")
-            if r.get("role") not in ROLES:
-                bad.append(f"{name}: ref {w}: role must be one of {sorted(ROLES)}")
+        bad += entry_faults(root, name, e, src, works)
     return bad + spec_faults(root, data)
 
 
@@ -213,7 +217,7 @@ def read_rank(data: dict) -> dict[str, int]:
 
 
 def spec_faults(root: pathlib.Path, data: dict) -> list[str]:
-    """A spec citation with `work:` may not say more than the register."""
+    """Return the spec citations that say more than the register."""
     rank, bad = read_rank(data), []
     for spec in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
         work = None
@@ -233,12 +237,14 @@ def spec_faults(root: pathlib.Path, data: dict) -> list[str]:
                 and READS.index(m.group(1)) > rank.get(work, 0)
             ):
                 bad.append(
-                    f"{spec.name}: citation of {work} says read: {m.group(1)}; the register says {READS[rank.get(work, 0)]}"
+                    f"{spec.name}: citation of {work} says read: {m.group(1)}; "
+                    f"the register says {READS[rank.get(work, 0)]}"
                 )
     return bad
 
 
 def surname(a: str) -> str:
+    """Return the surname of `Surname, Initials`."""
     return a.split(",", maxsplit=1)[0].strip()
 
 
@@ -260,6 +266,7 @@ def short(w: dict) -> str:
 
 
 def plain_read(r: dict) -> str:
+    """Return the read state of a ref in plain words."""
     return {
         "none": "not read",
         "direct": "read directly",
@@ -268,6 +275,7 @@ def plain_read(r: dict) -> str:
 
 
 def bib_text(data: dict) -> str:
+    """Return works.bib."""
     kinds = {
         "paper": "article",
         "book": "book",
@@ -299,25 +307,31 @@ def bib_text(data: dict) -> str:
     return "\n".join(out)
 
 
-def page_text(data: dict, src: dict, done: dict) -> str:
+def page_text(data: dict) -> str:
+    """Return the text of docs/pages/bibliography.md."""
     uses: dict[str, list[str]] = {}
     for name, e in sorted(data["funcs"].items()):
         for r in e.get("refs", []):
             uses.setdefault(r.get("work", ""), []).append(
-                f"`{name}` ({r.get('role')}; locator {r.get('locator', 'missing')}; {plain_read(r)})"
+                f"`{name}` ({r.get('role')}; locator {r.get('locator', 'missing')}; "
+                f"{plain_read(r)})"
             )
     out = [
         "# Sources of the functions",
         "",
-        'Written by `tools/bibliography.py --write`; do not edit by hand. A work with the state "not read" '
-        "is a name that the authors of this crate did not read: its function stays in the gap list.",
+        (
+            "Written by `tools/bibliography.py --write`; do not edit by hand. A work that is "
+            "not read is a name that the authors of this crate did not read; "
+            "its function stays in the gap list."
+        ),
         "",
     ]
     for key, w in sorted(data["works"].items()):
         out += [
             f"## {key}",
             "",
-            f"{short(w)}, {w.get('title', '')} ({w.get('kind')}). Data checked: {w.get('checked', 'no')}.",
+            f"{short(w)}, {w.get('title', '')} ({w.get('kind')}). "
+            f"Data checked: {w.get('checked', 'no')}.",
             "",
         ]
         out += [f"- {u}" for u in uses.get(key, [])] or ["- No function uses it."]
@@ -331,11 +345,12 @@ def page_text(data: dict, src: dict, done: dict) -> str:
 
 
 def ref_lines(data: dict, name: str, indent: str, done: dict) -> list[str]:
+    """Return the lines of the References block of a function."""
     e = entry_of(data["funcs"], name)
     p = f"{indent}///"
     out = [f"{p} # References", p]
     if e is None:
-        return out + [f"{p} No entry in the register."]
+        return [*out, f"{p} No entry in the register."]
     if e.get("kind") == "same-as":
         out.append(f"{p} Same method as `{e.get('of')}`; see its References.")
         return out
@@ -343,11 +358,10 @@ def ref_lines(data: dict, name: str, indent: str, done: dict) -> list[str]:
     for r in e.get("refs", []):
         w = data["works"].get(r.get("work"), {})
         out.append(
-            f"{p} - {short(w)}, {w.get('title', '')}: {r.get('role')}; locator {r.get('locator', 'missing')}; {plain_read(r)}."
+            f"{p} - {short(w)}, {w.get('title', '')}: {r.get('role')}; "
+            f"locator {r.get('locator', 'missing')}; {plain_read(r)}."
         )
-    out.append(
-        f"{p} - Status: {'complete' if done.get(name) else 'open gap, see docs/missing-citations.txt'}."
-    )
+    out.append(f"{p} - Status: {'complete' if done.get(name) else 'open gap, see the gap list'}.")
     return out
 
 
@@ -408,7 +422,7 @@ def generate(root: pathlib.Path, modules: list[str]) -> dict[str, str]:
     done = complete_map(root, data, sorted(src))
     out = {
         BIB + "works.bib": bib_text(data),
-        "docs/pages/bibliography.md": page_text(data, src, done),
+        "docs/pages/bibliography.md": page_text(data),
     }
     for rel in modules:
         items = [(i, n) for n, (f, i) in src.items() if f == rel and entry_of(data["funcs"], n)]
@@ -421,7 +435,8 @@ def generate(root: pathlib.Path, modules: list[str]) -> dict[str, str]:
     if readme.is_file():
         n, c = len(src), sum(done.values())
         block = (
-            f"{BEGIN}\nSources: {c} of {n} public functions in the first modules have a complete source entry; "
+            f"{BEGIN}\nSources: {c} of {n} public functions in the first modules have a "
+            "complete source entry; "
             f"{n - c} are open gaps. See [the source register](docs/pages/bibliography.md) and "
             f"[its form](docs/bibliography/README.md).\n{END}"
         )
@@ -434,31 +449,40 @@ def generate(root: pathlib.Path, modules: list[str]) -> dict[str, str]:
     return out
 
 
+def write_all(root: pathlib.Path, modules: list[str]) -> None:
+    """Write the generated files that differ."""
+    for rel, text in generate(root, modules).items():
+        path = root / rel
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+
+def check_all(root: pathlib.Path, modules: list[str]) -> int:
+    """Print the faults of --check and return the exit code."""
+    bad = faults(root, modules)
+    if not bad:
+        for rel, text in generate(root, modules).items():
+            if not (root / rel).is_file() or (root / rel).read_text(encoding="utf-8") != text:
+                bad.append(f"{rel}: differs from the generated text; run --write")
+    for line in bad:
+        print(f"bibliography: {line}")
+    print("bibliography: FAIL" if bad else "bibliography: ok")
+    return 1 if bad else 0
+
+
 def main(argv: list[str]) -> int:
+    """Run the command line."""
     root, modules = HERE, MODULES
     if "--root" in argv:
         root = pathlib.Path(argv[argv.index("--root") + 1])
     if "--modules" in argv:
         modules = argv[argv.index("--modules") + 1].split(",")
     if "--write" in argv:
-        for rel, text in generate(root, modules).items():
-            path = root / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+        write_all(root, modules)
         return 0
     if "--check" in argv:
-        bad = faults(root, modules)
-        if not bad:
-            for rel, text in generate(root, modules).items():
-                if not (root / rel).is_file() or (root / rel).read_text(encoding="utf-8") != text:
-                    bad.append(
-                        f"{rel}: differs from the generated text; run python3 -I tools/bibliography.py --write"
-                    )
-        for line in bad:
-            print(f"bibliography: {line}")
-        print("bibliography: FAIL" if bad else "bibliography: ok")
-        return 1 if bad else 0
+        return check_all(root, modules)
     print(__doc__)
     return 2
 
