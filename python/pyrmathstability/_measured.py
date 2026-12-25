@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from dataclasses import field, fields, make_dataclass
 from importlib import import_module
 from numbers import Real
-from typing import Any
+from typing import Any, cast
 
 from ._errors import check
 from ._table import TABLE
@@ -92,7 +92,7 @@ def correlation(inputs: list[Any], measured: list[Any], deviations: list[float])
             for a, b in ((i, j), (j, i)):
                 method = getattr(measured[a], "covariance", None)
                 if measured[a] is not None and measured[b] is not None and callable(method):
-                    cov = float(method(inputs[b]))
+                    cov = float(cast(Any, method(inputs[b])))
                     break
             scale = deviations[i] * deviations[j]
             value = cov / scale if scale > 0.0 else 0.0
@@ -131,7 +131,7 @@ def propagate(
 
 
 def measured_call(
-    spec: tuple[str, list[str], int, type],
+    spec: tuple[str, Sequence[str], int, type],
     arguments: tuple[tuple[Any, ...], dict[str, Any]],
     error: TypeError,
 ) -> Any:
