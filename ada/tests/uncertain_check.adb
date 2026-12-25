@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Ricemath_Stability.Beamcolumn;
 with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
 
@@ -14,8 +15,10 @@ procedure Uncertain_Check
 is
    subtype Real is Long_Float;
    package E is new Ricemath_Stability.Euler (Real);
+   package B is new Ricemath_Stability.Beamcolumn (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    use type E.U.Note_Kind;
+   use type B.U.Note_Kind;
    Failures : Natural := 0;
 
    procedure Check (Ok : Boolean; What : String) is
@@ -107,8 +110,64 @@ is
       end;
    end Row;
 
+   function Is_Beam (Name : String) return Boolean
+   is (Name in "amplification_uniform_load" | "amplification_point_load"
+              | "amplification_fixed_uniform_end"
+              | "amplification_fixed_uniform_mid"
+              | "amplification_fixed_point_load"
+              | "deflection_amplification_uniform_load"
+              | "deflection_amplification_point_load"
+              | "deflection_amplification_fixed_uniform_load"
+              | "deflection_amplification_fixed_point_load");
+
+   --  One row of a beam-column function of p alone: value bits against the
+   --  plain call, gradient and std_dev against the reference.
+   procedure Beam_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      P    : constant B.U.Measured :=
+        (Item (Field (Line, 2), 1), Item (Field (Line, 3), 1));
+      Want : constant Real := Item (Field (Line, 6), 1);
+      Grad : constant Real := Item (Field (Line, 5), 1);
+      Got  : B.U.Output (1);
+      Plain : B.Result;
+   begin
+      if Name = "amplification_uniform_load" then
+         Got := B.Amplification_Uniform_Load (P);
+         Plain := B.Amplification_Uniform_Load (P.Value);
+      elsif Name = "amplification_point_load" then
+         Got := B.Amplification_Point_Load (P);
+         Plain := B.Amplification_Point_Load (P.Value);
+      elsif Name = "amplification_fixed_uniform_end" then
+         Got := B.Amplification_Fixed_Uniform_End (P);
+         Plain := B.Amplification_Fixed_Uniform_End (P.Value);
+      elsif Name = "amplification_fixed_uniform_mid" then
+         Got := B.Amplification_Fixed_Uniform_Mid (P);
+         Plain := B.Amplification_Fixed_Uniform_Mid (P.Value);
+      elsif Name = "amplification_fixed_point_load" then
+         Got := B.Amplification_Fixed_Point_Load (P);
+         Plain := B.Amplification_Fixed_Point_Load (P.Value);
+      elsif Name = "deflection_amplification_uniform_load" then
+         Got := B.Deflection_Amplification_Uniform_Load (P);
+         Plain := B.Deflection_Amplification_Uniform_Load (P.Value);
+      elsif Name = "deflection_amplification_point_load" then
+         Got := B.Deflection_Amplification_Point_Load (P);
+         Plain := B.Deflection_Amplification_Point_Load (P.Value);
+      elsif Name = "deflection_amplification_fixed_uniform_load" then
+         Got := B.Deflection_Amplification_Fixed_Uniform_Load (P);
+         Plain := B.Deflection_Amplification_Fixed_Uniform_Load (P.Value);
+      else
+         Got := B.Deflection_Amplification_Fixed_Point_Load (P);
+         Plain := B.Deflection_Amplification_Fixed_Point_Load (P.Value);
+      end if;
+      Check (B.U.Value (Got) = Plain.Value, Name & ": value bits");
+      Check (Near (Got.Gradient (1), Grad), Name & ": gradient");
+      Check (Near (Got.Std_Dev, Want),
+             Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+   end Beam_Row;
+
    File  : Ada.Text_IO.File_Type;
    Rows  : Natural := 0;
+   Beam_Rows : Natural := 0;
 begin
    --  Plain literals compile without a qualified expression.
    declare
@@ -128,11 +187,39 @@ begin
          if Name in "euler_load" | "euler_stress" | "euler_slenderness" then
             Row (Line);
             Rows := Rows + 1;
+         elsif Is_Beam (Name) then
+            Beam_Row (Line);
+            Beam_Rows := Beam_Rows + 1;
          end if;
       end;
    end loop;
    Ada.Text_IO.Close (File);
    Check (Rows = 18, "reference rows read");
+   --  Identity and linked rows: a single input has no correlation to apply.
+   Check (Beam_Rows = 54, "beam-column reference rows read");
+
+   --  Beam-column near limit: p + 2 std_dev reaches 1 (pinned) or 4 (fixed).
+   declare
+      O1 : constant B.U.Output := B.Amplification_Point_Load ((0.99, 0.01));
+      O2 : constant B.U.Output :=
+        B.Amplification_Fixed_Point_Load ((3.99, 0.01));
+      O3 : constant B.U.Output := B.Amplification_Point_Load ((0.5, 0.01));
+      O4 : constant B.U.Output :=
+        B.Amplification_Uniform_Load ((0.0, 0.0));
+   begin
+      Check (B.U.Image (O1.Note) = "near_limit: p", "beam near_limit pinned");
+      Check (B.U.Image (O2.Note) = "near_limit: p", "beam near_limit fixed");
+      Check (O3.Note.Kind = B.U.None, "beam no note inside range");
+      Check (O4.Std_Dev = 0.0 and then O4.Plain = 1.0, "beam p = 0");
+   end;
+   declare
+      O : B.U.Output (1);
+   begin
+      O := B.Amplification_Point_Load ((1.5, 0.0));
+      Check (False, "beam p out of range raises " & O.Std_Dev'Image);
+   exception
+      when B.U.Invalid_Input => null;
+   end;
 
    --  Near limit: a result and a note that names the input, no exception.
    declare

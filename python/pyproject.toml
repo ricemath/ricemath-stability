@@ -53,8 +53,9 @@ manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
 module-name = "pyrmathstability._native_pyo3"
 python-source = "."
-# abi3: the pyo3 features abi3-py311 and extension-module give one cp311-abi3 wheel per platform.
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+# abi3: the default feature abi3 of python/pyo3 (pyo3/abi3-py311) gives one cp311-abi3 wheel per platform.
+# A free-threaded build uses --no-default-features --features free-threaded.
+features = ["pyo3/extension-module"]
 locked = true
 strip = true
 include = [{ path = "pyrmathstability/_lib/*", format = "wheel" }]

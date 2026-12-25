@@ -305,6 +305,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_propagate.py --check
+python3 -I tools/gen_keep.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-stability-capi
 mkdir -p target/capi
@@ -605,6 +606,38 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target
 
 step "R: uncertain S3 inputs (testthat scenarios run under pytest)"
 RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_stability_r.py
+
+step "Python: source package holds the Rust sources and no built library; install it without _lib/ and replay"
+{
+  python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
+    target/sdist-out python/pyrmathstability/_lib
+  python3 -c 'import os, sys; [os.path.exists(p) and os.remove(p) for p in sys.argv[1:]]' \
+    python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
+  ( cd python && maturin sdist --out ../target/sdist-out )
+  python3 -I - target/sdist-out <<'PYSDIST'
+import glob
+import sys
+import tarfile
+
+found = glob.glob(sys.argv[1] + "/pyrmathstability-*.tar.gz")
+if len(found) != 1:
+    sys.exit(f"gate: ERROR: expected one source package in {sys.argv[1]}")
+with tarfile.open(found[0]) as archive:
+    names = archive.getnames()
+root = names[0].split("/")[0] + "/"
+for need in ("Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+             "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+             "python/pyo3/src/keep.rs", "LICENSE-MIT", "LICENSE-APACHE"):
+    if root + need not in names:
+        sys.exit(f"gate: ERROR: the source package lacks {need}")
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.exit(f"gate: ERROR: the source package holds built files: {bad}")
+PYSDIST
+  bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+  cargo check --offline --locked --no-default-features --features free-threaded \
+    --manifest-path "$PYO3_TOML" --target-dir target/pyo3-ft
+}
 
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
 # A missing maturin fails the gate, as a missing tool does (no skip path).
