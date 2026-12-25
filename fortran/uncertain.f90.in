@@ -1,0 +1,70 @@
+!> Numbers with an uncertainty: the generic names of the plain functions also take type(measured).
+!!
+!! Use this module instead of ricemath_stability. The plain procedures stay specific procedures of
+!! each generic name, so a plain call does not change. The uncertain call calls the C functions
+!! with the ending _propagate.
+module ricemath_stability_uncertain
+    use, intrinsic :: iso_c_binding, only: c_char, c_double, c_int32_t
+    use ricemath_stability, &
+!@RENAMES@
+    implicit none
+    public
+
+    !> A nominal value and its standard deviation, in the unit of the input.
+    type :: measured
+        real(c_double) :: value = 0
+        real(c_double) :: std_dev = 0
+    end type measured
+
+    integer, parameter :: RM_NOTE_NONE = 0
+    integer, parameter :: RM_NOTE_NEAR_LIMIT = 1
+    integer, parameter :: RM_NOTE_UNAVAILABLE = 2
+    integer, parameter :: RM_MAX_INPUTS = 8
+
+    !> The result of one output: value, std_dev, gradient (one entry per input) and note.
+    type :: measured_result
+        real(c_double) :: value = 0
+        real(c_double) :: std_dev = 0
+        real(c_double) :: gradient(RM_MAX_INPUTS) = 0
+        integer :: n_inputs = 0
+        !> 0 is no note, else kind + 256 * (input position + 1).
+        integer(c_int32_t) :: note = 0
+        character(len=16) :: names(RM_MAX_INPUTS) = ''
+    end type measured_result
+
+!@INTERFACES@
+
+contains
+
+    !> An input with no uncertainty.
+    pure function rm_stability_exact(value) result(m)
+        real(c_double), intent(in) :: value
+        type(measured) :: m
+
+        m = measured(value, 0.0_c_double)
+    end function rm_stability_exact
+
+    !> The text of a note: empty, "near_limit: <input>" or "unavailable: <reason>".
+    function rm_stability_note_image(r) result(text)
+        type(measured_result), intent(in) :: r
+        character(len=:), allocatable :: text
+        integer :: kind, pos
+
+        kind = iand(r%note, 255_c_int32_t)
+        pos = int(r%note / 256_c_int32_t)
+        select case (kind)
+        case (RM_NOTE_NEAR_LIMIT)
+            if (pos >= 1 .and. pos <= r%n_inputs) then
+                text = 'near_limit: ' // trim(r%names(pos))
+            else
+                text = 'near_limit: seam'
+            end if
+        case (RM_NOTE_UNAVAILABLE)
+            text = 'unavailable: jump at a seam'
+        case default
+            text = ''
+        end select
+    end function rm_stability_note_image
+
+!@FUNCTIONS@
+end module ricemath_stability_uncertain

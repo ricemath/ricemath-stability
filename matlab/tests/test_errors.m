@@ -5,7 +5,7 @@ function test_errors()
     native = regexp(fileread('wasm/src/lib.rs'), 'c"([^"]+)" [vp] ', 'tokens');
     native = cellfun(@(item) item{1}, native, 'UniformOutput', false);
     bound = ricemath_stability_mex('functions');
-    seen = false(2, 2);
+    seen = false(2, 3);
     for index = 1:numel(rows) - 1
         columns = strsplit(rows{index}, '\t');
         kind = mod(str2double(columns{7}), 256);
@@ -13,7 +13,7 @@ function test_errors()
         if kind == 0 || ~any(strcmp(bound, name))
             continue
         end
-        assert(any(kind == [1, 2]), 'New bound fixture error kind needs an error-form test');
+        assert(any(kind == [1, 2, 3]), 'New bound fixture error kind needs an error-form test');
         precision = 1 + strcmp(columns{2}, 'f32');
         if seen(precision, kind)
             continue
@@ -35,7 +35,7 @@ function test_errors()
         end
         seen(precision, kind) = true;
     end
-    assert(isequal(seen, logical([1, 0; 1, 1])), 'Fixture error-kind coverage changed');
+    assert(all(seen(:)), 'Fixture error-kind coverage changed');
 end
 
 %!test
@@ -92,3 +92,16 @@ end
 %! [result, err] = ricemath.stability.euler_stress(1, zeros(0, 3));
 %! assert(size(result), [0, 3]);
 %! assert(isempty(err));
+
+%!test
+%! % Given an invalid input to a newly bound function, both output forms report invalid_input.
+%! [result, err] = ricemath.stability.stepped_column_factor(-1, 1, 1, 1, 1, 1, 1);
+%! assert(isempty(result));
+%! assert(err.kind_name, 'invalid_input');
+%! assert(err.field, 'e');
+%! try
+%!     ricemath.stability.k_braced(-1, 1);
+%!     error('test:missing', 'Expected an error');
+%! catch fault
+%!     assert(fault.identifier, 'ricemath:stability:invalid_input');
+%! end
