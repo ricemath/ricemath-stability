@@ -81,6 +81,15 @@ UncertainResult uncertain = Stability.eulerLoad(
 System.out.println(uncertain.value() + " +- " + uncertain.stdDev());
 ```
 
+**C#**, plain call and uncertain call:
+
+```csharp
+double plain = Stability.EulerLoad(200000.0, 8.0, 4.0);
+UncertainResult uncertain = Stability.EulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 0.0004));
+Console.WriteLine(uncertain.Value + " +/- " + uncertain.StdDev);
+```
+
 **Go**, **R**, **Ada**, **Fortran**, **COBOL**, **C**, **Excel**: the same change. Give a value and a `std_dev` for each input, in the order of the plain function. Go uses the suffix `U` (`EulerLoadU`), Excel and COBOL use the suffix `_U` or `_u`. See the page of your language for the exact call.
 
 **JavaScript, Perl and MATLAB:** the inputs count as independent. These languages take no correlation matrix.
@@ -105,7 +114,7 @@ println!("{load}");
 986960.4401089358 +/- 986960.4499785402 (warning: near_limit: l_eff)
 ```
 
-In Python the warning is `NearLimitWarning`. In Java, `warnings()` holds the text `near_limit` and the input. In the other languages, the result holds the same text in its own way.
+In Python the warning is `NearLimitWarning`. In Java, `warnings()` holds the text `near_limit` and the input. In C#, `Warnings` holds `near_limit: ` and the name of the input, and `ToString` shows it. In the other languages, the result holds the same text in its own way.
 
 Near a corner, where the formula changes but the result stays nearly the same on both sides, the larger `std_dev` is given, together with the warning.
 
