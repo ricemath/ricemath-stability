@@ -2,6 +2,7 @@
 """C ABI declarations and repository-local shared-library loading."""
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -59,8 +60,14 @@ PROTOTYPES[42:42] = [
 ]
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module without an import, or None when it is not installed."""
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> c.CDLL:
-    """Load the explicit, the installed wheel's, or the repository release library."""
+    """Load the explicit, the wheel's, the repository release or the pyo3 module's C library."""
     stem = "ricemath_stability_capi"
     filename = stem + ".dll" if sys.platform == "win32" else "lib" + stem + ".so"
     if sys.platform == "darwin":
@@ -68,13 +75,20 @@ def load() -> c.CDLL:
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target" / "release" / filename
+    native = module_file()
     explicit = os.environ.get("RICEMATH_STABILITY_LIB")
-    installed = bundled if bundled.is_file() else fallback
-    chosen = Path(explicit) if explicit is not None else installed
+    if explicit is not None:
+        chosen = Path(explicit)
+    elif bundled.is_file():
+        chosen = bundled
+    elif fallback.is_file() or native is None:
+        chosen = fallback
+    else:
+        chosen = native
     if not chosen.is_file():
         message = (
             f"Library not found: RICEMATH_STABILITY_LIB={explicit!r}; "
-            f"wheel={bundled}; default={fallback}"
+            f"wheel={bundled}; default={fallback}; module={native}"
         )
         raise LibraryNotFoundError(message)
     library = c.CDLL(str(chosen.resolve()))
