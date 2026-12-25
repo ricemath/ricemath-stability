@@ -11,6 +11,7 @@ formula: "k_j=sqrt(lambda*n_j/(e*i_j)); r=k1/k2; n1*cos(k1*l1)*cos(k2*l2)-n2*r*s
 range_note: "all inputs finite and positive; fixed base and free top; step force n1-n2; symmetric pinned counterpart has middle length 2*l1 and end lengths l2"
 citations:
   - source: "Timoshenko and Gere, Theory of Elastic Stability (book; not read); equation derived from segment equilibrium"
+    work: timoshenko1961
     locator: missing
     read: none
 validation:

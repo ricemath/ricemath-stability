@@ -12,6 +12,7 @@ formula: "P(m) = pi^2 E I m^2 / l^2 + k_f l^2 / (m^2 pi^2); select smaller P at 
 range_note: "e, i, l finite and positive; k_f finite and nonnegative; k_f = 0 gives Euler load with m = 1"
 citations:
   - source: "Timoshenko and Gere, Theory of Elastic Stability (book; not read)"
+    work: timoshenko1961
     locator: "missing"
     read: none
 validation:

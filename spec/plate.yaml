@@ -14,9 +14,11 @@ formula: "k = min over m of (m / alpha + alpha / m)^2; biaxial (n = 1, phi <= 2)
 range_note: "alpha finite and > 0 (0.1 to 1e6 tested); phi finite and <= 2; nu in (-1, 0.5]"
 citations:
   - source: "Timoshenko, S. P. and Woinowsky-Krieger, S., Theory of Plates and Shells (book; not on this machine)"
+    work: timoshenko_plates
     locator: "missing"
     read: none
   - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
+    work: timoshenko1961
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

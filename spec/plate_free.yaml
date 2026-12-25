@@ -10,6 +10,7 @@ formula: "q=pi/alpha; s=pi*sqrt(k); A=sqrt(s*q+q^2); B=sqrt(s*q-q^2); B*(A^2-nu*
 range_note: "alpha finite > 0; nu finite in [0, 1/2]; m=1 governs; residual evaluated in f64 and rounded to input type; lowest root searched on 64 steps of k in (1/alpha^2, (alpha+1/alpha)^2]; no root there gives InvalidInput alpha; overflow gives NotFinite"
 citations:
   - source: "Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells; task mathematics only"
+    work: timoshenko_plates
     locator: missing
     read: none
 validation:

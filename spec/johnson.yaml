@@ -14,9 +14,11 @@ formula: "lambda_t = pi sqrt(2 E / sy); sigma = sy (1 - (lambda / lambda_t)^2 / 
 range_note: "yield_stress, e finite and > 0; slenderness finite and >= 0; lambda at, below and above lambda_t tested"
 citations:
   - source: "Johnson, J. B., the parabolic column formula (as cited in textbooks; not read)"
+    work: johnson
     locator: "missing"
     read: none
   - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
+    work: timoshenko1961
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

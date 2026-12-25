@@ -16,9 +16,11 @@ formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j corre
 range_note: "all inputs finite and > 0; f32 overflow gives NotFinite (tested)"
 citations:
   - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
+    work: timoshenko1961
     locator: "missing"
     read: none
   - source: "Euler, L., the elastic column (1744; as cited in textbooks; not read)"
+    work: euler1744
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

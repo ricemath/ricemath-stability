@@ -12,6 +12,7 @@ formula: "strain = sigma/E + 0.002 (sigma/sigma_02)^n; E_t = E/(1 + 0.002 n (E/s
 range_note: "e, sigma_02 finite > 0; n finite > 1; sigma finite >= 0; slenderness finite > 0; operation order in src/johnson.rs"
 citations:
   - source: "Ramberg and Osgood (1943), stress-strain curve; task mathematics only"
+    work: ramberg1943
     locator: missing
     read: none
 validation:

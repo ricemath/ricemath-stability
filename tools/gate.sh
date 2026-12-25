@@ -227,6 +227,10 @@ step "user pages: function sections, plain words, languages line, footer, banned
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "source register: every public function has an entry, a method section and a true read state (standard-library check)"
+python3 -I tests/bibliography/check_failures.py
+python3 -I tools/bibliography.py --check
+
 step "every public function has Usage, Examples, See also (and Errors) sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
