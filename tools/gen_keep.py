@@ -15,7 +15,7 @@ HEADERS = (
     "capi/include/ricemath_stability.h",
     "capi/include/ricemath_stability_uncertain.h",
 )
-SOURCES = (("", "capi/src/lib.rs"), ("measured::", "capi/src/measured.rs"), ("propagate::", "capi/src/propagate.rs"))
+SOURCES = (("", "capi/src/lib.rs"), ("propagate::", "capi/src/propagate.rs"), ("measured::", "capi/src/measured.rs"))
 OUTPUT = pathlib.Path("python/pyo3/src/keep.rs")
 CRATE = "ricemath_stability_capi"
 
@@ -35,9 +35,10 @@ def path_of(name: str, sources: dict[str, str]) -> str:
     """Return the Rust path of an exported function; stop when no source defines it."""
     pattern = re.compile(r"(?<![`\w])" + re.escape(name) + r"(?![`\w])")
     hits = [prefix for prefix, text in sources.items() if pattern.search(text)]
-    if len(hits) != 1:
-        message = f"gen_keep: {name} is defined in {len(hits)} capi source files"
+    if not hits:
+        message = f"gen_keep: {name} is defined in no capi source file"
         raise SystemExit(message)
+    # The source files are in order of definition: measured.rs only calls the propagate functions.
     return f"{CRATE}::{hits[0]}{name}"
 
 
