@@ -6,11 +6,12 @@ r/tests/testthat/test-uncertain.R. Set RICEMATH_STABILITY_LIB to the C library (
 target/release/libricemath_stability_capi.so).
 """
 
+import asyncio
 import os
 import re
 import shutil
-import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from unittest import TestCase
 
@@ -31,18 +32,42 @@ def r_env() -> dict[str, str]:
     return env
 
 
+@dataclass(frozen=True)
+class Done:
+    """Result of one finished child process."""
+
+    returncode: int
+    stdout: str
+    stderr: str
+
+
+async def _spawn(argv: list[str], cwd: Path, env: dict[str, str]) -> Done:
+    """Run the child process and collect its output as text."""
+    child = await asyncio.create_subprocess_exec(
+        *argv,
+        cwd=cwd,
+        env=env,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    out, err = await child.communicate()
+    return Done(child.returncode or 0, out.decode(), err.decode())
+
+
+def execute(argv: list[str], cwd: Path, env: dict[str, str]) -> Done:
+    """Run a child process to the end, without a shell."""
+    return asyncio.run(_spawn(argv, cwd, env))
+
+
 @pytest.fixture(scope="module")
 def installed() -> dict[str, str]:
     """Install the R package once for the module."""
     env = r_env()
     LIBDIR.mkdir(parents=True, exist_ok=True)
-    done = subprocess.run(
+    done = execute(
         [shutil.which("R") or "R", "CMD", "INSTALL", "--no-docs", f"--library={LIBDIR}", "r"],
-        cwd=ROOT,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
+        ROOT,
+        env,
     )
     verify(done.returncode == 0, done.stderr)
     return env
@@ -57,13 +82,10 @@ def run_scenario(env: dict[str, str], scenario: str) -> None:
         + "', stop_on_failure = FALSE));"
         "cat('RESULT', sum(r$failed), sum(r$error), sum(r$passed), '\\n')"
     )
-    done = subprocess.run(
+    done = execute(
         [shutil.which("Rscript") or "Rscript", "-e", code],
-        cwd=ROOT / "r/tests/testthat",
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
+        ROOT / "r/tests/testthat",
+        env,
     )
     match = re.search(r"RESULT (\d+) (\w+) (\d+)", done.stdout)
     verify(match is not None, done.stdout + done.stderr)
