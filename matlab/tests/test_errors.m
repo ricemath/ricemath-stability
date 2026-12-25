@@ -99,4 +99,9 @@ end
 %! assert(isempty(result));
 %! assert(err.kind_name, 'invalid_input');
 %! assert(err.field, 'e');
-%! fail('ricemath.stability.k_braced(-1, 1)', 'ricemath:stability:invalid_input');
+%! try
+%!     ricemath.stability.k_braced(-1, 1);
+%!     error('test:missing', 'Expected an error');
+%! catch fault
+%!     assert(fault.identifier, 'ricemath:stability:invalid_input');
+%! end
