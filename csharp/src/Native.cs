@@ -15,6 +15,11 @@ internal static partial class Native
         NativeLibrary.SetDllImportResolver(typeof(Native).Assembly, Resolve);
     }
 
+    internal static IntPtr Handle()
+    {
+        return Resolve(Name, typeof(Native).Assembly, null);
+    }
+
     internal static string FileName()
     {
         if (OperatingSystem.IsWindows())

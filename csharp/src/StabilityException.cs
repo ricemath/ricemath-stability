@@ -23,6 +23,12 @@ public enum StabilityErrorKind
 
     /// <summary>Any other error.</summary>
     UnknownError = 6,
+
+    /// <summary>Every output lost its uncertainty at a jump of a seam.</summary>
+    Jump = 7,
+
+    /// <summary>An output that is unavailable was read (raised by the binding, not a C status).</summary>
+    Unavailable = 8,
 }
 
 /// <summary>The one exception of the library. It carries the error detail of the C library.</summary>
@@ -83,10 +89,16 @@ public sealed class StabilityException : Exception
     /// <summary>Gets a found value, valid when bit 16 of <see cref="Set"/> is set.</summary>
     public double FoundValue { get; }
 
+    internal static StabilityException ForBinding(StabilityErrorKind kind, string field, string reason)
+    {
+        return new StabilityException(kind, -1, field, reason, 0, 0, 0, 0, 0.0, 0.0);
+    }
+
     internal static unsafe StabilityException FromNative(int code, in Detail detail)
     {
         int kindNumber = Native.rm_stability_error_kind(code);
-        StabilityErrorKind kind = kindNumber is >= 1 and <= 6 ? (StabilityErrorKind)kindNumber : StabilityErrorKind.UnknownError;
+        StabilityErrorKind kind = (code & 255) == 7 ? StabilityErrorKind.Jump
+            : kindNumber is >= 1 and <= 6 ? (StabilityErrorKind)kindNumber : StabilityErrorKind.UnknownError;
         int position = (code >> 8) - 1;
         string field;
         string reason;
