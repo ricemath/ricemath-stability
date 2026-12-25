@@ -68,7 +68,7 @@ await test("a bad std_dev or input is refused with a #NUM! error naming it", ():
 });
 
 await test("a near-limit input gives the full result and a warning in the note cell", (): void => {
-  const out = uncertain.euler_load_u(200e9, 8e-6, 3, 0, 8e-6 / 3, 0);
+  const out = uncertain.euler_load_u(200e9, 8e-6, 3, 0, 8e-6 / 1.5, 0);
   assert.equal(typeof out[0]?.[0], "number");
   assert.match(String(out[0]?.[2]), /^near_limit: i/);
 });
