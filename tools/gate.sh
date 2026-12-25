@@ -604,6 +604,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stability-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STABILITY_PYO3="$PWD/target/pyo3/_native_pyo3.abi3.so" RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" RICEMATH_STABILITY_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests tests/test_bdd_stability_python.py
 
+step "R: uncertain S3 inputs (testthat scenarios run under pytest)"
+RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so" python3 -m pytest -q -p no:cacheprovider tests/test_bdd_stability_r.py
+
 step "Python: source package holds the Rust sources and no built library; install it without _lib/ and replay"
 {
   python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
