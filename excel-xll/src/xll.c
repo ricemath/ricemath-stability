@@ -8,8 +8,8 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_stability.h"
-#include "ricemath_stability_uncertain.h"
-#include "udf_u_shapes.h"
+#include "ricemath_stability_uncertain.h" // IWYU pragma: keep
+#include "udf_u_shapes.h" // IWYU pragma: keep
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 static ExcelCallback excel;
 /* Excel12v exposes result first; the host callback takes result last. */

@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include "ricemath_stability.h"
 #include "ricemath_stability_uncertain.h"
-#include "udf_u_shapes.h"
+#include "udf_u_shapes.h" // IWYU pragma: keep
 
 static unsigned registrations;
 static unsigned failures;
@@ -277,7 +277,7 @@ static int reference_row(HMODULE module, char *line, double *identity_sd, int *i
     double matrix[36]; int linked = strcmp(fields[3], "linked") == 0;
     CHECK(linked || strcmp(fields[3], "identity") == 0);
     if (n != entry->inputs) { return 1; }
-    for (size_t i = 0; i < n * n; ++i) { matrix[i] = linked ? 1.0 : (i % (n + 1) == 0 ? 1.0 : 0.0); }
+    for (size_t i = 0; i < n * n; ++i) { matrix[i] = 1.0; if (linked == 0 && i % (n + 1) != 0) { matrix[i] = 0.0; } }
     double sd = 0.0; double value = 0.0; double scale = 0.0;
     for (size_t i = 0; i < n; ++i) { scale += fabs(g[i] * s[i]); }
     int32_t note = compare_core(module, entry, v, s, linked ? matrix : NULL, &sd, &value);
@@ -297,7 +297,9 @@ static void test_uncertain(HMODULE module, const char *fixtures)
     if (file != NULL) {
         char line[4096]; unsigned rows = 0; double identity_sd = 0.0; int known = 0;
         while (fgets(line, (int)sizeof(line), file) != NULL) {
-            line[strcspn(line, "\r\n")] = '\0';
+            size_t length = strcspn(line, "\r\n");
+            if (length >= sizeof(line)) { CHECK(0); break; }
+            line[length] = '\0';
             if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
             CHECK(reference_row(module, line, &identity_sd, &known)); ++rows;
         }
@@ -306,11 +308,11 @@ static void test_uncertain(HMODULE module, const char *fixtures)
     double sd = 0.0; double value = 0.0;
     /* Seam: end moment amplification at beta = cos(pi sqrt(p)); johnson at the parabola/Euler seam. */
     const struct UncertainEntry *entry = uncertain_entry("amplification_end_moments");
-    double v2[2] = {0.25, 6.123233995736766e-17}; double s2[2] = {0.01, 0.01};
+    const double v2[2] = {0.25, 6.123233995736766e-17}; const double s2[2] = {0.01, 0.01};
     CHECK(entry != NULL);
     if (entry != NULL) { CHECK(compare_core(module, entry, v2, s2, NULL, &sd, &value) == 513); }
     entry = uncertain_entry("johnson_stress");
-    double v3[3] = {250e6, 200e9, 125.66370614359172}; double s3[3] = {1e6, 1e9, 0.5};
+    const double v3[3] = {250e6, 200e9, 125.66370614359172}; const double s3[3] = {1e6, 1e9, 0.5};
     CHECK(entry != NULL);
     if (entry != NULL) { CHECK(compare_core(module, entry, v3, s3, NULL, &sd, &value) == 769); }
     /* Near a limit and outside it. */
@@ -336,7 +338,7 @@ static void test_uncertain(HMODULE module, const char *fixtures)
         double s_bad[2] = {-1.0, 1.0};
         answer = entry->call(module, v, s_bad, NULL);
         CHECK(answer != NULL && answer->xltype == xltypeErr && answer->val.err == xlerrNum);
-        double not_psd[4] = {1.0, 2.0, 2.0, 1.0};
+        const double not_psd[4] = {1.0, 2.0, 2.0, 1.0};
         CHECK(compare_core(module, entry, v, s, not_psd, &sd, &value) == -1);
     }
 }
