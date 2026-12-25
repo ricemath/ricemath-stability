@@ -6,7 +6,7 @@ type Fail = Box<dyn core::error::Error>;
 
 const MATLAB: &str = include_str!("../docs/matlab.md");
 const EXCEL: &str = include_str!("../docs/excel-xll.md");
-const COUNT: usize = 21;
+const COUNT: usize = 40;
 
 /// Call one function of the core by its lower case name; an error gives its text.
 fn call(name: &str, a: &[f64]) -> Result<Vec<f64>, String> {
@@ -51,6 +51,55 @@ fn call(name: &str, a: &[f64]) -> Result<Vec<f64>, String> {
         "amplification_uniform_load" => one(rs::amplification_uniform_load(g(0))),
         "amplification_point_load" => one(rs::amplification_point_load(g(0))),
         "amplification_end_moments" => one(rs::amplification_end_moments(g(0), g(1))),
+        "amplification_fixed_point_load" => one(rs::amplification_fixed_point_load(g(0))),
+        "amplification_fixed_uniform_end" => one(rs::amplification_fixed_uniform_end(g(0))),
+        "amplification_fixed_uniform_mid" => one(rs::amplification_fixed_uniform_mid(g(0))),
+        "deflection_amplification_fixed_point_load" => {
+            one(rs::deflection_amplification_fixed_point_load(g(0)))
+        }
+        "deflection_amplification_fixed_uniform_load" => {
+            one(rs::deflection_amplification_fixed_uniform_load(g(0)))
+        }
+        "deflection_amplification_point_load" => one(rs::deflection_amplification_point_load(g(0))),
+        "deflection_amplification_uniform_load" => {
+            one(rs::deflection_amplification_uniform_load(g(0)))
+        }
+        "g_for_k_braced" => one(rs::g_for_k_braced(g(0), g(1))),
+        "g_for_k_sway" => one(rs::g_for_k_sway(g(0), g(1))),
+        "plate_k_compression_free_edge" => one(rs::plate_k_compression_free_edge(g(0), g(1))),
+        "tangent_modulus" => one(rs::tangent_modulus(g(0), g(1), g(2), g(3))),
+        "tangent_modulus_stress" => one(rs::tangent_modulus_stress(g(0), g(1), g(2), g(3))),
+        "secant_max_stress_unequal" => {
+            one(rs::secant_max_stress_unequal(g(0), g(1), g(2), g(3), g(4)))
+        }
+        "secant_yield_stress_unequal" => one(rs::secant_yield_stress_unequal(
+            g(0),
+            g(1),
+            g(2),
+            g(3),
+            g(4),
+        )),
+        "ltb_moment_monosymmetric" => one(rs::ltb_moment_monosymmetric(
+            g(0),
+            g(1),
+            g(2),
+            g(3),
+            g(4),
+            g(5),
+            g(6),
+        )),
+        "stepped_column_factor" => one(rs::stepped_column_factor(
+            g(0),
+            g(1),
+            g(2),
+            g(3),
+            g(4),
+            g(5),
+            g(6),
+        )),
+        "euler_load_foundation" => two(rs::euler_load_foundation(g(0), g(1), g(2), g(3))),
+        "plate_k_compression_clamped" => two(rs::plate_k_compression_clamped(g(0))),
+        "stability_functions" => two(rs::stability_functions(g(0))),
         _ => Err(format!("unknown function {name}")),
     }
 }
