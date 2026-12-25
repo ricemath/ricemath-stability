@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Four threads replay the fixture rows with the same bits as one thread; the GIL state stays."""
 
@@ -35,7 +36,11 @@ def test_import_keeps_the_gil_state() -> None:
         "print(before, after)\n"
         "raise SystemExit(0 if before is None or before or not after else 1)\n"
     )
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code], capture_output=True, text=True, check=False, timeout=60,
+    done = subprocess.run(  # noqa: S603 (fixed argument list, no outside input)
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
     )
     verify(done.returncode == 0, f"the import turned the GIL on: {done.stdout}{done.stderr}")
