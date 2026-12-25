@@ -37,6 +37,7 @@ covariance.lin <- function(x, y) {
   sum(vapply(keys, function(k) x$terms[[k]] * y$terms[[k]], numeric(1)))
 }
 ns <- asNamespace("ricemathstability")
+registerS3method("Ops", "lin", Ops.lin, envir = ns)
 registerS3method("nominal", "lin", nominal.lin, envir = ns)
 registerS3method("std_dev", "lin", std_dev.lin, envir = ns)
 registerS3method("covariance", "lin", covariance.lin, envir = ns)
