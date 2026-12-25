@@ -263,6 +263,8 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+# A missing program makes a test fail here (tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -525,7 +527,6 @@ test -s target/capi/cobol.expected
 diff -u target/capi/cobol.expected target/capi/cobol.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

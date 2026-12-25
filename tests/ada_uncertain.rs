@@ -4,16 +4,14 @@
 use std::path::Path;
 use std::process::Command;
 
-fn tool_found(name: &str) -> bool {
-    Command::new(name).arg("--version").output().is_ok()
-}
+mod tool_present;
 
 /// Given the Ada tests and the reference table, when the check program is built
 /// and run, then it prints UNCERTAIN OK. Without gprbuild the test is skipped,
 /// as in tools/gate.sh.
 #[test]
 fn ada_agrees_with_the_reference_table() {
-    if !tool_found("gprbuild") {
+    if !tool_present::tool_present("gprbuild", "--version") {
         return;
     }
     let obj = std::env::temp_dir().join("ricemath_ada_uncertain_obj");

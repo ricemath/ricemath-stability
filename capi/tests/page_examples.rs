@@ -5,6 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 const PAGE: &str = include_str!("../../docs/c-api.md");
 
 /// The (code, output) pairs: a c block, a blank line, "Prints:", a blank line and a text block.
@@ -31,9 +34,13 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c_page_examples_print_the_text_of_the_page() {
     // Given the c blocks of docs/c-api.md, when each is built and run, then its output equals the page.
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let list = examples();
     assert!(list.len() >= 23, "{} examples with output", list.len());
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
