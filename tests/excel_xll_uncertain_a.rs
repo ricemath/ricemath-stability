@@ -14,8 +14,12 @@ fn header_names() -> BTreeSet<String> {
     let header = read("capi/include/ricemath_stability_uncertain.h");
     let mut names = BTreeSet::new();
     for line in header.lines() {
-        let Some(rest) = line.strip_prefix("int32_t rm_stability_") else { continue };
-        let Some((name, _)) = rest.split_once('(') else { continue };
+        let Some(rest) = line.strip_prefix("int32_t rm_stability_") else {
+            continue;
+        };
+        let Some((name, _)) = rest.split_once('(') else {
+            continue;
+        };
         if let Some(base) = name.strip_suffix("_u") {
             if !base.ends_with("_f32") {
                 names.insert(base.to_string());
@@ -40,9 +44,16 @@ fn first_half_is_present() {
     // BTreeSet<String> orders by bytes, as the task asks.
     let take = all.len().div_ceil(2);
     let first: BTreeSet<String> = all.iter().take(take).cloned().collect();
-    assert_eq!(listed_names(), first, "excel-xll holds exactly the first half");
+    assert_eq!(
+        listed_names(),
+        first,
+        "excel-xll holds exactly the first half"
+    );
     let harness = read("excel-xll/tests/harness.c");
-    assert!(harness.contains("#include \"udf_u_list.h\""), "the harness builds a case for each name");
+    assert!(
+        harness.contains("#include \"udf_u_list.h\""),
+        "the harness builds a case for each name"
+    );
     assert!(harness.contains("registrations == 41"));
     let source = read("excel-xll/src/xll.c");
     assert!(source.contains("#include \"udf_u_list.h\""));
