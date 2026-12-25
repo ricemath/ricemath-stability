@@ -827,6 +827,8 @@ Printed result:
 
 ## Measured inputs
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 A function that has a plain call also takes measured inputs. Pass a scalar struct with the fields `value` and `std_dev` in place of a number, in the same argument position. Numbers and structs can be mixed. A plain number is exact and adds no uncertainty. The function name does not change. The `std_dev` is in the same unit as the `value` (N, mm or MPa in the examples of this page). A struct array is refused: pass one scalar struct for each input.
 
 Plain calls do not change: a call with numbers only returns the same number, with the same errors, as before. The gateway looks at the arguments for structs only when it finds a value that is not a number.

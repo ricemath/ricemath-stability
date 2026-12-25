@@ -45,6 +45,8 @@ array of two numbers.
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 A function can also take one measured number for each input, in the order of the plain function. A measured number is
 `(Value, Std_Dev)`, in the units of the input. `Exact (x)` is a number with `Std_Dev` 0.
 

@@ -347,6 +347,8 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 ## Numbers with an uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 This section is optional. Plain calls do not change: same names, same arguments, same results. You do not need it to use the library.
 
 The calls with the ending `-U` (for example `RM-EULER-LOAD-U`) take one value and one standard deviation for each input, in the order
