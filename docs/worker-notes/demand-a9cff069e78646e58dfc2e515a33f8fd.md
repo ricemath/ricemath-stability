@@ -1,3 +1,0 @@
-- start: resolve CHANGELOG.md conflict from merge of dev-001 base; keep both sides
-- resolved CHANGELOG.md: kept both bullets, no markers left
-- next: no code tests needed, CHANGELOG only; commit
