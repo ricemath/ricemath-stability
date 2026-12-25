@@ -37,7 +37,7 @@ covariance <- function(x, y) UseMethod("covariance")
       stop(.rm_error(paste0(name, ": ", names_in[[i]], " must be one number or one uncertain object, not a vector or list"),
                      1L, names_in[[i]], "not one number"))
     }
-    if (measured[[i]] && length(x) != 1L && !.rm_one_real(nominal(x))) {
+    if (measured[[i]] && !.rm_one_real(nominal(x)) && length(nominal(x)) > 1L) {
       stop(.rm_error(paste0(name, ": ", names_in[[i]], " is an uncertain batch, which is not supported"),
                      1L, names_in[[i]], "not one number"))
     }
@@ -96,7 +96,7 @@ covariance <- function(x, y) UseMethod("covariance")
                    .rm_status_jump, "", "jump"))
   }
   if (count == 1L) return(out[[1L]])
-  structure(c(setNames(out, labels), list(unavailable = unavailable)), class = "ricemath_stability_uncertain")
+  structure(c(`names<-`(out, labels), list(unavailable = unavailable)), class = "ricemath_stability_uncertain")
 }
 
 print.ricemath_stability_uncertain <- function(x, ...) {
