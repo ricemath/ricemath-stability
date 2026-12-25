@@ -2,3 +2,4 @@ Start: run gate, find failing 'prerequisite regression tests' (15 fail), fix.
 Fixed stub tool list (R, Rscript) in gate-prerequisites.mjs; running full gate
 added r-base to gate-setup.sh
 - 2026-12-25T07:26:54Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-ec132e2cf0344c63bbcff16f339a24f9.md.
+- 2026-12-25T07:27:54Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-ec132e2cf0344c63bbcff16f339a24f9.md.
