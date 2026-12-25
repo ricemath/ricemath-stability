@@ -44,7 +44,7 @@ def generated() -> str:
         result = PAIRS.get(kind, "UncertainResult")
         call = (f'Uncertain.Run("{name}", [{", ".join(chr(34) + n + chr(34) for n in names)}], '
                 f"{len(outs)}, [{', '.join(names)}])")
-        sig = ", ".join(f"double {n}" for n in names)
+        sig = ", ".join("double" for _ in names)
         if len(outs) == 2:
             ret = f"UncertainResult[] r = {call};\n        return new {result}(r[0], r[1]);"
         else:

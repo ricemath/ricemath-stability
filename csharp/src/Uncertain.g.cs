@@ -3,7 +3,7 @@ namespace RiceMath.Stability;
 
 public static partial class Stability
 {
-    /// <summary>Calls <see cref="KBraced(double ga, double gb)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_k_braced_propagate</c>).</summary>
+    /// <summary>Calls <see cref="KBraced(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_k_braced_propagate</c>).</summary>
     /// <param name="ga">The measured input ga.</param>
     /// <param name="gb">The measured input gb.</param>
     /// <returns>The uncertain result.</returns>
@@ -12,7 +12,7 @@ public static partial class Stability
         return Uncertain.Run("k_braced", ["ga", "gb"], 1, [ga, gb])[0];
     }
 
-    /// <summary>Calls <see cref="KSway(double ga, double gb)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_k_sway_propagate</c>).</summary>
+    /// <summary>Calls <see cref="KSway(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_k_sway_propagate</c>).</summary>
     /// <param name="ga">The measured input ga.</param>
     /// <param name="gb">The measured input gb.</param>
     /// <returns>The uncertain result.</returns>
@@ -21,7 +21,7 @@ public static partial class Stability
         return Uncertain.Run("k_sway", ["ga", "gb"], 1, [ga, gb])[0];
     }
 
-    /// <summary>Calls <see cref="GForKBraced(double k, double gb)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_g_for_k_braced_propagate</c>).</summary>
+    /// <summary>Calls <see cref="GForKBraced(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_g_for_k_braced_propagate</c>).</summary>
     /// <param name="k">The measured input k.</param>
     /// <param name="gb">The measured input gb.</param>
     /// <returns>The uncertain result.</returns>
@@ -30,7 +30,7 @@ public static partial class Stability
         return Uncertain.Run("g_for_k_braced", ["k", "gb"], 1, [k, gb])[0];
     }
 
-    /// <summary>Calls <see cref="GForKSway(double k, double gb)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_g_for_k_sway_propagate</c>).</summary>
+    /// <summary>Calls <see cref="GForKSway(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_g_for_k_sway_propagate</c>).</summary>
     /// <param name="k">The measured input k.</param>
     /// <param name="gb">The measured input gb.</param>
     /// <returns>The uncertain result.</returns>
@@ -39,7 +39,7 @@ public static partial class Stability
         return Uncertain.Run("g_for_k_sway", ["k", "gb"], 1, [k, gb])[0];
     }
 
-    /// <summary>Calls <see cref="StabilityFunctions(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_stability_functions_propagate</c>).</summary>
+    /// <summary>Calls <see cref="StabilityFunctions(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_stability_functions_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static StabilityFunctionsUncertain StabilityFunctions(Measured p)
@@ -48,7 +48,7 @@ public static partial class Stability
         return new StabilityFunctionsUncertain(r[0], r[1]);
     }
 
-    /// <summary>Calls <see cref="AmplificationEndMoments(double p, double beta)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_end_moments_propagate</c>).</summary>
+    /// <summary>Calls <see cref="AmplificationEndMoments(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_end_moments_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <param name="beta">The measured input beta.</param>
     /// <returns>The uncertain result.</returns>
@@ -57,7 +57,7 @@ public static partial class Stability
         return Uncertain.Run("amplification_end_moments", ["p", "beta"], 1, [p, beta])[0];
     }
 
-    /// <summary>Calls <see cref="AmplificationUniformLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_uniform_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="AmplificationUniformLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_uniform_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult AmplificationUniformLoad(Measured p)
@@ -65,7 +65,7 @@ public static partial class Stability
         return Uncertain.Run("amplification_uniform_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="AmplificationPointLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_point_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="AmplificationPointLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_point_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult AmplificationPointLoad(Measured p)
@@ -73,7 +73,7 @@ public static partial class Stability
         return Uncertain.Run("amplification_point_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="AmplificationFixedUniformEnd(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_fixed_uniform_end_propagate</c>).</summary>
+    /// <summary>Calls <see cref="AmplificationFixedUniformEnd(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_fixed_uniform_end_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult AmplificationFixedUniformEnd(Measured p)
@@ -81,7 +81,7 @@ public static partial class Stability
         return Uncertain.Run("amplification_fixed_uniform_end", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="AmplificationFixedUniformMid(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_fixed_uniform_mid_propagate</c>).</summary>
+    /// <summary>Calls <see cref="AmplificationFixedUniformMid(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_fixed_uniform_mid_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult AmplificationFixedUniformMid(Measured p)
@@ -89,7 +89,7 @@ public static partial class Stability
         return Uncertain.Run("amplification_fixed_uniform_mid", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="AmplificationFixedPointLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_fixed_point_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="AmplificationFixedPointLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_amplification_fixed_point_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult AmplificationFixedPointLoad(Measured p)
@@ -97,7 +97,7 @@ public static partial class Stability
         return Uncertain.Run("amplification_fixed_point_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="DeflectionAmplificationUniformLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_uniform_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="DeflectionAmplificationUniformLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_uniform_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult DeflectionAmplificationUniformLoad(Measured p)
@@ -105,7 +105,7 @@ public static partial class Stability
         return Uncertain.Run("deflection_amplification_uniform_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="DeflectionAmplificationPointLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_point_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="DeflectionAmplificationPointLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_point_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult DeflectionAmplificationPointLoad(Measured p)
@@ -113,7 +113,7 @@ public static partial class Stability
         return Uncertain.Run("deflection_amplification_point_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="DeflectionAmplificationFixedUniformLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_fixed_uniform_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="DeflectionAmplificationFixedUniformLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_fixed_uniform_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult DeflectionAmplificationFixedUniformLoad(Measured p)
@@ -121,7 +121,7 @@ public static partial class Stability
         return Uncertain.Run("deflection_amplification_fixed_uniform_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="DeflectionAmplificationFixedPointLoad(double p)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_fixed_point_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="DeflectionAmplificationFixedPointLoad(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_deflection_amplification_fixed_point_load_propagate</c>).</summary>
     /// <param name="p">The measured input p.</param>
     /// <returns>The uncertain result.</returns>
     public static UncertainResult DeflectionAmplificationFixedPointLoad(Measured p)
@@ -129,7 +129,7 @@ public static partial class Stability
         return Uncertain.Run("deflection_amplification_fixed_point_load", ["p"], 1, [p])[0];
     }
 
-    /// <summary>Calls <see cref="EulerLoad(double e, double i, double lEff)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="EulerLoad(double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_load_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="i">The measured input i.</param>
     /// <param name="lEff">The measured input lEff.</param>
@@ -139,7 +139,7 @@ public static partial class Stability
         return Uncertain.Run("euler_load", ["e", "i", "lEff"], 1, [e, i, lEff])[0];
     }
 
-    /// <summary>Calls <see cref="EulerStress(double e, double slenderness)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="EulerStress(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_stress_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
     /// <returns>The uncertain result.</returns>
@@ -148,7 +148,7 @@ public static partial class Stability
         return Uncertain.Run("euler_stress", ["e", "slenderness"], 1, [e, slenderness])[0];
     }
 
-    /// <summary>Calls <see cref="EulerSlenderness(double e, double stress)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_slenderness_propagate</c>).</summary>
+    /// <summary>Calls <see cref="EulerSlenderness(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_slenderness_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="stress">The measured input stress.</param>
     /// <returns>The uncertain result.</returns>
@@ -157,7 +157,7 @@ public static partial class Stability
         return Uncertain.Run("euler_slenderness", ["e", "stress"], 1, [e, stress])[0];
     }
 
-    /// <summary>Calls <see cref="SteppedColumnFactor(double e, double i1, double l1, double n1, double i2, double l2, double n2)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_stepped_column_factor_propagate</c>).</summary>
+    /// <summary>Calls <see cref="SteppedColumnFactor(double, double, double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_stepped_column_factor_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="i1">The measured input i1.</param>
     /// <param name="l1">The measured input l1.</param>
@@ -171,7 +171,7 @@ public static partial class Stability
         return Uncertain.Run("stepped_column_factor", ["e", "i1", "l1", "n1", "i2", "l2", "n2"], 1, [e, i1, l1, n1, i2, l2, n2])[0];
     }
 
-    /// <summary>Calls <see cref="EulerLoadFoundation(double e, double i, double l, double kF)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_load_foundation_propagate</c>).</summary>
+    /// <summary>Calls <see cref="EulerLoadFoundation(double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_euler_load_foundation_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="i">The measured input i.</param>
     /// <param name="l">The measured input l.</param>
@@ -183,7 +183,7 @@ public static partial class Stability
         return new FoundationUncertain(r[0], r[1]);
     }
 
-    /// <summary>Calls <see cref="JohnsonTransition(double yieldStress, double e)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_johnson_transition_propagate</c>).</summary>
+    /// <summary>Calls <see cref="JohnsonTransition(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_johnson_transition_propagate</c>).</summary>
     /// <param name="yieldStress">The measured input yieldStress.</param>
     /// <param name="e">The measured input e.</param>
     /// <returns>The uncertain result.</returns>
@@ -192,7 +192,7 @@ public static partial class Stability
         return Uncertain.Run("johnson_transition", ["yieldStress", "e"], 1, [yieldStress, e])[0];
     }
 
-    /// <summary>Calls <see cref="JohnsonStress(double yieldStress, double e, double slenderness)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_johnson_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="JohnsonStress(double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_johnson_stress_propagate</c>).</summary>
     /// <param name="yieldStress">The measured input yieldStress.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
@@ -202,7 +202,7 @@ public static partial class Stability
         return Uncertain.Run("johnson_stress", ["yieldStress", "e", "slenderness"], 1, [yieldStress, e, slenderness])[0];
     }
 
-    /// <summary>Calls <see cref="RankineStress(double yieldStress, double e, double slenderness)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_rankine_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="RankineStress(double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_rankine_stress_propagate</c>).</summary>
     /// <param name="yieldStress">The measured input yieldStress.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
@@ -212,7 +212,7 @@ public static partial class Stability
         return Uncertain.Run("rankine_stress", ["yieldStress", "e", "slenderness"], 1, [yieldStress, e, slenderness])[0];
     }
 
-    /// <summary>Calls <see cref="TangentModulus(double e, double sigma02, double n, double sigma)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_tangent_modulus_propagate</c>).</summary>
+    /// <summary>Calls <see cref="TangentModulus(double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_tangent_modulus_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="sigma02">The measured input sigma02.</param>
     /// <param name="n">The measured input n.</param>
@@ -223,7 +223,7 @@ public static partial class Stability
         return Uncertain.Run("tangent_modulus", ["e", "sigma02", "n", "sigma"], 1, [e, sigma02, n, sigma])[0];
     }
 
-    /// <summary>Calls <see cref="TangentModulusStress(double e, double sigma02, double n, double slenderness)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_tangent_modulus_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="TangentModulusStress(double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_tangent_modulus_stress_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="sigma02">The measured input sigma02.</param>
     /// <param name="n">The measured input n.</param>
@@ -234,7 +234,7 @@ public static partial class Stability
         return Uncertain.Run("tangent_modulus_stress", ["e", "sigma02", "n", "slenderness"], 1, [e, sigma02, n, slenderness])[0];
     }
 
-    /// <summary>Calls <see cref="LtbMoment(double e, double g, double iy, double j, double cw, double l, double k, double kw)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_ltb_moment_propagate</c>).</summary>
+    /// <summary>Calls <see cref="LtbMoment(double, double, double, double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_ltb_moment_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="g">The measured input g.</param>
     /// <param name="iy">The measured input iy.</param>
@@ -249,7 +249,7 @@ public static partial class Stability
         return Uncertain.Run("ltb_moment", ["e", "g", "iy", "j", "cw", "l", "k", "kw"], 1, [e, g, iy, j, cw, l, k, kw])[0];
     }
 
-    /// <summary>Calls <see cref="LtbLength(double e, double g, double iy, double j, double cw, double m)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_ltb_length_propagate</c>).</summary>
+    /// <summary>Calls <see cref="LtbLength(double, double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_ltb_length_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="g">The measured input g.</param>
     /// <param name="iy">The measured input iy.</param>
@@ -262,7 +262,7 @@ public static partial class Stability
         return Uncertain.Run("ltb_length", ["e", "g", "iy", "j", "cw", "m"], 1, [e, g, iy, j, cw, m])[0];
     }
 
-    /// <summary>Calls <see cref="LtbMomentMonosymmetric(double e, double g, double iy, double j, double cw, double betaX, double l)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_ltb_moment_monosymmetric_propagate</c>).</summary>
+    /// <summary>Calls <see cref="LtbMomentMonosymmetric(double, double, double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_ltb_moment_monosymmetric_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="g">The measured input g.</param>
     /// <param name="iy">The measured input iy.</param>
@@ -276,7 +276,7 @@ public static partial class Stability
         return Uncertain.Run("ltb_moment_monosymmetric", ["e", "g", "iy", "j", "cw", "betaX", "l"], 1, [e, g, iy, j, cw, betaX, l])[0];
     }
 
-    /// <summary>Calls <see cref="PlateKCompression(double alpha)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_compression_propagate</c>).</summary>
+    /// <summary>Calls <see cref="PlateKCompression(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_compression_propagate</c>).</summary>
     /// <param name="alpha">The measured input alpha.</param>
     /// <returns>The uncertain result.</returns>
     public static PlateUncertain PlateKCompression(Measured alpha)
@@ -285,7 +285,7 @@ public static partial class Stability
         return new PlateUncertain(r[0], r[1]);
     }
 
-    /// <summary>Calls <see cref="PlateKBiaxial(double alpha, double phi)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_biaxial_propagate</c>).</summary>
+    /// <summary>Calls <see cref="PlateKBiaxial(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_biaxial_propagate</c>).</summary>
     /// <param name="alpha">The measured input alpha.</param>
     /// <param name="phi">The measured input phi.</param>
     /// <returns>The uncertain result.</returns>
@@ -295,7 +295,7 @@ public static partial class Stability
         return new PlateUncertain(r[0], r[1]);
     }
 
-    /// <summary>Calls <see cref="PlateKCompressionClamped(double alpha)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_compression_clamped_propagate</c>).</summary>
+    /// <summary>Calls <see cref="PlateKCompressionClamped(double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_compression_clamped_propagate</c>).</summary>
     /// <param name="alpha">The measured input alpha.</param>
     /// <returns>The uncertain result.</returns>
     public static PlateUncertain PlateKCompressionClamped(Measured alpha)
@@ -304,7 +304,7 @@ public static partial class Stability
         return new PlateUncertain(r[0], r[1]);
     }
 
-    /// <summary>Calls <see cref="PlateKCompressionFreeEdge(double alpha, double nu)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_compression_free_edge_propagate</c>).</summary>
+    /// <summary>Calls <see cref="PlateKCompressionFreeEdge(double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_k_compression_free_edge_propagate</c>).</summary>
     /// <param name="alpha">The measured input alpha.</param>
     /// <param name="nu">The measured input nu.</param>
     /// <returns>The uncertain result.</returns>
@@ -313,7 +313,7 @@ public static partial class Stability
         return Uncertain.Run("plate_k_compression_free_edge", ["alpha", "nu"], 1, [alpha, nu])[0];
     }
 
-    /// <summary>Calls <see cref="PlateCriticalStress(double k, double e, double nu, double t, double b)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_critical_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="PlateCriticalStress(double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_plate_critical_stress_propagate</c>).</summary>
     /// <param name="k">The measured input k.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="nu">The measured input nu.</param>
@@ -325,7 +325,7 @@ public static partial class Stability
         return Uncertain.Run("plate_critical_stress", ["k", "e", "nu", "t", "b"], 1, [k, e, nu, t, b])[0];
     }
 
-    /// <summary>Calls <see cref="SecantMaxStress(double sigma, double e, double slenderness, double ecc)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_max_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="SecantMaxStress(double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_max_stress_propagate</c>).</summary>
     /// <param name="sigma">The measured input sigma.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
@@ -336,7 +336,7 @@ public static partial class Stability
         return Uncertain.Run("secant_max_stress", ["sigma", "e", "slenderness", "ecc"], 1, [sigma, e, slenderness, ecc])[0];
     }
 
-    /// <summary>Calls <see cref="SecantYieldStress(double yieldStress, double e, double slenderness, double ecc)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_yield_stress_propagate</c>).</summary>
+    /// <summary>Calls <see cref="SecantYieldStress(double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_yield_stress_propagate</c>).</summary>
     /// <param name="yieldStress">The measured input yieldStress.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
@@ -347,7 +347,7 @@ public static partial class Stability
         return Uncertain.Run("secant_yield_stress", ["yieldStress", "e", "slenderness", "ecc"], 1, [yieldStress, e, slenderness, ecc])[0];
     }
 
-    /// <summary>Calls <see cref="SecantMaxStressUnequal(double sigma, double e, double slenderness, double eccA, double eccB)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_max_stress_unequal_propagate</c>).</summary>
+    /// <summary>Calls <see cref="SecantMaxStressUnequal(double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_max_stress_unequal_propagate</c>).</summary>
     /// <param name="sigma">The measured input sigma.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
@@ -359,7 +359,7 @@ public static partial class Stability
         return Uncertain.Run("secant_max_stress_unequal", ["sigma", "e", "slenderness", "eccA", "eccB"], 1, [sigma, e, slenderness, eccA, eccB])[0];
     }
 
-    /// <summary>Calls <see cref="SecantYieldStressUnequal(double yieldStress, double e, double slenderness, double eccA, double eccB)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_yield_stress_unequal_propagate</c>).</summary>
+    /// <summary>Calls <see cref="SecantYieldStressUnequal(double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_secant_yield_stress_unequal_propagate</c>).</summary>
     /// <param name="yieldStress">The measured input yieldStress.</param>
     /// <param name="e">The measured input e.</param>
     /// <param name="slenderness">The measured input slenderness.</param>
@@ -371,7 +371,7 @@ public static partial class Stability
         return Uncertain.Run("secant_yield_stress_unequal", ["yieldStress", "e", "slenderness", "eccA", "eccB"], 1, [yieldStress, e, slenderness, eccA, eccB])[0];
     }
 
-    /// <summary>Calls <see cref="FlexuralTorsionalSymmetric(double py, double pz, double h)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_flexural_torsional_symmetric_propagate</c>).</summary>
+    /// <summary>Calls <see cref="FlexuralTorsionalSymmetric(double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_flexural_torsional_symmetric_propagate</c>).</summary>
     /// <param name="py">The measured input py.</param>
     /// <param name="pz">The measured input pz.</param>
     /// <param name="h">The measured input h.</param>
@@ -381,7 +381,7 @@ public static partial class Stability
         return Uncertain.Run("flexural_torsional_symmetric", ["py", "pz", "h"], 1, [py, pz, h])[0];
     }
 
-    /// <summary>Calls <see cref="FlexuralTorsionalLoad(double px, double py, double pz, double x0, double y0, double r0)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_flexural_torsional_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="FlexuralTorsionalLoad(double, double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_flexural_torsional_load_propagate</c>).</summary>
     /// <param name="px">The measured input px.</param>
     /// <param name="py">The measured input py.</param>
     /// <param name="pz">The measured input pz.</param>
@@ -394,7 +394,7 @@ public static partial class Stability
         return Uncertain.Run("flexural_torsional_load", ["px", "py", "pz", "x0", "y0", "r0"], 1, [px, py, pz, x0, y0, r0])[0];
     }
 
-    /// <summary>Calls <see cref="TorsionalLoad(double e, double g, double j, double cw, double lZ, double r0)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_torsional_load_propagate</c>).</summary>
+    /// <summary>Calls <see cref="TorsionalLoad(double, double, double, double, double, double)"/> with measured numbers: the value is the plain result and the standard uncertainty is propagated (C function <c>rm_stability_torsional_load_propagate</c>).</summary>
     /// <param name="e">The measured input e.</param>
     /// <param name="g">The measured input g.</param>
     /// <param name="j">The measured input j.</param>
