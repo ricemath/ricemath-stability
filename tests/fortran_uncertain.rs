@@ -28,6 +28,7 @@ fn build(program: &str, tag: &str) -> Option<PathBuf> {
         .args([
             "fortran/src/ricemath_stability.f90",
             "fortran/src/ricemath_stability_uncertain.f90",
+            "fortran/test/uncertain_dispatch.f90",
             program,
         ])
         .arg(format!("-L{}", lib.display()))
