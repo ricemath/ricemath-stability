@@ -10,8 +10,8 @@ correlation matrix passed to C.
 import ctypes as ct
 import functools
 import warnings
-from importlib import import_module
 from dataclasses import field, fields, make_dataclass
+from importlib import import_module
 from numbers import Real
 
 from ._errors import check
@@ -100,7 +100,6 @@ def correlation(inputs: list[object], measured: list[object], deviations: list[f
 
 def propagate(
     name: str,
-    names: list[str],
     count: int,
     inputs: list[object],
     marks: list[tuple[object, float, float] | None],
@@ -130,14 +129,12 @@ def propagate(
 
 
 def measured_call(
-    name: str,
-    names: list[str],
-    count: int,
-    result_type: type,
+    spec: tuple[str, list[str], int, type],
     arguments: tuple[tuple[object, ...], dict[str, object]],
     error: TypeError,
 ) -> object:
     """Evaluate a call whose plain dispatch raised error; re-raise error if nothing is measured."""
+    name, names, count, result_type = spec
     args, kwargs = arguments
     bound = dict(zip(names, args, strict=False))
     if len(args) > len(names) or set(bound) & set(kwargs) or set(kwargs) - set(names):
@@ -150,7 +147,7 @@ def measured_call(
     if not any(marks):
         raise error
     size = len(names)
-    values, gradient, notes = propagate(name, names, count, inputs, marks)
+    values, gradient, notes = propagate(name, count, inputs, marks)
     for note in dict.fromkeys(n for n in notes if n & 255 == NOTE_NEAR_LIMIT):
         where = f" at input {names[(note >> 8) - 1]}" if note >> 8 else ""
         warnings.warn(f"{name}: near a limit or corner{where}", NearLimitWarning, stacklevel=3)
@@ -185,7 +182,7 @@ def wrap(name: str, plain: object, names: list[str], count: int, result_type: ty
         try:
             return plain(*args, **kwargs)
         except TypeError as error:
-            return measured_call(name, names, count, result_type, (args, kwargs), error)
+            return measured_call((name, names, count, result_type), (args, kwargs), error)
 
     return call
 

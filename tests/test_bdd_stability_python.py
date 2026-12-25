@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """One test per scenario of tests/features/stability_python.feature (plain pytest).
 
@@ -10,6 +9,7 @@ import inspect
 import math
 import re
 import sys
+import time
 import warnings
 from importlib import import_module
 from pathlib import Path
@@ -71,7 +71,7 @@ def reference_rows() -> list[tuple[str, list[float], list[float], str, list[floa
     """Read the independent reference rows of tests/data/uncertain_reference.tsv."""
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
-        if line.startswith("#") or line.startswith("function"):
+        if line.startswith(("#", "function")):
             continue
         name, values, devs, link, grad, sigma = line.split("\t")
         rows.append(
@@ -89,7 +89,11 @@ def reference_rows() -> list[tuple[str, list[float], list[float], str, list[floa
 
 def first(result: object) -> object:
     """Return the first output of a result."""
-    return getattr(result, "__dataclass_fields__", None) and next(iter(vars(result).values())) or result
+    return (
+        getattr(result, "__dataclass_fields__", None)
+        and next(iter(vars(result).values()))
+        or result
+    )
 
 
 def test_plain_python_compatibility() -> None:
@@ -143,7 +147,7 @@ def test_python_measured_arguments() -> None:
 
 def test_python_correlation_survives_calls() -> None:
     """Linked rows give a unit correlation; a shared input cancels in a difference."""
-    for name, values, devs, link, grad, sigma in reference_rows():
+    for name, values, devs, link, _, sigma in reference_rows():
         if link != "linked":
             continue
         shared = object()
@@ -173,11 +177,11 @@ def test_python_input_and_propagation_errors() -> None:
         rm.euler_load(Lin(-5.0, 1.0), 8.0, 4.0)
     with pytest.raises(rm.StabilityError):
         rm.euler_load(Lin(200000.0, float("inf")), 8.0, 4.0)
+
+    class Text:
+        nominal, std_dev = "1", "2"
+
     with pytest.raises(TypeError, match="nominal and std_dev must be real"):
-
-        class Text:
-            nominal, std_dev = "1", "2"
-
         rm.euler_load(Text(), 8.0, 4.0)
     with pytest.raises(TypeError):
         rm.euler_load([Lin(1.0, 0.1), Lin(2.0, 0.1)], 8.0, 4.0)
@@ -210,9 +214,9 @@ def test_python_unavailable_outputs() -> None:
     verify(plate.m is None and isinstance(plate.k, Lin) and "m" in plate.unavailable)
     # No remaining output: the C library reports status 7, and an all-None result does the same.
     notes = [2]
-    with patch.object(_measured, "propagate", return_value=([math.nan], [math.nan], notes)):
-        with pytest.raises(rm.StabilityError):
-            rm.euler_load(Lin(200000.0, 20.0), 8.0, 4.0)
+    fake = patch.object(_measured, "propagate", return_value=([math.nan], [math.nan], notes))
+    with fake, pytest.raises(rm.StabilityError):
+        rm.euler_load(Lin(200000.0, 20.0), 8.0, 4.0)
     verify(Detail().code == 0)
 
 
@@ -234,7 +238,6 @@ def test_python_signatures_and_examples() -> None:
 
 def test_python_regression_gate() -> None:
     """The measured path stays within one second for a full reference replay."""
-    import time  # noqa: PLC0415  # used by this test only
 
     start = time.perf_counter()
     test_python_measured_arguments()
