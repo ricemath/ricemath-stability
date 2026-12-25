@@ -80,10 +80,93 @@ def dispatch() -> str:
     template = template.replace("!@COUNT@", str(len(funcs))).replace("!@NAMES@\n", names)
     return NOTE + template.replace("!@CASES@\n", cases)
 
+UNCERTAIN_HEADER = HERE.parent / "capi/include/ricemath_stability_uncertain.h"
+
+
+def uncertain_functions() -> list[tuple[str, list[str], list[str]]]:
+    """Return (short name, inputs, outputs) of each double function with a _propagate form."""
+    text = UNCERTAIN_HEADER.read_text(encoding="utf-8")
+    have = set(re.findall(r"rm_stability_(\w+?)_propagate\(", text))
+    return [
+        (name.removeprefix("rm_stability_"), inputs, outputs)
+        for name, kind, inputs, outputs in functions()
+        if kind == "c_double" and name.removeprefix("rm_stability_") in have
+    ]
+
+
+def call_text(c_name: str, vals: str, devs: str, tail: str) -> str:
+    """Return the call statement of a C propagate function, with continuation lines."""
+    text = f"        code = {c_name}( &\n            [{vals}], &\n"
+    return text + f"            [{devs}], &\n            corr, {tail}, detail)\n"
+
+
+def uncertain_text(short: str, inputs: list[str], outputs: list[str]) -> tuple[str, str, str]:
+    """Return the C interface, the generic block and the wrapper of one uncertain function."""
+    n, m = len(inputs), len(outputs)
+    c_name = f"rm_c_{short}_propagate"
+    one = m == 1
+    shape = "" if one else "(*)"
+    iface = f"        function {c_name}(value, std_dev, corr, out_value, out_std_dev, &\n"
+    iface += "                out_note, out_grad, detail) &\n"
+    iface += f'                bind(c, name="rm_stability_{short}_propagate") result(code)\n'
+    iface += "            import :: c_double, c_int32_t, rm_stability_error_detail\n"
+    iface += "            real(c_double), intent(in) :: value(*), std_dev(*)\n"
+    iface += "            real(c_double), intent(in), optional :: corr(*)\n"
+    iface += f"            real(c_double), intent(inout) :: out_value{shape}, out_std_dev{shape}, out_grad(*)\n"
+    iface += f"            integer(c_int32_t), intent(inout) :: out_note{shape}\n"
+    iface += "            type(rm_stability_error_detail), intent(out), optional :: detail\n"
+    iface += f"            integer(c_int32_t) :: code\n        end function {c_name}\n"
+    generic = f"    interface rm_stability_{short}\n        procedure rm_plain_{short}\n"
+    generic += f"        module procedure rm_stability_{short}_u\n    end interface rm_stability_{short}\n"
+    width = max(len(x) for x in inputs)
+    names = ", ".join(f"'{x:<{width}}'" for x in inputs)
+    code = wrap(f"function rm_stability_{short}_u(", [*inputs, *outputs, "detail", "corr"], ") &", " " * 4)
+    code += "        result(code)\n"
+    code += wrap("type(measured), intent(in) :: ", inputs, "", " " * 8)
+    code += wrap("type(measured_result), intent(out) :: ", outputs, "", " " * 8)
+    code += "        type(rm_stability_error_detail), intent(out), optional :: detail\n"
+    code += f"        real(c_double), intent(in), optional :: corr({n}, {n})\n"
+    code += "        integer(c_int32_t) :: code\n"
+    if not one:
+        code += f"        real(c_double) :: ov({m}), os({m}), og({m * n})\n"
+        code += f"        integer(c_int32_t) :: on({m})\n"
+    code += "\n"
+    for o in outputs:
+        code += f"        {o}%n_inputs = {n}\n        {o}%names(1:{n}) = [{names}]\n"
+    vals = ", ".join(f"{x}%value" for x in inputs)
+    devs = ", ".join(f"{x}%std_dev" for x in inputs)
+    if one:
+        tail = f"{outputs[0]}%value, {outputs[0]}%std_dev, {outputs[0]}%note, {outputs[0]}%gradient"
+        code += call_text(c_name, vals, devs, tail)
+    else:
+        code += call_text(c_name, vals, devs, "ov, os, on, og")
+        code += "        if (code /= 0) return\n"
+        for j, o in enumerate(outputs, 1):
+            code += f"        {o}%value = ov({j})\n        {o}%std_dev = os({j})\n"
+            code += f"        {o}%note = on({j})\n"
+            code += f"        {o}%gradient(1:{n}) = og({(j - 1) * n + 1}:{j * n})\n"
+    code += f"    end function rm_stability_{short}_u\n"
+    return iface, generic, code
+
+
+def uncertain() -> str:
+    """Return the source of the module with the uncertain forms."""
+    funcs = uncertain_functions()
+    parts = [uncertain_text(*f) for f in funcs]
+    renames = ", &\n".join(f"        rm_plain_{f[0]} => rm_stability_{f[0]}" for f in funcs)
+    ifaces = "    interface\n" + "".join(p[0] for p in parts) + "    end interface\n"
+    private = ["    private :: " + ", &\n        ".join(f"rm_c_{f[0]}_propagate" for f in funcs) + "\n"]
+    body = "".join(p[1] for p in parts)
+    template = (HERE / "uncertain.f90.in").read_text(encoding="utf-8")
+    template = template.replace("!@RENAMES@\n", renames + "\n")
+    template = template.replace("!@INTERFACES@\n", ifaces + private[0] + "\n" + body)
+    return NOTE + template.replace("!@FUNCTIONS@\n", "\n".join(p[2] for p in parts))
+
 
 def main() -> int:
     """Write the two files, or with --check compare them."""
-    wanted = {"src/ricemath_stability.f90": module(), "test/dispatch.f90": dispatch()}
+    wanted = {"src/ricemath_stability.f90": module(), "test/dispatch.f90": dispatch(),
+              "src/ricemath_stability_uncertain.f90": uncertain()}
     stale = []
     for rel, text in wanted.items():
         path = HERE / rel
