@@ -226,6 +226,8 @@ error: invalid input e: must be finite and greater than 0
 
 ## Uncertainty
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 Plain calls do not change. `stability.EulerLoad` and every other plain function keep their signatures, return types, error messages and
 result bits. The uncertain forms are separate functions with a `U` or a `Propagate` suffix, so a program that never calls them is not
 affected.

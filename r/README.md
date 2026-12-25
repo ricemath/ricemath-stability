@@ -147,6 +147,8 @@ Not in this language: batch_force_scalar, batch_kernel, euler_load_batch, euler_
 
 ## Measured inputs
 
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
 An uncertain number is an S3 object. The package finds it by its class and the accessor methods `nominal(x)` and `std_dev(x)`, which the class supplies. Arguments may be plain numbers or uncertain objects in any position. The result of each output is `value + sum of g[i] * (x[i] - nominal(x[i]))`, computed with the operators of the caller's class, where `g` is the gradient from the C `_propagate` function. If the class has a method `covariance(x, y)`, the package passes the correlation to `_propagate`. Plain calls do not change: a call with plain numbers takes the same path as before.
 
 The plain call and the uncertain call side by side (`lin` is a small class of the caller):
