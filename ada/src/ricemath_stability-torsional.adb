@@ -243,4 +243,140 @@ is
    function Flexural_Torsional_Symmetric
      (Py, Pz, Hh : U.Measured) return U.Output
    is (Flexural_Torsional_Symmetric (Py, Pz, Hh, U.Identity (3)));
+   function Flexural_Torsional_Load
+     (Px, Py, Pz, X0, Y0, R0 : U.Measured; Corr : U.Matrix) return U.Output
+   is
+      Names : constant String := "px,py,pz,x0,y0,r0";
+      Us    : constant U.Vector :=
+        [Px.Std_Dev,
+         Py.Std_Dev,
+         Pz.Std_Dev,
+         X0.Std_Dev,
+         Y0.Std_Dev,
+         R0.Std_Dev];
+      F     : constant Result :=
+        Flexural_Torsional_Load
+          (Px.Value, Py.Value, Pz.Value, X0.Value, Y0.Value, R0.Value);
+      X     : constant Real := X0.Value;
+      Y     : constant Real := Y0.Value;
+      Rr    : constant Real := R0.Value;
+      Rho   : constant Real := (X * X + Y * Y) / (Rr * Rr);
+   begin
+      U.Check_Std_Dev (Names, Us);
+      if not F.Success then
+         raise U.Invalid_Input with Display (F.Fault);
+      end if;
+      declare
+         P     : constant Real := F.Value;
+         Rho_U : constant Real :=
+           U.Combine
+             ([0.0,
+               0.0,
+               0.0,
+               2.0 * X / (Rr * Rr),
+               2.0 * Y / (Rr * Rr),
+               -2.0 * Rho / Rr],
+              Us,
+              Corr);
+         Warn  : constant U.Note :=
+           U.First
+             (U.Positive_Note
+                ("px,py,pz,r0",
+                 [Px.Value, Py.Value, Pz.Value, Rr],
+                 [Px.Std_Dev, Py.Std_Dev, Pz.Std_Dev, R0.Std_Dev]),
+              (if Rho_U > 0.0 and then Rho + 2.0 * Rho_U >= 1.0
+               then U.Near_Limit_Note ("r0")
+               else U.Clear));
+         A     : constant Real := X * X / (Rr * Rr);
+         B     : constant Real := Y * Y / (Rr * Rr);
+         Gp    : constant Real :=
+           (P - Py.Value)
+           * (P - Pz.Value)
+           + (P - Px.Value) * (P - Pz.Value)
+           + (P - Px.Value) * (P - Py.Value)
+           - 2.0 * P * (A * (P - Py.Value) + B * (P - Px.Value))
+           - P * P * (A + B);
+      begin
+         if abs Rho <= 0.0 then
+            --  Decoupled modes: the smallest load, a corner at ties.
+            declare
+               Loads : constant U.Vector := [Px.Value, Py.Value, Pz.Value];
+               Own_I : Positive := 1;
+               Best  : Natural := 0;
+               Width : Real := 0.0;
+               function Unit (K : Positive) return U.Vector
+               is ([for J in 1 .. 6 => (if J = K then 1.0 else 0.0)]);
+            begin
+               for K in Loads'Range loop
+                  if Loads (K) = P then
+                     Own_I := K;
+                     exit;
+                  end if;
+               end loop;
+               for J in Loads'Range loop
+                  if J /= Own_I then
+                     declare
+                        Diff : constant U.Vector :=
+                          [for K in 1 .. 6 => Unit (J) (K) - Unit (Own_I) (K)];
+                        Sg   : constant Real := U.Combine (Diff, Us, Corr);
+                        W    : constant Real := U.Combine (Unit (J), Us, Corr);
+                     begin
+                        if Sg > 0.0
+                          and then abs (Loads (J) - Loads (Own_I)) <= 2.0 * Sg
+                          and then (Best = 0 or else W > Width)
+                        then
+                           Width := W;
+                           Best := J;
+                        end if;
+                     end;
+                  end if;
+               end loop;
+               if Best = 0 then
+                  return U.Finish (Names, Us, P, Unit (Own_I), Corr, Warn);
+               end if;
+               return
+                 U.Finish
+                   (Names,
+                    Us,
+                    P,
+                    (if U.Combine (Unit (Own_I), Us, Corr)
+                       >= U.Combine (Unit (Best), Us, Corr)
+                     then Unit (Own_I)
+                     else Unit (Best)),
+                    Corr,
+                    U.Near_Limit_Note ("px"));
+            end;
+         end if;
+         if abs Gp <= 0.0 or else not H.Is_Finite (Gp) then
+            return
+              U.Unavailable_Result
+                (6,
+                 P,
+                 "px, py, pz: the lowest root is a double root, so the slope"
+                 & " has no single value");
+         end if;
+         declare
+            Gx : constant U.Vector :=
+              [-(P - Py.Value) * (P - Pz.Value) + B * P * P,
+               -(P - Px.Value) * (P - Pz.Value) + A * P * P,
+               -(P - Px.Value) * (P - Py.Value),
+               -P * P * (P - Py.Value) * 2.0 * X / (Rr * Rr),
+               -P * P * (P - Px.Value) * 2.0 * Y / (Rr * Rr),
+               2.0 * P * P * (A * (P - Py.Value) + B * (P - Px.Value)) / Rr];
+         begin
+            return
+              U.Finish
+                (Names,
+                 Us,
+                 P,
+                 [for K in Gx'Range => -Gx (K) / Gp],
+                 Corr,
+                 Warn);
+         end;
+      end;
+   end Flexural_Torsional_Load;
+
+   function Flexural_Torsional_Load
+     (Px, Py, Pz, X0, Y0, R0 : U.Measured) return U.Output
+   is (Flexural_Torsional_Load (Px, Py, Pz, X0, Y0, R0, U.Identity (6)));
 end Ricemath_Stability.Torsional;

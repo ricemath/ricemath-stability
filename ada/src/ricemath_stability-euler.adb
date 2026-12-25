@@ -282,4 +282,107 @@ is
    end Euler_Slenderness;
    function Euler_Slenderness (E, Stress : U.Measured) return U.Output
    is (Euler_Slenderness (E, Stress, U.Identity (2)));
+   function Euler_Load_Foundation
+     (E, I, L, K_F : U.Measured; Corr : U.Matrix) return Foundation_Output
+   is
+      Names : constant String := "e,i,l,k_f";
+      Us    : constant U.Vector :=
+        [E.Std_Dev, I.Std_Dev, L.Std_Dev, K_F.Std_Dev];
+      Xs    : constant U.Vector := [E.Value, I.Value, L.Value, K_F.Value];
+      Pi2   : constant Real := H.Pi * H.Pi;
+      Zero4 : constant U.Vector := [0.0, 0.0, 0.0, 0.0];
+
+      function Boundary_Index (Z : Real) return Real
+      is ((Math.Sqrt (1.0 + 4.0 * Math.Sqrt (Real'Max (Z, 0.0))) - 1.0) * 0.5);
+
+      function Gradient_At (M : Real) return U.Vector;
+      function Gradient_At (M : Real) return U.Vector is
+         Q2      : constant Real := Pi2 * M * M / (L.Value * L.Value);
+         Base    : constant Real := Q2 * E.Value * I.Value;
+         Support : constant Real := K_F.Value / Q2;
+      begin
+         return
+           [Q2 * I.Value,
+            Q2 * E.Value,
+            2.0 * (Support - Base) / L.Value,
+            1.0 / Q2];
+      end Gradient_At;
+   begin
+      U.Check_Std_Dev (Names, Us);
+      declare
+         F : constant Result :=
+           Euler_Load_Foundation (E.Value, I.Value, L.Value, K_F.Value);
+      begin
+         if not F.Success then
+            raise U.Invalid_Input with Display (F.Fault);
+         end if;
+         declare
+            Scale  : constant Real :=
+              (L.Value * L.Value / Pi2)
+              * (L.Value * L.Value / Pi2)
+              / (E.Value * I.Value);
+            Z      : constant Real := K_F.Value * Scale;
+            Dz     : constant U.Vector :=
+              [-Z / E.Value, -Z / I.Value, 4.0 * Z / L.Value, Scale];
+            Uz_C   : constant Real := U.Combine (Dz, Us, Corr);
+            Radius : constant Real :=
+              2.0 * Uz_C + 16.0 * Real'Model_Epsilon * Z;
+            Lower  : constant Real := Boundary_Index (Z - Radius);
+            Upper  : constant Real := Boundary_Index (Z + Radius);
+            Low    : constant Real :=
+              (if Lower <= Real'Floor (Lower)
+               then Real'Max (Lower, 1.0)
+               else Real'Floor (Lower) + 1.0);
+            High   : constant Real := Real'Max (Real'Floor (Upper) + 1.0, 1.0);
+            Note   : constant U.Note := U.Positive_Note (Names, Xs, Us);
+            Cross  : constant Boolean := Low < High;
+            Grad   : U.Vector := Gradient_At (F.Waves);
+         begin
+            if Cross then
+               if (for all Sd of Us => Sd = 0.0) then
+                  declare
+                     Reason : constant String :=
+                       "k_f mode crossing has no unique load gradient";
+                  begin
+                     return
+                       (Load => U.Unavailable_Result (4, F.Value, Reason),
+                        Mode => U.Unavailable_Result (4, F.Waves, Reason));
+                  end;
+               end if;
+               declare
+                  Left  : constant U.Vector := Gradient_At (Low);
+                  Right : constant U.Vector := Gradient_At (High);
+               begin
+                  Grad :=
+                    (if U.Combine (Left, Us, Corr)
+                       >= U.Combine (Right, Us, Corr)
+                     then Left
+                     else Right);
+               end;
+               return
+                 (Load =>
+                    U.Finish
+                      (Names,
+                       Us,
+                       F.Value,
+                       Grad,
+                       Corr,
+                       U.Near_Limit_Note ("k_f mode crossing")),
+                  Mode =>
+                    U.Unavailable_Result
+                      (4,
+                       F.Waves,
+                       "k_f mode crossing has a discontinuous half-wave"
+                       & " number"));
+            end if;
+            return
+              (Load => U.Finish (Names, Us, F.Value, Grad, Corr, Note),
+               Mode => U.Finish (Names, Us, F.Waves, Zero4, Corr, Note));
+         end;
+      end;
+   end Euler_Load_Foundation;
+
+   function Euler_Load_Foundation
+     (E, I, L, K_F : U.Measured) return Foundation_Output
+   is (Euler_Load_Foundation (E, I, L, K_F, U.Identity (4)));
 end Ricemath_Stability.Euler;
