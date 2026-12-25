@@ -1,10 +1,12 @@
 with Ada.Command_Line;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Stability.Beamcolumn;
 with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
+with Ricemath_Stability.Johnson;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
 --  tests/data/uncertain_reference.tsv (argument 1). Prints "UNCERTAIN OK" or
@@ -16,9 +18,12 @@ is
    subtype Real is Long_Float;
    package E is new Ricemath_Stability.Euler (Real);
    package B is new Ricemath_Stability.Beamcolumn (Real);
+   package J is new Ricemath_Stability.Johnson (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    use type E.U.Note_Kind;
    use type B.U.Note_Kind;
+   use type J.U.Note_Kind;
    Failures : Natural := 0;
 
    procedure Check (Ok : Boolean; What : String) is
@@ -165,7 +170,67 @@ is
              Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
    end Beam_Row;
 
+   function Is_Johnson (Name : String) return Boolean
+   is (Name in "johnson_transition" | "johnson_stress" | "rankine_stress"
+              | "tangent_modulus" | "tangent_modulus_stress");
+
+   --  One row of the Johnson package: value bits against the plain call,
+   --  gradient and std_dev against the reference.
+   procedure Johnson_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive :=
+        (if Name = "johnson_transition" then 2
+         elsif Name in "johnson_stress" | "rankine_stress" then 3 else 4);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant J.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else J.U.Identity (N));
+      M    : array (1 .. 4) of J.U.Measured := [others => (1.0, 0.0)];
+      Got  : J.U.Output (N);
+      Plain : J.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "johnson_transition" then
+         Got := J.Johnson_Transition (M (1), M (2), Corr);
+         Plain := J.Johnson_Transition (M (1).Value, M (2).Value);
+      elsif Name = "johnson_stress" then
+         Got := J.Johnson_Stress (M (1), M (2), M (3), Corr);
+         Plain := J.Johnson_Stress (M (1).Value, M (2).Value, M (3).Value);
+      elsif Name = "rankine_stress" then
+         Got := J.Rankine_Stress (M (1), M (2), M (3), Corr);
+         Plain := J.Rankine_Stress (M (1).Value, M (2).Value, M (3).Value);
+      elsif Name = "tangent_modulus" then
+         Got := J.Tangent_Modulus (M (1), M (2), M (3), M (4), Corr);
+         Plain :=
+           J.Tangent_Modulus
+             (M (1).Value, M (2).Value, M (3).Value, M (4).Value);
+      else
+         Got := J.Tangent_Modulus_Stress (M (1), M (2), M (3), M (4), Corr);
+         Plain :=
+           J.Tangent_Modulus_Stress
+             (M (1).Value, M (2).Value, M (3).Value, M (4).Value);
+      end if;
+      Check (J.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check
+           (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+            Name & ": gradient" & K'Image & Got.Gradient (K)'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Johnson_Row;
+
    File  : Ada.Text_IO.File_Type;
+   Johnson_Rows : Natural := 0;
    Rows  : Natural := 0;
    Beam_Rows : Natural := 0;
 begin
@@ -187,6 +252,9 @@ begin
          if Name in "euler_load" | "euler_stress" | "euler_slenderness" then
             Row (Line);
             Rows := Rows + 1;
+         elsif Is_Johnson (Name) then
+            Johnson_Row (Line);
+            Johnson_Rows := Johnson_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -195,6 +263,34 @@ begin
    end loop;
    Ada.Text_IO.Close (File);
    Check (Rows = 18, "reference rows read");
+   Check (Johnson_Rows = 26, "Johnson reference rows read");
+
+   --  Johnson seam: slenderness within two std_dev of the transition. The
+   --  formulas meet with no step, so the result is a warning, not a jump.
+   declare
+      Lt : constant Real :=
+        H.Pi * Math.Sqrt (2.0 * 200000.0 / 250.0);
+      O : J.U.Output (3);
+   begin
+      O := J.Johnson_Stress ((250.0, 0.0), (200000.0, 0.0), (Lt, 1.0));
+      Check (J.U.Image (O.Note) = "near_limit: slenderness", "seam note");
+      Check (O.Std_Dev > 0.0, "seam gives a std_dev");
+   end;
+   --  Near limit and the unavailable output of tangent_modulus at sigma 0.
+   declare
+      O : constant J.U.Output :=
+        J.Rankine_Stress ((250.0, 0.0), (200000.0, 0.0), (1.0, 0.6));
+      P : constant J.U.Output :=
+        J.Tangent_Modulus ((200000.0, 0.0), (250.0, 0.0), (1.5, 0.0), (0.0, 1.0));
+      V : Real;
+   begin
+      Check (J.U.Image (O.Note) = "near_limit: slenderness", "johnson near_limit");
+      Check (P.Note.Kind = J.U.Unavailable, "sigma 0 with n < 2 is unavailable");
+      V := J.U.Value (P);
+      Check (False, "unavailable read raises " & V'Image);
+   exception
+      when J.U.Unavailable_Output => null;
+   end;
    --  Identity and linked rows: a single input has no correlation to apply.
    Check (Beam_Rows = 54, "beam-column reference rows read");
 

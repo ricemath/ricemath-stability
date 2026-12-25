@@ -391,10 +391,12 @@ is
             Chosen (K) := Chosen (K) * Factor;
          end loop;
          return
-           Finish (Names, Us, F, Chosen, Corr, U.Near_Limit_Note ("slenderness"));
+           Finish
+             (Names, Us, F, Chosen, Corr, U.Near_Limit_Note ("slenderness"));
       end if;
       return
-        Finish (Names, Us, F, (if L <= Lt then Parabola else Euler), Corr, Note);
+        Finish
+          (Names, Us, F, (if L <= Lt then Parabola else Euler), Corr, Note);
    end Johnson_Stress;
    function Johnson_Stress
      (Yield_Stress, E, Slenderness : U.Measured) return U.Output
