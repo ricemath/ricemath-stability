@@ -11,16 +11,23 @@
 #include <winnls.h>
 #include <winnt.h>
 #include "xll_abi.h"
+#include <math.h>
+#include <stdlib.h>
 #include "ricemath_stability.h"
+#include "ricemath_stability_uncertain.h"
+#include "udf_u_shapes.h"
 
 static unsigned registrations;
 static unsigned failures;
-static unsigned seen[21];
+static unsigned seen[41];
 static int reject_registration;
 static const char *const names[] = {
 #define UDF(name, id, shape, inputs, help) "STABILITY." #id,
 #include "udf_list.h"
 #undef UDF
+#define UUDF(name, id, shape, outs, inputs, help) "STABILITY." #id "_U",
+#include "udf_u_list.h"
+#undef UUDF
 };
 static const char *const types[] = {
 #define S1_TYPE "QB$"
@@ -35,6 +42,9 @@ static const char *const types[] = {
 #define UDF(name, id, shape, inputs, help) shape##_TYPE,
 #include "udf_list.h"
 #undef UDF
+#define UUDF(name, id, shape, outs, inputs, help) shape##_TYPE,
+#include "udf_u_list.h"
+#undef UUDF
 };
 static int matches(const XLOPER12 *value, const char *text)
 {
@@ -205,7 +215,7 @@ int main(int argc, char **argv)
     _Static_assert(sizeof(open) == sizeof(open_address), "function pointer ABI");
     memcpy((void *)&open, (const void *)&open_address, sizeof(open)); CHECK(open != NULL);
     if (open != NULL) { CHECK(open() == 1); }
-    CHECK(registrations == 21);
+    CHECK(registrations == 41);
     replay_file(module, argc > 2 ? argv[2] : NULL);
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
     test_euler_load(module); test_euler_stress(module);
@@ -220,9 +230,10 @@ int main(int argc, char **argv)
     test_plate_k_biaxial(module);
     test_lifecycle(module);
     test_docs(module);
+    test_uncertain(module, argc > 3 ? argv[3] : NULL);
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
     CHECK(FreeLibrary(module) != 0);
-    printf("XLL: %u registrations, 21 UDFs, %u failures\n", registrations, failures);
+    printf("XLL: %u registrations, 41 UDFs, %u failures\n", registrations, failures);
     return failures == 0 ? 0 : 1;
 }
