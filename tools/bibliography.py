@@ -232,13 +232,14 @@ def spec_faults(root: pathlib.Path, data: dict) -> list[str]:
             m = re.match(r"^    read:\s*(\w+)", line)
             if (
                 m
+                and work is not None
                 and work in data["works"]
                 and m.group(1) in READS
-                and READS.index(m.group(1)) > rank.get(work, 0)
+                and READS.index(m.group(1)) > rank.get(str(work), 0)
             ):
                 bad.append(
                     f"{spec.name}: citation of {work} says read: {m.group(1)}; "
-                    f"the register says {READS[rank.get(work, 0)]}"
+                    f"the register says {READS[rank.get(str(work), 0)]}"
                 )
     return bad
 
@@ -371,9 +372,9 @@ def rewrite_source(text: str, items: list[tuple[int, str]], data: dict, done: di
     """Put the References block in the rustdoc of each function (items: line index, name)."""
     lines = text.split("\n")
     for idx, name in sorted(items, reverse=True):
-        indent = re.match(r"\s*", lines[idx]).group(0)
+        indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
         docs, j = [], idx - 1
-        while j >= 0 and (lines[j].strip().startswith("///") or lines[j].strip().startswith("#[")):
+        while j >= 0 and (lines[j].strip().startswith(("///", "#["))):
             if lines[j].strip().startswith("///"):
                 docs.insert(0, j)
             j -= 1
@@ -407,10 +408,10 @@ def page_sources(text: str, data: dict, done: dict) -> str:
             line = f"**Sources:** same method as `{e.get('of')}`."
         else:
             refs = "; ".join(
-                f"{short(data['works'].get(r.get('work'), {}))} ({plain_read(r)})"
+                f"{short(data['works'].get(str(r.get('work', '')), {}))} ({plain_read(r)})"
                 for r in e.get("refs", [])
             )
-            state = "complete" if done.get(m.group(1)) else "open gap"
+            state = "complete" if done.get(m.group(1) if m else "") else "open gap"
             line = f"**Sources:** {refs or 'none'}. Method: `{e.get('method')}`. Status: {state}."
         at = next((k + 1 for k, p in enumerate(paras) if p.startswith("**Method:**")), 1)
         paras.insert(at, line)
