@@ -540,6 +540,25 @@ begin
       when B.U.Invalid_Input => null;
    end;
 
+   --  End-moment seam (beta = cos (2 u)), range note and refused input.
+   declare
+      Seam : constant B.U.Output :=
+        B.Amplification_End_Moments ((1.0 / 9.0, 0.001), (0.5, 0.0));
+      Far  : constant B.U.Output :=
+        B.Amplification_End_Moments ((0.5, 0.001), (0.5, 0.0));
+      Edge : constant B.U.Output :=
+        B.Amplification_End_Moments ((0.3, 0.0), (0.99, 0.01));
+      Bad  : B.U.Output (2);
+   begin
+      Check (Seam.Note.Kind /= B.U.None, "end_moments seam has a note");
+      Check (Far.Note.Kind = B.U.None, "end_moments no note away from seam");
+      Check (B.U.Image (Edge.Note) = "near_limit: beta", "end_moments beta limit");
+      Bad := B.Amplification_End_Moments ((1.5, 0.0), (0.5, 0.0));
+      Check (False, "end_moments p out of range raises " & Bad.Std_Dev'Image);
+   exception
+      when B.U.Invalid_Input => null;
+   end;
+
    --  Near limit: a result and a note that names the input, no exception.
    declare
       O : constant E.U.Output :=
