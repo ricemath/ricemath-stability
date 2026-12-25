@@ -120,7 +120,7 @@ print.ricemath_stability_uncertain <- function(x, ...) {
       if (!is.null(c1)) cov <- as.numeric(c1)
     }
     scale <- devs[[i]] * devs[[j]]
-    m[i, j] <- m[j, i] <- if (scale > 0) cov / scale else 0
+    m[i, j] <- m[j, i] <- if (is.finite(scale) && scale > 0) cov / scale else 0
   }
   as.numeric(t(m))
 }

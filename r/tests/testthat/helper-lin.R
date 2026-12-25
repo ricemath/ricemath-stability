@@ -6,7 +6,9 @@
 }
 lin <- function(nominal, std_dev, source = NULL) {
   if (is.null(source)) source <- paste0("s", sample.int(.Machine$integer.max, 1L))
-  .lin_make(nominal, setNames(list(std_dev), source))
+  out <- .lin_make(nominal, setNames(list(std_dev), source))
+  out$std_dev <- std_dev  # keeps a negative or NaN value, so the C checks can be tested
+  out
 }
 .lin_terms <- function(x) if (inherits(x, "lin")) x$terms else list()
 .lin_nom <- function(x) if (inherits(x, "lin")) x$nominal else as.numeric(x)
