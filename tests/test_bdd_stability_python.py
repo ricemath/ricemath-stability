@@ -226,8 +226,8 @@ def test_python_signatures_and_examples() -> None:
     for name in ("euler_load", "plate_k_compression", "euler_load_f32"):
         found = [m.start() for m in re.finditer(rf"def {name}\(", stub)]
         verify(len(found) == 2, name)
-        verify("Measured" not in stub[found[0] : stub.index("\n", found[0])], name)
-        verify("Measured" in stub[found[1] : stub.index("\n", found[1])], name)
+        verify("_M" not in stub[found[0] : stub.index("\n", found[0])], name)
+        verify("_M" in stub[found[1] : stub.index("\n", found[1])], name)
     for page in ("python/README.md", "docs/python.md"):
         text = (ROOT / page).read_text()
         index = text.index("## Measured inputs")

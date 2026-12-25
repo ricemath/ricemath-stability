@@ -1506,11 +1506,37 @@ is `value + sum of g[i] * (x[i] - x[i].nominal)`, computed with the arithmetic o
 type, where `g` is the gradient from the C `_propagate` function. If a measured object has a
 method `covariance(other)`, the binding passes the correlation to `_propagate`.
 
-Plain call and measured call, side by side (`Lin` is a measured type of the caller):
+Plain call and measured call, side by side (`Measured` is a small type of the caller):
 
 ```python
+import pyrmathstability as rm
+
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Measured(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, scale):
+        return Measured(scale * self.nominal, abs(scale) * self.std_dev)
+
+    def __radd__(self, other):
+        return Measured(other + self.nominal, self.std_dev)
+
+
 plain = rm.euler_load(200_000.0, 8.0, 4.0)
-measured = rm.euler_load(Lin(200_000.0, 20.0), 8.0, 4.0)
+measured = rm.euler_load(Measured(200_000.0, 20.0), 8.0, 4.0)
+print(plain)
+print(measured.nominal, measured.std_dev)
+```
+
+Output:
+
+```text
+986960.4401089358
+986960.4401089358 98.69604401089359
 ```
 
 `measured.nominal` has the same bits as `plain`. An input near a limit or a corner emits
