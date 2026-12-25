@@ -87,7 +87,8 @@ end
 
 function check_coverage(names, bound, seen)
     % CHECK_COVERAGE Every function of the native producer is bound; each bound function has rows.
-    assert(isempty(setdiff(names, bound)), ['Functions without bindings: ' strjoin(setdiff(names, bound), ', ')]);
+    unbound = setdiff(names, bound);
+    assert(isempty(unbound), ['Functions without bindings: ' strjoin(unbound, ', ')]);
     assert(isempty(setdiff(bound, names)), 'Bound functions that the producer lacks');
     for precision = 1:2
         missing = setdiff(bound, names(seen(precision, :)));

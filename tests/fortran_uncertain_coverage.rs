@@ -77,7 +77,10 @@ fn removed_form_fails_the_test_and_names_it() {
         .split("end function ")
         .filter(|d| !d.contains(&format!("function rm_stability_{victim}_u(")))
         .collect();
-    assert_eq!(missing(&h, &copy.join("end function ")), vec![victim.to_string()]);
+    assert_eq!(
+        missing(&h, &copy.join("end function ")),
+        vec![victim.to_string()]
+    );
 }
 
 #[test]

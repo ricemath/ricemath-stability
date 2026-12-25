@@ -18,7 +18,13 @@ fn header_names(plain: &str, uncertain: &str) -> (BTreeSet<String>, BTreeSet<Str
         text.lines()
             .filter_map(|l| l.strip_prefix("int32_t rm_stability_"))
             .filter_map(|r| r.split_once('(').map(|(n, rest)| (n, rest)))
-            .filter_map(|(n, rest)| if rest.starts_with("double ") { take(n) } else { None })
+            .filter_map(|(n, rest)| {
+                if rest.starts_with("double ") {
+                    take(n)
+                } else {
+                    None
+                }
+            })
             .collect()
     };
     let plain_names = names(plain, |n| Some(n.to_string()));
@@ -54,11 +60,19 @@ fn missing(plain: &str, uncertain: &str, wrappers: &BTreeSet<String>, table: &st
 }
 
 fn wrappers() -> BTreeSet<String> {
-    let dir = format!("{}/matlab/generated/+ricemath/+stability", env!("CARGO_MANIFEST_DIR"));
+    let dir = format!(
+        "{}/matlab/generated/+ricemath/+stability",
+        env!("CARGO_MANIFEST_DIR")
+    );
     fs::read_dir(dir)
         .expect("wrapper folder readable")
         .filter_map(|e| e.ok())
-        .filter_map(|e| e.file_name().to_str()?.strip_suffix(".m").map(str::to_string))
+        .filter_map(|e| {
+            e.file_name()
+                .to_str()?
+                .strip_suffix(".m")
+                .map(str::to_string)
+        })
         .collect()
 }
 
@@ -74,7 +88,10 @@ fn coverage_passes() {
     let (plain, uncertain) = headers();
     assert!(header_names(&plain, &uncertain).0.len() >= 40);
     let table = read("matlab/generated/ricemath_stability_mex_table.h");
-    assert_eq!(missing(&plain, &uncertain, &wrappers(), &table), Vec::<String>::new());
+    assert_eq!(
+        missing(&plain, &uncertain, &wrappers(), &table),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
