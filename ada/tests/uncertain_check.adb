@@ -709,10 +709,13 @@ begin
 
    --  Alignment forms: value bits, gradient by difference, near limit, refusal.
    for Kind in Align_Kind loop
-      Align_Case (Kind, (if Kind in Kb | Ks then 1.5 else 0.8), 2.0);
-      Align_Case (Kind, (if Kind in Kb | Ks then 4.0 else 0.9), 0.7);
+      Align_Case (Kind, (if Kind = Kb or else Kind = Ks then 1.5 elsif Kind = Gs then 1.5 else 0.75), 2.0);
+      Align_Case
+        (Kind,
+         (if Kind = Gs then 2.0 elsif Kind = Gb_Kind then 0.9 else 4.0),
+         5.0);
    end loop;
-   --  Beyond 1.5 the sway k exceeds 1, so g_for_k_sway takes k above 1.
+   --  The sway k exceeds 1, so g_for_k_sway takes k above 1.
    Align_Case (Gs, 1.5, 1.0);
    declare
       Near : constant AL.U.Output :=
