@@ -501,7 +501,6 @@ bash cobol/run.sh uncertain-example | grep -qx 'Note: near_limit: e'
 step "COBOL: error test and replay of tests/fixtures and tests/data (cobol/test/errors.cob, cobol/test/replay.cob)"
 bash cobol/run.sh replay
 step "COBOL: example with the output of cobol/README.md"
-command -v cobc > /dev/null || fail "cobc (GnuCOBOL 3 or later) is not installed"
 bash cobol/run.sh example > target/capi/cobol.actual
 awk '
   $0 == "<!-- expected output of cobol/example/column.cob -->" { marked = 1; next }
