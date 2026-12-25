@@ -610,7 +610,7 @@ step "Python: source package holds the Rust sources and no built library; instal
     target/sdist-out python/pyrmathstability/_lib
   python3 -c 'import os, sys; [os.path.exists(p) and os.remove(p) for p in sys.argv[1:]]' \
     python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
-  ( cd python && maturin sdist --quiet --out ../target/sdist-out )
+  ( cd python && maturin sdist --out ../target/sdist-out )
   python3 -I - target/sdist-out <<'PYSDIST'
 import glob
 import sys
