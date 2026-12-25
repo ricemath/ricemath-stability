@@ -149,8 +149,9 @@ func TestUncertainSmoothPropagationForms(t *testing.T) {
 	}
 	require(t, closeTo(q.StdDev, math.Sqrt(v)), "full covariance", q.StdDev, math.Sqrt(v))
 	// Units: a stress result scales with its input units.
-	s1, _ := EulerStressU(Measured[float64]{200000, 20}, Measured[float64]{100, 1})
-	s2, _ := EulerStressU(Measured[float64]{200, 0.02}, Measured[float64]{100, 1})
+	s1, err1 := EulerStressU(Measured[float64]{200000, 20}, Measured[float64]{100, 1})
+	s2, err2 := EulerStressU(Measured[float64]{200, 0.02}, Measured[float64]{100, 1})
+	require(t, err1 == nil && err2 == nil, "stress units errors", err1, err2)
 	require(t, closeTo(s1.StdDev, s2.StdDev*1000), "stress units", s1.StdDev, s2.StdDev)
 }
 

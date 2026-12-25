@@ -7,7 +7,7 @@ import (
 
 // This file holds the uncertainty forms of the plate coefficient functions.
 // The coefficient k and the half-wave number m are two outputs. At a crossing
-// of two neighbouring half-wave numbers k has a corner and m jumps, so m is
+// of two neighboring half-wave numbers k has a corner and m jumps, so m is
 // unavailable (Err set). Derivatives use float64 and are rounded once to T.
 
 // PlateKUncertain holds the coefficient and the half-wave number.
@@ -83,7 +83,7 @@ func plateArity[T Float](values []T, n int, plain func(v []T) ([2]T, error)) fun
 	}
 }
 
-// otherMode is the neighbour of the selected mode in the pair max(floor(x),1), +1.
+// otherMode is the neighbor of the selected mode in the pair max(floor(x),1), +1.
 func otherMode(selected, x float64) float64 {
 	if math.Float64bits(selected) == math.Float64bits(math.Max(math.Floor(x), 1)+1) {
 		return selected - 1
@@ -93,7 +93,7 @@ func otherMode(selected, x float64) float64 {
 
 var plateAlpha = []string{"alpha"}
 
-func compressionBuild[T Float](c *covariance, plain [2]T, v, u []float64) ([]float64, []float64, *Warning, error) {
+func compressionBuild[T Float](c *covariance, plain [2]T, v, u []float64) (dOwn, dCross []float64, note *Warning, failure error) {
 	alpha := v[0]
 	candidate := func(m float64) (float64, []float64) {
 		w := m/alpha + alpha/m
@@ -121,7 +121,7 @@ func PlateKCompressionPropagate[T Float](values, devs []T, corr [][]T) (PlateKPr
 
 var biaxialNames = []string{"alpha", "phi"}
 
-func biaxialBuild[T Float](c *covariance, plain [2]T, v, u []float64) ([]float64, []float64, *Warning, error) {
+func biaxialBuild[T Float](c *covariance, plain [2]T, v, u []float64) (dOwn, dCross []float64, note *Warning, failure error) {
 	alpha, phi := v[0], v[1]
 	candidate := func(m float64) (float64, []float64, bool) {
 		mu := (m / alpha) * (m / alpha)
@@ -159,7 +159,7 @@ func PlateKBiaxialPropagate[T Float](values, devs []T, corr [][]T) (PlateKPropag
 }
 
 // clampedKSlope returns k and dk/dalpha of mode m for a clamped plate.
-func clampedKSlope(alpha, m float64) (float64, float64, error) {
+func clampedKSlope(alpha, m float64) (k, dkdAlpha float64, err error) {
 	pi := math.Pi
 	q := m * pi / (2.0 * alpha)
 	z, err := bisect(func(z float64) float64 {
@@ -180,7 +180,7 @@ func clampedKSlope(alpha, m float64) (float64, float64, error) {
 	return v * v, 2.0 * v * vQ * (-q / alpha), nil
 }
 
-func clampedBuild[T Float](c *covariance, plain [2]T, v, u []float64) ([]float64, []float64, *Warning, error) {
+func clampedBuild[T Float](c *covariance, plain [2]T, v, u []float64) (dOwn, dCross []float64, note *Warning, failure error) {
 	alpha := v[0]
 	selected := float64(plain[1])
 	kOwn, slope, err := clampedKSlope(alpha, selected)

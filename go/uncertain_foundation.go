@@ -51,12 +51,12 @@ func EulerLoadFoundationU[T Float](e, i, l, kf Measured[T]) (FoundationUncertain
 	return FoundationUncertain[T]{Load: p.Load.Uncertain, Mode: p.Mode.Uncertain}, nil
 }
 
-func foundationModeRange(z, uz float64) (float64, float64) {
+func foundationModeRange(z, uz float64) (lowMode, highMode float64) {
 	boundary := func(z float64) float64 { return (math.Sqrt(1.0+4.0*math.Sqrt(math.Max(z, 0))) - 1.0) * 0.5 }
 	const eps = 2.220446049250313e-16
 	radius := 2.0*uz + 16.0*eps*z
 	lower, upper := boundary(z-radius), boundary(z+radius)
-	lowMode := math.Floor(lower) + 1.0
+	lowMode = math.Floor(lower) + 1.0
 	if lower <= math.Floor(lower) {
 		lowMode = math.Max(lower, 1)
 	}

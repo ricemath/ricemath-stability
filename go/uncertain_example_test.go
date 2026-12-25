@@ -11,9 +11,17 @@ import (
 func ExampleEulerLoadU() {
 	// uncertainty-docs:start
 	// Plain call: the value only.
-	plain, _ := stability.EulerLoad(200e9, 8e-6, 4.0)
+	plain, err := stability.EulerLoad(200e9, 8e-6, 4.0)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
 	// Uncertain call: E has a standard deviation of 1 %; I and the length are exact.
-	e, _ := stability.NewMeasured(200e9, 2e9)
+	e, err := stability.NewMeasured(200e9, 2e9)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
 	r, err := stability.EulerLoadU(e, stability.Exact(8e-6), stability.Exact(4.0))
 	if err != nil {
 		fmt.Printf("error: %v\n", err)
