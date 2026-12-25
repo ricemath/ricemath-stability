@@ -28,6 +28,7 @@ is
    use type E.U.Note_Kind;
    use type B.U.Note_Kind;
    use type J.U.Note_Kind;
+   use type TO.U.Note_Kind;
    Failures : Natural := 0;
 
    procedure Check (Ok : Boolean; What : String) is
