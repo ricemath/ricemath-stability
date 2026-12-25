@@ -32,7 +32,7 @@ end
 
 %!test
 %! value = ricemath.stability.euler_load(200, [1; 2], [3, 4, 5]);
-%! assert(size(value), [2, 4]);
+%! assert(size(value), [2, 3]);
 %! for row = 1:2
 %!     for col = 1:3
 %!         assert(value(row, col), ricemath.stability.euler_load(200, row, col + 2));
