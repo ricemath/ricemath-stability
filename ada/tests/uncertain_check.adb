@@ -491,8 +491,45 @@ is
       end;
    end Plate_Row;
 
+   --  One row of the plate functions with the outputs K and M.
+   procedure Plate_Pair_Row (Line : String) is
+      Name  : constant String := Field (Line, 1);
+      N     : constant Positive := (if Name = "plate_k_biaxial" then 2 else 1);
+      Link  : constant Boolean := Field (Line, 4) = "linked";
+      Corr  : constant PL.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else PL.U.Identity (N));
+      M     : array (1 .. 2) of PL.U.Measured := [others => (1.0, 0.0)];
+      Got   : PL.K_Output (N);
+      Plain : PL.Pair_Result;
+      Want  : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "plate_k_biaxial" then
+         Got := PL.Plate_K_Biaxial (M (1), M (2), Corr);
+         Plain := PL.Plate_K_Biaxial (M (1).Value, M (2).Value);
+      elsif Name = "plate_k_compression" then
+         Got := PL.Plate_K_Compression (M (1), Corr);
+         Plain := PL.Plate_K_Compression (M (1).Value);
+      else
+         Got := PL.Plate_K_Compression_Clamped (M (1), Corr);
+         Plain := PL.Plate_K_Compression_Clamped (M (1).Value);
+      end if;
+      Check (PL.U.Value (Got.K) = Plain.K, Name & ": k value bits");
+      Check (PL.U.Value (Got.M) = Plain.M, Name & ": m value bits");
+      Check (Got.M.Std_Dev = 0.0, Name & ": m std_dev 0");
+      for K in 1 .. N loop
+         Check (Near (Got.K.Gradient (K), Item (Field (Line, 5), K)),
+                Name & ": gradient" & K'Image);
+      end loop;
+      Check (abs (Got.K.Std_Dev - Want) <= 1.0E-9 * abs Want,
+             Name & ": std_dev " & Got.K.Std_Dev'Image & Want'Image);
+   end Plate_Pair_Row;
+
    File  : Ada.Text_IO.File_Type;
    Plate_Rows : Natural := 0;
+   Pair_Rows : Natural := 0;
    Tors_Rows : Natural := 0;
    Ltb_Rows : Natural := 0;
    Johnson_Rows : Natural := 0;
@@ -533,6 +570,11 @@ begin
          elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
             Plate_Row (Line);
             Plate_Rows := Plate_Rows + 1;
+         elsif Name in "plate_k_compression" | "plate_k_biaxial"
+           | "plate_k_compression_clamped"
+         then
+            Plate_Pair_Row (Line);
+            Pair_Rows := Pair_Rows + 1;
          elsif Name = "euler_load_foundation" then
             Foundation_Row (Line);
             Found_Rows := Found_Rows + 1;
@@ -553,6 +595,58 @@ begin
         PL.Plate_K_Compression_Free_Edge ((20.0, 0.0), (0.49, 0.01));
    begin
       Check (PL.U.Image (O.Note) = "near_limit: nu", "plate near_limit nu");
+   end;
+   Check (Pair_Rows = 12, "plate k reference rows read");
+   declare
+      --  Seam: alpha = sqrt (2) is the crossing of the modes 1 and 2.
+      Seam   : constant PL.K_Output :=
+        PL.Plate_K_Compression ((1.414_213_562_373_095, 0.01));
+      Bi     : constant PL.K_Output :=
+        PL.Plate_K_Biaxial ((1.414_213_562_373_095, 0.01), (0.0, 0.0));
+      Near_A : constant PL.K_Output :=
+        PL.Plate_K_Compression ((0.005, 0.01));
+      Fine   : constant PL.K_Output :=
+        PL.Plate_K_Compression_Clamped ((2.0, 0.0002));
+      Raised : Boolean := False;
+      Value  : Real;
+   begin
+      Check (PL.U.Image (Seam.K.Note) = "near_limit: alpha", "plate seam k");
+      Check (PL.U.Image (Seam.M.Note) (1 .. 12) = "unavailable:", "plate seam m");
+      Check (PL.U.Image (Bi.K.Note) = "near_limit: alpha", "biaxial seam k");
+      Check (PL.U.Image (Bi.M.Note) (1 .. 12) = "unavailable:", "biaxial seam m");
+      Check (PL.U.Image (Near_A.K.Note) = "near_limit: alpha", "near limit");
+      Check (PL.U.Image (Fine.K.Note) = "", "clamped no note");
+      begin
+         Value := PL.U.Value (Seam.M);
+      exception
+         when PL.U.Unavailable_Output =>
+            Raised := True;
+      end;
+      Check (Raised and then Value = Value, "plate seam m read raises");
+      Raised := False;
+      begin
+         Value := PL.Plate_K_Compression ((-1.0, 0.0)).K.Plain;
+      exception
+         when PL.U.Invalid_Input =>
+            Raised := True;
+      end;
+      Check (Raised, "plate refused alpha raises");
+      Raised := False;
+      begin
+         Value := PL.Plate_K_Biaxial ((1.0, 0.0), (3.0, 0.0)).K.Plain;
+      exception
+         when PL.U.Invalid_Input =>
+            Raised := True;
+      end;
+      Check (Raised, "biaxial refused phi raises");
+      Raised := False;
+      begin
+         Value := PL.Plate_K_Compression_Clamped ((0.0, 0.0)).K.Plain;
+      exception
+         when PL.U.Invalid_Input =>
+            Raised := True;
+      end;
+      Check (Raised, "clamped refused alpha raises");
    end;
    Check (Tors_Rows = 12, "torsional reference rows read");
    --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
