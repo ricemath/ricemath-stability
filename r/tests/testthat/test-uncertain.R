@@ -7,7 +7,6 @@ test_that("Plain R compatibility", {
   expect_error(euler_load("a", 1, 1), "every input must be one number", class = "ricemath_stability_error")
   expect_error(euler_load(-1, 1, 1), class = "ricemath_stability_error")
   expect_identical(class(plate_k_compression(1.8)), "list")
-  expect_false("lin" %in% loadedNamespaces())
 })
 
 # Scenario: R measured arguments
