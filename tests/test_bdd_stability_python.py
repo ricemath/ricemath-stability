@@ -13,6 +13,7 @@ import time
 import warnings
 from importlib import import_module
 from pathlib import Path
+from typing import Any, cast
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -23,7 +24,7 @@ from pyrmathstability._native import Detail
 
 verify = TestCase().assertTrue
 ROOT = Path(__file__).resolve().parents[1]
-MEASURED = import_module("pyrmathstability._measured")
+MEASURED: Any = import_module("pyrmathstability._measured")
 TOLERANCE = 1e-9
 
 
@@ -44,14 +45,14 @@ class Lin:
 
     def __sub__(self, other: object) -> "Lin":
         """Subtract a number or another Lin."""
-        o = other if isinstance(other, Lin) else Lin.make(float(other), {})
+        o = other if isinstance(other, Lin) else Lin.make(float(cast(Any, other)), {})
         keys = self.terms.keys() | o.terms.keys()
         terms = {k: self.terms.get(k, 0.0) - o.terms.get(k, 0.0) for k in keys}
         return Lin.make(self.nominal - o.nominal, terms)
 
     def __add__(self, other: object) -> "Lin":
         """Add a number or another Lin."""
-        o = other if isinstance(other, Lin) else Lin.make(float(other), {})
+        o = other if isinstance(other, Lin) else Lin.make(float(cast(Any, other)), {})
         keys = self.terms.keys() | o.terms.keys()
         terms = {k: self.terms.get(k, 0.0) + o.terms.get(k, 0.0) for k in keys}
         return Lin.make(self.nominal + o.nominal, terms)
@@ -87,7 +88,7 @@ def reference_rows() -> list[tuple[str, list[float], list[float], str, list[floa
     return rows
 
 
-def first(result: object) -> object:
+def first(result: Any) -> Any:
     """Return the first output of a result."""
     return (
         (getattr(result, "__dataclass_fields__", None)
@@ -122,7 +123,7 @@ def test_python_measured_arguments() -> None:
         plain = getattr(rm, name)(*values)
         for position in range(len(values)):
             # One measured input in this position, the rest plain.
-            args = list(values)
+            args: list[Any] = list(values)
             args[position] = Lin(values[position], devs[position])
             out = first(getattr(rm, name)(*args))
             nominal = first(plain)
