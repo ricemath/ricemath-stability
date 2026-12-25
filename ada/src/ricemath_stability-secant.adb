@@ -251,7 +251,7 @@ is
    end Secant_Yield_Stress_Unequal;
    Slope_Reason : constant String := "the root has no finite single slope";
 
-   --  Near_limit of sigma at the Euler stress: its upper end reaches u = pi / 2.
+   --  Near_limit of sigma at the Euler stress: u reaches pi / 2.
    function Sigma_Upper (Sg, E, L, Sd : Real) return U.Note
    is (if Sd > 0.0
          and then L * 0.5 * Math.Sqrt ((Sg + 2.0 * Sd) / E) >= H.Frac_Pi_2
@@ -267,11 +267,8 @@ is
        else U.Clear);
 
    --  Amplification factor of unequal ends and its slopes in u and beta.
-   procedure Amplification
-     (Ux, Beta : Real; Amp, Amp_U, Amp_B : out Real);
-   procedure Amplification
-     (Ux, Beta : Real; Amp, Amp_U, Amp_B : out Real)
-   is
+   procedure Amplification (Ux, Beta : Real; Amp, Amp_U, Amp_B : out Real);
+   procedure Amplification (Ux, Beta : Real; Amp, Amp_U, Amp_B : out Real) is
       C  : constant Real := Math.Cos (Ux);
       Sn : constant Real := Math.Sin (Ux);
       Cc : constant Real := C * C - Sn * Sn;
@@ -294,8 +291,7 @@ is
    end Amplification;
 
    function Secant_Max_Stress
-     (Sigma, E, Slenderness, Ecc : U.Measured; Corr : U.Matrix)
-      return U.Output
+     (Sigma, E, Slenderness, Ecc : U.Measured; Corr : U.Matrix) return U.Output
    is
       Names : constant String := "sigma,e,slenderness,ecc";
       Us    : constant U.Vector :=
@@ -327,7 +323,11 @@ is
                       (U.Limit ("e", Ev, E.Std_Dev, 0.0, False),
                        U.First
                          (U.Limit
-                            ("slenderness", L, Slenderness.Std_Dev, 0.0, False),
+                            ("slenderness",
+                             L,
+                             Slenderness.Std_Dev,
+                             0.0,
+                             False),
                           U.Limit ("ecc", Ec, Ecc.Std_Dev, 0.0, True)))));
          begin
             return
@@ -374,13 +374,16 @@ is
             Ux     : constant Real := L * 0.5 * Math.Sqrt (S / Ev);
             C      : constant Real := Math.Cos (Ux);
             Sn     : constant Real := Math.Sin (Ux);
-            Gs     : constant Real :=
-              C + (Yv - S) * Sn * Ux / (2.0 * S) + Ec;
+            Gs     : constant Real := C + (Yv - S) * Sn * Ux / (2.0 * S) + Ec;
             Common : constant Real := (S - Yv) * Sn * Ux;
             N      : constant U.Note :=
-              U.Positive_Note (Names, [Yv, Ev, L, Ec],
-                               [Yield_Stress.Std_Dev, E.Std_Dev,
-                                Slenderness.Std_Dev, Ecc.Std_Dev]);
+              U.Positive_Note
+                (Names,
+                 [Yv, Ev, L, Ec],
+                 [Yield_Stress.Std_Dev,
+                  E.Std_Dev,
+                  Slenderness.Std_Dev,
+                  Ecc.Std_Dev]);
          begin
             if not (Gs > 0.0 and then H.Is_Finite (Gs)) then
                return U.Unavailable_Result (4, S, Slope_Reason);
@@ -390,10 +393,7 @@ is
                 (Names,
                  Us,
                  S,
-                 [C / Gs,
-                  -Common / (2.0 * Ev) / Gs,
-                  Common / L / Gs,
-                  -S / Gs],
+                 [C / Gs, -Common / (2.0 * Ev) / Gs, Common / L / Gs, -S / Gs],
                  Corr,
                  N);
          end;
@@ -401,7 +401,8 @@ is
    end Secant_Yield_Stress;
    function Secant_Yield_Stress
      (Yield_Stress, E, Slenderness, Ecc : U.Measured) return U.Output
-   is (Secant_Yield_Stress (Yield_Stress, E, Slenderness, Ecc, U.Identity (4)));
+   is (Secant_Yield_Stress
+         (Yield_Stress, E, Slenderness, Ecc, U.Identity (4)));
 
    function Secant_Max_Stress_Unequal
      (Sigma, E, Slenderness, Ecc_A, Ecc_B : U.Measured; Corr : U.Matrix)
@@ -429,15 +430,16 @@ is
             raise U.Invalid_Input with Display (F.Fault);
          end if;
          declare
-            Sg   : constant Real := Sigma.Value;
-            Ev   : constant Real := E.Value;
-            L    : constant Real := Slenderness.Value;
-            A    : constant Real := Ecc_A.Value;
-            B    : constant Real := Ecc_B.Value;
-            Ux   : constant Real := L * 0.5 * Math.Sqrt (Sg / Ev);
-            Beta : constant Real := (if B > 0.0 then A / B else 0.0);
+            Sg                : constant Real := Sigma.Value;
+            Ev                : constant Real := E.Value;
+            L                 : constant Real := Slenderness.Value;
+            A                 : constant Real := Ecc_A.Value;
+            B                 : constant Real := Ecc_B.Value;
+            Ux                : constant Real := L * 0.5 * Math.Sqrt (Sg / Ev);
+            Beta              : constant Real :=
+              (if B > 0.0 then A / B else 0.0);
             Amp, Amp_U, Amp_B : Real;
-            N    : U.Note;
+            N                 : U.Note;
          begin
             Amplification (Ux, Beta, Amp, Amp_U, Amp_B);
             N :=
@@ -449,7 +451,11 @@ is
                       (U.Limit ("e", Ev, E.Std_Dev, 0.0, False),
                        U.First
                          (U.Limit
-                            ("slenderness", L, Slenderness.Std_Dev, 0.0, False),
+                            ("slenderness",
+                             L,
+                             Slenderness.Std_Dev,
+                             0.0,
+                             False),
                           Ends_Note (A, B, Ecc_A.Std_Dev, Ecc_B.Std_Dev)))));
             return
               U.Finish
@@ -472,8 +478,8 @@ is
          (Sigma, E, Slenderness, Ecc_A, Ecc_B, U.Identity (5)));
 
    function Secant_Yield_Stress_Unequal
-     (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : U.Measured;
-      Corr : U.Matrix) return U.Output
+     (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : U.Measured; Corr : U.Matrix)
+      return U.Output
    is
       Names : constant String := "yield_stress,e,slenderness,ecc_a,ecc_b";
       Us    : constant U.Vector :=
@@ -483,12 +489,12 @@ is
          Ecc_A.Std_Dev,
          Ecc_B.Std_Dev];
 
-      function Name_Of (K : Positive) return String
+      function Name_Of (K : Standard.Positive) return String
       is (case K is
-            when 1 => "yield_stress",
-            when 2 => "e",
-            when 3 => "slenderness",
-            when 4 => "ecc_a",
+            when 1      => "yield_stress",
+            when 2      => "e",
+            when 3      => "slenderness",
+            when 4      => "ecc_a",
             when others => "ecc_b");
    begin
       U.Check_Std_Dev (Names, Us);
@@ -547,7 +553,7 @@ is
                         else Ga);
                      declare
                         Top  : Real := 0.0;
-                        Pick : Positive := 1;
+                        Pick : Standard.Positive := 1;
                      begin
                         for K in 1 .. 5 loop
                            if abs (Gq (K) * Us (K)) > Top then
@@ -564,12 +570,13 @@ is
             --  Implicit slope of the root s of
             --  g (s) = (s - y) F + s ecc_b H = 0.
             declare
-               S     : constant Real := F.Value;
-               Ux    : constant Real := L * 0.5 * Math.Sqrt (S / Ev);
-               Beta  : constant Real := A / B;
-               C     : constant Real := Math.Cos (Ux);
-               Sn    : constant Real := Math.Sin (Ux);
-               Cc    : constant Real := C * C - Sn * Sn;
+               S                  : constant Real := F.Value;
+               Ux                 : constant Real :=
+                 L * 0.5 * Math.Sqrt (S / Ev);
+               Beta               : constant Real := A / B;
+               C                  : constant Real := Math.Cos (Ux);
+               Sn                 : constant Real := Math.Sin (Ux);
+               Cc                 : constant Real := C * C - Sn * Sn;
                Ff, Fu, Hh, Hu, Hb : Real;
             begin
                if Beta > Cc then
@@ -612,8 +619,7 @@ is
       end;
    end Secant_Yield_Stress_Unequal;
    function Secant_Yield_Stress_Unequal
-     (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : U.Measured)
-      return U.Output
+     (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B : U.Measured) return U.Output
    is (Secant_Yield_Stress_Unequal
          (Yield_Stress, E, Slenderness, Ecc_A, Ecc_B, U.Identity (5)));
 end Ricemath_Stability.Secant;

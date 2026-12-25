@@ -76,8 +76,7 @@ is
    function Stepped_Column_Factor
      (E, I1, L1, N1, I2, L2, N2 : U.Measured) return U.Output;
    function Stepped_Column_Factor
-     (E, I1, L1, N1, I2, L2, N2 : U.Measured; Corr : U.Matrix)
-      return U.Output;
+     (E, I1, L1, N1, I2, L2, N2 : U.Measured; Corr : U.Matrix) return U.Output;
    function Euler_Load_Foundation
      (E, I, L, K_F : U.Measured; Corr : U.Matrix) return Foundation_Output;
 end Ricemath_Stability.Euler;

@@ -387,8 +387,7 @@ is
    is (Euler_Load_Foundation (E, I, L, K_F, U.Identity (4)));
 
    function Stepped_Column_Factor
-     (E, I1, L1, N1, I2, L2, N2 : U.Measured; Corr : U.Matrix)
-      return U.Output
+     (E, I1, L1, N1, I2, L2, N2 : U.Measured; Corr : U.Matrix) return U.Output
    is
       Names : constant String := "e,i1,l1,n1,i2,l2,n2";
       Xs    : constant U.Vector :=
@@ -403,7 +402,12 @@ is
          N2.Std_Dev];
       F     : constant Result :=
         Stepped_Column_Factor
-          (E.Value, I1.Value, L1.Value, N1.Value, I2.Value, L2.Value,
+          (E.Value,
+           I1.Value,
+           L1.Value,
+           N1.Value,
+           I2.Value,
+           L2.Value,
            N2.Value);
    begin
       if not F.Success then
