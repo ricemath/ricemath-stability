@@ -22,7 +22,7 @@ LIBDIR = ROOT / "target/r/lib"
 
 def r_env() -> dict[str, str]:
     """Return the environment for R: the R tools, the package library and the C library."""
-    env = dict(os.environ)
+    env = os.environ.copy()
     env["PATH"] = str(Path.home() / ".local/rlang/bin") + os.pathsep + env["PATH"]
     env["R_LIBS"] = str(LIBDIR)
     default = ROOT / "target/release/libricemath_stability_capi.so"
