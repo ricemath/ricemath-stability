@@ -148,7 +148,7 @@ Proof of the packed files (run once, not a gate step):
 Closed since the seed: the first point (stub methods checked only by a throwaway version), because each
 row wrote and tested its own code.
 
-## Owner decisions (`PLAN.md`, adjustments to the plan row STRUCT-4)
+## Owner decisions (`PLAN.md`, adjustments to the plan)
 
 The owner can change each one. `PLAN.md` has the full text.
 

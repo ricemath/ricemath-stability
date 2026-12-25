@@ -20,7 +20,7 @@ fixture: cases.tsv euler_load
 formula: "variance = sum_i sum_j gradient_i gradient_j std_dev_i std_dev_j correlation_ij; full implicit derivatives for roots"
 range_note: "p in [0, 1) or [0, 4); beta in [-1, 1]; stresses > 0; slenderness >= 0; n > 1"
 citations:
-  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "Euler, L., the elastic column (1744; as cited in textbooks; not read)"
