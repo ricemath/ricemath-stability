@@ -89,13 +89,52 @@ Module Example
 End Module
 ```
 
+## Numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. Plain calls do not change: same signature, same result bits, no new argument and no new package.
+
+Every in-scope method has one more overload with the same name. Each real argument is a `Measured` number `(Value, StdDev)`, in the order of the plain method. `Measured.Exact(x)` has a `StdDev` of 0.
+
+```csharp
+double plain = Stability.EulerLoad(200000.0, 8.0, 4.0);
+UncertainResult result = Stability.EulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 0.0004));
+Console.WriteLine("Plain: " + plain.ToString("F3", CultureInfo.InvariantCulture));
+Console.WriteLine("Uncertain: " + result.Value.ToString("F3", CultureInfo.InvariantCulture)
+    + " +/- " + result.StdDev.ToString("F3", CultureInfo.InvariantCulture));
+```
+
+When two standard deviations of an input reach a limit of its range, the call still gives the full result. `Warnings` names the input and `ToString` shows it:
+
+```csharp
+UncertainResult near = Stability.EulerLoad(
+    new Measured(200000.0, 20.0), new Measured(8.0, 0.0008), new Measured(4.0, 2.5));
+Console.WriteLine("Warning: " + near.Warnings[0]);
+```
+
+<!-- expected output of the uncertain example -->
+```text
+Plain: 986960.440
+Uncertain: 986960.440 +/- 241.755
+Warning: near_limit: lEff
+```
+
+`Value` has the same bits as the plain result. `Gradient` holds the partial derivatives in the order of the inputs.
+A method with two outputs gives `PlateUncertain`, `FoundationUncertain` or `StabilityFunctionsUncertain`.
+An output that is a jump at a seam is not available: `IsAvailable` is false, `Reason` says why, and to read
+`Value`, `StdDev` or `Gradient` throws `StabilityException` of kind `Unavailable`. When every output is a jump,
+the call throws kind `Jump`. A `StdDev` that is negative, infinite or NaN throws with `Field` `std_dev`.
+
+`Stability.Propagate(function, outputs, values, stdDevs, correlation)` is the lower-level method. It takes spans, and a
+row-major correlation matrix (an empty span means the identity matrix), and calls the C function `rm_stability_<function>_propagate`.
+
 ## Errors
 
 Every method either returns a result or throws `StabilityException`. The C status code never reaches you
 as a number. The exception has these properties:
 
 - `Kind`: an enum `StabilityErrorKind` with `InvalidInput`, `NotFinite`, `NotConverged`, `NullPointer`,
-  `Panic` and `UnknownError`.
+  `Panic`, `UnknownError`, `Jump` and `Unavailable`.
 - `Field`: the name of the input at fault, such as `l_eff`. `Reason`: the plain text of the problem.
 - `Position`: the zero-based argument position, or -1 if there is none.
 - `Set`: a bit mask of the optional fields that hold a value: 1 `Expected`, 2 `Found`, 4 `Index`,
