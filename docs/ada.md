@@ -69,7 +69,7 @@ that is negative, infinite or NaN, or a nominal value outside its range, raises 
 
 Plain calls do not change: same signature, same result bits, no new argument.
 
-Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. The other functions follow in a later release.
+Every function that has a `_u` or `_propagate` form in the C library has an uncertain form in Ada. The page of each of `Stepped_Column_Factor`, `Secant_Max_Stress`, `Secant_Yield_Stress`, `Secant_Max_Stress_Unequal` and `Secant_Yield_Stress_Unequal` shows a plain call and a call with an uncertainty. The test `ada_uncertain_coverage` in the gate keeps this so.
 
 ## Functions
 
@@ -122,6 +122,7 @@ Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. 
 - Limits: all arguments must be finite and greater than 0.
 - Errors: `Invalid_Input` names the bad argument. `Not_Finite` means overflow. `Not_Converged` means the root search failed; it carries the step count.
 - Example: `R : constant Euler.Result := Euler.Stepped_Column_Factor (200.0e9, 8.0e-6, 2.0, 1.0e3, 4.0e-6, 2.0, 1.0e3);`
+- Example with an uncertainty: `O : constant Euler.U.Output := Euler.Stepped_Column_Factor ((200.0e9, 2.0e9), (8.0e-6, 0.0), (2.0, 0.0), (1.0e3, 0.0), (4.0e-6, 0.0), (2.0, 0.0), (1.0e3, 0.0));` The std_dev is `O.Std_Dev`; a version with a `Corr : Euler.U.Matrix` argument takes correlated inputs.
 
 ### Secant_Max_Stress
 
@@ -132,6 +133,7 @@ Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. 
 - Limits: `Sigma` is 0 or more and below the Euler stress. `E` and `Slenderness` are greater than 0. `Ecc` is 0 or more.
 - Errors: `Invalid_Input` names the bad argument, or `sigma` when it reaches the Euler stress. `Not_Finite` means overflow.
 - Example: `R : constant Secant.Result := Secant.Secant_Max_Stress (100.0e6, 200.0e9, 80.0, 0.2);`
+- Example with an uncertainty: `O : constant Secant.U.Output := Secant.Secant_Max_Stress ((100.0e6, 1.0e6), (200.0e9, 0.0), (80.0, 0.0), (0.2, 0.01));`
 
 ### Secant_Yield_Stress
 
@@ -142,6 +144,7 @@ Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. 
 - Limits: all arguments must be finite and greater than 0.
 - Errors: `Invalid_Input` names the bad argument. `Not_Converged` means the search failed. `Not_Finite` means the result is not finite.
 - Example: `R : constant Secant.Result := Secant.Secant_Yield_Stress (250.0e6, 200.0e9, 80.0, 0.2);`
+- Example with an uncertainty: `O : constant Secant.U.Output := Secant.Secant_Yield_Stress ((250.0e6, 2.0e6), (200.0e9, 0.0), (80.0, 0.0), (0.2, 0.01));`
 
 ### Secant_Max_Stress_Unequal
 
@@ -152,6 +155,7 @@ Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. 
 - Limits: `|Ecc_A|` must not be more than `Ecc_B`. The other limits are the same as for `Secant_Max_Stress`.
 - Errors: `Invalid_Input` names the bad argument. `Not_Finite` means overflow.
 - Example: `R : constant Secant.Result := Secant.Secant_Max_Stress_Unequal (100.0e6, 200.0e9, 80.0, -0.1, 0.2);`
+- Example with an uncertainty: `O : constant Secant.U.Output := Secant.Secant_Max_Stress_Unequal ((100.0e6, 1.0e6), (200.0e9, 0.0), (80.0, 0.0), (-0.1, 0.01), (0.2, 0.01));`
 
 ### Secant_Yield_Stress_Unequal
 
@@ -162,6 +166,7 @@ Uncertain forms exist for `Euler_Load`, `Euler_Stress` and `Euler_Slenderness`. 
 - Limits: `|Ecc_A|` must not be more than `Ecc_B`. The other limits are the same as for `Secant_Yield_Stress`.
 - Errors: `Invalid_Input` names the bad argument. `Not_Converged` means the search failed. `Not_Finite` means the result is not finite.
 - Example: `R : constant Secant.Result := Secant.Secant_Yield_Stress_Unequal (250.0e6, 200.0e9, 80.0, -0.1, 0.2);`
+- Example with an uncertainty: `O : constant Secant.U.Output := Secant.Secant_Yield_Stress_Unequal ((250.0e6, 2.0e6), (200.0e9, 0.0), (80.0, 0.0), (-0.1, 0.01), (0.2, 0.01));`
 
 ### Johnson_Transition
 
