@@ -41,7 +41,7 @@ SPEC_FIELD = re.compile(r"^\s*-?\s*(source|via|read|locator|note)\s*:")
 def scan_line(text, where, lineno, out):
     for rx, label in RULES:
         for m in rx.finditer(text):
-            out.append("%s:%d: %s: %s" % (where, lineno, label, m.group(0)))
+            out.append(f"{where}:{lineno}: {label}: {m.group(0)}")
 
 
 def scan_markdown(path, rel, out):
@@ -55,12 +55,6 @@ def scan_markdown(path, rel, out):
                 scan_line(line, rel, i, out)
 
 
-def scan_plain(path, rel, out):
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for i, line in enumerate(fh, 1):
-            scan_line(line, rel, i, out)
-
-
 def scan_spec(path, rel, out):
     with open(path, encoding="utf-8", errors="replace") as fh:
         for i, line in enumerate(fh, 1):
@@ -72,7 +66,7 @@ def scan_src(path, rel, out):
     with open(path, encoding="utf-8", errors="replace") as fh:
         for i, line in enumerate(fh, 1):
             s = line.lstrip()
-            if s.startswith("///") or s.startswith("//!"):
+            if s.startswith(("///", "//!")):
                 scan_line(line, rel, i, out)
 
 
@@ -127,25 +121,21 @@ def self_test():
     ]
     failed = []
     for text, want in cases:
-        found = []
-        for rx, label in RULES:
-            if rx.search(text):
-                found.append(label)
-        got = bool(found)
+        got = any(rx.search(text) for rx, _ in RULES)
         if got != want:
-            failed.append("%r: want fail=%s got fail=%s" % (text, want, got))
+            failed.append(f"{text!r}: want fail={want} got fail={got}")
     # file-level: a temp repo with one bad line in README.md must fail with file and line
     with tempfile.TemporaryDirectory() as tmp:
         with open(os.path.join(tmp, "README.md"), "w", encoding="utf-8") as fh:
             fh.write("ok line\nthe plan row here\n")
         hits = check(tmp)
         if not any(h.startswith("README.md:2:") for h in hits):
-            failed.append("README.md:2 not reported: %r" % hits)
+            failed.append(f"README.md:2 not reported: {hits!r}")
     if failed:
         for f in failed:
             print("self-test FAIL:", f)
         return 1
-    print("self-test OK: %d cases" % len(cases))
+    print(f"self-test OK: {len(cases)} cases")
     return 0
 
 
@@ -157,7 +147,7 @@ def main(argv):
     for h in hits:
         print(h)
     if hits:
-        print("check_user_text: %d hit(s)" % len(hits))
+        print(f"check_user_text: {len(hits)} hit(s)")
         return 1
     print("check_user_text: OK")
     return 0
