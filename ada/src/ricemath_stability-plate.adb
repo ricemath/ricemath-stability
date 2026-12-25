@@ -55,6 +55,28 @@ is
    function Smaller (K0, M0, K1, M1 : Real) return Pair_Result;
    function Clamped_K (Alpha, M : Real) return Result;
    function Free_Edge_F (Alpha, Nu, K : Real) return Result;
+   type Slope_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            K, Slope : Real;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   function Clamped_Slope (Alpha, M : Real) return Slope_Result;
+   function Near_Seam
+     (Us : U.Vector; Corr : U.Matrix; Diff : Real; G : U.Vector)
+      return Boolean;
+   function K_And_M
+     (Names     : String;
+      Us        : U.Vector;
+      Corr      : U.Matrix;
+      K, M      : Real;
+      Own       : U.Vector;
+      Has_Cross : Boolean;
+      Other     : U.Vector;
+      Note      : U.Note) return K_Output;
 
    function Compression_K (M, Alpha : Real) return Real is
       V : constant Real := M / Alpha + Alpha / M;
@@ -427,4 +449,292 @@ is
    function Plate_K_Compression_Free_Edge
      (Alpha, Nu : U.Measured) return U.Output
    is (Plate_K_Compression_Free_Edge (Alpha, Nu, U.Identity (2)));
+
+   --  Seam test: g within two deviations of 0 (the Rust near_seam).
+   function Near_Seam
+     (Us : U.Vector; Corr : U.Matrix; Diff : Real; G : U.Vector) return Boolean
+   is
+      Sigma : constant Real := U.Combine (G, Us, Corr);
+   begin
+      return Sigma > 0.0 and then abs Diff <= 2.0 * Sigma;
+   end Near_Seam;
+
+   --  Both outputs of a K, M pair from the gradient of the chosen mode.
+   function K_And_M
+     (Names     : String;
+      Us        : U.Vector;
+      Corr      : U.Matrix;
+      K, M      : Real;
+      Own       : U.Vector;
+      Has_Cross : Boolean;
+      Other     : U.Vector;
+      Note      : U.Note) return K_Output
+   is
+      Zero   : constant U.Vector (Own'Range) := [others => 0.0];
+      Chosen : U.Vector (Own'Range) := Own;
+   begin
+      if Has_Cross then
+         if U.Combine (Other, Us, Corr) > U.Combine (Own, Us, Corr) then
+            Chosen := Other;
+         end if;
+         return
+           (Count => Own'Length,
+            K     =>
+              U.Finish
+                (Names, Us, K, Chosen, Corr, U.Near_Limit_Note ("alpha")),
+            M     =>
+              U.Unavailable_Result
+                (Own'Length,
+                 M,
+                 "m: the half-wave number jumps within two standard"
+                 & " deviations of a mode crossing"));
+      end if;
+      return
+        (Count => Own'Length,
+         K     => U.Finish (Names, Us, K, Own, Corr, Note),
+         M     => U.Finish (Names, Us, M, Zero, Corr, Note));
+   end K_And_M;
+
+   function Other_Mode (Selected, X : Real) return Real
+   is (if Selected = H.Max (Real'Floor (X), 1.0) + 1.0
+       then Selected - 1.0
+       else Selected + 1.0);
+
+   function Unavailable_Pair
+     (Count : Standard.Positive; K, M : Real; Reason : String) return K_Output
+   is (Count => Count,
+       K     => U.Unavailable_Result (Count, K, Reason),
+       M     => U.Unavailable_Result (Count, M, Reason));
+
+   function Plate_K_Compression
+     (Alpha : U.Measured; Corr : U.Matrix) return K_Output
+   is
+      Names : constant String := "alpha";
+      Us    : constant U.Vector := [Alpha.Std_Dev];
+      F     : constant Pair_Result := Plate_K_Compression (Alpha.Value);
+   begin
+      U.Check_Std_Dev (Names, Us);
+      if not F.Success then
+         raise U.Invalid_Input with Display (F.Fault);
+      end if;
+      declare
+         Al    : constant Real := Alpha.Value;
+         Sel   : constant Real := F.M;
+         Oth   : constant Real := Other_Mode (Sel, Al);
+         V1    : constant Real := Sel / Al + Al / Sel;
+         V2    : constant Real := Oth / Al + Al / Oth;
+         K1    : constant Real := V1 * V1;
+         K2    : constant Real := V2 * V2;
+         G1    : constant U.Vector :=
+           [2.0 * V1 * (1.0 / Sel - Sel / (Al * Al))];
+         G2    : constant U.Vector :=
+           [2.0 * V2 * (1.0 / Oth - Oth / (Al * Al))];
+         Cross : constant Boolean :=
+           Near_Seam (Us, Corr, K1 - K2, [G1 (1) - G2 (1)]);
+      begin
+         return
+           K_And_M
+             (Names,
+              Us,
+              Corr,
+              F.K,
+              F.M,
+              G1,
+              Cross,
+              G2,
+              U.Positive_Note (Names, [Al], Us));
+      end;
+   end Plate_K_Compression;
+
+   function Plate_K_Compression (Alpha : U.Measured) return K_Output
+   is (Plate_K_Compression (Alpha, U.Identity (1)));
+
+   function Plate_K_Biaxial
+     (Alpha, Phi : U.Measured; Corr : U.Matrix) return K_Output
+   is
+      Names : constant String := "alpha,phi";
+      Us    : constant U.Vector := [Alpha.Std_Dev, Phi.Std_Dev];
+      F     : constant Pair_Result := Plate_K_Biaxial (Alpha.Value, Phi.Value);
+   begin
+      U.Check_Std_Dev (Names, Us);
+      if not F.Success then
+         raise U.Invalid_Input with Display (F.Fault);
+      end if;
+      declare
+         Al : constant Real := Alpha.Value;
+         Ph : constant Real := Phi.Value;
+         X  : constant Real := Al * Sqrt (H.Max (1.0 - 2.0 * Ph, 0.0));
+
+         procedure Candidate
+           (Mode : Real; Ok : out Boolean; Kc : out Real; G : out U.Vector);
+         procedure Candidate
+           (Mode : Real; Ok : out Boolean; Kc : out Real; G : out U.Vector)
+         is
+            Mu  : constant Real := (Mode / Al) * (Mode / Al);
+            Den : constant Real := Mu + Ph;
+            S   : constant Real := Mu + 1.0;
+         begin
+            Ok := Den > 0.0;
+            if not Ok then
+               Kc := 0.0;
+               G := [0.0, 0.0];
+               return;
+            end if;
+            Kc := S * S / Den;
+            G :=
+              [S * (Mu + 2.0 * Ph - 1.0) / (Den * Den) * (-2.0 * Mu / Al),
+               -S * S / (Den * Den)];
+         end Candidate;
+
+         Ok1, Ok2 : Boolean;
+         K1, K2   : Real;
+         G1, G2   : U.Vector (1 .. 2);
+         Cross    : Boolean := False;
+      begin
+         Candidate (F.M, Ok1, K1, G1);
+         if not Ok1 then
+            return
+              Unavailable_Pair
+                (2,
+                 F.K,
+                 F.M,
+                 "alpha: the selected mode has a zero" & " denominator");
+         end if;
+         Candidate (Other_Mode (F.M, X), Ok2, K2, G2);
+         if Ok2 then
+            Cross :=
+              Near_Seam
+                (Us, Corr, K1 - K2, [G1 (1) - G2 (1), G1 (2) - G2 (2)]);
+         end if;
+         return
+           K_And_M
+             (Names,
+              Us,
+              Corr,
+              F.K,
+              F.M,
+              G1,
+              Cross,
+              G2,
+              U.First
+                (U.Positive_Note ("alpha", [Al], [Alpha.Std_Dev]),
+                 Range_Note ("phi", Ph, Phi.Std_Dev, -H.Infinity, 2.0)));
+      end;
+   end Plate_K_Biaxial;
+
+   function Plate_K_Biaxial (Alpha, Phi : U.Measured) return K_Output
+   is (Plate_K_Biaxial (Alpha, Phi, U.Identity (2)));
+
+   --  K of the clamped mode M and its slope in alpha, from the implicit
+   --  derivative of z/r sin z + tanh r cos z = 0, r = sqrt (z^2 + 2 q^2).
+   function Clamped_Slope (Alpha, M : Real) return Slope_Result is
+      Q    : constant Real := H.Pi * M / (2.0 * Alpha);
+      Root : S.Result;
+
+      function Residual (Z : Real) return Real;
+      function Residual (Z : Real) return Real is
+         Radius : constant Real := S.Hypot (Z, Sqrt (2.0) * Q);
+      begin
+         return
+           -(Z / Radius * Math.Sin (Z) + Math.Tanh (Radius) * Math.Cos (Z));
+      end Residual;
+   begin
+      Root := S.Bisect (Residual'Access, H.Frac_Pi_2, H.Pi);
+      if not Root.Success then
+         return (False, Root.Fault);
+      end if;
+      declare
+         Z     : constant Real := Root.Value;
+         R     : constant Real := S.Hypot (Z, Sqrt (2.0) * Q);
+         Sz    : constant Real := Math.Sin (Z);
+         Cz    : constant Real := Math.Cos (Z);
+         Th    : constant Real := Math.Tanh (R);
+         Sech2 : constant Real := 1.0 - Th * Th;
+         H_Z   : constant Real :=
+           2.0
+           * Q
+           * Q
+           / (R * R * R)
+           * Sz
+           + (Z / R) * Cz * (1.0 + Sech2)
+           - Th * Sz;
+         H_Q   : constant Real :=
+           -2.0 * Z * Q / (R * R * R) * Sz + Sech2 * (2.0 * Q / R) * Cz;
+         Z_Q   : constant Real := -H_Q / H_Z;
+         V     : constant Real := (2.0 / H.Pi) * (Z * Z / Q + Q);
+         V_Q   : constant Real :=
+           (2.0 / H.Pi) * (2.0 * Z * Z_Q / Q - Z * Z / (Q * Q) + 1.0);
+      begin
+         return (True, V * V, 2.0 * V * V_Q * (-Q / Alpha));
+      end;
+   end Clamped_Slope;
+
+   function Plate_K_Compression_Clamped
+     (Alpha : U.Measured; Corr : U.Matrix) return K_Output
+   is
+      Names : constant String := "alpha";
+      Us    : constant U.Vector := [Alpha.Std_Dev];
+      F     : constant Pair_Result :=
+        Plate_K_Compression_Clamped (Alpha.Value);
+   begin
+      U.Check_Std_Dev (Names, Us);
+      if not F.Success then
+         raise U.Invalid_Input with Display (F.Fault);
+      end if;
+      declare
+         Al     : constant Real := Alpha.Value;
+         Own    : constant Slope_Result := Clamped_Slope (Al, F.M);
+         Cross  : Boolean := False;
+         Other  : U.Vector (1 .. 1) := [0.0];
+         Widest : Real := 0.0;
+      begin
+         if not Own.Success then
+            raise U.Invalid_Input with Display (Own.Fault);
+         end if;
+         if Alpha.Std_Dev > 0.0 then
+            for Mode in 1 .. 2 loop
+               declare
+                  Om : constant Real :=
+                    (if Mode = 1 then F.M - 1.0 else F.M + 1.0);
+                  Ot : Slope_Result;
+               begin
+                  if Om >= 1.0 then
+                     Ot := Clamped_Slope (Al, Om);
+                     if not Ot.Success then
+                        raise U.Invalid_Input with Display (Ot.Fault);
+                     end if;
+                     if Near_Seam
+                          (Us, Corr, Own.K - Ot.K, [Own.Slope - Ot.Slope])
+                     then
+                        declare
+                           Width : constant Real :=
+                             U.Combine ([Ot.Slope], Us, Corr);
+                        begin
+                           if not Cross or else Width > Widest then
+                              Widest := Width;
+                              Other := [Ot.Slope];
+                              Cross := True;
+                           end if;
+                        end;
+                     end if;
+                  end if;
+               end;
+            end loop;
+         end if;
+         return
+           K_And_M
+             (Names,
+              Us,
+              Corr,
+              F.K,
+              F.M,
+              [Own.Slope],
+              Cross,
+              Other,
+              U.Positive_Note (Names, [Al], Us));
+      end;
+   end Plate_K_Compression_Clamped;
+
+   function Plate_K_Compression_Clamped (Alpha : U.Measured) return K_Output
+   is (Plate_K_Compression_Clamped (Alpha, U.Identity (1)));
 end Ricemath_Stability.Plate;

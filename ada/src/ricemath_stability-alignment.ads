@@ -66,4 +66,13 @@ is
      (K, Gb : U.Measured; Corr : U.Matrix) return U.Output;
    function G_For_K_Sway (K, Gb : U.Measured) return U.Output;
    function G_For_K_Sway (K, Gb : U.Measured; Corr : U.Matrix) return U.Output;
+
+   --  Both outputs of Stability_Functions with the slope in p. A std_dev
+   --  that reaches below 0 or to 4 gives the note near_limit: p.
+   type Pair_Output is record
+      First, Second : U.Output (1);
+   end record;
+   function Stability_Functions (P : U.Measured) return Pair_Output;
+   function Stability_Functions
+     (P : U.Measured; Corr : U.Matrix) return Pair_Output;
 end Ricemath_Stability.Alignment;

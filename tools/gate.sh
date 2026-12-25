@@ -265,6 +265,9 @@ cargo test --offline --locked $J --workspace
 step "Excel XLL coverage: each function with a _u or _propagate form in the C header has a _U form in excel-xll/ (or a reason)"
 cargo test --offline --locked $J --test excel_xll_uncertain_coverage
 
+step "Ada coverage: each function with a _u or _propagate form in the C header has an uncertainty form in ada/ (or a reason); a copy with one form left out is reported"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+
 step "benchmark document and README format (timings stay manual)"
 cargo test --offline --locked $J --bench batch
 
