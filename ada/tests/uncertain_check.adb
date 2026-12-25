@@ -9,6 +9,7 @@ with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Johnson;
 with Ricemath_Stability.Ltb;
 with Ricemath_Stability.Torsional;
+with Ricemath_Stability.Alignment;
 with Ricemath_Stability.Plate;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
@@ -24,6 +25,7 @@ is
    package J is new Ricemath_Stability.Johnson (Real);
    package T is new Ricemath_Stability.Ltb (Real);
    package TO is new Ricemath_Stability.Torsional (Real);
+   package AL is new Ricemath_Stability.Alignment (Real);
    package PL is new Ricemath_Stability.Plate (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -405,6 +407,51 @@ is
       end;
    end Foundation_Row;
 
+   --  The reference table has no row of the alignment functions. Each form
+   --  is checked against the plain call: value bits, and the gradient
+   --  against a central difference of the plain call, with a correlated
+   --  std_dev, a near-limit note and a refused input.
+   type Align_Kind is (Kb, Ks, Gb_Kind, Gs);
+
+   function Plain_Align (K : Align_Kind; A, B : Real) return AL.Result
+   is (case K is
+         when Kb      => AL.K_Braced (A, B),
+         when Ks      => AL.K_Sway (A, B),
+         when Gb_Kind => AL.G_For_K_Braced (A, B),
+         when Gs      => AL.G_For_K_Sway (A, B));
+
+   function Form_Align
+     (K : Align_Kind; A, B : AL.U.Measured; Corr : AL.U.Matrix)
+      return AL.U.Output
+   is (case K is
+         when Kb      => AL.K_Braced (A, B, Corr),
+         when Ks      => AL.K_Sway (A, B, Corr),
+         when Gb_Kind => AL.G_For_K_Braced (A, B, Corr),
+         when Gs      => AL.G_For_K_Sway (A, B, Corr));
+
+   procedure Align_Case (K : Align_Kind; A, B : Real) is
+      Tag   : constant String := K'Image & A'Image & B'Image;
+      Got   : constant AL.U.Output :=
+        Form_Align
+          (K, (A, 0.001 * A), (B, 0.002 * B), [[1.0, 0.5], [0.5, 1.0]]);
+      Plain : constant AL.Result := Plain_Align (K, A, B);
+      Ha    : constant Real := 1.0E-6 * A;
+      Hb    : constant Real := 1.0E-6 * B;
+      Da    : constant Real :=
+        (Plain_Align (K, A + Ha, B).Value - Plain_Align (K, A - Ha, B).Value)
+        / (2.0 * Ha);
+      Db    : constant Real :=
+        (Plain_Align (K, A, B + Hb).Value - Plain_Align (K, A, B - Hb).Value)
+        / (2.0 * Hb);
+   begin
+      Check (AL.U.Value (Got) = Plain.Value, Tag & ": value bits");
+      Check (abs (Got.Gradient (1) - Da) <= 1.0E-5 * abs Da + 1.0E-9,
+             Tag & ": gradient 1" & Got.Gradient (1)'Image & Da'Image);
+      Check (abs (Got.Gradient (2) - Db) <= 1.0E-5 * abs Db + 1.0E-9,
+             Tag & ": gradient 2" & Got.Gradient (2)'Image & Db'Image);
+      Check (Got.Std_Dev > 0.0, Tag & ": std_dev");
+   end Align_Case;
+
    --  One row of the plate functions with a single output.
    procedure Plate_Row (Line : String) is
       Name : constant String := Field (Line, 1);
@@ -658,6 +705,36 @@ begin
       Check (False, "foundation refused input raises " & Bad.Load.Plain'Image);
    exception
       when E.U.Invalid_Input => null;
+   end;
+
+   --  Alignment forms: value bits, gradient by difference, near limit, refusal.
+   for Kind in Align_Kind loop
+      Align_Case (Kind, (if Kind in Kb | Ks then 1.5 else 0.8), 2.0);
+      Align_Case (Kind, (if Kind in Kb | Ks then 4.0 else 0.9), 0.7);
+   end loop;
+   --  Beyond 1.5 the sway k exceeds 1, so g_for_k_sway takes k above 1.
+   Align_Case (Gs, 1.5, 1.0);
+   declare
+      Near : constant AL.U.Output :=
+        AL.K_Braced ((1.0, 0.6), (2.0, 0.0));
+      Edge : constant AL.U.Output :=
+        AL.G_For_K_Braced ((0.8, 0.2), (1.0, 0.0));
+      Bad  : AL.U.Output (2);
+   begin
+      Check (AL.U.Image (Near.Note) = "near_limit: ga", "k_braced near ga");
+      Check (AL.U.Image (Edge.Note) = "near_limit: k", "g_for_k_braced near k");
+      Bad := AL.K_Sway ((-1.0, 0.0), (2.0, 0.0));
+      Check (False, "k_sway refused input raises " & Bad.Plain'Image);
+   exception
+      when AL.U.Invalid_Input => null;
+   end;
+   declare
+      Bad : AL.U.Output (2);
+   begin
+      Bad := AL.G_For_K_Sway ((0.5, 0.0), (1.0, 0.0));
+      Check (False, "g_for_k_sway refused input raises " & Bad.Plain'Image);
+   exception
+      when AL.U.Invalid_Input => null;
    end;
 
    --  Near limit: a result and a note that names the input, no exception.
