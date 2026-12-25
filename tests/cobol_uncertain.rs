@@ -2,6 +2,7 @@
 //! the example shows the `near_limit` note, every function with a `_propagate` export has its
 //! `-U` entry, and the user page shows the plain call first. Without cobc the build tests are
 //! skipped, as in tools/gate.sh.
+#[cfg(unix)]
 use std::process::Command;
 
 #[cfg(unix)]
