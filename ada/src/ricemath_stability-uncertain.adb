@@ -79,7 +79,8 @@ is
       return Math.Sqrt (Real'Max (Sum, 0.0));
    end Combine;
 
-   function First (A, B : Note) return Note is (if A.Kind = None then B else A);
+   function First (A, B : Note) return Note
+   is (if A.Kind = None then B else A);
 
    function Limit
      (Name : String; V, Sd, Low : Real; Closed : Boolean) return Note

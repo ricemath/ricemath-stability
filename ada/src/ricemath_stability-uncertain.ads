@@ -58,7 +58,8 @@ is
    function Identity (N : Positive) return Matrix;
 
    --  A note with no warning.
-   Clear : constant Note := (Kind => None, Length => 0, Text => [others => ' ']);
+   Clear : constant Note :=
+     (Kind => None, Length => 0, Text => [others => ' ']);
 
    --  The first note of A, or B when A has none.
    function First (A, B : Note) return Note;
