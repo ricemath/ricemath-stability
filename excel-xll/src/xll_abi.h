@@ -26,7 +26,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel12 type offset");
 _Static_assert(sizeof(XLOPER12) == 32, "Excel12 operand size");
 enum {
     xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeErr = 0x0010,
-    xltypeMulti = 0x0040, xltypeMissing = 0x0080, xlbitDLLFree = 0x4000,
+    xltypeMulti = 0x0040, xltypeMissing = 0x0080, xltypeNil = 0x0100, xlbitDLLFree = 0x4000,
     xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
     xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
     xlGetName = xlSpecial | 9, xlfRegister = 149
