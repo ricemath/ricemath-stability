@@ -5,3 +5,4 @@ read all 10 modules; wrote tools/bibliography.py; next: data files, methods docs
 Another agent shared /tmp/gen and overwrote my generator; its files landed in my tree; cleaned with git clean on my untracked docs paths. Use private dir /tmp/kjr15ad80 now.
 wrote register, methods, tests, README, gate step; running focused checks
 lint clean; running cargo fmt/clippy/focused tests
+final: all focused checks green (bibliography --check, 11 failure cases, specs, pages, lints, clippy, 3 cargo test files). Full gate not run.
