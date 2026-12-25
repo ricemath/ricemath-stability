@@ -1,0 +1,25 @@
+# One table for each work. checked = where the data were checked and the date, or "no".
+# year = "unknown" when the year is not known (never guessed).
+
+[gere_goodno]
+kind = "textbook"
+authors = ["Gere", "Goodno"]
+title = "Mechanics of Materials"
+year = "unknown"
+checked = "no"
+
+[pilkey2002]
+kind = "book"
+authors = ["Pilkey"]
+title = "Analysis and Design of Elastic Beams"
+year = 2002
+checked = "no"
+
+[cowper1966]
+kind = "paper"
+authors = ["Cowper"]
+title = "The shear coefficient in Timoshenko's beam theory"
+container = "Journal of Applied Mechanics"
+year = 1966
+checked = "no"
+

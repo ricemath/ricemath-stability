@@ -1,0 +1,31 @@
+Angle::shear_centre	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+Angle::filleted	derived in src/fillets.rs, not written out as a full derivation in this method file; no source text was read
+ZShape::shear_centre	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+ZShape::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+rectangle_batch	bulk form of Shape::section of Rectangle; that trait method is not an entry of this register yet; no source text was read
+Channel::shear_centre_x	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+Channel::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+Channel::filleted	derived in src/fillets.rs, not written out here as a full derivation; no source text was read
+Channel::tapered	derived in src/tapered.rs, not written out here as a full derivation; no source text was read
+Tee::shear_centre_y	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+Tee::filleted	derived in src/fillets.rs, not written out here as a full derivation; no source text was read
+Composite::add	textbook parallel-axis sums; the derivation from the parallel-axis rule is not written out in this file; no source text was read
+Composite::section	textbook parallel-axis sums; the derivation is not written out in this file; no source text was read
+torsion_constant_fem	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
+shear_centre_trefftz	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
+warping_constant_fem	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
+shear_areas_pilkey	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
+shear_areas_cowper	finite-element method written from the boundary-value problem; the books of the register were not read (read: none)
+IShape::shear_centre_y	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+IShape::warping_constant	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+IShape::symmetric_tapered	derived in src/tapered.rs, not written out here as a full derivation; no source text was read
+polygon_plastic	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+polygon	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+torsion_equilateral_triangle	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+torsion_rectangle	series of the Prandtl stress function; no source text was read and the series is not derived here
+torsion_thin_wall_open_approx	no source text was read (read: none) and no full derivation is written here; the closed form is in the spec
+polygon_batch	same method as polygon, which is a gap
+torsion_equilateral_triangle_u	same method as torsion_equilateral_triangle, which is a gap
+torsion_equilateral_triangle_propagate	same method as torsion_equilateral_triangle, which is a gap
+torsion_rectangle_u	same method as torsion_rectangle, which is a gap
+torsion_rectangle_propagate	same method as torsion_rectangle, which is a gap

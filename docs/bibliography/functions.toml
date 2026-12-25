@@ -1,0 +1,465 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["Angle::new"]
+module = "angle_z"
+kind = "definition"
+method = "docs/methods/angle_z.md#anglenew"
+
+["Angle::equal"]
+module = "angle_z"
+kind = "definition"
+method = "docs/methods/angle_z.md#angleequal"
+
+["Angle::*"]
+module = "angle_z"
+kind = "definition"
+method = "docs/methods/angle_z.md#angle-accessors"
+
+["Angle::shear_centre"]
+module = "angle_z"
+kind = "textbook"
+method = "docs/methods/angle_z.md#angleshear_centre"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Angle::filleted"]
+module = "angle_z"
+kind = "algorithm"
+method = "docs/methods/angle_z.md#anglefilleted"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["ZShape::new"]
+module = "angle_z"
+kind = "definition"
+method = "docs/methods/angle_z.md#zshapenew"
+
+["ZShape::*"]
+module = "angle_z"
+kind = "definition"
+method = "docs/methods/angle_z.md#zshape-accessors"
+
+["ZShape::shear_centre"]
+module = "angle_z"
+kind = "textbook"
+method = "docs/methods/angle_z.md#zshapeshear_centre"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["ZShape::warping_constant"]
+module = "angle_z"
+kind = "textbook"
+method = "docs/methods/angle_z.md#zshapewarping_constant"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Rectangle::new"]
+module = "basic"
+kind = "definition"
+method = "docs/methods/basic.md#rectanglenew"
+
+["Rectangle::*"]
+module = "basic"
+kind = "definition"
+method = "docs/methods/basic.md#rectangle-accessors"
+
+["Circle::new"]
+module = "basic"
+kind = "definition"
+method = "docs/methods/basic.md#circlenew"
+
+["Circle::*"]
+module = "basic"
+kind = "definition"
+method = "docs/methods/basic.md#circle-accessors"
+
+["HollowCircle::new"]
+module = "basic"
+kind = "definition"
+method = "docs/methods/basic.md#hollowcirclenew"
+
+["HollowCircle::*"]
+module = "basic"
+kind = "definition"
+method = "docs/methods/basic.md#hollowcircle-accessors"
+
+["polygon_batch"]
+module = "batch"
+kind = "same-as"
+of = "polygon"
+
+["rectangle_batch"]
+module = "batch"
+kind = "algorithm"
+method = "docs/methods/batch.md#rectangle_batch"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["batch_kernel"]
+module = "batch"
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["Channel::new"]
+module = "channel_tee"
+kind = "definition"
+method = "docs/methods/channel_tee.md#channelnew"
+
+["Channel::*"]
+module = "channel_tee"
+kind = "definition"
+method = "docs/methods/channel_tee.md#channel-accessors"
+
+["Channel::shear_centre_x"]
+module = "channel_tee"
+kind = "textbook"
+method = "docs/methods/channel_tee.md#channelshear_centre_x"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Channel::warping_constant"]
+module = "channel_tee"
+kind = "textbook"
+method = "docs/methods/channel_tee.md#channelwarping_constant"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Channel::filleted"]
+module = "channel_tee"
+kind = "algorithm"
+method = "docs/methods/channel_tee.md#channelfilleted"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Channel::tapered"]
+module = "channel_tee"
+kind = "algorithm"
+method = "docs/methods/channel_tee.md#channeltapered"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Tee::new"]
+module = "channel_tee"
+kind = "definition"
+method = "docs/methods/channel_tee.md#teenew"
+
+["Tee::*"]
+module = "channel_tee"
+kind = "definition"
+method = "docs/methods/channel_tee.md#tee-accessors"
+
+["Tee::shear_centre_y"]
+module = "channel_tee"
+kind = "textbook"
+method = "docs/methods/channel_tee.md#teeshear_centre_y"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Tee::filleted"]
+module = "channel_tee"
+kind = "algorithm"
+method = "docs/methods/channel_tee.md#teefilleted"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["CircularSector::new"]
+module = "circular"
+kind = "definition"
+method = "docs/methods/circular.md#circularsectornew"
+
+["CircularSector::annular"]
+module = "circular"
+kind = "definition"
+method = "docs/methods/circular.md#circularsectorannular"
+
+["CircularSector::*"]
+module = "circular"
+kind = "definition"
+method = "docs/methods/circular.md#circularsector-accessors"
+
+["Semicircle::new"]
+module = "circular"
+kind = "definition"
+method = "docs/methods/circular.md#semicirclenew"
+
+["Semicircle::*"]
+module = "circular"
+kind = "definition"
+method = "docs/methods/circular.md#semicircle-accessors"
+
+["Composite::new"]
+module = "composite"
+kind = "definition"
+method = "docs/methods/composite.md#compositenew"
+
+["Composite::add"]
+module = "composite"
+kind = "algorithm"
+method = "docs/methods/composite.md#compositeadd"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["Composite::section"]
+module = "composite"
+kind = "algorithm"
+method = "docs/methods/composite.md#compositesection"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["fem_work_len"]
+module = "fem"
+kind = "definition"
+method = "docs/methods/fem.md#fem_work_len"
+
+["shear_work_len"]
+module = "fem"
+kind = "definition"
+method = "docs/methods/fem.md#shear_work_len"
+
+["torsion_constant_fem"]
+module = "fem"
+kind = "algorithm"
+method = "docs/methods/fem.md#torsion_constant_fem"
+refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+
+["shear_centre_trefftz"]
+module = "fem"
+kind = "algorithm"
+method = "docs/methods/fem.md#shear_centre_trefftz"
+refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+
+["warping_constant_fem"]
+module = "fem"
+kind = "algorithm"
+method = "docs/methods/fem.md#warping_constant_fem"
+refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+
+["shear_areas_pilkey"]
+module = "fem"
+kind = "algorithm"
+method = "docs/methods/fem.md#shear_areas_pilkey"
+refs = [{work = "pilkey2002", locator = "missing", read = "none", role = "algorithm"}]
+
+["shear_areas_cowper"]
+module = "fem"
+kind = "algorithm"
+method = "docs/methods/fem.md#shear_areas_cowper"
+refs = [{work = "cowper1966", locator = "missing", read = "none", role = "formula"}]
+
+["HollowRectangle::new"]
+module = "hollow_box_ellipse"
+kind = "definition"
+method = "docs/methods/hollow_box_ellipse.md#hollowrectanglenew"
+
+["HollowRectangle::rounded"]
+module = "hollow_box_ellipse"
+kind = "definition"
+method = "docs/methods/hollow_box_ellipse.md#hollowrectanglerounded"
+
+["HollowRectangle::*"]
+module = "hollow_box_ellipse"
+kind = "definition"
+method = "docs/methods/hollow_box_ellipse.md#hollowrectangle-accessors"
+
+["Ellipse::new"]
+module = "hollow_box_ellipse"
+kind = "definition"
+method = "docs/methods/hollow_box_ellipse.md#ellipsenew"
+
+["HollowEllipse::new"]
+module = "hollow_box_ellipse"
+kind = "definition"
+method = "docs/methods/hollow_box_ellipse.md#hollowellipsenew"
+
+["IShape::new"]
+module = "i_shape"
+kind = "definition"
+method = "docs/methods/i_shape.md#ishapenew"
+
+["IShape::symmetric"]
+module = "i_shape"
+kind = "definition"
+method = "docs/methods/i_shape.md#ishapesymmetric"
+
+["IShape::symmetric_filleted"]
+module = "i_shape"
+kind = "definition"
+method = "docs/methods/i_shape.md#ishapesymmetric_filleted"
+
+["IShape::*"]
+module = "i_shape"
+kind = "definition"
+method = "docs/methods/i_shape.md#ishape-accessors"
+
+["IShape::shear_centre_y"]
+module = "i_shape"
+kind = "textbook"
+method = "docs/methods/i_shape.md#ishapeshear_centre_y"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["IShape::warping_constant"]
+module = "i_shape"
+kind = "textbook"
+method = "docs/methods/i_shape.md#ishapewarping_constant"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["IShape::symmetric_tapered"]
+module = "i_shape"
+kind = "algorithm"
+method = "docs/methods/i_shape.md#ishapesymmetric_tapered"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["polygon_plastic"]
+module = "plastic"
+kind = "textbook"
+method = "docs/methods/plastic.md#polygon_plastic"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "algorithm"}]
+
+["polygon"]
+module = "polygon"
+kind = "textbook"
+method = "docs/methods/polygon.md#polygon"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["torsion_circle"]
+module = "torsion"
+kind = "derived"
+method = "docs/methods/torsion.md#torsion_circle"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["torsion_hollow_circle"]
+module = "torsion"
+kind = "derived"
+method = "docs/methods/torsion.md#torsion_hollow_circle"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["torsion_ellipse"]
+module = "torsion"
+kind = "derived"
+method = "docs/methods/torsion.md#torsion_ellipse"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["torsion_equilateral_triangle"]
+module = "torsion"
+kind = "textbook"
+method = "docs/methods/torsion.md#torsion_equilateral_triangle"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["torsion_rectangle"]
+module = "torsion"
+kind = "algorithm"
+method = "docs/methods/torsion.md#torsion_rectangle"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["torsion_thin_wall_closed"]
+module = "torsion"
+kind = "derived"
+method = "docs/methods/torsion.md#torsion_thin_wall_closed"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["torsion_thin_wall_open_approx"]
+module = "torsion"
+kind = "textbook"
+method = "docs/methods/torsion.md#torsion_thin_wall_open_approx"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "formula"}]
+
+["torsion_circle_u"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_circle"
+
+["torsion_circle_propagate"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_circle"
+
+["torsion_hollow_circle_u"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_hollow_circle"
+
+["torsion_hollow_circle_propagate"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_hollow_circle"
+
+["torsion_ellipse_u"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_ellipse"
+
+["torsion_ellipse_propagate"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_ellipse"
+
+["torsion_equilateral_triangle_u"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_equilateral_triangle"
+
+["torsion_equilateral_triangle_propagate"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_equilateral_triangle"
+
+["torsion_rectangle_u"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_rectangle"
+
+["torsion_rectangle_propagate"]
+module = "torsion"
+kind = "same-as"
+of = "torsion_rectangle"
+
+["shift"]
+module = "transform"
+kind = "derived"
+method = "docs/methods/transform.md#shift"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["rotate"]
+module = "transform"
+kind = "derived"
+method = "docs/methods/transform.md#rotate"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["principal"]
+module = "transform"
+kind = "derived"
+method = "docs/methods/transform.md#principal"
+refs = [{work = "gere_goodno", locator = "missing", read = "none", role = "see-also"}]
+
+["shift_u"]
+module = "transform"
+kind = "same-as"
+of = "shift"
+
+["shift_propagate"]
+module = "transform"
+kind = "same-as"
+of = "shift"
+
+["rotate_u"]
+module = "transform"
+kind = "same-as"
+of = "rotate"
+
+["rotate_propagate"]
+module = "transform"
+kind = "same-as"
+of = "rotate"
+
+["principal_u"]
+module = "transform"
+kind = "same-as"
+of = "principal"
+
+["principal_propagate"]
+module = "transform"
+kind = "same-as"
+of = "principal"
+
+["Measured::new"]
+module = "uncertain"
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+module = "uncertain"
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::*"]
+module = "uncertain"
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
