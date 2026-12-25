@@ -18,7 +18,17 @@ from ._errors import check
 from ._table import TABLE
 from ._types import FoundationResult, PlateResult, StabilityFunctions
 
-NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE = 1, 2
+NOTE_NEAR_LIMIT, NOTE_UNAVAILABLE, JUMP = 1, 2, 7
+
+
+def note_text(note: int) -> str:
+    """Return the static C text of a note."""
+    lib = import_module("pyrmathstability._native").LIB
+    lib.rm_stability_note_text.restype, lib.rm_stability_note_text.argtypes = (
+        ct.c_char_p,
+        [ct.c_int32],
+    )
+    return lib.rm_stability_note_text(note).decode()
 
 
 class NearLimitWarning(UserWarning):
@@ -149,7 +159,7 @@ def measured_call(
     for k in range(count):
         if notes[k] & 255 == NOTE_UNAVAILABLE:
             results.append(None)
-            unavailable[labels[k]] = "unavailable: the output has a jump at this input"
+            unavailable[labels[k]] = note_text(notes[k])
             continue
         terms = [
             gradient[k * size + i] * (x - m[0].nominal)
@@ -160,6 +170,8 @@ def measured_call(
         for term in terms[1:]:
             total = total + term
         results.append(values[k] + total)
+    if all(r is None for r in results):
+        check(JUMP, import_module("pyrmathstability._native").Detail())
     if count == 1:
         return results[0]
     return RESULTS[result_type](*results, unavailable)
