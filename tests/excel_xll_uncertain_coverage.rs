@@ -61,11 +61,8 @@ fn removed_form_fails_the_test() {
     let (header, list) = inputs();
     let victim = listed_names(&list).into_iter().next().expect("one name");
     let prefix = format!("UUDF({victim},");
-    let copy: String = list
-        .lines()
-        .filter(|l| !l.starts_with(&prefix))
-        .map(|l| format!("{l}\n"))
-        .collect();
+    let kept: Vec<&str> = list.lines().filter(|l| !l.starts_with(&prefix)).collect();
+    let copy = kept.join("\n");
     assert_eq!(missing(&header, &copy), vec![victim]);
 }
 
