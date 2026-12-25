@@ -1,10 +1,13 @@
 --  Elastic lateral-torsional buckling of a doubly symmetric beam.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Ltb with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -29,4 +32,23 @@ is
    --  Invalid_Input names the first invalid input; Not_Finite marks overflow.
    function Ltb_Moment_Monosymmetric
      (E, G, Iy, J, Cw, Beta_X, L : Real) return Result;
+   --  Uncertain calls: one Measured number for each input, in the order of
+   --  the plain function; Corr is the correlation matrix (identity when
+   --  absent). The value has the bits of the plain result. The Note is
+   --  near_limit when nominal -/+ 2 std_dev leaves the range of an input
+   --  (Cw may be 0; Beta_X has no limit). A bad std_dev raises
+   --  U.Invalid_Input.
+   function Ltb_Moment
+     (E, G, Iy, J, Cw, L, K, Kw : U.Measured) return U.Output;
+   function Ltb_Moment
+     (E, G, Iy, J, Cw, L, K, Kw : U.Measured; Corr : U.Matrix)
+      return U.Output;
+   function Ltb_Length (E, G, Iy, J, Cw, M : U.Measured) return U.Output;
+   function Ltb_Length
+     (E, G, Iy, J, Cw, M : U.Measured; Corr : U.Matrix) return U.Output;
+   function Ltb_Moment_Monosymmetric
+     (E, G, Iy, J, Cw, Beta_X, L : U.Measured) return U.Output;
+   function Ltb_Moment_Monosymmetric
+     (E, G, Iy, J, Cw, Beta_X, L : U.Measured; Corr : U.Matrix)
+      return U.Output;
 end Ricemath_Stability.Ltb;

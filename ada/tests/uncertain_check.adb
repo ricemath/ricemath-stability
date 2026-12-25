@@ -7,6 +7,7 @@ with Ricemath_Stability.Beamcolumn;
 with Ricemath_Stability.Euler;
 with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Johnson;
+with Ricemath_Stability.Ltb;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
 --  tests/data/uncertain_reference.tsv (argument 1). Prints "UNCERTAIN OK" or
@@ -19,6 +20,7 @@ is
    package E is new Ricemath_Stability.Euler (Real);
    package B is new Ricemath_Stability.Beamcolumn (Real);
    package J is new Ricemath_Stability.Johnson (Real);
+   package T is new Ricemath_Stability.Ltb (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    use type E.U.Note_Kind;
@@ -229,7 +231,64 @@ is
       end;
    end Johnson_Row;
 
+   function Is_Ltb (Name : String) return Boolean
+   is (Name in "ltb_moment" | "ltb_length" | "ltb_moment_monosymmetric");
+
+   --  One row of the lateral-torsional buckling package.
+   procedure Ltb_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive :=
+        (if Name = "ltb_moment" then 8
+         elsif Name = "ltb_length" then 6 else 7);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant T.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else T.U.Identity (N));
+      M    : array (1 .. 8) of T.U.Measured := [others => (1.0, 0.0)];
+      Got  : T.U.Output (N);
+      Plain : T.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "ltb_moment" then
+         Got := T.Ltb_Moment
+           (M (1), M (2), M (3), M (4), M (5), M (6), M (7), M (8), Corr);
+         Plain := T.Ltb_Moment
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value, M (7).Value, M (8).Value);
+      elsif Name = "ltb_length" then
+         Got := T.Ltb_Length
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         Plain := T.Ltb_Length
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value);
+      else
+         Got := T.Ltb_Moment_Monosymmetric
+           (M (1), M (2), M (3), M (4), M (5), M (6), M (7), Corr);
+         Plain := T.Ltb_Moment_Monosymmetric
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value, M (7).Value);
+      end if;
+      Check (T.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check
+           (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+            Name & ": gradient" & K'Image & Got.Gradient (K)'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Ltb_Row;
+
    File  : Ada.Text_IO.File_Type;
+   Ltb_Rows : Natural := 0;
    Johnson_Rows : Natural := 0;
    Rows  : Natural := 0;
    Beam_Rows : Natural := 0;
@@ -255,6 +314,9 @@ begin
          elsif Is_Johnson (Name) then
             Johnson_Row (Line);
             Johnson_Rows := Johnson_Rows + 1;
+         elsif Is_Ltb (Name) then
+            Ltb_Row (Line);
+            Ltb_Rows := Ltb_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -290,6 +352,16 @@ begin
       Check (False, "unavailable read raises " & V'Image);
    exception
       when J.U.Unavailable_Output => null;
+   end;
+   Check (Ltb_Rows = 14, "LTB reference rows read");
+   --  LTB near limit: Cw may be 0 (closed limit), a deviation reaches below.
+   declare
+      O : constant T.U.Output :=
+        T.Ltb_Length
+          ((2.0E5, 0.0), (8.0E4, 0.0), (1.0E6, 0.0), (1.0E4, 0.0),
+           (1.0E10, 6.0E9), (1.0E8, 0.0));
+   begin
+      Check (T.U.Image (O.Note) = "near_limit: cw", "LTB near_limit cw");
    end;
    --  Identity and linked rows: a single input has no correlation to apply.
    Check (Beam_Rows = 54, "beam-column reference rows read");
