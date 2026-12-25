@@ -17,7 +17,7 @@ fn header_names(plain: &str, uncertain: &str) -> (BTreeSet<String>, BTreeSet<Str
     let names = |text: &str, take: fn(&str) -> Option<String>| -> BTreeSet<String> {
         text.lines()
             .filter_map(|l| l.strip_prefix("int32_t rm_stability_"))
-            .filter_map(|r| r.split_once('(').map(|(n, rest)| (n, rest)))
+            .filter_map(|r| r.split_once('('))
             .filter_map(|(n, rest)| {
                 if rest.starts_with("double ") {
                     take(n)
@@ -66,7 +66,7 @@ fn wrappers() -> BTreeSet<String> {
     );
     fs::read_dir(dir)
         .expect("wrapper folder readable")
-        .filter_map(|e| e.ok())
+        .filter_map(Result::ok)
         .filter_map(|e| {
             e.file_name()
                 .to_str()?
