@@ -171,7 +171,8 @@ print(c(measured$nominal, measured$std_dev))
 Output:
 
 ```text
-@@OUT@@
+[1] 986960.4
+[1] 986960.44011     98.69604
 ```
 
 `measured$nominal` has the same bits as `plain`. An input near a limit or a corner gives a warning of the class `ricemath_stability_near_limit` that names the input. An output with a jump is `NA` in a paired result, and the `unavailable` element gives the reason. A bad `std_dev` or nominal value raises `ricemath_stability_error`, which names `std_dev` or the input. A vector or list that holds uncertain values is also an error.
