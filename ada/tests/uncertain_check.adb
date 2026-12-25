@@ -363,6 +363,41 @@ is
              "end_moments: std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
    end End_Moments_Row;
 
+   --  One row of the foundation load: value bits against the plain call,
+   --  gradient and std_dev against the reference; the mode of a smooth row
+   --  has the bits of the plain mode and no std_dev.
+   procedure Foundation_Row (Line : String) is
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant E.U.Matrix :=
+        (if Link then Linked (4) else E.U.Identity (4));
+      M    : array (1 .. 4) of E.U.Measured;
+   begin
+      for K in 1 .. 4 loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      declare
+         Got   : constant E.Foundation_Output :=
+           E.Euler_Load_Foundation (M (1), M (2), M (3), M (4), Corr);
+         Plain : constant E.Result :=
+           E.Euler_Load_Foundation
+             (M (1).Value, M (2).Value, M (3).Value, M (4).Value);
+         Want  : constant Real := Item (Field (Line, 6), 1);
+         Scale : Real := 0.0;
+      begin
+         Check (E.U.Value (Got.Load) = Plain.Value, "foundation: value bits");
+         Check (E.U.Value (Got.Mode) = Plain.Waves, "foundation: mode bits");
+         for K in 1 .. 4 loop
+            Check (Near (Got.Load.Gradient (K), Item (Field (Line, 5), K)),
+                   "foundation: gradient" & K'Image);
+            Scale := Scale + abs (Got.Load.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Load.Std_Dev - Want)
+                <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                "foundation: std_dev " & Got.Load.Std_Dev'Image
+                & " want " & Want'Image);
+      end;
+   end Foundation_Row;
+
    --  One row of the plate functions with a single output.
    procedure Plate_Row (Line : String) is
       Name : constant String := Field (Line, 1);
@@ -410,6 +445,7 @@ is
    Rows  : Natural := 0;
    Beam_Rows : Natural := 0;
    End_Rows : Natural := 0;
+   Found_Rows : Natural := 0;
 begin
    --  Plain literals compile without a qualified expression.
    declare
@@ -441,6 +477,9 @@ begin
          elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
             Plate_Row (Line);
             Plate_Rows := Plate_Rows + 1;
+         elsif Name = "euler_load_foundation" then
+            Foundation_Row (Line);
+            Found_Rows := Found_Rows + 1;
          elsif Name = "amplification_end_moments" then
             End_Moments_Row (Line);
             End_Rows := End_Rows + 1;
@@ -514,6 +553,7 @@ begin
       Check (T.U.Image (O.Note) = "near_limit: cw", "LTB near_limit cw");
    end;
    --  Identity and linked rows: a single input has no correlation to apply.
+   Check (Found_Rows = 6, "foundation reference rows read");
    Check (End_Rows = 6, "end-moment reference rows read");
    Check (Beam_Rows = 54, "beam-column reference rows read");
 
@@ -557,6 +597,37 @@ begin
       Check (False, "end_moments p out of range raises " & Bad.Std_Dev'Image);
    exception
       when B.U.Invalid_Input => null;
+   end;
+
+   --  Foundation: mode crossing, exact crossing, near zero and refusal.
+   declare
+      --  z = k_f L^4 / (pi^4 E I) = m^2 (m+1)^2 = 4 for m = 1: the loads of
+      --  mode 1 and mode 2 are equal there.
+      Zk    : constant Real := 4.0 * H.Pi ** 4 * 200.0 * 3.0 / 16.0;
+      Cross : constant E.Foundation_Output :=
+        E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (2.0, 0.0), (Zk, 0.01 * Zk));
+      Exact : constant E.Foundation_Output :=
+        E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (2.0, 0.0), (Zk, 0.0));
+      Near0 : constant E.Foundation_Output :=
+        E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (2.0, 0.0), (0.001, 0.001));
+      Bad   : E.Foundation_Output;
+   begin
+      Check (E.U.Image (Cross.Load.Note) = "near_limit: k_f mode crossing",
+             "foundation crossing note");
+      Check (Cross.Mode.Note.Kind = E.U.Unavailable,
+             "foundation crossing mode unavailable");
+      Check (Exact.Load.Note.Kind = E.U.Unavailable,
+             "foundation exact crossing unavailable");
+      Check (E.U.Image (Near0.Load.Note) = "near_limit: k_f",
+             "foundation near zero note");
+      Bad := E.Euler_Load_Foundation
+          ((200.0, 0.0), (3.0, 0.0), (-2.0, 0.0), (1.0, 0.0));
+      Check (False, "foundation refused input raises " & Bad.Load.Plain'Image);
+   exception
+      when E.U.Invalid_Input => null;
    end;
 
    --  Near limit: a result and a note that names the input, no exception.

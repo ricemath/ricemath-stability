@@ -295,6 +295,7 @@ is
       function Boundary_Index (Z : Real) return Real
       is ((Math.Sqrt (1.0 + 4.0 * Math.Sqrt (Real'Max (Z, 0.0))) - 1.0) * 0.5);
 
+      function Gradient_At (M : Real) return U.Vector;
       function Gradient_At (M : Real) return U.Vector is
          Q2      : constant Real := Pi2 * M * M / (L.Value * L.Value);
          Base    : constant Real := Q2 * E.Value * I.Value;
