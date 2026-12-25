@@ -28,6 +28,12 @@ A wheel has no runtime dependency.
 It contains everything that the package needs.
 You do not need to know Rust or to install a compiler.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (see the list above) | Wheel `abi3`, Python 3.11 or later | on PyPI |
+| Any other system that has Rust (for example FreeBSD, riscv64 or ppc64le) | Source package | not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel built with the feature `free-threaded` | built by the workflow, not on PyPI yet |
+
 Read the [install guide](https://github.com/ricemath/ricemath-stability/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-stability/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-stability/blob/main/docs/python-notes.md).
 
 ## Quick start

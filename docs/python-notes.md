@@ -139,6 +139,12 @@ print(rm.BACKEND in ("pyo3", "ctypes"))
 
 `pyrmathstability.__version__` is the version of the module or of the C library that the package loaded.
 
+## Source package and free-threaded Python
+
+The source package is built by `maturin sdist` and holds the Rust sources of the root crate, of `capi/` and of `python/pyo3/`, but no built C library: `python/pyo3/src/keep.rs` (made by `tools/gen_keep.py`) points to every exported C function, so the linker keeps them in the module file, and the ctypes layer loads the C library from that file as its last step.
+Free-threaded Python 3.14t needs a build without the `abi3` feature, made with `--no-default-features --features free-threaded`; the module then declares `gil_used = false`.
+The two builds are checked by `tools/python/sdist_install_check.sh` and by the jobs `sdist` and `freethreaded` of `wheels.yml`, and their artifacts are named `extra-...` so that the job `publish` does not take them.
+
 ## Differences from the Rust API
 
 - Python names are the Rust function names with the `_f32` suffix for 32-bit values.
