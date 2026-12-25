@@ -81,7 +81,7 @@ func (e *BadStdDevError) Error() string {
 	if e.Input == "" {
 		return "std_dev is negative, infinite or NaN"
 	}
-	return fmt.Sprintf("std_dev of input `%s` is negative, infinite or NaN", e.Input)
+	return fmt.Sprintf("std_dev of input %#q is negative, infinite or NaN", e.Input)
 }
 
 // Is reports whether target is ErrBadStdDev.

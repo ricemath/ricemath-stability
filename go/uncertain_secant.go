@@ -113,7 +113,7 @@ func SecantYieldStressPropagate[T Float](values, devs []T, corr [][]T) (Propagat
 var secantMaxUnequalNames = []string{"sigma", "e", "slenderness", "ecc_a", "ecc_b"}
 
 // secantAmplification returns the amplification and its slopes in u and beta.
-func secantAmplification(u, beta float64) (float64, float64, float64) {
+func secantAmplification(u, beta float64) (amp, dU, dBeta float64) {
 	c, sn := math.Cos(u), math.Sin(u)
 	cc := c*c - sn*sn
 	if beta > cc {
