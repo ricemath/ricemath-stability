@@ -55,24 +55,19 @@ is
    --  [0, limit). A bad std_dev or a P outside its range raises
    --  U.Invalid_Input. Corr is the 1 by 1 correlation matrix (identity when
    --  absent).
-   function Amplification_Uniform_Load
-     (P : U.Measured) return U.Output;
+   function Amplification_Uniform_Load (P : U.Measured) return U.Output;
    function Amplification_Uniform_Load
      (P : U.Measured; Corr : U.Matrix) return U.Output;
-   function Amplification_Point_Load
-     (P : U.Measured) return U.Output;
+   function Amplification_Point_Load (P : U.Measured) return U.Output;
    function Amplification_Point_Load
      (P : U.Measured; Corr : U.Matrix) return U.Output;
-   function Amplification_Fixed_Uniform_End
-     (P : U.Measured) return U.Output;
+   function Amplification_Fixed_Uniform_End (P : U.Measured) return U.Output;
    function Amplification_Fixed_Uniform_End
      (P : U.Measured; Corr : U.Matrix) return U.Output;
-   function Amplification_Fixed_Uniform_Mid
-     (P : U.Measured) return U.Output;
+   function Amplification_Fixed_Uniform_Mid (P : U.Measured) return U.Output;
    function Amplification_Fixed_Uniform_Mid
      (P : U.Measured; Corr : U.Matrix) return U.Output;
-   function Amplification_Fixed_Point_Load
-     (P : U.Measured) return U.Output;
+   function Amplification_Fixed_Point_Load (P : U.Measured) return U.Output;
    function Amplification_Fixed_Point_Load
      (P : U.Measured; Corr : U.Matrix) return U.Output;
    function Deflection_Amplification_Uniform_Load
