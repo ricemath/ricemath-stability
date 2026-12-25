@@ -484,7 +484,8 @@ is
          Cu     : constant Real := Cos (Half_Turn (Pv));
          G      : constant Real := Bv - (2.0 * Cu * Cu - 1.0);
          Dcu    : constant Real :=
-           (if Pv > 0.0 then -Sin (Half_Turn (Pv)) * Half_Turn (Pv) / (2.0 * Pv)
+           (if Pv > 0.0
+            then -Sin (Half_Turn (Pv)) * Half_Turn (Pv) / (2.0 * Pv)
             else 0.0);
          Gg     : constant U.Vector := [-4.0 * Cu * Dcu, 1.0];
          Sigma  : constant Real := U.Combine (Gg, Us, Corr);
@@ -500,7 +501,8 @@ is
                return
                  U.Unavailable_Result
                    (2, F.Value,
-                    "beta: the end-moment branch has no finite slope at p = 0");
+                    "beta: the end-moment branch has no finite slope"
+                    & " at p = 0");
             end if;
             declare
                Step   : Real :=
@@ -550,7 +552,8 @@ is
                return
                  U.Unavailable_Result
                    (2, F.Value,
-                    "beta: the end-moment branch has no finite slope at p = 0");
+                    "beta: the end-moment branch has no finite slope"
+                    & " at p = 0");
             end if;
             return U.Finish (Names, Us, F.Value, Act, Corr, Range_Note);
          end if;
