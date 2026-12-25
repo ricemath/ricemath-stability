@@ -493,14 +493,17 @@ is
          Pv    : constant Real := P.Value;
          Sd    : constant Real := P.Std_Dev;
          Note  : constant U.Note :=
-           (if Sd > 0.0 and then (Pv - 2.0 * Sd < 0.0 or else Pv + 2.0 * Sd >= 4.0)
+           (if Sd > 0.0
+              and then (Pv - 2.0 * Sd < 0.0 or else Pv + 2.0 * Sd >= 4.0)
             then U.Near_Limit_Note ("p")
             else U.Clear);
          Slope : constant U.Vector := Stability_Slopes (Pv);
       begin
          return
-           (First  => U.Finish (Names, Us, F.Value (1), [Slope (1)], Corr, Note),
-            Second => U.Finish (Names, Us, F.Value (2), [Slope (2)], Corr, Note));
+           (First  =>
+              U.Finish (Names, Us, F.Value (1), [Slope (1)], Corr, Note),
+            Second =>
+              U.Finish (Names, Us, F.Value (2), [Slope (2)], Corr, Note));
       end;
    end Stability_Functions;
 

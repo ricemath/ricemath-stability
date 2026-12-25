@@ -648,6 +648,46 @@ begin
       end;
       Check (Raised, "clamped refused alpha raises");
    end;
+   --  stability_functions: slope against a central difference of the plain
+   --  call (series branch p = 0.2, direct branch p = 1.5), bits, near_limit
+   --  and a refused input.
+   declare
+      procedure Slope_Case (Pv : Real) is
+         Hh   : constant Real := 1.0E-5;
+         Got  : constant AL.Pair_Output := AL.Stability_Functions ((Pv, 0.01));
+         Up   : constant AL.Pair_Result := AL.Stability_Functions (Pv + Hh);
+         Down : constant AL.Pair_Result := AL.Stability_Functions (Pv - Hh);
+         Pl   : constant AL.Pair_Result := AL.Stability_Functions (Pv);
+         D1   : constant Real := (Up.Value (1) - Down.Value (1)) / (2.0 * Hh);
+         D2   : constant Real := (Up.Value (2) - Down.Value (2)) / (2.0 * Hh);
+      begin
+         Check (AL.U.Value (Got.First) = Pl.Value (1), "stability fn bits 1");
+         Check (AL.U.Value (Got.Second) = Pl.Value (2), "stability fn bits 2");
+         Check (abs (Got.First.Gradient (1) - D1) <= 1.0E-5 * abs D1,
+                "stability fn slope 1" & Pv'Image);
+         Check (abs (Got.Second.Gradient (1) - D2) <= 1.0E-5 * abs D2,
+                "stability fn slope 2" & Pv'Image);
+      end Slope_Case;
+   begin
+      Slope_Case (0.2);
+      Slope_Case (1.5);
+   end;
+   declare
+      Edge   : constant AL.Pair_Output :=
+        AL.Stability_Functions ((3.99, 0.01));
+      Raised : Boolean := False;
+      Dummy  : Real;
+   begin
+      Check (AL.U.Image (Edge.First.Note) = "near_limit: p",
+             "stability fn near_limit");
+      begin
+         Dummy := AL.Stability_Functions ((4.0, 0.0)).First.Plain;
+      exception
+         when AL.U.Invalid_Input =>
+            Raised := True;
+      end;
+      Check (Raised and then Dummy = Dummy, "stability fn refused p raises");
+   end;
    Check (Tors_Rows = 12, "torsional reference rows read");
    --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
    declare
