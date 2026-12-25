@@ -498,6 +498,19 @@ python3 -I cobol/gen_cobol.py --check
 step "COBOL: uncertain calls against tests/data/uncertain_reference.tsv, and the example with a near_limit note"
 bash cobol/run.sh test
 bash cobol/run.sh uncertain-example | grep -qx 'Note: near_limit: e'
+step "COBOL: error test and replay of tests/fixtures and tests/data (cobol/test/errors.cob, cobol/test/replay.cob)"
+bash cobol/run.sh replay
+step "COBOL: example with the output of cobol/README.md"
+command -v cobc > /dev/null || fail "cobc (GnuCOBOL 3 or later) is not installed"
+bash cobol/run.sh example > target/capi/cobol.actual
+awk '
+  $0 == "<!-- expected output of cobol/example/column.cob -->" { marked = 1; next }
+  marked && $0 == "```text" { output = 1; marked = 0; next }
+  output && $0 == "```" { exit }
+  output { print }
+' cobol/README.md > target/capi/cobol.expected
+test -s target/capi/cobol.expected
+diff -u target/capi/cobol.expected target/capi/cobol.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
