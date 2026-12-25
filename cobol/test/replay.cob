@@ -72,6 +72,8 @@
        01 EPS64 COMP-2 VALUE 2.220446049250313E-16.
        01 EPS32 COMP-2 VALUE 1.1920928955078125E-7.
        01 WANT PIC X(256).
+       01 PARSE-IN PIC X(256).
+       01 PARSE-OUT COMP-2.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM VARYING G FROM 1 BY 1 UNTIL G > 11
@@ -152,7 +154,9 @@
                            TO A64-BYTES((N - 1) * 8 + 1:8)
                        MOVE X"000080FF" TO A32-BYTES((N - 1) * 4 + 1:4)
                    WHEN OTHER
-                       MOVE FUNCTION NUMVAL-F(TOKEN) TO A64(N)
+                       MOVE TOKEN TO PARSE-IN
+                       PERFORM PARSE-REAL
+                       MOVE PARSE-OUT TO A64(N)
                        MOVE A64(N) TO A32(N)
                END-EVALUATE
            END-PERFORM.
@@ -197,6 +201,8 @@
                RETURNING RM-KIND
            END-CALL
            MOVE FLD(6) TO WANT
+      *> The C library ends the texts of the detail with a zero byte.
+           INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
            EVALUATE TRUE
                WHEN WANT(1:13) = "InvalidInput:"
                    IF RM-KIND = RM-STABILITY-INVALID-INPUT
@@ -219,9 +225,15 @@
            END-IF.
 
        CHECK-VALUE.
-           MOVE FUNCTION NUMVAL-F(FLD(7)) TO EXPECT
-           MOVE FUNCTION NUMVAL-F(FLD(8)) TO SCALE-V
-           MOVE FUNCTION NUMVAL-F(FLD(9)) TO K
+           MOVE FLD(7) TO PARSE-IN
+           PERFORM PARSE-REAL
+           MOVE PARSE-OUT TO EXPECT
+           MOVE FLD(8) TO PARSE-IN
+           PERFORM PARSE-REAL
+           MOVE PARSE-OUT TO SCALE-V
+           MOVE FLD(9) TO PARSE-IN
+           PERFORM PARSE-REAL
+           MOVE PARSE-OUT TO K
            IF SINGLE = 1
                MOVE O32(OUT-AT + 1) TO Y
                COMPUTE BOUND = K * EPS32 * SCALE-V
@@ -233,7 +245,9 @@
            IF RM-CODE = RM-STABILITY-OK AND DIFF <= BOUND
                MOVE 1 TO OK
                IF FLD(10) NOT = "-"
-                   MOVE FUNCTION NUMVAL-F(FLD(10)) TO X
+                   MOVE FLD(10) TO PARSE-IN
+                   PERFORM PARSE-REAL
+                   MOVE PARSE-OUT TO X
                    COMPUTE DIFF = FUNCTION ABS(Y - X)
                    COMPUTE BOUND = BOUND + FUNCTION ABS(X - EXPECT)
                    IF DIFF > BOUND
@@ -241,4 +255,13 @@
                    END-IF
                END-IF
            END-IF.
+
+       PARSE-REAL.
+      *> The C function sscanf reads the number with the exact rounding of the
+      *> C library; the COBOL function NUMVAL-F can be one unit in the last place off.
+           MOVE 0 TO PARSE-OUT
+           CALL "sscanf" USING BY CONTENT
+               FUNCTION CONCATENATE(FUNCTION TRIM(PARSE-IN) X"00")
+               BY CONTENT Z"%lf" BY REFERENCE PARSE-OUT
+           END-CALL.
        END PROGRAM REPLAY.

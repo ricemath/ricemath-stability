@@ -60,12 +60,21 @@ def dispatch(text: str) -> str:
        WORKING-STORAGE SECTION.
        01 W-SYMBOL PIC X(96).
        01 W-FUNCTION USAGE PROGRAM-POINTER.
+       01 W-I PIC 9(4).
+      *> A call through a pointer passes each real as a double. The C function
+      *> reads a float from the low 4 bytes of that slot, so the float bytes go there.
+       01 W-WIDE.
+          05 WD COMP-2 OCCURS 16.
+       01 W-WIDE-BYTES REDEFINES W-WIDE.
+          05 WB PIC X(8) OCCURS 16.
        LINKAGE SECTION.
        01 L-NAME PIC X(64).
        01 L-A64.
           05 A64 COMP-2 OCCURS 16.
        01 L-A32.
           05 A32 COMP-1 OCCURS 16.
+       01 L-A32-BYTES REDEFINES L-A32.
+          05 A32B PIC X(4) OCCURS 16.
        01 L-O64.
           05 O64 COMP-2 OCCURS 2.
        01 L-O32.
@@ -77,12 +86,17 @@ def dispatch(text: str) -> str:
        PROCEDURE DIVISION USING L-NAME L-A64 L-A32 L-O64 L-O32
            L-CODE RM-DETAIL L-KNOWN.
            MOVE 1 TO L-KNOWN
+           PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 16
+               MOVE LOW-VALUES TO WB(W-I)
+               MOVE A32B(W-I) TO WB(W-I)(1:4)
+           END-PERFORM
            EVALUATE FUNCTION TRIM(L-NAME)
 """]
     for name, kind, n_in, n_out in functions(text):
         arr = "A64" if kind == "double" else "A32"
         res = "O64" if kind == "double" else "O32"
-        args = " ".join(f"{arr}({i + 1})" for i in range(n_in))
+        wide = len(name) > 31 and kind == "float"
+        args = " ".join(f"{'WD' if wide else arr}({i + 1})" for i in range(n_in))
         outs = " ".join(f"{res}({i + 1})" for i in range(n_out))
         short = name.removeprefix("rm_stability_")
         out.append(f'             WHEN "{short}"\n')

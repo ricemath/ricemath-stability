@@ -30,6 +30,7 @@
            CALL "rm_stability_error_kind" USING BY VALUE RM-CODE
                RETURNING RM-KIND
            END-CALL
+           INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
            IF RM-CODE NOT = 1 + 256 * 3 OR RM-KIND NOT = 1
               OR OUT NOT = -1
               OR FUNCTION TRIM(RM-DETAIL-FIELD) NOT = "l_eff"
