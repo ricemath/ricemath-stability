@@ -10,13 +10,26 @@ Use one unit system for all inputs. Angles are in radians.
 
 ## Install
 
-You need the .NET 10 SDK or later. The assembly is `RiceMath.Stability`. Add it to your project:
+You need the .NET 10 SDK or later. The assembly is `RiceMath.Stability`. Build it from the source (steps below), or add it from NuGet when the package is there.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Stability --version 0.1.2
 ```
 
-The package holds the C library for these platforms, built by `.github/workflows/nuget.yml` on real runners:
+Until then, build it from the source. Run these commands in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-stability-capi
+dotnet build csharp/src/RiceMath.Stability.csproj
+dotnet add reference /path/to/ricemath-stability/csharp/src/RiceMath.Stability.csproj
+export RICEMATH_STABILITY_LIB=/path/to/ricemath-stability/target/release/libricemath_stability_capi.so
+```
+
+The environment variable `RICEMATH_STABILITY_LIB` names the C library. On macOS the file ends in `.dylib`. On Windows it is `ricemath_stability_capi.dll`.
+
+The NuGet package holds the C library for these platforms, built by `.github/workflows/nuget.yml` on real runners:
 
 | rid | Platform |
 | --- | --- |
