@@ -102,6 +102,10 @@ floating-point fields, including the mode and half-wave count.
 | `FoundationResult` | `out_k`, `out_m` | `load`, `mode` |
 | `PlateResult` | `out_k`, `out_m` | `k`, `m` |
 | `StabilityFunctions` | `out_k`, `out_m` | `s`, `c` |
+| `UncertainFoundationResult` | `out_value` | `load`, `mode`, `unavailable` |
+| `UncertainPlateResult` | `out_value` | `k`, `m`, `unavailable` |
+| `UncertainStabilityFunctions` | `out_value` | `s`, `c`, `unavailable` |
+| `NearLimitWarning` | `out_note` | warning class |
 
 The generated C header uses `out_k` and `out_m` for all paired outputs; Python
 gives them the result-specific field names above.
@@ -227,6 +231,30 @@ Python floats. Native fixture replay compares all result bits, including signed
 zero, and checks C statuses and field names for errors. This establishes equality
 with the native core in the selected precision, rather than equality between f32
 and f64 calculations. The core routes transcendental operations through `libm`.
+
+## Measured inputs
+
+A measured number is any object with a real `nominal` and a real `std_dev` attribute,
+for example a number type from an uncertainty package. Plain calls do not change: the
+plain call is tried first, and only a call that fails for a measured argument takes this path.
+Arguments may be plain numbers or measured objects in any position. The result of each output
+is `value + sum of g[i] * (x[i] - x[i].nominal)`, computed with the arithmetic of the caller's
+type, where `g` is the gradient from the C `_propagate` function. If a measured object has a
+method `covariance(other)`, the binding passes the correlation to `_propagate`.
+
+Plain call and measured call, side by side (`Measured` is the caller's type):
+
+```python
+plain = rm.euler_load(200_000.0, 8.0, 4.0)
+measured = rm.euler_load(Lin(200_000.0, 20.0), 8.0, 4.0)
+```
+
+`measured.nominal` has the same bits as `plain`. An input near a limit or a corner emits
+`NearLimitWarning` (a `UserWarning`) that names the input. An output with a jump is `None` in
+a paired result of the classes `UncertainFoundationResult`, `UncertainPlateResult` and
+`UncertainStabilityFunctions`, and the `unavailable` mapping gives the reason. A bad `std_dev`
+or nominal value raises `StabilityError`, which names `std_dev` or the input. An array or
+list that holds measured values raises `TypeError`.
 
 ## Example
 
