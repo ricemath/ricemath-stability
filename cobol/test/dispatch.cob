@@ -5,12 +5,21 @@
        WORKING-STORAGE SECTION.
        01 W-SYMBOL PIC X(96).
        01 W-FUNCTION USAGE PROGRAM-POINTER.
+       01 W-I PIC 9(4).
+      *> A call through a pointer passes each real as a double. The C function
+      *> reads a float from the low 4 bytes of that slot, so the float bytes go there.
+       01 W-WIDE.
+          05 WD COMP-2 OCCURS 16.
+       01 W-WIDE-BYTES REDEFINES W-WIDE.
+          05 WB PIC X(8) OCCURS 16.
        LINKAGE SECTION.
        01 L-NAME PIC X(64).
        01 L-A64.
           05 A64 COMP-2 OCCURS 16.
        01 L-A32.
           05 A32 COMP-1 OCCURS 16.
+       01 L-A32-BYTES REDEFINES L-A32.
+          05 A32B PIC X(4) OCCURS 16.
        01 L-O64.
           05 O64 COMP-2 OCCURS 2.
        01 L-O32.
@@ -22,6 +31,10 @@
        PROCEDURE DIVISION USING L-NAME L-A64 L-A32 L-O64 L-O32
            L-CODE RM-DETAIL L-KNOWN.
            MOVE 1 TO L-KNOWN
+           PERFORM VARYING W-I FROM 1 BY 1 UNTIL W-I > 16
+               MOVE LOW-VALUES TO WB(W-I)
+               MOVE A32B(W-I) TO WB(W-I)(1:4)
+           END-PERFORM
            EVALUATE FUNCTION TRIM(L-NAME)
              WHEN "euler_load"
                CALL "rm_stability_euler_load"
@@ -58,7 +71,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2)
+                 USING BY VALUE WD(1) WD(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -73,7 +86,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -91,7 +104,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -106,7 +119,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2)
+                 USING BY VALUE WD(1) WD(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -184,7 +197,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3)
+                 USING BY VALUE WD(1) WD(2) WD(3)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -202,7 +215,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5) A32(6)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4) WD(5) WD(6)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -244,7 +257,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -259,7 +272,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2)
+                 USING BY VALUE WD(1) WD(2)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -277,7 +290,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4) WD(5)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -295,7 +308,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -313,7 +326,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -331,7 +344,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2)
+                 USING BY VALUE WD(1) WD(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -349,7 +362,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5) A32(6) A32(7)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4) WD(5) WD(6) WD(7)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -367,7 +380,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -385,7 +398,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4) WD(5)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -403,7 +416,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4) WD(5)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -445,7 +458,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -463,7 +476,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -481,7 +494,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -499,7 +512,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -517,7 +530,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -535,7 +548,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -553,7 +566,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -571,7 +584,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -586,7 +599,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -604,7 +617,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -622,7 +635,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2) A32(3) A32(4) A32(5) A32(6) A32(7)
+                 USING BY VALUE WD(1) WD(2) WD(3) WD(4) WD(5) WD(6) WD(7)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -640,7 +653,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1)
+                 USING BY VALUE WD(1)
                  BY REFERENCE O32(1) O32(2) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
@@ -658,7 +671,7 @@
                CALL "dlsym" USING BY VALUE 0 BY REFERENCE W-SYMBOL
                  RETURNING W-FUNCTION END-CALL
                CALL W-FUNCTION
-                 USING BY VALUE A32(1) A32(2)
+                 USING BY VALUE WD(1) WD(2)
                  BY REFERENCE O32(1) RM-DETAIL
                  RETURNING L-CODE
                END-CALL
