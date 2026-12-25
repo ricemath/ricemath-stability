@@ -10,9 +10,11 @@ correlation matrix passed to C.
 import ctypes as ct
 import functools
 import warnings
+from collections.abc import Sequence
 from dataclasses import field, fields, make_dataclass
 from importlib import import_module
 from numbers import Real
+from typing import Any
 
 from ._errors import check
 from ._table import TABLE
@@ -64,7 +66,7 @@ RESULTS = {
 }
 
 
-def classify(name: str, value: object) -> tuple[object, float, float] | None:
+def classify(name: str, value: Any) -> tuple[Any, float, float] | None:
     """Return (object, nominal, std_dev) for a measured input, None for a plain number."""
     if isinstance(value, Real):
         return None
@@ -77,7 +79,7 @@ def classify(name: str, value: object) -> tuple[object, float, float] | None:
     return value, float(nominal), float(deviation)
 
 
-def correlation(inputs: list[object], measured: list[object], deviations: list[float]) -> object:
+def correlation(inputs: list[Any], measured: list[Any], deviations: list[float]) -> Any:
     """Build the row-major correlation matrix from covariance functions, or None (identity)."""
     count = len(inputs)
     if not any(callable(getattr(m, "covariance", None)) for m in measured if m is not None):
@@ -101,8 +103,8 @@ def correlation(inputs: list[object], measured: list[object], deviations: list[f
 def propagate(
     name: str,
     count: int,
-    inputs: list[object],
-    marks: list[tuple[object, float, float] | None],
+    inputs: list[Any],
+    marks: list[tuple[Any, float, float] | None],
 ) -> tuple[list[float], list[float], list[int]]:
     """Call the C _propagate function; return values, gradient rows and notes per output."""
     native_module = import_module("pyrmathstability._native")  # the C library loads here only
@@ -130,9 +132,9 @@ def propagate(
 
 def measured_call(
     spec: tuple[str, list[str], int, type],
-    arguments: tuple[tuple[object, ...], dict[str, object]],
+    arguments: tuple[tuple[Any, ...], dict[str, Any]],
     error: TypeError,
-) -> object:
+) -> Any:
     """Evaluate a call whose plain dispatch raised error; re-raise error if nothing is measured."""
     name, names, count, result_type = spec
     args, kwargs = arguments
@@ -174,11 +176,11 @@ def measured_call(
     return RESULTS[result_type](*results, unavailable)
 
 
-def wrap(name: str, plain: object, names: list[str], count: int, result_type: type) -> object:
+def wrap(name: str, plain: Any, names: Sequence[str], count: int, result_type: type) -> Any:
     """Return plain with the measured path after a TypeError; the plain path is the first try."""
 
     @functools.wraps(plain)
-    def call(*args: object, **kwargs: object) -> object:
+    def call(*args: Any, **kwargs: Any) -> Any:
         try:
             return plain(*args, **kwargs)
         except TypeError as error:
@@ -187,7 +189,7 @@ def wrap(name: str, plain: object, names: list[str], count: int, result_type: ty
     return call
 
 
-def wrap_all(exports: dict[str, object]) -> dict[str, object]:
+def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
     """Wrap every function of the C table that is present in exports."""
     wrapped = dict(exports)
     for name, params, count in TABLE:
@@ -196,5 +198,5 @@ def wrap_all(exports: dict[str, object]) -> dict[str, object]:
             result_type = PlateResult
         for full in (name, name + "_f32"):
             if full in exports:
-                wrapped[full] = wrap(full, exports[full], params.split(), int(count), result_type)
+                wrapped[full] = wrap(full, exports[full], list(params.split()), int(count), result_type)
     return wrapped | EXPORTS
