@@ -15,7 +15,11 @@ HEADERS = (
     "capi/include/ricemath_stability.h",
     "capi/include/ricemath_stability_uncertain.h",
 )
-SOURCES = (("", "capi/src/lib.rs"), ("propagate::", "capi/src/propagate.rs"), ("measured::", "capi/src/measured.rs"))
+SOURCES = (
+    ("", "capi/src/lib.rs"),
+    ("propagate::", "capi/src/propagate.rs"),
+    ("measured::", "capi/src/measured.rs"),
+)
 OUTPUT = pathlib.Path("python/pyo3/src/keep.rs")
 CRATE = "ricemath_stability_capi"
 

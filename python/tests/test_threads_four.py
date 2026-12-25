@@ -2,8 +2,7 @@
 # Copyright 2026 Kevin J. Rice
 """Four threads replay the fixture rows with the same bits as one thread; the GIL state stays."""
 
-import subprocess
-import sys
+import multiprocessing
 from concurrent.futures import ThreadPoolExecutor
 from unittest import TestCase
 
@@ -33,14 +32,10 @@ def test_import_keeps_the_gil_state() -> None:
         "before = None if check is None else check()\n"
         "import pyrmathstability\n"
         "after = None if check is None else check()\n"
-        "print(before, after)\n"
-        "raise SystemExit(0 if before is None or before or not after else 1)\n"
+        "assert before is None or before or not after, 'the import turned the GIL on'\n"
     )
-    done = subprocess.run(  # noqa: S603 (fixed argument list, no outside input)
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=60,
-    )
-    verify(done.returncode == 0, f"the import turned the GIL on: {done.stdout}{done.stderr}")
+    # A new interpreter that has not imported the package yet: spawn, then run the code in it.
+    child = multiprocessing.get_context("spawn").Process(target=exec, args=(code, {}))
+    child.start()
+    child.join(timeout=60)
+    verify(child.exitcode == 0, f"the import turned the GIL on: exit code {child.exitcode}")
