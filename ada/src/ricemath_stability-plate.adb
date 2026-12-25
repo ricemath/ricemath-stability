@@ -319,8 +319,7 @@ is
    end Plate_K_Compression_Free_Edge;
 
    --  Near_limit of a value with a closed range Low .. High.
-   function Range_Note
-     (Name : String; V, Sd, Low, High : Real) return U.Note
+   function Range_Note (Name : String; V, Sd, Low, High : Real) return U.Note
    is (if Sd > 0.0 and then (V - 2.0 * Sd < Low or else V + 2.0 * Sd > High)
        then U.Near_Limit_Note (Name)
        else U.Clear);
@@ -340,7 +339,9 @@ is
       end if;
       return
         U.Finish
-          (Names, Us, F.Value,
+          (Names,
+           Us,
+           F.Value,
            [F.Value / K.Value,
             F.Value / E.Value,
             F.Value * 2.0 * Nu.Value / (1.0 - Nu.Value * Nu.Value),
@@ -349,15 +350,15 @@ is
            Corr,
            U.First
              (U.Positive_Note
-                (Names, [K.Value, E.Value, Nu.Value, T.Value, B.Value], Us,
+                (Names,
+                 [K.Value, E.Value, Nu.Value, T.Value, B.Value],
+                 Us,
                  Skip => 3),
               Range_Note
-                ("nu", Nu.Value, Nu.Std_Dev, -0.999_999_999_999_999_9,
-                 0.5)));
+                ("nu", Nu.Value, Nu.Std_Dev, -0.999_999_999_999_999_9, 0.5)));
    end Plate_Critical_Stress;
 
-   function Plate_Critical_Stress
-     (K, E, Nu, T, B : U.Measured) return U.Output
+   function Plate_Critical_Stress (K, E, Nu, T, B : U.Measured) return U.Output
    is (Plate_Critical_Stress (K, E, Nu, T, B, U.Identity (5)));
 
    function Plate_K_Compression_Free_Edge
@@ -373,38 +374,50 @@ is
          raise U.Invalid_Input with Display (F.Fault);
       end if;
       declare
-         Al : constant Real := Alpha.Value;
-         N  : constant Real := Nu.Value;
-         K  : constant Real := F.Value;
-         Q  : constant Real := H.Pi / Al;
-         S  : constant Real := H.Pi * Math.Sqrt (K);
-         A  : constant Real := Math.Sqrt (S * Q + Q * Q);
-         Bb : constant Real := Math.Sqrt (S * Q - Q * Q);
-         Uu : constant Real := A * A - N * Q * Q;
-         Vv : constant Real := Bb * Bb + N * Q * Q;
-         Tn : constant Real := Math.Tanh (A);
-         Sech2 : constant Real := 1.0 - Tn * Tn;
-         Sb : constant Real := Math.Sin (Bb);
-         Cb : constant Real := Math.Cos (Bb);
-         F_A : constant Real :=
+         Al      : constant Real := Alpha.Value;
+         N       : constant Real := Nu.Value;
+         K       : constant Real := F.Value;
+         Q       : constant Real := H.Pi / Al;
+         S       : constant Real := H.Pi * Math.Sqrt (K);
+         A       : constant Real := Math.Sqrt (S * Q + Q * Q);
+         Bb      : constant Real := Math.Sqrt (S * Q - Q * Q);
+         Uu      : constant Real := A * A - N * Q * Q;
+         Vv      : constant Real := Bb * Bb + N * Q * Q;
+         Tn      : constant Real := Math.Tanh (A);
+         Sech2   : constant Real := 1.0 - Tn * Tn;
+         Sb      : constant Real := Math.Sin (Bb);
+         Cb      : constant Real := Math.Cos (Bb);
+         F_A     : constant Real :=
            Bb * Cb * (4.0 * A * Uu * Tn + Uu * Uu * Sech2) - Vv * Vv * Sb;
-         F_B : constant Real :=
-           Uu * Uu * Tn * (Cb - Bb * Sb) - 4.0 * A * Bb * Vv * Sb
+         F_B     : constant Real :=
+           Uu
+           * Uu
+           * Tn
+           * (Cb - Bb * Sb)
+           - 4.0 * A * Bb * Vv * Sb
            - A * Vv * Vv * Cb;
-         F_Q : constant Real :=
+         F_Q     : constant Real :=
            -4.0 * N * Q * (Uu * Bb * Tn * Cb + A * Vv * Sb);
-         F_Nu : constant Real :=
+         F_Nu    : constant Real :=
            -2.0 * Q * Q * (Uu * Bb * Tn * Cb + A * Vv * Sb);
-         S_K : constant Real := S / (2.0 * K);
-         F_K : constant Real :=
+         S_K     : constant Real := S / (2.0 * K);
+         F_K     : constant Real :=
            F_A * Q * S_K / (2.0 * A) + F_B * Q * S_K / (2.0 * Bb);
          F_Alpha : constant Real :=
-           (F_A * (S + 2.0 * Q) / (2.0 * A) + F_B * (S - 2.0 * Q) / (2.0 * Bb)
-            + F_Q) * (-Q / Al);
+           (F_A
+            * (S + 2.0 * Q)
+            / (2.0 * A)
+            + F_B * (S - 2.0 * Q) / (2.0 * Bb)
+            + F_Q)
+           * (-Q / Al);
       begin
          return
            U.Finish
-             (Names, Us, K, [-F_Alpha / F_K, -F_Nu / F_K], Corr,
+             (Names,
+              Us,
+              K,
+              [-F_Alpha / F_K, -F_Nu / F_K],
+              Corr,
               U.First
                 (U.Positive_Note ("alpha", [Al], [Alpha.Std_Dev]),
                  Range_Note ("nu", N, Nu.Std_Dev, 0.0, 0.5)));

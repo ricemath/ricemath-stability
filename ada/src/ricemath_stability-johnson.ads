@@ -58,8 +58,8 @@ is
    function Rankine_Stress
      (Yield_Stress, E, Slenderness : U.Measured; Corr : U.Matrix)
       return U.Output;
-   function Tangent_Modulus (E, Sigma_02, N, Sigma : U.Measured)
-      return U.Output;
+   function Tangent_Modulus
+     (E, Sigma_02, N, Sigma : U.Measured) return U.Output;
    function Tangent_Modulus
      (E, Sigma_02, N, Sigma : U.Measured; Corr : U.Matrix) return U.Output;
    function Tangent_Modulus_Stress

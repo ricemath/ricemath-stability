@@ -319,18 +319,21 @@ is
      (Yield_Stress, E, Slenderness : U.Measured; Corr : U.Matrix)
       return U.Output
    is
-      Names : constant String := "yield_stress,e,slenderness";
-      Us    : constant U.Vector :=
+      Names                                  : constant String :=
+        "yield_stress,e,slenderness";
+      Us                                     : constant U.Vector :=
         [Yield_Stress.Std_Dev, E.Std_Dev, Slenderness.Std_Dev];
-      F     : constant Result :=
+      F                                      : constant Result :=
         Johnson_Stress (Yield_Stress.Value, E.Value, Slenderness.Value);
-      Sy    : constant Real := Yield_Stress.Value;
-      Ee    : constant Real := E.Value;
-      L     : constant Real := Slenderness.Value;
+      Sy                                     : constant Real :=
+        Yield_Stress.Value;
+      Ee                                     : constant Real := E.Value;
+      L                                      : constant Real :=
+        Slenderness.Value;
       Lt, Sigma, Step, Ua, Ub, Scale, Factor : Real;
-      Parabola, Euler, Chosen, Seam_G : U.Vector (1 .. 3);
-      Pi2   : constant Real := H.Pi * H.Pi;
-      Note  : U.Note;
+      Parabola, Euler, Chosen, Seam_G        : U.Vector (1 .. 3);
+      Pi2                                    : constant Real := H.Pi * H.Pi;
+      Note                                   : U.Note;
    begin
       if not F.Success then
          return Finish (Names, Us, F, [0.0, 0.0, 0.0], Corr, Clear);
@@ -354,20 +357,19 @@ is
       Seam_G := [Lt / (2.0 * Sy), -Lt / (2.0 * Ee), 1.0];
       Sigma := U.Combine (Seam_G, Us, Corr);
       if Sigma > 0.0 and then abs (L - Lt) <= 2.0 * Sigma then
-         if not (H.Is_Finite (Euler (2)) and then H.Is_Finite (Euler (3)))
-         then
+         if not (H.Is_Finite (Euler (2)) and then H.Is_Finite (Euler (3))) then
             return
               Unavailable_Output
-                (3, F.Value,
+                (3,
+                 F.Value,
                  "slenderness: the Euler side has no finite slope at"
                  & " slenderness 0");
          end if;
          --  Step of the output across the seam, where the formulas meet.
          Step :=
-           abs
-             (Sy
-              - Sy * Sy * Lt * Lt / (4.0 * Pi2 * Ee)
-              - Pi2 * Ee / (Lt * Lt));
+           abs (Sy
+                - Sy * Sy * Lt * Lt / (4.0 * Pi2 * Ee)
+                - Pi2 * Ee / (Lt * Lt));
          if Step <= 1.0E-12 * abs F.Value then
             Step := 0.0;
          end if;
@@ -383,7 +385,8 @@ is
          if not H.Is_Finite (Step) or else Step > 0.01 * Scale then
             return
               Unavailable_Output
-                (3, F.Value,
+                (3,
+                 F.Value,
                  "jump across a formula seam within two standard deviations");
          end if;
          Factor := (if Scale > 0.0 then (Scale + Step) / Scale else 1.0);
@@ -444,17 +447,17 @@ is
    function Tangent_Modulus
      (E, Sigma_02, N, Sigma : U.Measured; Corr : U.Matrix) return U.Output
    is
-      Names : constant String := "e,sigma_02,n,sigma";
-      Us    : constant U.Vector :=
+      Names           : constant String := "e,sigma_02,n,sigma";
+      Us              : constant U.Vector :=
         [E.Std_Dev, Sigma_02.Std_Dev, N.Std_Dev, Sigma.Std_Dev];
-      F     : constant Result :=
+      F               : constant Result :=
         Tangent_Modulus (E.Value, Sigma_02.Value, N.Value, Sigma.Value);
-      Ee    : constant Real := E.Value;
-      Proof : constant Real := Sigma_02.Value;
-      Nn    : constant Real := N.Value;
-      S     : constant Real := Sigma.Value;
+      Ee              : constant Real := E.Value;
+      Proof           : constant Real := Sigma_02.Value;
+      Nn              : constant Real := N.Value;
+      S               : constant Real := Sigma.Value;
       Q, B, D2, Slope : Real;
-      Note  : U.Note;
+      Note            : U.Note;
    begin
       if not F.Success then
          return Finish (Names, Us, F, [0.0, 0.0, 0.0, 0.0], Corr, Clear);
@@ -474,7 +477,8 @@ is
             if Us (4) > 0.0 then
                return
                  Unavailable_Output
-                   (4, F.Value,
+                   (4,
+                    F.Value,
                     "sigma: the slope in sigma is infinite at sigma = 0"
                     & " for n < 2");
             end if;
@@ -499,28 +503,28 @@ is
            Corr,
            Note);
    end Tangent_Modulus;
-   function Tangent_Modulus (E, Sigma_02, N, Sigma : U.Measured)
-      return U.Output
+   function Tangent_Modulus
+     (E, Sigma_02, N, Sigma : U.Measured) return U.Output
    is (Tangent_Modulus (E, Sigma_02, N, Sigma, U.Identity (4)));
 
    function Tangent_Modulus_Stress
      (E, Sigma_02, N, Slenderness : U.Measured; Corr : U.Matrix)
       return U.Output
    is
-      Names : constant String := "e,sigma_02,n,slenderness";
-      Us    : constant U.Vector :=
+      Names           : constant String := "e,sigma_02,n,slenderness";
+      Us              : constant U.Vector :=
         [E.Std_Dev, Sigma_02.Std_Dev, N.Std_Dev, Slenderness.Std_Dev];
-      F     : constant Result :=
+      F               : constant Result :=
         Tangent_Modulus_Stress
           (E.Value, Sigma_02.Value, N.Value, Slenderness.Value);
-      Ee    : constant Real := E.Value;
-      Proof : constant Real := Sigma_02.Value;
-      Nn    : constant Real := N.Value;
-      L     : constant Real := Slenderness.Value;
-      Pi2   : constant Real := H.Pi * H.Pi;
+      Ee              : constant Real := E.Value;
+      Proof           : constant Real := Sigma_02.Value;
+      Nn              : constant Real := N.Value;
+      L               : constant Real := Slenderness.Value;
+      Pi2             : constant Real := H.Pi * H.Pi;
       S, R, Rn, P, Fs : Real;
-      Fx    : U.Vector (1 .. 4);
-      G     : U.Vector (1 .. 4);
+      Fx              : U.Vector (1 .. 4);
+      G               : U.Vector (1 .. 4);
    begin
       if not F.Success then
          return Finish (Names, Us, F, [0.0, 0.0, 0.0, 0.0], Corr, Clear);
@@ -556,6 +560,5 @@ is
    end Tangent_Modulus_Stress;
    function Tangent_Modulus_Stress
      (E, Sigma_02, N, Slenderness : U.Measured) return U.Output
-   is (Tangent_Modulus_Stress
-         (E, Sigma_02, N, Slenderness, U.Identity (4)));
+   is (Tangent_Modulus_Stress (E, Sigma_02, N, Slenderness, U.Identity (4)));
 end Ricemath_Stability.Johnson;

@@ -41,8 +41,7 @@ is
    function Ltb_Moment
      (E, G, Iy, J, Cw, L, K, Kw : U.Measured) return U.Output;
    function Ltb_Moment
-     (E, G, Iy, J, Cw, L, K, Kw : U.Measured; Corr : U.Matrix)
-      return U.Output;
+     (E, G, Iy, J, Cw, L, K, Kw : U.Measured; Corr : U.Matrix) return U.Output;
    function Ltb_Length (E, G, Iy, J, Cw, M : U.Measured) return U.Output;
    function Ltb_Length
      (E, G, Iy, J, Cw, M : U.Measured; Corr : U.Matrix) return U.Output;

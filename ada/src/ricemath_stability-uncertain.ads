@@ -73,14 +73,20 @@ is
    --  commas) whose range is value > 0, except the input At_Closed, whose
    --  range is value >= 0 (0 for none), and the input Skip (0 for none).
    function Positive_Note
-     (Names : String; Xs, Us : Vector; At_Closed : Natural := 0;
-      Skip : Natural := 0) return Note;
+     (Names     : String;
+      Xs, Us    : Vector;
+      At_Closed : Natural := 0;
+      Skip      : Natural := 0) return Note;
 
    --  The output of a call whose plain result succeeded: checks the std_dev,
    --  combines G, and gives the unavailable note for a nonfinite gradient.
    function Finish
-     (Names : String; Us : Vector; Plain : Real; G : Vector; Corr : Matrix;
-      N : Note) return Output;
+     (Names : String;
+      Us    : Vector;
+      Plain : Real;
+      G     : Vector;
+      Corr  : Matrix;
+      N     : Note) return Output;
 
    --  An output whose note is unavailable (the value read raises).
    function Unavailable_Result

@@ -39,8 +39,7 @@ is
    --  the plain function. The value has the bits of the plain result. Corr
    --  is the correlation matrix (identity when absent). A bad std_dev or a
    --  nominal value outside its range raises U.Invalid_Input.
-   function Torsional_Load
-     (E, G, J, Cw, L_Z, R0 : U.Measured) return U.Output;
+   function Torsional_Load (E, G, J, Cw, L_Z, R0 : U.Measured) return U.Output;
    function Torsional_Load
      (E, G, J, Cw, L_Z, R0 : U.Measured; Corr : U.Matrix) return U.Output;
    --  For h < 1 the result is smooth. At h = 1 the result is min (Py, Pz);

@@ -90,13 +90,15 @@ is
        else Clear);
 
    function Positive_Note
-     (Names : String; Xs, Us : Vector; At_Closed : Natural := 0;
-      Skip : Natural := 0) return Note
+     (Names     : String;
+      Xs, Us    : Vector;
+      At_Closed : Natural := 0;
+      Skip      : Natural := 0) return Note
    is
-      Found : Note;
-      Closed : Note;
+      Found      : Note;
+      Closed     : Note;
       First_Char : Positive := Names'First;
-      Last : Natural;
+      Last       : Natural;
    begin
       for K in 1 .. Xs'Length loop
          Last := First_Char;
@@ -107,8 +109,11 @@ is
             declare
                L : constant Note :=
                  Limit
-                   (Names (First_Char .. Last - 1), Xs (Xs'First + K - 1),
-                    Us (Us'First + K - 1), 0.0, K = At_Closed);
+                   (Names (First_Char .. Last - 1),
+                    Xs (Xs'First + K - 1),
+                    Us (Us'First + K - 1),
+                    0.0,
+                    K = At_Closed);
             begin
                if K = At_Closed then
                   Closed := L;
@@ -131,8 +136,12 @@ is
        Note     => Unavailable_Note (Reason));
 
    function Finish
-     (Names : String; Us : Vector; Plain : Real; G : Vector; Corr : Matrix;
-      N : Note) return Output
+     (Names : String;
+      Us    : Vector;
+      Plain : Real;
+      G     : Vector;
+      Corr  : Matrix;
+      N     : Note) return Output
    is
       Sd     : Real;
       Finite : Boolean := True;
@@ -145,11 +154,15 @@ is
       if not H.Is_Finite (Sd) then
          return
            Unavailable_Result
-             (G'Length, Plain,
+             (G'Length,
+              Plain,
               "input gradient or propagated std_dev is not finite");
       end if;
       return
-        (Count => G'Length, Plain => Plain, Std_Dev => Sd, Gradient => G,
-         Note => N);
+        (Count    => G'Length,
+         Plain    => Plain,
+         Std_Dev  => Sd,
+         Gradient => G,
+         Note     => N);
    end Finish;
 end Ricemath_Stability.Uncertain;
