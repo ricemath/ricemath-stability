@@ -15,3 +15,4 @@ added r-base to gate-setup.sh
 - 2026-12-25T07:38:02Z launcher: no commit for 60 s; 789 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-ec132e2cf0344c63bbcff16f339a24f9.md.
 - 2026-12-25T07:39:03Z launcher: no commit for 60 s; 849 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-ec132e2cf0344c63bbcff16f339a24f9.md.
 - 2026-12-25T07:40:03Z launcher: no commit for 60 s; 910 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-ec132e2cf0344c63bbcff16f339a24f9.md.
+- 2026-12-25T07:41:04Z launcher: no commit for 60 s; 971 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-ec132e2cf0344c63bbcff16f339a24f9.md.
