@@ -1,10 +1,13 @@
 --  Beam-column amplification factors. P is the load over the Euler load.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Beamcolumn with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -47,4 +50,45 @@ is
      (P : Real) return Result;
    --  Same value as the fixed uniform load factor. Dimensionless.
    function Deflection_Amplification_Fixed_Point_Load (P : Real) return Result;
+   --  Uncertain calls: one Measured number for P. The value has the bits of
+   --  the plain result. The Note is near_limit when P -/+ 2 std_dev leaves
+   --  [0, limit). A bad std_dev or a P outside its range raises
+   --  U.Invalid_Input. Corr is the 1 by 1 correlation matrix (identity when
+   --  absent).
+   function Amplification_Uniform_Load
+     (P : U.Measured) return U.Output;
+   function Amplification_Uniform_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Amplification_Point_Load
+     (P : U.Measured) return U.Output;
+   function Amplification_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Amplification_Fixed_Uniform_End
+     (P : U.Measured) return U.Output;
+   function Amplification_Fixed_Uniform_End
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Amplification_Fixed_Uniform_Mid
+     (P : U.Measured) return U.Output;
+   function Amplification_Fixed_Uniform_Mid
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Amplification_Fixed_Point_Load
+     (P : U.Measured) return U.Output;
+   function Amplification_Fixed_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Deflection_Amplification_Uniform_Load
+     (P : U.Measured) return U.Output;
+   function Deflection_Amplification_Uniform_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Deflection_Amplification_Point_Load
+     (P : U.Measured) return U.Output;
+   function Deflection_Amplification_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Deflection_Amplification_Fixed_Uniform_Load
+     (P : U.Measured) return U.Output;
+   function Deflection_Amplification_Fixed_Uniform_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
+   function Deflection_Amplification_Fixed_Point_Load
+     (P : U.Measured) return U.Output;
+   function Deflection_Amplification_Fixed_Point_Load
+     (P : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Beamcolumn;
