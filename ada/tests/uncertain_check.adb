@@ -79,6 +79,9 @@ is
    function Linked (N : Positive) return E.U.Matrix
    is [1 .. N => [1 .. N => 1.0]];
 
+   function Linked_B (N : Positive) return B.U.Matrix
+   is [1 .. N => [1 .. N => 1.0]];
+
    procedure Row (Line : String) is
       Name   : constant String := Field (Line, 1);
       Xs     : constant String := Field (Line, 2);
@@ -334,6 +337,32 @@ is
       end;
    end Torsional_Row;
 
+   --  One row of the end-moment factor: value bits against the plain call,
+   --  gradient and std_dev against the reference.
+   procedure End_Moments_Row (Line : String) is
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant B.U.Matrix :=
+        (if Link then Linked_B (2) else B.U.Identity (2));
+      P    : constant B.U.Measured :=
+        (Item (Field (Line, 2), 1), Item (Field (Line, 3), 1));
+      Beta : constant B.U.Measured :=
+        (Item (Field (Line, 2), 2), Item (Field (Line, 3), 2));
+      Got  : constant B.U.Output := B.Amplification_End_Moments (P, Beta, Corr);
+      Plain : constant B.Result :=
+        B.Amplification_End_Moments (P.Value, Beta.Value);
+      Want : constant Real := Item (Field (Line, 6), 1);
+      Scale : constant Real :=
+        abs (Got.Gradient (1) * P.Std_Dev) + abs (Got.Gradient (2) * Beta.Std_Dev);
+   begin
+      Check (B.U.Value (Got) = Plain.Value, "end_moments: value bits");
+      for K in 1 .. 2 loop
+         Check (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+                "end_moments: gradient" & K'Image);
+      end loop;
+      Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+             "end_moments: std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+   end End_Moments_Row;
+
    --  One row of the plate functions with a single output.
    procedure Plate_Row (Line : String) is
       Name : constant String := Field (Line, 1);
@@ -380,6 +409,7 @@ is
    Johnson_Rows : Natural := 0;
    Rows  : Natural := 0;
    Beam_Rows : Natural := 0;
+   End_Rows : Natural := 0;
 begin
    --  Plain literals compile without a qualified expression.
    declare
@@ -411,6 +441,9 @@ begin
          elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
             Plate_Row (Line);
             Plate_Rows := Plate_Rows + 1;
+         elsif Name = "amplification_end_moments" then
+            End_Moments_Row (Line);
+            End_Rows := End_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -481,6 +514,7 @@ begin
       Check (T.U.Image (O.Note) = "near_limit: cw", "LTB near_limit cw");
    end;
    --  Identity and linked rows: a single input has no correlation to apply.
+   Check (End_Rows = 6, "end-moment reference rows read");
    Check (Beam_Rows = 54, "beam-column reference rows read");
 
    --  Beam-column near limit: p + 2 std_dev reaches 1 (pinned) or 4 (fixed).

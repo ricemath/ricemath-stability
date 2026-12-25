@@ -86,4 +86,12 @@ is
      (P : U.Measured) return U.Output;
    function Deflection_Amplification_Fixed_Point_Load
      (P : U.Measured; Corr : U.Matrix) return U.Output;
+
+   --  Uncertain end-moment factor: Measured P and Beta, in that order. The
+   --  value has the bits of the plain result. Within two std_dev of the
+   --  seam beta = cos (2 u) the note is near_limit; a step across the seam
+   --  makes the output unavailable. Raises U.Invalid_Input as the plain call.
+   function Amplification_End_Moments (P, Beta : U.Measured) return U.Output;
+   function Amplification_End_Moments
+     (P, Beta : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Beamcolumn;
