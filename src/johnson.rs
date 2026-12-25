@@ -74,6 +74,13 @@ use crate::float::Float;
 /// - [`johnson_stress`]: stress on either side of the transition.
 /// - [`crate::euler_slenderness`]: slenderness at a target Euler stress.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/johnson.md#johnson_transition`.
+/// - Johnson (missing), the parabolic column formula (as cited in textbooks): formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -136,6 +143,13 @@ pub fn johnson_transition<T: Float>(yield_stress: T, e: T) -> Result<T, Error> {
 /// - [`johnson_transition`]: transition slenderness.
 /// - [`rankine_stress`]: Rankine-Gordon combination.
 /// - [`crate::euler_stress`]: purely elastic stress.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/johnson.md#johnson_stress`.
+/// - Johnson (missing), the parabolic column formula (as cited in textbooks): formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -203,6 +217,13 @@ pub fn johnson_stress<T: Float>(yield_stress: T, e: T, slenderness: T) -> Result
 /// - [`johnson_stress`]: parabola with Euler continuation.
 /// - [`crate::euler_stress`]: purely elastic stress.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/johnson.md#rankine_stress`.
+/// - Johnson (missing), the parabolic column formula (as cited in textbooks): formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -258,6 +279,12 @@ fn power<T: Float>(base: T, exponent: T) -> T {
 ///
 /// - [`tangent_modulus_stress`]: the buckling stress that uses this modulus.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/johnson.md#tangent_modulus`.
+/// - Ramberg and Osgood (1943), the stress-strain curve (Ramberg and Osgood): see-also; locator missing; not read.
+/// - Status: complete.
+///
 /// # Arithmetic
 /// Mixed evaluation: ordinary operations are evaluated in `T`; the power step uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
 /// # Example in `f32`
@@ -302,6 +329,12 @@ pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T,
 ///
 /// - [`tangent_modulus`]: the modulus at a given stress.
 /// - [`crate::euler_stress`]: the elastic limit of this stress.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/johnson.md#tangent_modulus_stress`.
+/// - Ramberg and Osgood (1943), the stress-strain curve (Ramberg and Osgood): see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Mixed evaluation: ordinary operations are evaluated in `T`; the power step uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
@@ -487,6 +520,10 @@ fn tangent_modulus_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `johnson_transition`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -518,6 +555,10 @@ pub fn johnson_transition_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `johnson_transition`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -543,6 +584,10 @@ pub fn johnson_transition_propagate<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `johnson_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -575,6 +620,10 @@ pub fn johnson_stress_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `johnson_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -600,6 +649,10 @@ pub fn johnson_stress_propagate<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `rankine_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -632,6 +685,10 @@ pub fn rankine_stress_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `rankine_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -657,6 +714,10 @@ pub fn rankine_stress_propagate<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `tangent_modulus`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -695,6 +756,10 @@ pub fn tangent_modulus_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `tangent_modulus`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -759,6 +824,10 @@ fn tangent_modulus_stress_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `tangent_modulus_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -797,6 +866,10 @@ pub fn tangent_modulus_stress_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `tangent_modulus_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also

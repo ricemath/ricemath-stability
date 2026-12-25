@@ -79,6 +79,12 @@ use crate::float::Float;
 /// - [`amplification_point_load`]: mid-span point loading.
 /// - [`amplification_end_moments`]: end-moment loading.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_uniform_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -130,6 +136,12 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// - [`amplification_uniform_load`]: uniform transverse loading.
 /// - [`amplification_end_moments`]: end-moment loading.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -185,6 +197,12 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 /// - [`amplification_uniform_load`]: uniform transverse loading.
 /// - [`amplification_point_load`]: mid-span point loading.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_end_moments`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -234,6 +252,12 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 /// # See also
 /// [`amplification_fixed_uniform_mid`], [`amplification_fixed_point_load`].
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_fixed_uniform_end`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -259,6 +283,12 @@ pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
 /// # See also
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_point_load`].
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_fixed_uniform_mid`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
@@ -277,6 +307,12 @@ pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`amplification_fixed_uniform_end`], [`amplification_fixed_uniform_mid`].
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_fixed_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -342,6 +378,12 @@ fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
 /// # See also
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_uniform_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -368,6 +410,12 @@ pub fn deflection_amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
 /// ```
 /// # See also
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -396,6 +444,12 @@ pub fn deflection_amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 /// # See also
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_fixed_uniform_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -422,6 +476,12 @@ pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, 
 /// ```
 /// # See also
 /// [`amplification_point_load`] gives pinned point-load moment amplification.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_fixed_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -645,6 +705,10 @@ fn amplification_end_moments_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_end_moments`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -676,6 +740,10 @@ pub fn amplification_end_moments_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_end_moments`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -701,6 +769,10 @@ pub fn amplification_end_moments_propagate<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_uniform_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -726,6 +798,10 @@ pub fn amplification_uniform_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_uniform_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -770,6 +846,10 @@ fn amplification_uniform_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -794,6 +874,10 @@ pub fn amplification_point_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -838,6 +922,10 @@ fn amplification_point_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_fixed_uniform_end`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -863,6 +951,10 @@ pub fn amplification_fixed_uniform_end_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_fixed_uniform_end`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -907,6 +999,10 @@ fn amplification_fixed_uniform_end_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_fixed_uniform_mid`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -932,6 +1028,10 @@ pub fn amplification_fixed_uniform_mid_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_fixed_uniform_mid`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -976,6 +1076,10 @@ fn amplification_fixed_uniform_mid_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_fixed_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1001,6 +1105,10 @@ pub fn amplification_fixed_point_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `amplification_fixed_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1045,6 +1153,10 @@ fn amplification_fixed_point_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_uniform_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1070,6 +1182,10 @@ pub fn deflection_amplification_uniform_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_uniform_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1114,6 +1230,10 @@ fn deflection_amplification_uniform_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1139,6 +1259,10 @@ pub fn deflection_amplification_point_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1183,6 +1307,10 @@ fn deflection_amplification_point_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_fixed_uniform_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1208,6 +1336,10 @@ pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_fixed_uniform_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1252,6 +1384,10 @@ fn deflection_amplification_fixed_uniform_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_fixed_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1277,6 +1413,10 @@ pub fn deflection_amplification_fixed_point_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `deflection_amplification_fixed_point_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also

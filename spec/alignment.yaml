@@ -13,9 +13,11 @@ formula: "braced: (ga gb / 4) x^2 + ((ga + gb) / 2)(1 - x / tan x) + 2 tan(x / 2
 range_note: "ga, gb finite and > 0; 1e-6 (near fixed) to 1e6 (near pinned) tested; K in (0.5, 1) braced, K > 1 sway"
 citations:
   - source: "Julian, O. G. and Lawrence, L. S., the alignment chart equations (1959; as cited in textbooks; not read)"
+    work: julian1959
     locator: "missing"
     read: none
   - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
+    work: timoshenko1961
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

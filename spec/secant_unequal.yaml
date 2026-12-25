@@ -10,6 +10,7 @@ formula: "u=lambda/2*sqrt(sigma/E); beta=ecc_a/ecc_b; A=sqrt((1-beta)^2+4*beta*s
 range_note: "Finite sigma>=0, E>0, lambda>0, ecc_b>=0, |ecc_a|<=ecc_b; forward below Euler. Inverse yield_stress>0, capped at Euler when yield is not reached. Equal positive ends delegate to the equal-end functions."
 citations:
   - source: "Timoshenko and Gere, Theory of Elastic Stability; task mathematics only"
+    work: timoshenko1961
     locator: missing
     read: none
 validation:

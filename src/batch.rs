@@ -63,6 +63,10 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// [`euler_load_batch`](crate::euler_load_batch)
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/batch.md#batch_kernel`.
+/// - Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::name().unwrap_or("scalar")
@@ -94,6 +98,10 @@ pub fn batch_kernel() -> &'static str {
 /// # See also
 ///
 /// [`batch_kernel`]
+/// # References
+///
+/// - Kind: definition. Method: `docs/methods/batch.md#batch_force_scalar`.
+/// - Status: complete.
 #[doc(hidden)]
 pub fn batch_force_scalar(on: bool) {
     crate::simd::force_scalar(on);
@@ -135,6 +143,9 @@ fn same(expected: usize, found: usize) -> Result<(), BatchError> {
 /// # See also
 ///
 /// [`euler_load`](crate::euler_load).
+/// # References
+///
+/// Same method as `euler_load`; see its References.
 pub fn euler_load_batch<T: Float>(
     e: &[T],
     i: &[T],
@@ -185,6 +196,9 @@ pub fn euler_load_batch<T: Float>(
 /// # See also
 ///
 /// [`euler_stress`](crate::euler_stress).
+/// # References
+///
+/// Same method as `euler_stress`; see its References.
 pub fn euler_stress_batch<T: Float>(
     e: &[T],
     slenderness: &[T],
@@ -232,6 +246,9 @@ pub fn euler_stress_batch<T: Float>(
 /// # See also
 ///
 /// [`euler_slenderness`](crate::euler_slenderness).
+/// # References
+///
+/// Same method as `euler_slenderness`; see its References.
 pub fn euler_slenderness_batch<T: Float>(
     e: &[T],
     stress: &[T],

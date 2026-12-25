@@ -10,6 +10,7 @@ formula: "Q=m*pi/(2*alpha); R=sqrt(z^2+2*Q^2); z*tan(z)+R*tanh(R)=0; k=(2*(z^2+Q
 range_note: "alpha finite > 0; symmetric root pi/2 < z < pi; integer candidates max(1,floor(alpha/0.7)) through floor(alpha/0.6)+1; tie chooses smaller m; unrepresentable consecutive integers give NotConverged; overflow gives NotFinite"
 citations:
   - source: "Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells; task mathematics only"
+    work: timoshenko_plates
     locator: missing
     read: none
 validation:

@@ -13,9 +13,11 @@ formula: "sigma_max = sigma (1 + ecc sec(u)), u = (lambda / 2) sqrt(sigma / E), 
 range_note: "sigma from 0 to 0.9999 of the Euler stress; ecc 0 to 2 (inverse: 1e-6 to 2); lambda 10 to 400"
 citations:
   - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
+    work: timoshenko1961
     locator: "missing"
     read: none
   - source: "Young, W. C. and Budynas, R. G., Roark's Formulas for Stress and Strain (book; not on this machine)"
+    work: young_roark
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"

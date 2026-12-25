@@ -104,6 +104,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Euler's elastic buckling formula: pi squared times stiffness over effective length squared.
 
+**Sources:** Timoshenko and Gere (1961) (not read); Euler (1744) (not read). Method: `docs/methods/euler.md#euler_load`. Status: complete.
+
 **More detail:** This is the smallest push at which a perfect, straight column can stay in a bent shape. Below it the column stays straight. The formula is `P = pi^2 * e * i / l_eff^2`. If you double the effective length, the load drops to a quarter. The idea comes from Leonhard Euler, and it is called [Euler's critical load](https://en.wikipedia.org/wiki/Euler%27s_critical_load). Pass the effective length (the factor `K` times the length), not the plain span. With `e` = 200 GPa, `i` = 8e-6 m^4 and `l_eff` = 4 m, the doc test gives 986 960.44 N.
 
 ![A straight column under a push P, and the same column bent by buckling. The effective length is the distance between the points of zero bending.](../images/column-buckling.svg)
@@ -122,6 +124,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Euler stress: pi squared times `e` over slenderness squared.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/euler.md#euler_stress`. Status: complete.
+
 **More detail:** The Euler load divided by the area of the cross-section gives a stress. The area drops out when you use the slenderness, so the result depends only on the material and on how slim the column is. The formula is `sigma = pi^2 * e / slenderness^2`. A slimmer column gives a smaller stress. With `e` = 200 000 MPa and slenderness 100, the doc test gives 197.39 MPa.
 
 **How it fits:** Use [euler_load](#euler_load) when you know the section. [euler_slenderness](#euler_slenderness) is the reverse. [secant_max_stress](#secant_max_stress) needs its average stress to stay below this stress, and [johnson_stress](#johnson_stress) uses it for slim columns.
@@ -138,11 +142,15 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves the Euler stress formula for the slenderness.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/euler.md#euler_slenderness`. Status: complete.
+
 **More detail:** Say that you pick a stress, for example the yield stress. This function tells you how slim a column must be before the Euler stress falls to that stress. The formula is `slenderness = pi * sqrt(e / stress)`. The code takes the two square roots one at a time, so `e / stress` cannot overflow. A doc test shows that [euler_stress](#euler_stress) of the result gives back the stress, within 1e-12.
 
 **How it fits:** It is the reverse of [euler_stress](#euler_stress). [johnson_transition](#johnson_transition) is a close relative: it gives the slenderness where the Johnson parabola meets the Euler curve.
 
 ### euler_load_batch
+
+**Sources:** same method as `euler_load`.
 
 **In plain words:** Runs `euler_load` on each lane of three slices. Each lane has the same bits as the single call. Use it for many inputs at once.
 
@@ -156,6 +164,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 ### euler_stress_batch
 
+**Sources:** same method as `euler_stress`.
+
 **In plain words:** Runs `euler_stress` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
 
 **It fails when:** A slice has a length that differs from the others. Nothing is written then.
@@ -167,6 +177,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **How it fits:** Use it in place of a loop over [euler_stress](#euler_stress). Call [batch_kernel](#batch_kernel) to see which code runs.
 
 ### euler_slenderness_batch
+
+**Sources:** same method as `euler_slenderness`.
 
 **In plain words:** Runs `euler_slenderness` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
 
@@ -180,6 +192,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 ### batch_kernel
 
+**Sources:** none. Method: `docs/methods/batch.md#batch_kernel`. Status: complete.
+
 **In plain words:** Tells you the name of the code that runs the batch functions: `scalar` or `avx2`.
 
 **It fails when:** It does not fail.
@@ -191,6 +205,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **How it fits:** It tells you which code runs [euler_load_batch](#euler_load_batch), [euler_stress_batch](#euler_stress_batch) and [euler_slenderness_batch](#euler_slenderness_batch).
 
 ### batch_force_scalar
+
+**Sources:** none. Method: `docs/methods/batch.md#batch_force_scalar`. Status: complete.
 
 **In plain words:** Forces the scalar batch code for tests when `on` is true. When it is false, the processor selects the code. Without `simd`, this has no effect.
 
@@ -216,6 +232,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** The secant formula of a column with pinned ends and an offset load.
 
+**Sources:** Timoshenko and Gere (1961) (not read); Young and Budynas (missing) (not read). Method: `docs/methods/secant.md#secant_max_stress`. Status: open gap.
+
 **More detail:** A push that misses the centre line of the column bends it from the first moment. The secant formula gives the largest compressive stress, which is at mid-length: `sigma_max = sigma * (1 + ecc * sec(u))`, with `u = (slenderness / 2) * sqrt(sigma / e)`. The [secant](https://en.wikipedia.org/wiki/Trigonometric_functions) `sec(u)` is 1 divided by `cos(u)`. Here `sigma` is the average stress (load over area). The number `ecc` has no unit: it is the eccentricity times the distance from the centre to the outer fibre, divided by the radius of gyration squared. With `ecc` = 0 the result is `sigma`. When `sigma` comes close to the Euler stress, the result grows very fast, and at the Euler stress the function gives an error. The model has pinned ends and the same offset at both ends.
 
 **How it fits:** Get the upper limit of `sigma` from [euler_stress](#euler_stress). [secant_yield_stress](#secant_yield_stress) is the reverse: it finds the average stress that brings the largest stress to the yield stress.
@@ -231,6 +249,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `secant_yield_stress_u` (Rust, Go `SecantYieldStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress > 0; e,slenderness > 0; ecc > 0). Near a seam of the formula (Minimum root bound at yield_stress=Euler stress (S0); No interior seam; the inverse endpoint fallback is S0. [source](../src/secant.rs#L494)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
+
+**Sources:** Timoshenko and Gere (1961) (not read); Young and Budynas (missing) (not read). Method: `docs/methods/secant.md#secant_yield_stress`. Status: open gap.
 
 **More detail:** Engineers often want the average stress at which the most loaded fibre first reaches the yield stress. No closed formula gives it, so the code searches. It uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) between 0 and the smaller of the yield stress and the Euler stress. With yield stress 250, `e` = 200 000, slenderness 100 and `ecc` = 0.25, the doc test shows that the answer is below both 250 and the Euler stress 197.39, and that [secant_max_stress](#secant_max_stress) of the answer gives 250 back, within 1e-12. The value `ecc` must be above 0, because with `ecc` = 0 the answer is simply the smaller of the yield stress and the Euler stress.
 
@@ -248,6 +268,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Makes the parabola and the Euler curve meet with the same slope, and gives the slenderness at that point.
 
+**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#johnson_transition`. Status: open gap.
+
 **More detail:** Short columns yield before they bend sideways, and slim columns bend sideways before they yield. The Johnson parabola handles the short ones, and the Euler curve handles the slim ones. The two curves meet at one slenderness, `lambda_t = pi * sqrt(2 * e / yield_stress)`. There both give half the yield stress and have the same slope. For yield stress 250 and `e` = 200 000, in the same unit, the result is 125.66.
 
 **How it fits:** Use it with [johnson_stress](#johnson_stress), which switches rule at this slenderness. [euler_slenderness](#euler_slenderness) is a close relative.
@@ -263,6 +285,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `johnson_stress_u` (Rust, Go `JohnsonStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0; slenderness >= 0). Near a seam of the formula (Parabola/Euler at lambda_t=pi sqrt(2e/yield_stress), J. [source](../src/johnson.rs#L555)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A parabola below the transition slenderness, and the Euler stress above it.
+
+**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#johnson_stress`. Status: open gap.
 
 **More detail:** This function gives one failure stress for columns of all lengths. Up to the transition slenderness it follows a parabola, `yield_stress * (1 - (slenderness / lambda_t)^2 / 2)`. Above it, the function gives the Euler stress. At slenderness 0 the result is the yield stress, and at the transition it is half of it. For yield stress 250, `e` = 200 000 and slenderness 80, the function gives 199.34. The library adds no safety factor.
 
@@ -282,6 +306,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Combines the yield stress and the Euler stress as the reverse of the sum of their reverses.
 
+**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#rankine_stress`. Status: open gap.
+
 **More detail:** The Rankine-Gordon formula blends the two limits in one smooth curve: `1 / sigma = 1 / yield_stress + 1 / euler_stress`. The result is always below both limits. A slenderness of 0 gives the yield stress. For yield stress 250, `e` = 200 000 and slenderness 100, the function gives 110.30, while the Euler stress is 197.39. The code writes it as `yield_stress / (1 + yield_stress / e * (slenderness / pi)^2)`.
 
 **How it fits:** Use it in place of [johnson_stress](#johnson_stress) when you want one formula for all lengths with no switch point. [euler_stress](#euler_stress) gives its second limit.
@@ -300,6 +326,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves the alignment chart equation for a frame that cannot sway, by a root search.
 
+**Sources:** Julian and Lawrence (1959) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/alignment.md#k_braced`. Status: open gap.
+
 **More detail:** In a frame, the ends of a column are not pinned. The beams that join the column hold it, more or less. The effective length factor `K` tells how long an equal pinned column would be, as a share of the real length. A braced frame cannot sway, so `K` is between 1/2 and 1. The inputs `ga` and `gb` describe the ends: each is the stiffness `E I / L` of the columns divided by that of the beams at that joint. A fixed end is the limit of a small `ga`, and a pinned end is the limit of a large one. You give a small or large finite number, and the tests use values from 1e-6 to 1e6. The code solves the equation of the alignment chart with [bisection](https://en.wikipedia.org/wiki/Bisection_method). For `ga` = `gb` = 1, the result is 0.774.
 
 **How it fits:** Multiply the result by the real length of the column, and pass that to `l_eff` of [euler_load](#euler_load). If the frame can sway, use [k_sway](#k_sway).
@@ -315,6 +343,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `k_sway_u` (Rust, Go `KSwayU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (ga,gb > 0). Near a seam of the formula (sin(x)/x limit at search endpoint x=0; no interior seam. [source](../src/alignment.rs#L569)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Solves the alignment chart equation for a frame that can sway, by a root search.
+
+**Sources:** Julian and Lawrence (1959) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/alignment.md#k_sway`. Status: open gap.
 
 **More detail:** In a frame that can sway, the top of the column moves sideways when it buckles. The column then behaves as if it were longer than it is, so `K` is above 1. The inputs `ga` and `gb` have the same meaning as for [k_braced](#k_braced), and the same limits for fixed and pinned ends. The code solves the sway equation of the alignment chart by [bisection](https://en.wikipedia.org/wiki/Bisection_method). For `ga` = `gb` = 1, the result is 1.317.
 
@@ -334,6 +364,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Adds the twist stiffness of the section and its warping stiffness, then divides by the polar radius squared.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#torsional_load`. Status: open gap.
+
 **More detail:** A thin open section, such as an angle or a channel, can twist about its shear centre instead of bending. Two things resist the twist: the St. Venant [torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) `j`, and the warping constant `cw`. The formula is `P = (g * j + pi^2 * e * cw / l_z^2) / r0^2`, where `l_z` is the effective length for twisting and `r0` is the polar radius about the shear centre. The warping constant may be 0. With `e` = 160 000, `g` = 80 000, `j` = 2, `cw` = 0, `l_z` = 3000 and `r0` = 4, the doc test gives 10 000 N.
 
 **How it fits:** Use the result as `pz` in [flexural_torsional_symmetric](#flexural_torsional_symmetric) or [flexural_torsional_load](#flexural_torsional_load). Get the bending loads from [euler_load](#euler_load).
@@ -350,6 +382,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves a quadratic equation and takes the smaller root.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#flexural_torsional_symmetric`. Status: open gap.
+
 **More detail:** When the shear centre and the centroid are apart, bending and twisting couple. The column then buckles at a load at or below both the bending load `py` and the twisting load `pz`. The number `h` is `1 - y0^2 / r0^2`: it is 1 when there is no offset, and smaller when the offset is larger. The load is the smaller root of the quadratic equation `h * P^2 - (py + pz) * P + py * pz = 0`. With `py` = `pz` = 5 and `h` = 1, the doc test gives 5.
 
 **How it fits:** Get `py` from [euler_load](#euler_load) and `pz` from [torsional_load](#torsional_load). For a section with no axis of symmetry, use [flexural_torsional_load](#flexural_torsional_load).
@@ -365,6 +399,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `flexural_torsional_load_u` (Rust, Go `FlexuralTorsionalLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0²). Near a seam of the formula (Scaling minimum changes when two loads match (S0); decoupled lowest eigenvalue crossings R. [source](../src/torsional.rs#L453)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Finds the lowest root of the coupled cubic equation by a root search.
+
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#flexural_torsional_load`. Status: open gap.
 
 **More detail:** A section with no axis of symmetry couples bending about both axes with twisting. Its buckling load is the smallest root of a cubic equation in `P` that contains `px`, `py`, `pz`, the offsets `x0` and `y0` of the shear centre, and the polar radius `r0`. The code scales the equation by the smallest of the three loads and finds the root on [0, 1] by [bisection](https://en.wikipedia.org/wiki/Bisection_method). The offsets must be smaller than `r0`, as `(x0 / r0)^2 + (y0 / r0)^2` must be below 1. With zero offsets the answer is the smallest of `px`, `py` and `pz`; the doc test gives 3 for 3, 5 and 4.
 
@@ -384,6 +420,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** The elastic formula for a beam with equal end moments, with one term for twisting and one for warping.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/ltb.md#ltb_moment`. Status: open gap.
+
 **More detail:** A deep, narrow beam that bends about its strong axis can suddenly bend sideways and twist. This is [lateral-torsional buckling](https://en.wikipedia.org/wiki/Buckling). The function gives the moment at which it starts, for a beam with a doubly symmetric section and a uniform moment between its lateral supports: `M = (pi / (k * l)) * sqrt(e * iy * (g * j + pi^2 * e * cw / (kw * l)^2))`. The span `l` is the distance between side supports. The factors `k` and `kw` are effective length factors for sideways bending and for warping. The warping constant `cw` may be 0. The result is a force times a length.
 
 **How it fits:** [ltb_length](#ltb_length) is the reverse for `k` = `kw` = 1. [torsional_load](#torsional_load) uses the same `g * j` and warping terms for a column.
@@ -399,6 +437,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `ltb_length_u` (Rust, Go `LtbLengthU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,g,iy,j,m > 0; cw >= 0). The result has no seam, so a jump does not occur.
 
 **Method:** Solves the critical moment formula for the span.
+
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/ltb.md#ltb_length`. Status: open gap.
 
 **More detail:** Say that the moment on the beam is fixed. This function gives the longest span between side supports for which the beam just starts to fall sideways. It solves the formula of [ltb_moment](#ltb_moment), with `k` = `kw` = 1, for the span. The equation is a quadratic in `pi^2 / l^2`, and the code uses a stable form of its root. A doc test shows that the span that [ltb_moment](#ltb_moment) gets from 3000 comes back as 3000, within 1e-9.
 
@@ -418,6 +458,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
 
+**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_k_compression`. Status: open gap.
+
 **More detail:** A thin flat plate pushed along its length buckles into half waves. The coefficient `k` says how many times the stress is larger than a basic value. The plate has length `a` and width `b`, with aspect ratio `alpha = a / b`. The plate buckles in `m` half waves along its length, and the formula is `k = (m / alpha + alpha / m)^2`. The code tests the whole numbers `m0 = max(1, floor(alpha))` and `m0 + 1`, and keeps the one with the smaller `k`. The value of `k` is never below 4, and it is exactly 4 when `alpha` is a whole number. For a square plate, the doc test gives `k` = 4 with one half wave. For `alpha` = 1.5, the function gives `k` = 4.34 with two half waves. All four edges are simply supported.
 
 ![Buckling coefficient k of a simply supported plate against the aspect ratio. The curve touches k = 4 at whole numbers of alpha.](../images/plate-coefficient.svg)
@@ -436,6 +478,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, with the cross stress added.
 
+**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_k_biaxial`. Status: open gap.
+
 **More detail:** This is the same problem as in [plate_k_compression](#plate_k_compression), with a second stress across the width. The ratio `phi` is the cross stress divided by the stress along the length. A negative `phi` means cross tension, and `phi` = 0 gives the same answer as [plate_k_compression](#plate_k_compression). The formula is `k = (mu + 1)^2 / (mu + phi)` with `mu = (m / alpha)^2`. The code tests two neighbouring whole numbers `m`, and keeps the one with the smaller `k`. The model has one half wave across the width, which is the lowest case when `phi` is at most 2.
 
 **How it fits:** Pass `k` to [plate_critical_stress](#plate_critical_stress). With `phi` = 0, use [plate_k_compression](#plate_k_compression).
@@ -451,6 +495,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `plate_critical_stress_u` (Rust, Go `PlateCriticalStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (k,e,t,b > 0; -1 < nu <= 0.5). The result has no seam, so a jump does not occur.
 
 **Method:** The classic plate buckling formula: `k` times a stiffness term times thickness over width, squared.
+
+**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_critical_stress`. Status: open gap.
 
 **More detail:** The stress along the length at which the plate buckles is `sigma = k * pi^2 * e / (12 * (1 - nu^2)) * (t / b)^2`. The thickness `t` and the width `b` matter most: a thin, wide plate buckles at a low stress. [Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) `nu` must be above -1 and at most 0.5. With `k` = 4, `e` = 200 000 MPa, `nu` = 0.3, `t` = 2 mm and `b` = 200 mm, the function gives 72.30 MPa.
 
@@ -470,6 +516,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_uniform_load`. Status: open gap.
+
 **More detail:** A member that carries a sideways load and a push along its length bends more than the sideways load alone would make it bend. The push acts on the bent shape and adds to the bending. This function gives the ratio of the bending moment with the push to that without it, for a uniform sideways load along the member. Write `p = P / Pe`, the push over the Euler load of the pinned member, and `u = (pi / 2) * sqrt(p)`. The ratio is `2 * (sec(u) - 1) / u^2`. At `p` = 0 it is 1, and it grows without limit as `p` goes to 1. For `p` = 0.5 the function gives 2.030. The model has pinned ends.
 
 **How it fits:** Get `Pe` from [euler_load](#euler_load) and divide the axial force by it. For the other load patterns use [amplification_point_load](#amplification_point_load) and [amplification_end_moments](#amplification_end_moments).
@@ -486,6 +534,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_point_load`. Status: open gap.
+
 **More detail:** A member that carries a sideways load and a push along its length bends more than the sideways load alone would make it bend. The push acts on the bent shape and adds to the bending. This function gives the ratio of the bending moment with the push to that without it, for one sideways load at mid-span. Write `p = P / Pe`, the push over the Euler load of the pinned member, and `u = (pi / 2) * sqrt(p)`. The ratio is `tan(u) / u`. At `p` = 0 it is 1, and it grows without limit as `p` goes to 1. For `p` = 0.5 the function gives 1.817. The model has pinned ends.
 
 **How it fits:** Get `Pe` from [euler_load](#euler_load) and divide the axial force by it. For the other load patterns use [amplification_uniform_load](#amplification_uniform_load) and [amplification_end_moments](#amplification_end_moments).
@@ -501,6 +551,8 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 **Uncertain form:** Call `amplification_end_moments_u` (Rust, Go `AmplificationEndMomentsU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1; -1 <= beta <= 1). Near a seam of the formula (beta=cos(pi sqrt(p)) maximum switch E; p=0 endpoint. [source](../src/beamcolumn.rs#L657)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
+
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_end_moments`. Status: open gap.
 
 **More detail:** Here the sideways effect comes from moments at the two ends of the member. The ratio `beta = M_A / M_B` of the two end moments is between -1 and 1, and `M_B` is the larger one. When the largest moment lies inside the span, the ratio is `sqrt(beta^2 - 2 * beta * cos(2u) + 1) / sin(2u)`, with `u = (pi / 2) * sqrt(p)` and `p = P / Pe`. Otherwise the largest moment stays at an end, and the ratio is 1. At `p` = 0 it is 1 (doc test). For `p` = 0.5 and `beta` = 1 (equal moments, single curvature), the function gives 2.252.
 
@@ -623,3 +675,4 @@ UncertainResult uncertain = Stability.eulerLoad(
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

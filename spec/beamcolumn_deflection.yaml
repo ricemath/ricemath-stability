@@ -10,6 +10,7 @@ formula: "u=(pi/2)*sqrt(p); pinned uniform=24*(sec(u)-1-u^2/2)/(5*u^4); pinned p
 range_note: "p=P/Pe uses pinned Euler Pe; finite [0,1) for pinned and [0,4) for fixed; zero gives 1. Invalid input names p; overflow gives NotFinite. Evaluate the normalized numerator Taylor series through at most 16 corrections for arguments <=1, divided by cos(argument); fixed formulas reduce to the pinned point expression at argument u/2. Generator verifies coefficients using mpmath.taylor."
 citations:
   - source: "Timoshenko and Gere, Theory of Elastic Stability; task mathematics only"
+    work: timoshenko1961
     locator: missing
     read: none
 validation:

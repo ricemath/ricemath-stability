@@ -62,6 +62,13 @@ use crate::float::Float;
 /// - [`crate::k_braced`]: effective length factor for a braced frame.
 /// - [`crate::k_sway`]: effective length factor for a sway frame.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/euler.md#euler_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Euler (1744), the elastic column (1744; as cited in textbooks): see-also; locator missing; not read.
+/// - Status: complete.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -112,6 +119,12 @@ pub fn euler_load<T: Float>(e: T, i: T, l_eff: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`euler_load`]: uniform column with a specified effective length.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/euler.md#stepped_column_factor`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -183,6 +196,12 @@ pub fn stepped_column_factor<T: Float>(
 ///
 /// - [`euler_load`]: the column without a foundation.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/euler.md#euler_load_foundation`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -249,6 +268,12 @@ pub fn euler_load_foundation<T: Float>(e: T, i: T, l: T, k_f: T) -> Result<[T; 2
 /// - [`euler_load`]: critical force from section properties.
 /// - [`euler_slenderness`]: inverse relation.
 ///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/euler.md#euler_stress`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -298,6 +323,12 @@ pub fn euler_stress<T: Float>(e: T, slenderness: T) -> Result<T, Error> {
 ///
 /// - [`euler_stress`]: forward relation.
 /// - [`crate::johnson_transition`]: Johnson-to-Euler transition slenderness.
+///
+/// # References
+///
+/// - Kind: derived. Method: `docs/methods/euler.md#euler_slenderness`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

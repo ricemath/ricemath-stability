@@ -11,6 +11,7 @@ formula: "Py = pi^2 E Iy / l^2; M_cr = Py (beta_x/2 + sqrt(beta_x^2/4 + Cw/Iy + 
 range_note: "e, g, iy, j, l finite > 0; cw finite >= 0; beta_x finite; operation order in src/ltb.rs"
 citations:
   - source: "Trahair and Timoshenko and Gere, monosymmetric uniform-moment equation"
+    work: trahair
     locator: missing
     read: none
 validation:

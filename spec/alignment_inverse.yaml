@@ -14,6 +14,7 @@ formula: "x = pi / K, ct = x cos x / sin x; braced ga = (1 - 2 tan(x/2)/x - (gb/
 range_note: "k in (1/2, 1) braced, k > 1 sway, gb > 0, p in [0, 4); series used for |v| <= 1"
 citations:
   - source: "Timoshenko and Gere, Theory of Elastic Stability (book; not read)"
+    work: timoshenko1961
     locator: "missing"
     read: none
 validation:

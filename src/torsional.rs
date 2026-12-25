@@ -62,6 +62,12 @@ use crate::solve::bisect;
 /// - [`flexural_torsional_load`]: coupled load for a section with no symmetry.
 /// - [`euler_load`](crate::euler_load): pure flexural buckling load.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/torsional.md#torsional_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -121,6 +127,12 @@ pub fn torsional_load<T: Float>(e: T, g: T, j: T, cw: T, l_z: T, r0: T) -> Resul
 /// - [`torsional_load`]: computes the pure torsional input `pz`.
 /// - [`euler_load`](crate::euler_load): computes the flexural input `py`.
 /// - [`flexural_torsional_load`]: includes both shear centre offsets.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/torsional.md#flexural_torsional_symmetric`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -187,6 +199,12 @@ pub fn flexural_torsional_symmetric<T: Float>(py: T, pz: T, h: T) -> Result<T, E
 /// - [`torsional_load`]: computes the pure torsional input `pz`.
 /// - [`euler_load`](crate::euler_load): computes each flexural input `px` and `py`.
 /// - [`flexural_torsional_symmetric`]: solves the coupled pair for one symmetry axis.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/torsional.md#flexural_torsional_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -306,6 +324,10 @@ fn flexural_torsional_symmetric_uncertainty<T: Float>(
 /// there. One `Measured` argument for each real input, in the plain argument order.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a result that is unavailable with a reason.
+/// # References
+///
+/// Same method as `flexural_torsional_symmetric`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -337,6 +359,10 @@ pub fn flexural_torsional_symmetric_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite slope.
+/// # References
+///
+/// Same method as `flexural_torsional_symmetric`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -475,6 +501,10 @@ fn flexural_torsional_load_uncertainty<T: Float>(
 /// warning. One `Measured` argument for each real input, in the plain argument order.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a result that is unavailable with a reason.
+/// # References
+///
+/// Same method as `flexural_torsional_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -523,6 +553,10 @@ pub fn flexural_torsional_load_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite slope.
+/// # References
+///
+/// Same method as `flexural_torsional_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -582,6 +616,10 @@ fn torsional_load_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `torsional_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -630,6 +668,10 @@ pub fn torsional_load_u<T: Float>(
 /// partial derivative of every input, also of an exact input.
 /// # Errors
 /// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `torsional_load`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also

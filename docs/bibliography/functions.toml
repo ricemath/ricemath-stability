@@ -1,0 +1,518 @@
+# Written by hand; checked by tools/bibliography.py. Form: docs/bibliography/README.md.
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["amplification_end_moments"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#amplification_end_moments"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["amplification_end_moments_propagate"]
+kind = "same-as"
+of = "amplification_end_moments"
+
+["amplification_end_moments_u"]
+kind = "same-as"
+of = "amplification_end_moments"
+
+["amplification_fixed_point_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#amplification_fixed_point_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["amplification_fixed_point_load_propagate"]
+kind = "same-as"
+of = "amplification_fixed_point_load"
+
+["amplification_fixed_point_load_u"]
+kind = "same-as"
+of = "amplification_fixed_point_load"
+
+["amplification_fixed_uniform_end"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#amplification_fixed_uniform_end"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["amplification_fixed_uniform_end_propagate"]
+kind = "same-as"
+of = "amplification_fixed_uniform_end"
+
+["amplification_fixed_uniform_end_u"]
+kind = "same-as"
+of = "amplification_fixed_uniform_end"
+
+["amplification_fixed_uniform_mid"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#amplification_fixed_uniform_mid"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["amplification_fixed_uniform_mid_propagate"]
+kind = "same-as"
+of = "amplification_fixed_uniform_mid"
+
+["amplification_fixed_uniform_mid_u"]
+kind = "same-as"
+of = "amplification_fixed_uniform_mid"
+
+["amplification_point_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#amplification_point_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["amplification_point_load_propagate"]
+kind = "same-as"
+of = "amplification_point_load"
+
+["amplification_point_load_u"]
+kind = "same-as"
+of = "amplification_point_load"
+
+["amplification_uniform_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#amplification_uniform_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["amplification_uniform_load_propagate"]
+kind = "same-as"
+of = "amplification_uniform_load"
+
+["amplification_uniform_load_u"]
+kind = "same-as"
+of = "amplification_uniform_load"
+
+["batch_force_scalar"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_force_scalar"
+refs = []
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+
+["deflection_amplification_fixed_point_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#deflection_amplification_fixed_point_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["deflection_amplification_fixed_point_load_propagate"]
+kind = "same-as"
+of = "deflection_amplification_fixed_point_load"
+
+["deflection_amplification_fixed_point_load_u"]
+kind = "same-as"
+of = "deflection_amplification_fixed_point_load"
+
+["deflection_amplification_fixed_uniform_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#deflection_amplification_fixed_uniform_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["deflection_amplification_fixed_uniform_load_propagate"]
+kind = "same-as"
+of = "deflection_amplification_fixed_uniform_load"
+
+["deflection_amplification_fixed_uniform_load_u"]
+kind = "same-as"
+of = "deflection_amplification_fixed_uniform_load"
+
+["deflection_amplification_point_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#deflection_amplification_point_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["deflection_amplification_point_load_propagate"]
+kind = "same-as"
+of = "deflection_amplification_point_load"
+
+["deflection_amplification_point_load_u"]
+kind = "same-as"
+of = "deflection_amplification_point_load"
+
+["deflection_amplification_uniform_load"]
+kind = "textbook"
+method = "docs/methods/beamcolumn.md#deflection_amplification_uniform_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["deflection_amplification_uniform_load_propagate"]
+kind = "same-as"
+of = "deflection_amplification_uniform_load"
+
+["deflection_amplification_uniform_load_u"]
+kind = "same-as"
+of = "deflection_amplification_uniform_load"
+
+["euler_load"]
+kind = "derived"
+method = "docs/methods/euler.md#euler_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }, { work = "euler1744", locator = "missing", read = "none", role = "see-also" }]
+
+["euler_load_batch"]
+kind = "same-as"
+of = "euler_load"
+
+["euler_load_foundation"]
+kind = "textbook"
+method = "docs/methods/euler.md#euler_load_foundation"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["euler_slenderness"]
+kind = "derived"
+method = "docs/methods/euler.md#euler_slenderness"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["euler_slenderness_batch"]
+kind = "same-as"
+of = "euler_slenderness"
+
+["euler_stress"]
+kind = "derived"
+method = "docs/methods/euler.md#euler_stress"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["euler_stress_batch"]
+kind = "same-as"
+of = "euler_stress"
+
+["flexural_torsional_load"]
+kind = "textbook"
+method = "docs/methods/torsional.md#flexural_torsional_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["flexural_torsional_load_propagate"]
+kind = "same-as"
+of = "flexural_torsional_load"
+
+["flexural_torsional_load_u"]
+kind = "same-as"
+of = "flexural_torsional_load"
+
+["flexural_torsional_symmetric"]
+kind = "textbook"
+method = "docs/methods/torsional.md#flexural_torsional_symmetric"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["flexural_torsional_symmetric_propagate"]
+kind = "same-as"
+of = "flexural_torsional_symmetric"
+
+["flexural_torsional_symmetric_u"]
+kind = "same-as"
+of = "flexural_torsional_symmetric"
+
+["g_for_k_braced"]
+kind = "derived"
+method = "docs/methods/alignment.md#g_for_k_braced"
+refs = [{ work = "julian1959", locator = "missing", read = "none", role = "see-also" }]
+
+["g_for_k_braced_propagate"]
+kind = "same-as"
+of = "g_for_k_braced"
+
+["g_for_k_braced_u"]
+kind = "same-as"
+of = "g_for_k_braced"
+
+["g_for_k_sway"]
+kind = "derived"
+method = "docs/methods/alignment.md#g_for_k_sway"
+refs = [{ work = "julian1959", locator = "missing", read = "none", role = "see-also" }]
+
+["g_for_k_sway_propagate"]
+kind = "same-as"
+of = "g_for_k_sway"
+
+["g_for_k_sway_u"]
+kind = "same-as"
+of = "g_for_k_sway"
+
+["johnson_stress"]
+kind = "textbook"
+method = "docs/methods/johnson.md#johnson_stress"
+refs = [{ work = "johnson", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["johnson_stress_propagate"]
+kind = "same-as"
+of = "johnson_stress"
+
+["johnson_stress_u"]
+kind = "same-as"
+of = "johnson_stress"
+
+["johnson_transition"]
+kind = "textbook"
+method = "docs/methods/johnson.md#johnson_transition"
+refs = [{ work = "johnson", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["johnson_transition_propagate"]
+kind = "same-as"
+of = "johnson_transition"
+
+["johnson_transition_u"]
+kind = "same-as"
+of = "johnson_transition"
+
+["k_braced"]
+kind = "textbook"
+method = "docs/methods/alignment.md#k_braced"
+refs = [{ work = "julian1959", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["k_braced_propagate"]
+kind = "same-as"
+of = "k_braced"
+
+["k_braced_u"]
+kind = "same-as"
+of = "k_braced"
+
+["k_sway"]
+kind = "textbook"
+method = "docs/methods/alignment.md#k_sway"
+refs = [{ work = "julian1959", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["k_sway_propagate"]
+kind = "same-as"
+of = "k_sway"
+
+["k_sway_u"]
+kind = "same-as"
+of = "k_sway"
+
+["ltb_length"]
+kind = "textbook"
+method = "docs/methods/ltb.md#ltb_length"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["ltb_length_propagate"]
+kind = "same-as"
+of = "ltb_length"
+
+["ltb_length_u"]
+kind = "same-as"
+of = "ltb_length"
+
+["ltb_moment"]
+kind = "textbook"
+method = "docs/methods/ltb.md#ltb_moment"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["ltb_moment_monosymmetric"]
+kind = "textbook"
+method = "docs/methods/ltb.md#ltb_moment_monosymmetric"
+refs = [{ work = "trahair", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["ltb_moment_monosymmetric_propagate"]
+kind = "same-as"
+of = "ltb_moment_monosymmetric"
+
+["ltb_moment_monosymmetric_u"]
+kind = "same-as"
+of = "ltb_moment_monosymmetric"
+
+["ltb_moment_propagate"]
+kind = "same-as"
+of = "ltb_moment"
+
+["ltb_moment_u"]
+kind = "same-as"
+of = "ltb_moment"
+
+["plate_critical_stress"]
+kind = "textbook"
+method = "docs/methods/plate.md#plate_critical_stress"
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["plate_critical_stress_propagate"]
+kind = "same-as"
+of = "plate_critical_stress"
+
+["plate_critical_stress_u"]
+kind = "same-as"
+of = "plate_critical_stress"
+
+["plate_k_biaxial"]
+kind = "textbook"
+method = "docs/methods/plate.md#plate_k_biaxial"
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["plate_k_biaxial_propagate"]
+kind = "same-as"
+of = "plate_k_biaxial"
+
+["plate_k_biaxial_u"]
+kind = "same-as"
+of = "plate_k_biaxial"
+
+["plate_k_compression"]
+kind = "textbook"
+method = "docs/methods/plate.md#plate_k_compression"
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["plate_k_compression_clamped"]
+kind = "textbook"
+method = "docs/methods/plate.md#plate_k_compression_clamped"
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["plate_k_compression_clamped_propagate"]
+kind = "same-as"
+of = "plate_k_compression_clamped"
+
+["plate_k_compression_clamped_u"]
+kind = "same-as"
+of = "plate_k_compression_clamped"
+
+["plate_k_compression_free_edge"]
+kind = "textbook"
+method = "docs/methods/plate.md#plate_k_compression_free_edge"
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["plate_k_compression_free_edge_propagate"]
+kind = "same-as"
+of = "plate_k_compression_free_edge"
+
+["plate_k_compression_free_edge_u"]
+kind = "same-as"
+of = "plate_k_compression_free_edge"
+
+["plate_k_compression_propagate"]
+kind = "same-as"
+of = "plate_k_compression"
+
+["plate_k_compression_u"]
+kind = "same-as"
+of = "plate_k_compression"
+
+["rankine_stress"]
+kind = "textbook"
+method = "docs/methods/johnson.md#rankine_stress"
+refs = [{ work = "johnson", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+
+["rankine_stress_propagate"]
+kind = "same-as"
+of = "rankine_stress"
+
+["rankine_stress_u"]
+kind = "same-as"
+of = "rankine_stress"
+
+["secant_max_stress"]
+kind = "textbook"
+method = "docs/methods/secant.md#secant_max_stress"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }, { work = "young_roark", locator = "missing", read = "none", role = "formula" }]
+
+["secant_max_stress_propagate"]
+kind = "same-as"
+of = "secant_max_stress"
+
+["secant_max_stress_u"]
+kind = "same-as"
+of = "secant_max_stress"
+
+["secant_max_stress_unequal"]
+kind = "textbook"
+method = "docs/methods/secant.md#secant_max_stress_unequal"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["secant_max_stress_unequal_propagate"]
+kind = "same-as"
+of = "secant_max_stress_unequal"
+
+["secant_max_stress_unequal_u"]
+kind = "same-as"
+of = "secant_max_stress_unequal"
+
+["secant_yield_stress"]
+kind = "textbook"
+method = "docs/methods/secant.md#secant_yield_stress"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }, { work = "young_roark", locator = "missing", read = "none", role = "formula" }]
+
+["secant_yield_stress_propagate"]
+kind = "same-as"
+of = "secant_yield_stress"
+
+["secant_yield_stress_u"]
+kind = "same-as"
+of = "secant_yield_stress"
+
+["secant_yield_stress_unequal"]
+kind = "textbook"
+method = "docs/methods/secant.md#secant_yield_stress_unequal"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["secant_yield_stress_unequal_propagate"]
+kind = "same-as"
+of = "secant_yield_stress_unequal"
+
+["secant_yield_stress_unequal_u"]
+kind = "same-as"
+of = "secant_yield_stress_unequal"
+
+["stability_functions"]
+kind = "textbook"
+method = "docs/methods/alignment.md#stability_functions"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["stability_functions_propagate"]
+kind = "same-as"
+of = "stability_functions"
+
+["stability_functions_u"]
+kind = "same-as"
+of = "stability_functions"
+
+["stepped_column_factor"]
+kind = "textbook"
+method = "docs/methods/euler.md#stepped_column_factor"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["tangent_modulus"]
+kind = "derived"
+method = "docs/methods/johnson.md#tangent_modulus"
+refs = [{ work = "ramberg1943", locator = "missing", read = "none", role = "see-also" }]
+
+["tangent_modulus_propagate"]
+kind = "same-as"
+of = "tangent_modulus"
+
+["tangent_modulus_stress"]
+kind = "derived"
+method = "docs/methods/johnson.md#tangent_modulus_stress"
+refs = [{ work = "ramberg1943", locator = "missing", read = "none", role = "see-also" }]
+
+["tangent_modulus_stress_propagate"]
+kind = "same-as"
+of = "tangent_modulus_stress"
+
+["tangent_modulus_stress_u"]
+kind = "same-as"
+of = "tangent_modulus_stress"
+
+["tangent_modulus_u"]
+kind = "same-as"
+of = "tangent_modulus"
+
+["torsional_load"]
+kind = "textbook"
+method = "docs/methods/torsional.md#torsional_load"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["torsional_load_propagate"]
+kind = "same-as"
+of = "torsional_load"
+
+["torsional_load_u"]
+kind = "same-as"
+of = "torsional_load"

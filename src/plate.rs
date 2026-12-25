@@ -79,6 +79,13 @@ use crate::float::Float;
 /// - [`plate_k_biaxial`]: additional transverse stress.
 /// - [`plate_critical_stress`]: stress from the coefficient.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_compression`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -144,6 +151,13 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
 /// - [`plate_k_compression`]: uniaxial coefficient.
 /// - [`plate_critical_stress`]: stress from the coefficient.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_biaxial`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
 /// # Example in `f32`
@@ -205,6 +219,13 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 ///
 /// - [`plate_k_compression`]: uniaxial coefficient and half-wave count.
 /// - [`plate_k_biaxial`]: biaxial coefficient and half-wave count.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/plate.md#plate_critical_stress`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -302,6 +323,13 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 /// - [`plate_k_compression`]: simply supported unloaded edges.
 /// - [`plate_critical_stress`]: the stress from `k`.
 ///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_compression_clamped`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
+///
 /// # Arithmetic
 /// Mixed evaluation: ordinary operations are evaluated in `T`; the hyperbolic tangent uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
 /// # Example in `f32`
@@ -389,6 +417,13 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 /// - [`plate_k_compression`]: simply supported unloaded edges.
 /// - [`plate_k_compression_clamped`]: clamped unloaded edges.
 /// - [`plate_critical_stress`]: the stress from `k`.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_compression_free_edge`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: open gap, see the gap list.
 ///
 /// # Arithmetic
 /// Mixed evaluation: the residual and the root search use f64 evaluation through `libm` (the sign of the residual needs it for long plates), and the root is converted to `T`, so the returned value is the last rounded result in `T`.
@@ -569,6 +604,10 @@ fn compression_uncertainty<T: Float>(
 /// within two standard deviations of a crossing. Elsewhere `m` has standard deviation 0.
 /// # Errors
 /// Plain input errors or invalid standard deviations. A field is unavailable with a reason.
+/// # References
+///
+/// Same method as `plate_k_compression`; see its References.
+///
 /// # Arithmetic
 /// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -592,6 +631,10 @@ pub fn plate_k_compression_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; `m` unavailable at a mode crossing.
+/// # References
+///
+/// Same method as `plate_k_compression`; see its References.
+///
 /// # Arithmetic
 /// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -678,6 +721,10 @@ fn biaxial_uncertainty<T: Float>(
 /// two-standard-deviation interval of `phi` above 2 gives the `near_limit` warning.
 /// # Errors
 /// Plain input errors or invalid standard deviations. A field is unavailable with a reason.
+/// # References
+///
+/// Same method as `plate_k_biaxial`; see its References.
+///
 /// # Arithmetic
 /// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -708,6 +755,10 @@ pub fn plate_k_biaxial_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; `m` unavailable at a mode crossing.
+/// # References
+///
+/// Same method as `plate_k_biaxial`; see its References.
+///
 /// # Arithmetic
 /// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -804,6 +855,10 @@ fn clamped_uncertainty<T: Float>(
 /// standard deviations of it. Elsewhere `m` has standard deviation 0.
 /// # Errors
 /// Plain input errors or invalid standard deviations. A field is unavailable with a reason.
+/// # References
+///
+/// Same method as `plate_k_compression_clamped`; see its References.
+///
 /// # Arithmetic
 /// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -827,6 +882,10 @@ pub fn plate_k_compression_clamped_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; `m` unavailable at a mode crossing.
+/// # References
+///
+/// Same method as `plate_k_compression_clamped`; see its References.
+///
 /// # Arithmetic
 /// The values have the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -887,6 +946,10 @@ fn free_edge_uncertainty<T: Float>(
 /// the `near_limit` warning.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `plate_k_compression_free_edge`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -917,6 +980,10 @@ pub fn plate_k_compression_free_edge_u<T: Float>(
 /// # Errors
 /// A matrix that is not symmetric, has a diagonal other than 1 or is not positive semidefinite;
 /// plain input errors; invalid standard deviations; a nonfinite derivative.
+/// # References
+///
+/// Same method as `plate_k_compression_free_edge`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -978,6 +1045,10 @@ fn plate_critical_stress_uncertainty<T: Float>(
 /// that names the input; the nominal value must lie inside the range, as in the plain call.
 /// # Errors
 /// Plain input errors, invalid standard deviations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `plate_critical_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
@@ -1017,6 +1088,10 @@ pub fn plate_critical_stress_u<T: Float>(
 /// partial derivative of every input, also of an exact input.
 /// # Errors
 /// Plain input errors, invalid standard deviations or correlations, or a nonfinite derivative.
+/// # References
+///
+/// Same method as `plate_critical_stress`; see its References.
+///
 /// # Arithmetic
 /// The value has the bits of the plain result; derivatives and covariance use f64 evaluation and are rounded once to `T`.
 /// # See also
