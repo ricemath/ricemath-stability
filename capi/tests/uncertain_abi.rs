@@ -4,6 +4,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 type Res = Result<(), Box<dyn core::error::Error>>;
 
 fn root() -> PathBuf {
@@ -14,6 +16,7 @@ fn read(path: &str) -> io::Result<String> {
     std::fs::read_to_string(root().join(path))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn compile(cc: &str, std: &str, src: &str, out: &str) -> Res {
     let dir = std::env::temp_dir().join("rm_uncertain_abi");
     std::fs::create_dir_all(&dir)?;
@@ -43,13 +46,23 @@ fn plain_header_has_no_uncertain_declarations() -> Res {
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn layouts_in_c99() -> Res {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     compile("cc", "c99", "capi/tests/c/uncertain_abi.c", "abi")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn headers_coexist_in_c_and_cpp_in_either_order() -> Res {
+    if !tool_present::tool_present("cc", "--version")
+        || !tool_present::tool_present("c++", "--version")
+    {
+        return Ok(());
+    }
     compile("cc", "c99", "capi/tests/c/coexist_ab.c", "ab_c")?;
     compile("cc", "c99", "capi/tests/c/coexist_ba.c", "ba_c")?;
     compile("c++", "c++11", "capi/tests/c/coexist_ab.cpp", "ab_cpp")?;

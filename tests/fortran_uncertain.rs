@@ -4,13 +4,11 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-fn tool_found(name: &str) -> bool {
-    Command::new(name).arg("--version").output().is_ok()
-}
+mod tool_present;
 
 /// Compile the module files and one program into a folder of its own; return the program path.
 fn build(program: &str, tag: &str) -> Option<PathBuf> {
-    if !tool_found("gfortran") {
+    if !tool_present::tool_present("gfortran", "--version") {
         return None;
     }
     let dir = std::env::temp_dir().join(format!("ricemath_fortran_{tag}"));
