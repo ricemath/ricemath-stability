@@ -1496,6 +1496,30 @@ Functions without a suffix calculate in 64-bit floats (C `double`).
 Functions with the `_f32` suffix round the inputs to 32-bit floats (C `float`).
 They return the 32-bit result as an exact Python `float`.
 
+## Measured inputs
+
+A measured number is any object with a real `nominal` and a real `std_dev` attribute,
+for example a number type from an uncertainty package. Plain calls do not change: the
+plain call is tried first, and only a call that fails for a measured argument takes this path.
+Arguments may be plain numbers or measured objects in any position. The result of each output
+is `value + sum of g[i] * (x[i] - x[i].nominal)`, computed with the arithmetic of the caller's
+type, where `g` is the gradient from the C `_propagate` function. If a measured object has a
+method `covariance(other)`, the binding passes the correlation to `_propagate`.
+
+Plain call and measured call, side by side (`Lin` is a measured type of the caller):
+
+```python
+plain = rm.euler_load(200_000.0, 8.0, 4.0)
+measured = rm.euler_load(Lin(200_000.0, 20.0), 8.0, 4.0)
+```
+
+`measured.nominal` has the same bits as `plain`. An input near a limit or a corner emits
+`NearLimitWarning` (a `UserWarning`) that names the input. An output with a jump is `None` in
+a paired result of the classes `UncertainFoundationResult`, `UncertainPlateResult` and
+`UncertainStabilityFunctions`, and the `unavailable` mapping gives the reason. A bad `std_dev`
+or nominal value raises `StabilityError`, which names `std_dev` or the input. An array or
+list that holds measured values raises `TypeError`.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-stability/blob/main/docs/validation-report.json) lists the test rows of each function.
@@ -1530,28 +1554,3 @@ If you find a mistake or have a question, open an issue on the [issues page](htt
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Measured inputs
-
-A measured number is any object with a real `nominal` and a real `std_dev` attribute,
-for example a number type from an uncertainty package. Plain calls do not change: the
-plain call is tried first, and only a call that fails for a measured argument takes this path.
-Arguments may be plain numbers or measured objects in any position. The result of each output
-is `value + sum of g[i] * (x[i] - x[i].nominal)`, computed with the arithmetic of the caller's
-type, where `g` is the gradient from the C `_propagate` function. If a measured object has a
-method `covariance(other)`, the binding passes the correlation to `_propagate`.
-
-Plain call and measured call, side by side (`Measured` is the caller's type):
-
-```python
-plain = rm.euler_load(200_000.0, 8.0, 4.0)
-measured = rm.euler_load(Lin(200_000.0, 20.0), 8.0, 4.0)
-```
-
-`measured.nominal` has the same bits as `plain`. An input near a limit or a corner emits
-`NearLimitWarning` (a `UserWarning`) that names the input. An output with a jump is `None` in
-a paired result of the classes `UncertainFoundationResult`, `UncertainPlateResult` and
-`UncertainStabilityFunctions`, and the `unavailable` mapping gives the reason. A bad `std_dev`
-or nominal value raises `StabilityError`, which names `std_dev` or the input. An array or
-list that holds measured values raises `TypeError`.
-

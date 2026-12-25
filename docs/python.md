@@ -242,7 +242,7 @@ is `value + sum of g[i] * (x[i] - x[i].nominal)`, computed with the arithmetic o
 type, where `g` is the gradient from the C `_propagate` function. If a measured object has a
 method `covariance(other)`, the binding passes the correlation to `_propagate`.
 
-Plain call and measured call, side by side (`Measured` is the caller's type):
+Plain call and measured call, side by side (`Lin` is a measured type of the caller):
 
 ```python
 plain = rm.euler_load(200_000.0, 8.0, 4.0)
