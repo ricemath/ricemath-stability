@@ -11,7 +11,7 @@ This Rust crate has these properties:
 - The results are mechanics values, not design strengths. They contain no design-code factors.
 - `no_std`: the crate works without the standard library.
 - No allocation: the library allocates nothing.
-- No unsafe code in the Rust crate.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64`: every function accepts both types.
 - All transcendental operations (for example `sin` and `exp`) go through `libm`.
 
@@ -50,7 +50,7 @@ You can use the same functions from other languages. See the Languages line at t
 
 - Python: `pip install pyrmathstability` (PyPI, release 0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/stability` (npm, release 0.1.1, Node 22 or later). See [docs/wasm.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/wasm.md).
-- Ada: a native Ada 2022 port in `ada/`. Add it with `alr with ricemath_stability`, or read [docs/ada.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md).
+- Ada: a native Ada 2022 port in `ada/`. The crate is not in the Alire index yet. Build it from a copy of this repository: see [docs/ada.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md).
 - Go: `go get ricemath.com/stability@v0.1.2` installs the package. To build from a checkout instead, see [docs/go.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/go.md) shows.
 - Perl: `cpanm Math::RiceMath::Stability` installs the module from CPAN. It needs the C library. See [docs/perl.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md).
 - C, MATLAB and Octave, and Excel: they are in the repository and in no package registry. Build them from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md).
