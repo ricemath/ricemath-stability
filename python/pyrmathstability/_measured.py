@@ -10,6 +10,7 @@ correlation matrix passed to C.
 import ctypes as ct
 import functools
 import warnings
+from importlib import import_module
 from dataclasses import field, fields, make_dataclass
 from numbers import Real
 
@@ -95,22 +96,24 @@ def propagate(
     marks: list[tuple[object, float, float] | None],
 ) -> tuple[list[float], list[float], list[int]]:
     """Call the C _propagate function; return values, gradient rows and notes per output."""
-    from ._native import LIB, Detail  # noqa: PLC0415  # the C library loads only for this path
+    native_module = import_module("pyrmathstability._native")  # the C library loads here only
+    lib, detail_type = native_module.LIB, native_module.Detail
 
     scalar = ct.c_float if name.endswith("_f32") else ct.c_double
-    native = getattr(LIB, "rm_stability_" + name.removesuffix("_f32") + "_propagate" + name[-4:] * name.endswith("_f32"))
+    symbol = "rm_stability_" + name.removesuffix("_f32") + "_propagate"
+    native = getattr(lib, symbol + "_f32" * name.endswith("_f32"))
     size = len(inputs)
     values = [m[1] if m else float(x) for m, x in zip(marks, inputs, strict=True)]
     deviations = [m[2] if m else 0.0 for m in marks]
     matrix = correlation(inputs, [m[0] if m else None for m in marks], deviations)
     pointer = ct.POINTER(scalar)
     native.argtypes = [pointer, pointer, pointer, pointer, pointer, ct.POINTER(ct.c_int32)]
-    native.argtypes += [pointer, ct.POINTER(Detail)]
+    native.argtypes += [pointer, ct.POINTER(detail_type)]
     native.restype = ct.c_int32
     array = scalar * size
     flat = None if matrix is None else (scalar * len(matrix))(*matrix)
     outputs = (scalar * count)(), (scalar * count)(), (ct.c_int32 * count)()
-    gradient, detail = (scalar * (count * size))(), Detail()
+    gradient, detail = (scalar * (count * size))(), detail_type()
     code = native(array(*values), array(*deviations), flat, *outputs, gradient, ct.byref(detail))
     check(code, detail)
     return list(outputs[0]), list(gradient), list(outputs[2])
