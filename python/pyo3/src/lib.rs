@@ -9,6 +9,8 @@
 //! f64 and in f32 (suffix `_f32`). The math runs with the GIL released: it has no Python callback.
 //! The ctypes layer has no slice function, so no function here takes a buffer.
 
+mod keep;
+
 use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
 use ricemath_stability::{
@@ -370,8 +372,8 @@ const TYPES: [&str; 4] = [
 /// The module `pyrmathstability._native_pyo3`: the exception classes of `pyrmathstability._errors`,
 /// the result classes of `pyrmathstability._types`, every function of the ctypes layer, the error
 /// hook `raise_status`, `__version__` and `__all__`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyModule::import(m.py(), "pyrmathstability._errors")?;
     for name in ["StabilityError"].into_iter().chain(CLASSES) {
