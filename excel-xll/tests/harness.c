@@ -11,16 +11,23 @@
 #include <winnls.h>
 #include <winnt.h>
 #include "xll_abi.h"
+#include <math.h>
+#include <stdlib.h>
 #include "ricemath_stability.h"
+#include "ricemath_stability_uncertain.h"
+#include "udf_u_shapes.h" // IWYU pragma: keep
 
 static unsigned registrations;
 static unsigned failures;
-static unsigned seen[21];
+static unsigned seen[41];
 static int reject_registration;
 static const char *const names[] = {
 #define UDF(name, id, shape, inputs, help) "STABILITY." #id,
 #include "udf_list.h"
 #undef UDF
+#define UUDF(name, id, shape, outs, inputs, help) "STABILITY." #id "_U",
+#include "udf_u_list.h"
+#undef UUDF
 };
 static const char *const types[] = {
 #define S1_TYPE "QB$"
@@ -35,6 +42,9 @@ static const char *const types[] = {
 #define UDF(name, id, shape, inputs, help) shape##_TYPE,
 #include "udf_list.h"
 #undef UDF
+#define UUDF(name, id, shape, outs, inputs, help) shape##_TYPE,
+#include "udf_u_list.h"
+#undef UUDF
 };
 static int matches(const XLOPER12 *value, const char *text)
 {
@@ -170,6 +180,168 @@ TEST_PAIR(plate_k_biaxial, P2, (1.5, 0.5), (-1, 0.5),
 #include XLL_TEST_FILE(replay.inc)
 #include XLL_TEST_FILE(docs.inc)
 #undef XLL_TEST_FILE
+
+/* Uncertain forms: every call through the worksheet function is compared with the core. */
+struct UncertainEntry {
+    const char *name; size_t inputs; size_t outputs;
+    XLOPER12 *(*call)(HMODULE, const double *, const double *, const XLOPER12 *);
+    int32_t (*core)(const double *, const double *, const double *, double *, double *, int32_t *,
+                    double *, rm_stability_error_detail *);
+    int32_t (*plain)(const double *, double *);
+};
+#define UUDF(name, id, shape, outs, inputs, help) \
+static XLOPER12 *call_u_##name(HMODULE module, const double *v, const double *s, const XLOPER12 *corr) { \
+    typedef XLOPER12 *(*Function)(shape##_PARAMS); Function function = NULL; \
+    FARPROC address = GetProcAddress(module, "xll_" #name "_u"); \
+    _Static_assert(sizeof(function) == sizeof(address), "function pointer ABI"); \
+    memcpy((void *)&function, (const void *)&address, sizeof(function)); \
+    return function == NULL ? NULL : function(shape##_UCALL, corr); } \
+static int32_t plain_u_##name(const double *v, double *p) { \
+    return rm_stability_##name(shape##_VCALL, OUTS##outs, NULL); }
+#include "udf_u_list.h"
+#undef UUDF
+static const struct UncertainEntry uncertain_entries[] = {
+#define UUDF(name, id, shape, outs, inputs, help) \
+    {#name, shape##_COUNT, outs, call_u_##name, rm_stability_##name##_propagate, plain_u_##name},
+#include "udf_u_list.h"
+#undef UUDF
+};
+static const struct UncertainEntry *uncertain_entry(const char *name)
+{
+    for (size_t i = 0; i < sizeof(uncertain_entries) / sizeof(*uncertain_entries); ++i) {
+        if (strcmp(name, uncertain_entries[i].name) == 0) { return &uncertain_entries[i]; }
+    }
+    return NULL;
+}
+static int cell_matches(const XLOPER12 *cell, double expected)
+{
+    if (isnan(expected)) { return cell->xltype == xltypeErr && cell->val.err == xlerrNum; }
+    return cell->xltype == xltypeNum && bits(cell->val.num) == bits(expected);
+}
+/* Run the worksheet function and the core on the same inputs. The first note is returned. */
+static int32_t compare_core(HMODULE module, const struct UncertainEntry *entry, const double *v, const double *s,
+                            const double *matrix, double *first_sd, double *first_value)
+{
+    size_t n = entry->inputs;
+    XLOPER12 cells_in[36] = {{{0}, 0}};
+    XLOPER12 operand = {.val.num = 0, .xltype = xltypeMissing};
+    if (matrix != NULL) {
+        for (size_t i = 0; i < n * n; ++i) { cells_in[i].xltype = xltypeNum; cells_in[i].val.num = matrix[i]; }
+        operand.xltype = xltypeMulti; operand.val.array.lparray = cells_in;
+        operand.val.array.rows = (int32_t)n; operand.val.array.columns = (int32_t)n;
+    }
+    double out_value[2] = {0}; double out_sd[2] = {0}; int32_t out_note[2] = {0};
+    double plain[2] = {0};
+    int32_t code = entry->core(v, s, matrix, out_value, out_sd, out_note, NULL, NULL);
+    const XLOPER12 *actual = entry->call(module, v, s, &operand);
+    CHECK(actual != NULL); if (actual == NULL) { return -1; }
+    if (code != 0) { CHECK(actual->xltype == xltypeErr); return -1; }
+    CHECK(actual->xltype == xltypeMulti && actual->val.array.rows == (int32_t)entry->outputs &&
+          actual->val.array.columns == 3 && actual->val.array.lparray != NULL);
+    if (actual->xltype != xltypeMulti || actual->val.array.lparray == NULL) { return -1; }
+    int32_t plain_code = entry->plain(v, plain);
+    for (size_t k = 0; k < entry->outputs; ++k) {
+        const XLOPER12 *row = &actual->val.array.lparray[3 * k];
+        CHECK(cell_matches(&row[0], out_value[k])); CHECK(cell_matches(&row[1], out_sd[k]));
+        CHECK(row[2].xltype == xltypeNum && row[2].val.num == (double)out_note[k]);
+        /* The value of an uncertain result has the bits of the plain result. */
+        if (out_note[k] != RM_STABILITY_NOTE_UNAVAILABLE) { CHECK(plain_code == 0 && bits(plain[k]) == bits(out_value[k])); }
+    }
+    *first_sd = out_sd[0]; *first_value = out_value[0];
+    return out_note[0];
+}
+static size_t decimal_list(char *text, double *values, size_t capacity)
+{
+    char *fields[8];
+    size_t count = split_fields(text, ',', fields, 8);
+    if (count > capacity) { return capacity + 1; }
+    for (size_t i = 0; i < count; ++i) {
+        char *end = NULL;
+        values[i] = strtod(fields[i], &end);
+        if (end == fields[i] || *end != '\0') { return capacity + 1; }
+    }
+    return count;
+}
+/* One reference row: the worksheet function agrees with the stored variance within 1e-9. */
+static int reference_row(HMODULE module, char *line, double *identity_sd, int *identity_known)
+{
+    char *fields[8];
+    if (split_fields(line, '\t', fields, 8) != 6) { return 0; }
+    const struct UncertainEntry *entry = uncertain_entry(fields[0]);
+    if (entry == NULL) { return 1; }
+    double v[8] = {0}; double s[8] = {0}; double g[8] = {0};
+    size_t n = decimal_list(fields[1], v, 6);
+    CHECK(n == entry->inputs); CHECK(decimal_list(fields[2], s, 6) == n);
+    CHECK(decimal_list(fields[4], g, 6) == n);
+    double expected = strtod(fields[5], NULL);
+    double matrix[36]; int linked = strcmp(fields[3], "linked") == 0;
+    CHECK(linked || strcmp(fields[3], "identity") == 0);
+    if (n != entry->inputs) { return 1; }
+    for (size_t i = 0; i < n * n; ++i) { matrix[i] = 1.0; if (linked == 0 && i % (n + 1) != 0) { matrix[i] = 0.0; } }
+    double sd = 0.0; double value = 0.0; double scale = 0.0;
+    for (size_t i = 0; i < n; ++i) { scale += fabs(g[i] * s[i]); }
+    int32_t note = compare_core(module, entry, v, s, linked ? matrix : NULL, &sd, &value);
+    CHECK(note == 0);
+    double tolerance = 1e-9 * (linked ? fmax(fabs(expected), scale) : fabs(expected));
+    CHECK(fabs(sd - expected) <= tolerance);
+    if (!linked) { *identity_sd = sd; *identity_known = 1; }
+    else if (n >= 2 && *identity_known != 0) { CHECK(fabs(sd - *identity_sd) > 1e-9 * (*identity_sd)); }
+    *identity_known = linked ? 0 : *identity_known;
+    return 1;
+}
+static void test_uncertain(HMODULE module, const char *fixtures)
+{
+    (void)fixtures;
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
+    CHECK(file != NULL);
+    if (file != NULL) {
+        char line[4096]; unsigned rows = 0; double identity_sd = 0.0; int known = 0;
+        while (fgets(line, (int)sizeof(line), file) != NULL) {
+            size_t length = strcspn(line, "\r\n");
+            if (length >= sizeof(line)) { CHECK(0); break; }
+            line[length] = '\0';
+            if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
+            CHECK(reference_row(module, line, &identity_sd, &known)); ++rows;
+        }
+        CHECK(ferror(file) == 0); CHECK(fclose(file) == 0); CHECK(rows > 60);
+    }
+    double sd = 0.0; double value = 0.0;
+    /* Seam: end moment amplification at beta = cos(pi sqrt(p)); johnson at the parabola/Euler seam. */
+    const struct UncertainEntry *entry = uncertain_entry("amplification_end_moments");
+    const double v2[2] = {0.25, 6.123233995736766e-17}; const double s2[2] = {0.01, 0.01};
+    CHECK(entry != NULL);
+    if (entry != NULL) { CHECK(compare_core(module, entry, v2, s2, NULL, &sd, &value) == 513); }
+    entry = uncertain_entry("johnson_stress");
+    const double v3[3] = {250e6, 200e9, 125.66370614359172}; const double s3[3] = {1e6, 1e9, 0.5};
+    CHECK(entry != NULL);
+    if (entry != NULL) { CHECK(compare_core(module, entry, v3, s3, NULL, &sd, &value) == 769); }
+    /* Near a limit and outside it. */
+    entry = uncertain_entry("amplification_uniform_load");
+    CHECK(entry != NULL);
+    if (entry != NULL) {
+        const double limits[][3] = {{0.9999, 1e-5, 0}, {0.999999, 1e-4, 257}, {0.5, 0.2, 0}, {0.99, 0.05, 257},
+                                    {1.0, 0.1, -1}, {-0.5, 0.1, -1}, {0.5, -1.0, -1}, {0.5, 0.0, 0}};
+        for (size_t i = 0; i < sizeof(limits) / sizeof(*limits); ++i) {
+            CHECK(compare_core(module, entry, &limits[i][0], &limits[i][1], NULL, &sd, &value) == (int32_t)limits[i][2]);
+        }
+    }
+    /* A wrong-size or non-numeric matrix is #VALUE!; a missing operand means no correlation. */
+    entry = uncertain_entry("euler_stress");
+    CHECK(entry != NULL);
+    if (entry != NULL) {
+        double v[2] = {200000.0, 100.0}; double s[2] = {10.0, 1.0};
+        XLOPER12 bad = {.val.num = 1, .xltype = xltypeNum};
+        const XLOPER12 *answer = entry->call(module, v, s, &bad);
+        CHECK(answer != NULL && answer->xltype == xltypeErr && answer->val.err == xlerrValue);
+        answer = entry->call(module, v, s, NULL);
+        CHECK(answer != NULL && answer->xltype == xltypeMulti);
+        double s_bad[2] = {-1.0, 1.0};
+        answer = entry->call(module, v, s_bad, NULL);
+        CHECK(answer != NULL && answer->xltype == xltypeErr && answer->val.err == xlerrNum);
+        const double not_psd[4] = {1.0, 2.0, 2.0, 1.0};
+        CHECK(compare_core(module, entry, v, s, not_psd, &sd, &value) == -1);
+    }
+}
 static void test_lifecycle(HMODULE module)
 {
     typedef int (*CloseFunction)(void);
@@ -205,7 +377,7 @@ int main(int argc, char **argv)
     _Static_assert(sizeof(open) == sizeof(open_address), "function pointer ABI");
     memcpy((void *)&open, (const void *)&open_address, sizeof(open)); CHECK(open != NULL);
     if (open != NULL) { CHECK(open() == 1); }
-    CHECK(registrations == 21);
+    CHECK(registrations == 41);
     replay_file(module, argc > 2 ? argv[2] : NULL);
     for (size_t index = 0; index < sizeof(seen) / sizeof(*seen); ++index) { CHECK(seen[index] == 1); }
     test_euler_load(module); test_euler_stress(module);
@@ -220,9 +392,10 @@ int main(int argc, char **argv)
     test_plate_k_biaxial(module);
     test_lifecycle(module);
     test_docs(module);
+    test_uncertain(module, argc > 3 ? argv[3] : NULL);
     reject_registration = 1;
     if (open != NULL) { CHECK(open() == 0); }
     CHECK(FreeLibrary(module) != 0);
-    printf("XLL: %u registrations, 21 UDFs, %u failures\n", registrations, failures);
+    printf("XLL: %u registrations, 41 UDFs, %u failures\n", registrations, failures);
     return failures == 0 ? 0 : 1;
 }

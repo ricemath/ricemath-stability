@@ -732,6 +732,33 @@ The Excel name, its arguments, the C function and the result. [The C library](ht
 | `STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC` | py (F), pz (F), h (1) | `rm_stability_flexural_torsional_symmetric` | Smaller coupled load (F) |
 | `STABILITY.FLEXURAL_TORSIONAL_LOAD` | px (F), py (F), pz (F), x0 (L), y0 (L), r0 (L) | `rm_stability_flexural_torsional_load` | Smallest coupled load (F) |
 
+## Uncertain forms
+
+The worksheet functions with the suffix `_U` give a value with its standard deviation. The arguments are the values of the inputs in call order, then the standard deviation of each input, then an optional square range with the correlation matrix (leave it out for uncorrelated inputs). The result is a block of one row per output with three columns: value, standard deviation and note (0, or kind + 256 × (input position + 1); kind 1 is near a limit, kind 2 is unavailable and shows `#NUM!`). The value has the bits of the plain result. The block is an array formula. An error of the core gives `#NUM!` or `#VALUE!` as for the plain function; a correlation range of the wrong size gives `#VALUE!`. The first half of the uncertain functions (by sorted C name) is written; the rest follows.
+
+| Excel name | Arguments | C function | Result |
+|---|---|---|---|
+| `STABILITY.AMPLIFICATION_END_MOMENTS_U` | p, beta, sd_p, sd_beta, corr | `rm_stability_amplification_end_moments_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.AMPLIFICATION_FIXED_POINT_LOAD_U` | p, sd_p, corr | `rm_stability_amplification_fixed_point_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.AMPLIFICATION_FIXED_UNIFORM_END_U` | p, sd_p, corr | `rm_stability_amplification_fixed_uniform_end_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.AMPLIFICATION_FIXED_UNIFORM_MID_U` | p, sd_p, corr | `rm_stability_amplification_fixed_uniform_mid_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.AMPLIFICATION_POINT_LOAD_U` | p, sd_p, corr | `rm_stability_amplification_point_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.AMPLIFICATION_UNIFORM_LOAD_U` | p, sd_p, corr | `rm_stability_amplification_uniform_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.DEFLECTION_AMPLIFICATION_FIXED_POINT_LOAD_U` | p, sd_p, corr | `rm_stability_deflection_amplification_fixed_point_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.DEFLECTION_AMPLIFICATION_FIXED_UNIFORM_LOAD_U` | p, sd_p, corr | `rm_stability_deflection_amplification_fixed_uniform_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.DEFLECTION_AMPLIFICATION_POINT_LOAD_U` | p, sd_p, corr | `rm_stability_deflection_amplification_point_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.DEFLECTION_AMPLIFICATION_UNIFORM_LOAD_U` | p, sd_p, corr | `rm_stability_deflection_amplification_uniform_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.EULER_LOAD_FOUNDATION_U` | e, i, l, k_f, sd_e, sd_i, sd_l, sd_k_f, corr | `rm_stability_euler_load_foundation_propagate` | 2 row(s) of value, std_dev, note |
+| `STABILITY.EULER_LOAD_U` | e, i, l_eff, sd_e, sd_i, sd_l_eff, corr | `rm_stability_euler_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.EULER_SLENDERNESS_U` | e, stress, sd_e, sd_stress, corr | `rm_stability_euler_slenderness_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.EULER_STRESS_U` | e, slenderness, sd_e, sd_slenderness, corr | `rm_stability_euler_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.FLEXURAL_TORSIONAL_LOAD_U` | px, py, pz, x0, y0, r0, sd_px, sd_py, sd_pz, sd_x0, sd_y0, sd_r0, corr | `rm_stability_flexural_torsional_load_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC_U` | py, pz, h, sd_py, sd_pz, sd_h, corr | `rm_stability_flexural_torsional_symmetric_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.G_FOR_K_BRACED_U` | k, gb, sd_k, sd_gb, corr | `rm_stability_g_for_k_braced_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.G_FOR_K_SWAY_U` | k, gb, sd_k, sd_gb, corr | `rm_stability_g_for_k_sway_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.JOHNSON_STRESS_U` | yield_stress, e, slenderness, sd_yield_stress, sd_e, sd_slenderness, corr | `rm_stability_johnson_stress_propagate` | 1 row(s) of value, std_dev, note |
+| `STABILITY.JOHNSON_TRANSITION_U` | yield_stress, e, sd_yield_stress, sd_e, corr | `rm_stability_johnson_transition_propagate` | 1 row(s) of value, std_dev, note |
+
 The adapter's ABI enums (not worksheet arguments) are pinned in
 [`xll_abi.h`](https://github.com/ricemath/ricemath-stability/blob/main/excel-xll/src/xll_abi.h):
 
