@@ -1,10 +1,13 @@
 --  Elastic buckling coefficients and stress of a rectangular plate.
 
+with Ricemath_Stability.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Stability.Plate with
     SPARK_Mode => Off  --  Floating-point arithmetic uses IEEE values.
 is
+   package U is new Ricemath_Stability.Uncertain (Real);
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -48,4 +51,17 @@ is
    --  the first bad input, or alpha when no root is in the search interval.
    --  Not_Converged marks a failed bisection; Not_Finite marks overflow.
    function Plate_K_Compression_Free_Edge (Alpha, Nu : Real) return Result;
+
+   --  Uncertain calls: one Measured number for each input, in the order of
+   --  the plain function. The value has the bits of the plain result. Corr
+   --  is the correlation matrix (identity when absent). Note is near_limit
+   --  when nominal -/+ 2 std_dev leaves the range of an input.
+   function Plate_Critical_Stress
+     (K, E, Nu, T, B : U.Measured) return U.Output;
+   function Plate_Critical_Stress
+     (K, E, Nu, T, B : U.Measured; Corr : U.Matrix) return U.Output;
+   function Plate_K_Compression_Free_Edge
+     (Alpha, Nu : U.Measured) return U.Output;
+   function Plate_K_Compression_Free_Edge
+     (Alpha, Nu : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Plate;

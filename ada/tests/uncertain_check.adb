@@ -9,6 +9,7 @@ with Ricemath_Stability.Float_Helpers;
 with Ricemath_Stability.Johnson;
 with Ricemath_Stability.Ltb;
 with Ricemath_Stability.Torsional;
+with Ricemath_Stability.Plate;
 
 --  Checks the uncertain overloads of the Euler functions against the rows of
 --  tests/data/uncertain_reference.tsv (argument 1). Prints "UNCERTAIN OK" or
@@ -23,6 +24,7 @@ is
    package J is new Ricemath_Stability.Johnson (Real);
    package T is new Ricemath_Stability.Ltb (Real);
    package TO is new Ricemath_Stability.Torsional (Real);
+   package PL is new Ricemath_Stability.Plate (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    use type E.U.Note_Kind;
@@ -332,7 +334,47 @@ is
       end;
    end Torsional_Row;
 
+   --  One row of the plate functions with a single output.
+   procedure Plate_Row (Line : String) is
+      Name : constant String := Field (Line, 1);
+      N    : constant Positive := (if Name = "plate_critical_stress" then 5 else 2);
+      Link : constant Boolean := Field (Line, 4) = "linked";
+      Corr : constant PL.U.Matrix :=
+        (if Link then [1 .. N => [1 .. N => 1.0]] else PL.U.Identity (N));
+      M    : array (1 .. 5) of PL.U.Measured := [others => (1.0, 0.0)];
+      Got  : PL.U.Output (N);
+      Plain : PL.Result;
+      Want : constant Real := Item (Field (Line, 6), 1);
+   begin
+      for K in 1 .. N loop
+         M (K) := (Item (Field (Line, 2), K), Item (Field (Line, 3), K));
+      end loop;
+      if Name = "plate_critical_stress" then
+         Got := PL.Plate_Critical_Stress (M (1), M (2), M (3), M (4), M (5), Corr);
+         Plain := PL.Plate_Critical_Stress
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value);
+      else
+         Got := PL.Plate_K_Compression_Free_Edge (M (1), M (2), Corr);
+         Plain := PL.Plate_K_Compression_Free_Edge (M (1).Value, M (2).Value);
+      end if;
+      Check (PL.U.Value (Got) = Plain.Value, Name & ": value bits");
+      for K in 1 .. N loop
+         Check (Near (Got.Gradient (K), Item (Field (Line, 5), K)),
+                Name & ": gradient" & K'Image);
+      end loop;
+      declare
+         Scale : Real := 0.0;
+      begin
+         for K in 1 .. N loop
+            Scale := Scale + abs (Got.Gradient (K) * M (K).Std_Dev);
+         end loop;
+         Check (abs (Got.Std_Dev - Want) <= 1.0E-9 * abs Want + 1.0E-7 * Scale,
+                Name & ": std_dev " & Got.Std_Dev'Image & " want " & Want'Image);
+      end;
+   end Plate_Row;
+
    File  : Ada.Text_IO.File_Type;
+   Plate_Rows : Natural := 0;
    Tors_Rows : Natural := 0;
    Ltb_Rows : Natural := 0;
    Johnson_Rows : Natural := 0;
@@ -366,6 +408,9 @@ begin
          elsif Name in "torsional_load" | "flexural_torsional_symmetric" then
             Torsional_Row (Line);
             Tors_Rows := Tors_Rows + 1;
+         elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
+            Plate_Row (Line);
+            Plate_Rows := Plate_Rows + 1;
          elsif Is_Beam (Name) then
             Beam_Row (Line);
             Beam_Rows := Beam_Rows + 1;
@@ -374,6 +419,13 @@ begin
    end loop;
    Ada.Text_IO.Close (File);
    Check (Rows = 18, "reference rows read");
+   Check (Plate_Rows = 8, "plate reference rows read");
+   declare
+      O : constant PL.U.Output :=
+        PL.Plate_K_Compression_Free_Edge ((20.0, 0.0), (0.49, 0.01));
+   begin
+      Check (PL.U.Image (O.Note) = "near_limit: nu", "plate near_limit nu");
+   end;
    Check (Tors_Rows = 8, "torsional reference rows read");
    --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
    declare
