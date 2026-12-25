@@ -18,6 +18,7 @@ is
    package B is new Ricemath_Stability.Beamcolumn (Real);
    package H is new Ricemath_Stability.Float_Helpers (Real);
    use type E.U.Note_Kind;
+   use type B.U.Note_Kind;
    Failures : Natural := 0;
 
    procedure Check (Ok : Boolean; What : String) is
@@ -194,7 +195,7 @@ begin
    end loop;
    Ada.Text_IO.Close (File);
    Check (Rows = 18, "reference rows read");
-   --  Only the identity rows: the linked p-only rows repeat the same input.
+   --  Identity and linked rows: a single input has no correlation to apply.
    Check (Beam_Rows = 54, "beam-column reference rows read");
 
    --  Beam-column near limit: p + 2 std_dev reaches 1 (pinned) or 4 (fixed).
