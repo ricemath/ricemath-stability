@@ -92,3 +92,40 @@ fn column_and_frame_functions_have_ada_uncertainty_forms() {
         assert!(read(unit).contains(needle), "{unit}: {needle}");
     }
 }
+
+/// Given the Ada specs, when the plate functions and `stability_functions` are
+/// looked up, then each has a `U.Measured` form and a correlated form.
+#[test]
+fn plate_and_stability_functions_have_ada_uncertainty_forms() {
+    let read = |n: &str| {
+        std::fs::read_to_string(format!("ada/src/ricemath_stability-{n}.ads")).unwrap_or_default()
+    };
+    let cases = [
+        ("plate", "function Plate_K_Compression (Alpha : U.Measured)"),
+        (
+            "plate",
+            "function Plate_K_Compression\n     (Alpha : U.Measured; Corr : U.Matrix)",
+        ),
+        ("plate", "function Plate_K_Biaxial (Alpha, Phi : U.Measured)"),
+        (
+            "plate",
+            "function Plate_K_Biaxial\n     (Alpha, Phi : U.Measured; Corr : U.Matrix)",
+        ),
+        (
+            "plate",
+            "function Plate_K_Compression_Clamped (Alpha : U.Measured)",
+        ),
+        (
+            "plate",
+            "function Plate_K_Compression_Clamped\n     (Alpha : U.Measured; Corr : U.Matrix)",
+        ),
+        ("alignment", "function Stability_Functions (P : U.Measured)"),
+        (
+            "alignment",
+            "function Stability_Functions\n     (P : U.Measured; Corr : U.Matrix)",
+        ),
+    ];
+    for (unit, needle) in cases {
+        assert!(read(unit).contains(needle), "{unit}: {needle}");
+    }
+}
