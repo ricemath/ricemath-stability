@@ -78,4 +78,77 @@ is
       end loop;
       return Math.Sqrt (Real'Max (Sum, 0.0));
    end Combine;
+
+   function First (A, B : Note) return Note is (if A.Kind = None then B else A);
+
+   function Limit
+     (Name : String; V, Sd, Low : Real; Closed : Boolean) return Note
+   is (if Sd > 0.0
+         and then (if Closed then V - 2.0 * Sd < Low else V - 2.0 * Sd <= Low)
+       then Near_Limit_Note (Name)
+       else Clear);
+
+   function Positive_Note
+     (Names : String; Xs, Us : Vector; At_Closed : Natural := 0;
+      Skip : Natural := 0) return Note
+   is
+      Found : Note;
+      Closed : Note;
+      First_Char : Positive := Names'First;
+      Last : Natural;
+   begin
+      for K in 1 .. Xs'Length loop
+         Last := First_Char;
+         while Last <= Names'Last and then Names (Last) /= ',' loop
+            Last := Last + 1;
+         end loop;
+         if K /= Skip then
+            declare
+               L : constant Note :=
+                 Limit
+                   (Names (First_Char .. Last - 1), Xs (Xs'First + K - 1),
+                    Us (Us'First + K - 1), 0.0, K = At_Closed);
+            begin
+               if K = At_Closed then
+                  Closed := L;
+               else
+                  Found := First (Found, L);
+               end if;
+            end;
+         end if;
+         First_Char := Last + 1;
+      end loop;
+      return First (Found, Closed);
+   end Positive_Note;
+
+   function Unavailable_Result
+     (Count : Positive; Plain : Real; Reason : String) return Output
+   is (Count    => Count,
+       Plain    => Plain,
+       Std_Dev  => 0.0,
+       Gradient => [1 .. Count => 0.0],
+       Note     => Unavailable_Note (Reason));
+
+   function Finish
+     (Names : String; Us : Vector; Plain : Real; G : Vector; Corr : Matrix;
+      N : Note) return Output
+   is
+      Sd     : Real;
+      Finite : Boolean := True;
+   begin
+      Check_Std_Dev (Names, Us);
+      for K in G'Range loop
+         Finite := Finite and then H.Is_Finite (G (K));
+      end loop;
+      Sd := (if Finite then Combine (G, Us, Corr) else H.Infinity);
+      if not H.Is_Finite (Sd) then
+         return
+           Unavailable_Result
+             (G'Length, Plain,
+              "input gradient or propagated std_dev is not finite");
+      end if;
+      return
+        (Count => G'Length, Plain => Plain, Std_Dev => Sd, Gradient => G,
+         Note => N);
+   end Finish;
 end Ricemath_Stability.Uncertain;
