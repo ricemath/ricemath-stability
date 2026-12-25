@@ -12,7 +12,7 @@ fixture: cases.tsv secant_max_stress
 formula: "sigma_max = sigma (1 + ecc sec(u)), u = (lambda / 2) sqrt(sigma / E), ecc = e c / r^2; inverse: root of (s - sy) cos(u(s)) + s ecc = 0 in [0, min(sy, sigma_euler)]"
 range_note: "sigma from 0 to 0.9999 of the Euler stress; ecc 0 to 2 (inverse: 1e-6 to 2); lambda 10 to 400"
 citations:
-  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "Young, W. C. and Budynas, R. G., Roark's Formulas for Stress and Strain (book; not on this machine)"

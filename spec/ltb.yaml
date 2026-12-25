@@ -12,7 +12,7 @@ fixture: cases.tsv ltb_moment
 formula: "M_cr = (pi / (k L)) sqrt(E Iy (G J + pi^2 E Cw / (kw L)^2)); inverse (k = kw = 1): L = (pi / M) sqrt(E Iy (G J + d) / 2), d = hypot(G J, 2 M sqrt(Cw / Iy))"
 range_note: "e, g, iy, j finite and > 0; cw finite and >= 0 (0: narrow section); l, k, kw, m finite and > 0"
 citations:
-  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
