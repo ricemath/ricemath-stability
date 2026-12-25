@@ -98,6 +98,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `e`, `i` or `l_eff` is not finite or is 0 or less; or the result is too large for the number type.
 
+**Uncertain form:** Call `euler_load_u` (Rust, Go `EulerLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,i,l_eff > 0). The result has no seam, so a jump does not occur.
+
 **Method:** Euler's elastic buckling formula: pi squared times stiffness over effective length squared.
 
 **More detail:** This is the smallest push at which a perfect, straight column can stay in a bent shape. Below it the column stays straight. The formula is `P = pi^2 * e * i / l_eff^2`. If you double the effective length, the load drops to a quarter. The idea comes from Leonhard Euler, and it is called [Euler's critical load](https://en.wikipedia.org/wiki/Euler%27s_critical_load). Pass the effective length (the factor `K` times the length), not the plain span. With `e` = 200 GPa, `i` = 8e-6 m^4 and `l_eff` = 4 m, the doc test gives 986 960.44 N.
@@ -114,6 +116,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `e` or `slenderness` is not finite or is 0 or less; or the result is too large.
 
+**Uncertain form:** Call `euler_stress_u` (Rust, Go `EulerStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,slenderness > 0). The result has no seam, so a jump does not occur.
+
 **Method:** Euler stress: pi squared times `e` over slenderness squared.
 
 **More detail:** The Euler load divided by the area of the cross-section gives a stress. The area drops out when you use the slenderness, so the result depends only on the material and on how slim the column is. The formula is `sigma = pi^2 * e / slenderness^2`. A slimmer column gives a smaller stress. With `e` = 200 000 MPa and slenderness 100, the doc test gives 197.39 MPa.
@@ -128,6 +132,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `e` or `stress` is not finite or is 0 or less; or the result is too large.
 
+**Uncertain form:** Call `euler_slenderness_u` (Rust, Go `EulerSlendernessU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,stress > 0). The result has no seam, so a jump does not occur.
+
 **Method:** Solves the Euler stress formula for the slenderness.
 
 **More detail:** Say that you pick a stress, for example the yield stress. This function tells you how slim a column must be before the Euler stress falls to that stress. The formula is `slenderness = pi * sqrt(e / stress)`. The code takes the two square roots one at a time, so `e / stress` cannot overflow. A doc test shows that [euler_stress](#euler_stress) of the result gives back the stress, within 1e-12.
@@ -140,6 +146,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** A slice has a length that differs from the others. Nothing is written then.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **More detail:** You give three slices `e`, `i` and `l_eff` and one output slice. The function writes one `Result` for each lane. A lane that has a bad input gets its error in the output, and the other lanes still run. Each lane has the same bits as a call to [euler_load](#euler_load). With the feature `simd`, the code uses AVX2 on supported x86-64 processors, or NEON on ARM64. The slices must have the same length, or the call gives `BatchError::LengthMismatch` and writes nothing.
 
 **How it fits:** Use it in place of a loop over [euler_load](#euler_load). Call [batch_kernel](#batch_kernel) to see which code runs.
@@ -149,6 +157,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **In plain words:** Runs `euler_stress` on each lane of two slices. Each lane has the same bits as the single call. Use it for many inputs at once.
 
 **It fails when:** A slice has a length that differs from the others. Nothing is written then.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **More detail:** You give two slices `e` and `slenderness` and one output slice. The function writes one `Result` for each lane. A lane that has a bad input gets its error in the output, and the other lanes still run. Each lane has the same bits as a call to [euler_stress](#euler_stress). With the feature `simd`, the code uses AVX2 on supported x86-64 processors, or NEON on ARM64. The slices must have the same length, or the call gives `BatchError::LengthMismatch` and writes nothing.
 
@@ -160,6 +170,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** A slice has a length that differs from the others. Nothing is written then.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **More detail:** You give two slices `e` and `stress` and one output slice. The function writes one `Result` for each lane. A lane that has a bad input gets its error in the output, and the other lanes still run. Each lane has the same bits as a call to [euler_slenderness](#euler_slenderness). With the feature `simd`, the code uses AVX2 on supported x86-64 processors, or NEON on ARM64. The slices must have the same length, or the call gives `BatchError::LengthMismatch` and writes nothing.
 
 **How it fits:** Use it in place of a loop over [euler_slenderness](#euler_slenderness). Call [batch_kernel](#batch_kernel) to see which code runs.
@@ -170,6 +182,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** It does not fail.
 
+**Uncertain form:** None. This function takes plain numbers only.
+
 **More detail:** The answer is one of `"avx2"`, `"neon"` and `"scalar"`. The name `scalar` means plain code, one value at a time. Without the feature `simd`, the answer is always `scalar`. After [batch_force_scalar](#batch_force_scalar)`(true)`, the answer is also `scalar`.
 
 **How it fits:** It tells you which code runs [euler_load_batch](#euler_load_batch), [euler_stress_batch](#euler_stress_batch) and [euler_slenderness_batch](#euler_slenderness_batch).
@@ -179,6 +193,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **In plain words:** Forces the scalar batch code for tests when `on` is true. When it is false, the processor selects the code. Without `simd`, this has no effect.
 
 **It fails when:** It does not fail.
+
+**Uncertain form:** None. This function takes plain numbers only.
 
 **More detail:** This is a switch for tests. With `true`, the batch functions use the plain scalar code. With `false`, the processor selects the code again. Both kinds of code give the same bits, so a test can run a batch both ways and compare. Without the feature `simd`, it has no effect.
 
@@ -194,6 +210,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `sigma` is below 0, or is at or above the Euler stress; `e` or `slenderness` is 0 or less; `ecc` is below 0; an input is not finite; or the result is too large.
 
+**Uncertain form:** Call `secant_max_stress_u` (Rust, Go `SecantMaxStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= sigma < pi²e/slenderness²; e,slenderness > 0; ecc >= 0). The result has no seam, so a jump does not occur.
+
 **Method:** The secant formula of a column with pinned ends and an offset load.
 
 **More detail:** A push that misses the centre line of the column bends it from the first moment. The secant formula gives the largest compressive stress, which is at mid-length: `sigma_max = sigma * (1 + ecc * sec(u))`, with `u = (slenderness / 2) * sqrt(sigma / e)`. The [secant](https://en.wikipedia.org/wiki/Trigonometric_functions) `sec(u)` is 1 divided by `cos(u)`. Here `sigma` is the average stress (load over area). The number `ecc` has no unit: it is the eccentricity times the distance from the centre to the outer fibre, divided by the radius of gyration squared. With `ecc` = 0 the result is `sigma`. When `sigma` comes close to the Euler stress, the result grows very fast, and at the Euler stress the function gives an error. The model has pinned ends and the same offset at both ends.
@@ -207,6 +225,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The average stress at first yield, in the unit of `yield_stress`.
 
 **It fails when:** An input is not finite or is 0 or less; the search finds no answer; or the result is too large.
+
+**Uncertain form:** Call `secant_yield_stress_u` (Rust, Go `SecantYieldStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress > 0; e,slenderness > 0; ecc > 0). Near a seam of the formula (Minimum root bound at yield_stress=Euler stress (S0); No interior seam; the inverse endpoint fallback is S0. [source](../src/secant.rs#L494)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
 
@@ -222,6 +242,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `yield_stress` or `e` is not finite or is 0 or less; or the result is too large.
 
+**Uncertain form:** Call `johnson_transition_u` (Rust, Go `JohnsonTransitionU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0). Near a seam of the formula (Finite/overflow fallback to reordered square roots (S0); threshold depends on float type. [source](../src/johnson.rs#L499)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+
 **Method:** Makes the parabola and the Euler curve meet with the same slope, and gives the slenderness at that point.
 
 **More detail:** Short columns yield before they bend sideways, and slim columns bend sideways before they yield. The Johnson parabola handles the short ones, and the Euler curve handles the slim ones. The two curves meet at one slenderness, `lambda_t = pi * sqrt(2 * e / yield_stress)`. There both give half the yield stress and have the same slope. For yield stress 250 and `e` = 200 000, in the same unit, the result is 125.66.
@@ -235,6 +257,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress.
 
 **It fails when:** `yield_stress` or `e` is 0 or less; `slenderness` is below 0; an input is not finite; or the result is too large.
+
+**Uncertain form:** Call `johnson_stress_u` (Rust, Go `JohnsonStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0; slenderness >= 0). Near a seam of the formula (Parabola/Euler at lambda_t=pi sqrt(2e/yield_stress), J. [source](../src/johnson.rs#L555)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A parabola below the transition slenderness, and the Euler stress above it.
 
@@ -252,6 +276,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `yield_stress` or `e` is 0 or less; `slenderness` is below 0; an input is not finite; or the result is too large.
 
+**Uncertain form:** Call `rankine_stress_u` (Rust, Go `RankineStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0; slenderness >= 0). The result has no seam, so a jump does not occur.
+
 **Method:** Combines the yield stress and the Euler stress as the reverse of the sum of their reverses.
 
 **More detail:** The Rankine-Gordon formula blends the two limits in one smooth curve: `1 / sigma = 1 / yield_stress + 1 / euler_stress`. The result is always below both limits. A slenderness of 0 gives the yield stress. For yield stress 250, `e` = 200 000 and slenderness 100, the function gives 110.30, while the Euler stress is 197.39. The code writes it as `yield_stress / (1 + yield_stress / e * (slenderness / pi)^2)`.
@@ -268,6 +294,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `ga` or `gb` is not finite or is 0 or less; the search finds no answer; or the result is not finite.
 
+**Uncertain form:** Call `k_braced_u` (Rust, Go `KBracedU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (ga,gb > 0). The result has no seam, so a jump does not occur.
+
 **Method:** Solves the alignment chart equation for a frame that cannot sway, by a root search.
 
 **More detail:** In a frame, the ends of a column are not pinned. The beams that join the column hold it, more or less. The effective length factor `K` tells how long an equal pinned column would be, as a share of the real length. A braced frame cannot sway, so `K` is between 1/2 and 1. The inputs `ga` and `gb` describe the ends: each is the stiffness `E I / L` of the columns divided by that of the beams at that joint. A fixed end is the limit of a small `ga`, and a pinned end is the limit of a large one. You give a small or large finite number, and the tests use values from 1e-6 to 1e6. The code solves the equation of the alignment chart with [bisection](https://en.wikipedia.org/wiki/Bisection_method). For `ga` = `gb` = 1, the result is 0.774.
@@ -281,6 +309,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The effective length factor K (no unit), above 1.
 
 **It fails when:** `ga` or `gb` is not finite or is 0 or less; the search finds no answer; or the result is not finite.
+
+**Uncertain form:** Call `k_sway_u` (Rust, Go `KSwayU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (ga,gb > 0). Near a seam of the formula (sin(x)/x limit at search endpoint x=0; no interior seam. [source](../src/alignment.rs#L569)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Solves the alignment chart equation for a frame that can sway, by a root search.
 
@@ -298,6 +328,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `cw` is below 0; any other input is 0 or less; an input is not finite; or the result is too large.
 
+**Uncertain form:** Call `torsional_load_u` (Rust, Go `TorsionalLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,g,j,l_z,r0 > 0; cw >= 0). The result has no seam, so a jump does not occur.
+
 **Method:** Adds the twist stiffness of the section and its warping stiffness, then divides by the polar radius squared.
 
 **More detail:** A thin open section, such as an angle or a channel, can twist about its shear centre instead of bending. Two things resist the twist: the St. Venant [torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) `j`, and the warping constant `cw`. The formula is `P = (g * j + pi^2 * e * cw / l_z^2) / r0^2`, where `l_z` is the effective length for twisting and `r0` is the polar radius about the shear centre. The warping constant may be 0. With `e` = 160 000, `g` = 80 000, `j` = 2, `cw` = 0, `l_z` = 3000 and `r0` = 4, the doc test gives 10 000 N.
@@ -312,6 +344,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `py`, `pz` or `h` is 0 or less; `h` is above 1; an input is not finite; or the result is too large.
 
+**Uncertain form:** Call `flexural_torsional_symmetric_u` (Rust, Go `FlexuralTorsionalSymmetricU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (py,pz > 0; 0 < h <= 1). Near a seam of the formula (At h=1 result=min(py,pz); repeated-root seam R at py=pz. [source](../src/torsional.rs#L306)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+
 **Method:** Solves a quadratic equation and takes the smaller root.
 
 **More detail:** When the shear centre and the centroid are apart, bending and twisting couple. The column then buckles at a load at or below both the bending load `py` and the twisting load `pz`. The number `h` is `1 - y0^2 / r0^2`: it is 1 when there is no offset, and smaller when the offset is larger. The load is the smaller root of the quadratic equation `h * P^2 - (py + pz) * P + py * pz = 0`. With `py` = `pz` = 5 and `h` = 1, the doc test gives 5.
@@ -325,6 +359,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The smallest force at which bending and twisting buckle together.
 
 **It fails when:** A force or `r0` is 0 or less; an offset is not finite; the offsets are too large for `r0`; the root search fails; or the result is too large.
+
+**Uncertain form:** Call `flexural_torsional_load_u` (Rust, Go `FlexuralTorsionalLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0²). Near a seam of the formula (Scaling minimum changes when two loads match (S0); decoupled lowest eigenvalue crossings R. [source](../src/torsional.rs#L453)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Finds the lowest root of the coupled cubic equation by a root search.
 
@@ -342,6 +378,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `cw` is below 0; any other input is 0 or less; an input is not finite; or the result is too large.
 
+**Uncertain form:** Call `ltb_moment_u` (Rust, Go `LtbMomentU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,g,iy,j,l,k,kw > 0; cw >= 0). The result has no seam, so a jump does not occur.
+
 **Method:** The elastic formula for a beam with equal end moments, with one term for twisting and one for warping.
 
 **More detail:** A deep, narrow beam that bends about its strong axis can suddenly bend sideways and twist. This is [lateral-torsional buckling](https://en.wikipedia.org/wiki/Buckling). The function gives the moment at which it starts, for a beam with a doubly symmetric section and a uniform moment between its lateral supports: `M = (pi / (k * l)) * sqrt(e * iy * (g * j + pi^2 * e * cw / (kw * l)^2))`. The span `l` is the distance between side supports. The factors `k` and `kw` are effective length factors for sideways bending and for warping. The warping constant `cw` may be 0. The result is a force times a length.
@@ -355,6 +393,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The span (length).
 
 **It fails when:** `cw` is below 0; any other input is 0 or less; an input is not finite; or the result is too large.
+
+**Uncertain form:** Call `ltb_length_u` (Rust, Go `LtbLengthU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (e,g,iy,j,m > 0; cw >= 0). The result has no seam, so a jump does not occur.
 
 **Method:** Solves the critical moment formula for the span.
 
@@ -372,6 +412,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `alpha` is not finite or is 0 or less; or `k` is too large.
 
+**Uncertain form:** Call `plate_k_compression_u` (Rust, Go `PlateKCompressionU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (alpha > 0). Near a seam of the formula (floor(alpha), max(1) candidate switches S0; mode crossings P. [source](../src/plate.rs#L574)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
 
 **More detail:** A thin flat plate pushed along its length buckles into half waves. The coefficient `k` says how many times the stress is larger than a basic value. The plate has length `a` and width `b`, with aspect ratio `alpha = a / b`. The plate buckles in `m` half waves along its length, and the formula is `k = (m / alpha + alpha / m)^2`. The code tests the whole numbers `m0 = max(1, floor(alpha))` and `m0 + 1`, and keeps the one with the smaller `k`. The value of `k` is never below 4, and it is exactly 4 when `alpha` is a whole number. For a square plate, the doc test gives `k` = 4 with one half wave. For `alpha` = 1.5, the function gives `k` = 4.34 with two half waves. All four edges are simply supported.
@@ -388,6 +430,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `alpha` is 0 or less; `phi` is above 2; an input is not finite; or `k` is too large.
 
+**Uncertain form:** Call `plate_k_biaxial_u` (Rust, Go `PlateKBiaxialU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0). Near a seam of the formula (max(1-2phi,0) at phi=0.5 and floor of its scaled root (S0); invalid candidate denominator at zero; selected mode crossings B. [source](../src/plate.rs#L673)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, with the cross stress added.
 
 **More detail:** This is the same problem as in [plate_k_compression](#plate_k_compression), with a second stress across the width. The ratio `phi` is the cross stress divided by the stress along the length. A negative `phi` means cross tension, and `phi` = 0 gives the same answer as [plate_k_compression](#plate_k_compression). The formula is `k = (mu + 1)^2 / (mu + phi)` with `mu = (m / alpha)^2`. The code tests two neighbouring whole numbers `m`, and keeps the one with the smaller `k`. The model has one half wave across the width, which is the lowest case when `phi` is at most 2.
@@ -401,6 +445,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The critical stress, in the unit of `e`.
 
 **It fails when:** `k`, `e`, `t` or `b` is 0 or less; `nu` is outside its range; an input is not finite; or the result is too large.
+
+**Uncertain form:** Call `plate_critical_stress_u` (Rust, Go `PlateCriticalStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (k,e,t,b > 0; -1 < nu <= 0.5). The result has no seam, so a jump does not occur.
 
 **Method:** The classic plate buckling formula: `k` times a stiffness term times thickness over width, squared.
 
@@ -418,6 +464,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `p` is below 0, is 1 or more, or is not finite; or the result is too large.
 
+**Uncertain form:** Call `amplification_uniform_load_u` (Rust, Go `AmplificationUniformLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1). Near a seam of the formula (p=0 removable limit Z; no interior seam. [source](../src/beamcolumn.rs#L713)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
 **More detail:** A member that carries a sideways load and a push along its length bends more than the sideways load alone would make it bend. The push acts on the bent shape and adds to the bending. This function gives the ratio of the bending moment with the push to that without it, for a uniform sideways load along the member. Write `p = P / Pe`, the push over the Euler load of the pinned member, and `u = (pi / 2) * sqrt(p)`. The ratio is `2 * (sec(u) - 1) / u^2`. At `p` = 0 it is 1, and it grows without limit as `p` goes to 1. For `p` = 0.5 the function gives 2.030. The model has pinned ends.
@@ -432,6 +480,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 
 **It fails when:** `p` is below 0, is 1 or more, or is not finite; or the result is too large.
 
+**Uncertain form:** Call `amplification_point_load_u` (Rust, Go `AmplificationPointLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1). Near a seam of the formula (p=0 removable limit Z; no interior seam. [source](../src/beamcolumn.rs#L782)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
 **More detail:** A member that carries a sideways load and a push along its length bends more than the sideways load alone would make it bend. The push acts on the bent shape and adds to the bending. This function gives the ratio of the bending moment with the push to that without it, for one sideways load at mid-span. Write `p = P / Pe`, the push over the Euler load of the pinned member, and `u = (pi / 2) * sqrt(p)`. The ratio is `tan(u) / u`. At `p` = 0 it is 1, and it grows without limit as `p` goes to 1. For `p` = 0.5 the function gives 1.817. The model has pinned ends.
@@ -445,6 +495,8 @@ Use one set of units for all inputs. Each function gives an error, and not a wro
 **Result:** The factor by which the bending grows (no unit).
 
 **It fails when:** `p` is below 0, is 1 or more, or is not finite; `beta` is outside -1 to 1 or not finite; or the result is too large.
+
+**Uncertain form:** Call `amplification_end_moments_u` (Rust, Go `AmplificationEndMomentsU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1; -1 <= beta <= 1). Near a seam of the formula (beta=cos(pi sqrt(p)) maximum switch E; p=0 endpoint. [source](../src/beamcolumn.rs#L657)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
