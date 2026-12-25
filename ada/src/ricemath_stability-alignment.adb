@@ -405,4 +405,105 @@ is
 
    function G_For_K_Sway (K, Gb : U.Measured) return U.Output
    is (G_For_K_Sway (K, Gb, U.Identity (2)));
+
+   --  Slopes of the two outputs of Stability_Functions in p (series for
+   --  pi^2 p <= 4, direct form above; the limit at 0).
+   function Stability_Slopes (P : Real) return U.Vector;
+   function Stability_Slopes (P : Real) return U.Vector is
+      Pi2 : constant Real := H.Pi * H.Pi;
+      Z   : constant Real := Pi2 * P;
+   begin
+      if Z <= 4.0 then
+         declare
+            F, Df, G, Dg, Ff, Dff, Sv, Dsv : Real := 0.0;
+            Pz, Pq, Last_Pz, Last_Pq       : Real := 1.0;
+            Fact_Prev, Sign                : Real := 1.0;
+            Fact, A, B, Sk, Nf             : Real;
+         begin
+            for N in 1 .. 16 loop
+               Nf := Real (N);
+               Fact := Fact_Prev * (2.0 * Nf) * (2.0 * Nf + 1.0);
+               A := Sign * 2.0 * Nf / Fact;
+               B := Sign / Fact;
+               Sk := Sign / Fact_Prev;
+               F := F + A * Pz;
+               G := G + B * Pz;
+               Ff := Ff + A * Pq;
+               Sv := Sv + Sk * Pq;
+               if N > 1 then
+                  Df := Df + A * (Nf - 1.0) * Last_Pz;
+                  Dg := Dg + B * (Nf - 1.0) * Last_Pz;
+                  Dff := Dff + A * (Nf - 1.0) * Last_Pq * 0.25;
+                  Dsv := Dsv + Sk * (Nf - 1.0) * Last_Pq * 0.25;
+               end if;
+               Last_Pz := Pz;
+               Last_Pq := Pq;
+               Pz := Pz * Z;
+               Pq := Pq * Z * 0.25;
+               Fact_Prev := Fact;
+               Sign := -Sign;
+            end loop;
+            declare
+               Q  : constant Real := Sv * Ff;
+               Dq : constant Real := Dsv * Ff + Sv * Dff;
+               C1 : constant Real := 4.0 * F / Q;
+               C2 : constant Real := 4.0 * G / Q;
+            begin
+               return
+                 [Pi2 * (4.0 * Df - C1 * Dq) / Q,
+                  Pi2 * (4.0 * Dg - C2 * Dq) / Q];
+            end;
+         end;
+      end if;
+      declare
+         W     : constant Real := H.Pi * Math.Sqrt (P);
+         Hw    : constant Real := 0.5 * W;
+         Sh    : constant Real := Math.Sin (Hw);
+         Ch    : constant Real := Math.Cos (Hw);
+         Fw    : constant Real := Math.Sin (W) - W * Math.Cos (W);
+         Fh    : constant Real := Sh - Hw * Ch;
+         Gw    : constant Real := W - Math.Sin (W);
+         Hs    : constant Real := Math.Sin (0.5 * W);
+         Den   : constant Real := 4.0 * Sh * Fh;
+         Den_S : constant Real := 2.0 * (Ch * Fh + Hw * Sh * Sh);
+         N1    : constant Real := W * Fw;
+         N2    : constant Real := W * Gw;
+         Dn1   : constant Real := Fw + W * W * Math.Sin (W);
+         Dn2   : constant Real := Gw + W * 2.0 * Hs * Hs;
+         Dw_Dp : constant Real := Pi2 / (2.0 * W);
+      begin
+         return
+           [(Dn1 - N1 / Den * Den_S) / Den * Dw_Dp,
+            (Dn2 - N2 / Den * Den_S) / Den * Dw_Dp];
+      end;
+   end Stability_Slopes;
+
+   function Stability_Functions
+     (P : U.Measured; Corr : U.Matrix) return Pair_Output
+   is
+      Names : constant String := "p";
+      Us    : constant U.Vector := [P.Std_Dev];
+      F     : constant Pair_Result := Stability_Functions (P.Value);
+   begin
+      U.Check_Std_Dev (Names, Us);
+      if not F.Success then
+         raise U.Invalid_Input with Display (F.Fault);
+      end if;
+      declare
+         Pv    : constant Real := P.Value;
+         Sd    : constant Real := P.Std_Dev;
+         Note  : constant U.Note :=
+           (if Sd > 0.0 and then (Pv - 2.0 * Sd < 0.0 or else Pv + 2.0 * Sd >= 4.0)
+            then U.Near_Limit_Note ("p")
+            else U.Clear);
+         Slope : constant U.Vector := Stability_Slopes (Pv);
+      begin
+         return
+           (First  => U.Finish (Names, Us, F.Value (1), [Slope (1)], Corr, Note),
+            Second => U.Finish (Names, Us, F.Value (2), [Slope (2)], Corr, Note));
+      end;
+   end Stability_Functions;
+
+   function Stability_Functions (P : U.Measured) return Pair_Output
+   is (Stability_Functions (P, U.Identity (1)));
 end Ricemath_Stability.Alignment;
