@@ -28,7 +28,17 @@
 - C library: a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout; it is not in a package registry. See `docs/c-api.md`.
 - Perl, MATLAB and Octave, and Excel: wrappers around the C library. Build them from a checkout; they are not in a package registry.
 - Go: a Go package in `go/`. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
-- New plain-language pages in `docs/pages/` explain each function, its inputs, its result and when it gives an error.
+
+## 0.1.2 (Rust and Python 2026-12-14)
+
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new batch functions `euler_load_batch`, `euler_stress_batch` and `euler_slenderness_batch` take slices and write a slice of results. Each lane has the same bits, or the same error, as the plain function. `batch_kernel` gives the name of the kernel and `batch_force_scalar` is a test hook. Slices of different lengths give the error `BatchError`. New feature `simd`, off by default: with it, the batch functions use AVX2 or NEON when the processor has it, with the same results.
+- Python: `pyrmathstability` 0.1.2 has the new pages.
+- No change to the other functions or their results.
 
 ## 0.1.1 (Rust 2026-12-08, Python 2026-12-11, JavaScript 2026-12-12)
 

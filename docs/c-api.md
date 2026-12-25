@@ -1019,7 +1019,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 ## Technical notes
 
 `capi/` is a thin C layer over the Rust crate. It has no formula of its own.
-The core Rust crate has no unsafe code. `capi/` uses `unsafe` only at the C boundary.
+The core Rust crate has no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. `capi/` uses `unsafe` only at the C boundary.
 The header is generated, and the gate checks it:
 
 ```sh

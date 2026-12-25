@@ -10,19 +10,13 @@ code is applied. The library is written in Ada and does not call Rust or C.
 
 ## Install
 
-With Alire, add the crate to your project:
-
-```sh
-alr with ricemath_stability
-```
-
-From a clone of the repository, point Alire at the folder `ada/`:
+The crate is not in the Alire index yet. Make a copy of the repository, then point Alire at the folder `ada/`. Use the crate name of `ada/alire.toml`:
 
 ```sh
 alr with ricemath_stability --use=/path/to/ricemath-stability/ada
 ```
 
-Or add `with "/path/to/ricemath-stability/ada/ricemath_stability.gpr";` to your own GNAT project file. Use a GNAT compiler that supports Ada 2022.
+Or build the project file `ada/ricemath_stability.gpr` with `gprbuild -P ada/ricemath_stability.gpr`, or add `with "/path/to/ricemath-stability/ada/ricemath_stability.gpr";` to your own GNAT project file. Use a GNAT compiler that supports Ada 2022.
 
 ## Use
 
