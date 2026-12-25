@@ -54,7 +54,10 @@ fn doc_lists_each_function_once() {
 fn reference_rows_cover_the_new_functions_that_have_them() {
     let reference = read("tests/data/uncertain_reference.tsv");
     let listed = listed_names();
-    for line in reference.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for line in reference
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let name = line.split('\t').next().expect("name");
         assert!(listed.contains(name), "{name} has no _U function");
     }
