@@ -3,6 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 type Res = Result<(), Box<dyn core::error::Error>>;
 
 fn root() -> PathBuf {
@@ -13,8 +15,12 @@ fn read(path: &str) -> std::io::Result<String> {
     std::fs::read_to_string(root().join(path))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_measured_reference_error_warning_and_four_thread_tests() -> Res {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let release = std::env::current_exe()?
         .components()
         .any(|c| c.as_os_str() == "release");

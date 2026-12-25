@@ -58,6 +58,10 @@ step "npm workflow: publish only from tag npm-v* in environment npm (standard-li
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "user text: no plan row, task name or task-row words in the pages and citations (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py .
+
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JS'
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -259,6 +263,8 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+# A missing program makes a test fail here (tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -524,7 +530,6 @@ test -s target/capi/cobol.expected
 diff -u target/capi/cobol.expected target/capi/cobol.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

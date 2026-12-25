@@ -2,12 +2,13 @@
 //! the example shows the `near_limit` note, every function with a `_propagate` export has its
 //! `-U` entry, and the user page shows the plain call first. Without cobc the build tests are
 //! skipped, as in tools/gate.sh.
+#[cfg(unix)]
 use std::process::Command;
 
-fn tool_found(name: &str) -> bool {
-    Command::new(name).arg("--version").output().is_ok()
-}
+#[cfg(unix)]
+mod tool_present;
 
+#[cfg(unix)]
 fn run_script(mode: &str) -> String {
     let out = Command::new("bash").args(["cobol/run.sh", mode]).output();
     out.map(|o| String::from_utf8_lossy(&[o.stdout, o.stderr].concat()).into_owned())
@@ -18,9 +19,12 @@ fn run_script(mode: &str) -> String {
 /// `std_dev` and gradient agree, the value has the bits of the plain result, the `near_limit` note
 /// has the input name, an unavailable output has a reason, and a bad `std_dev` is an error that
 /// names `std_dev`.
+#[cfg(unix)]
 #[test]
 fn cobol_agrees_with_the_reference_table() {
-    if !tool_found("cobc") {
+    if !tool_present::tool_present("cobc", "--version")
+        || !tool_present::tool_present("bash", "--version")
+    {
         return;
     }
     let text = run_script("test");
@@ -29,9 +33,12 @@ fn cobol_agrees_with_the_reference_table() {
 
 /// Given the new example with an input near its limit, when it runs, then it gives the result and
 /// shows the `near_limit` text with the input name.
+#[cfg(unix)]
 #[test]
 fn example_shows_the_near_limit_note() {
-    if !tool_found("cobc") {
+    if !tool_present::tool_present("cobc", "--version")
+        || !tool_present::tool_present("bash", "--version")
+    {
         return;
     }
     let text = run_script("uncertain-example");

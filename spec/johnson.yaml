@@ -16,7 +16,7 @@ citations:
   - source: "Johnson, J. B., the parabolic column formula (as cited in textbooks; not read)"
     locator: "missing"
     read: none
-  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; the plan row STRUCT-4 names it; not on this machine)"
+  - source: "Timoshenko, S. P. and Gere, J. M., Theory of Elastic Stability (book; not on this machine)"
     locator: "missing"
     read: none
   - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
