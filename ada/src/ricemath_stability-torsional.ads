@@ -49,4 +49,14 @@ is
      (Py, Pz, Hh : U.Measured) return U.Output;
    function Flexural_Torsional_Symmetric
      (Py, Pz, Hh : U.Measured; Corr : U.Matrix) return U.Output;
+   --  Smallest root of the cubic. The slope is the implicit derivative of the
+   --  cubic at the root. With x0 = y0 = 0 the modes are decoupled and the
+   --  result is the smallest load: within two std_dev of a tie it has a
+   --  corner and the note is near_limit: px. A two-std_dev interval of
+   --  (x0^2 + y0^2) / r0^2 that reaches 1 gives near_limit: r0. A double
+   --  root gives an unavailable output.
+   function Flexural_Torsional_Load
+     (Px, Py, Pz, X0, Y0, R0 : U.Measured) return U.Output;
+   function Flexural_Torsional_Load
+     (Px, Py, Pz, X0, Y0, R0 : U.Measured; Corr : U.Matrix) return U.Output;
 end Ricemath_Stability.Torsional;

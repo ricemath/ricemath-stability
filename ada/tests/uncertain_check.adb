@@ -299,7 +299,8 @@ is
    --  gradient and std_dev against the reference.
    procedure Torsional_Row (Line : String) is
       Name : constant String := Field (Line, 1);
-      N    : constant Positive := (if Name = "torsional_load" then 6 else 3);
+      N    : constant Positive :=
+        (if Name in "torsional_load" | "flexural_torsional_load" then 6 else 3);
       Link : constant Boolean := Field (Line, 4) = "linked";
       Corr : constant TO.U.Matrix :=
         (if Link then [1 .. N => [1 .. N => 1.0]] else TO.U.Identity (N));
@@ -314,6 +315,12 @@ is
       if Name = "torsional_load" then
          Got := TO.Torsional_Load (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
          Plain := TO.Torsional_Load
+           (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
+            M (6).Value);
+      elsif Name = "flexural_torsional_load" then
+         Got := TO.Flexural_Torsional_Load
+           (M (1), M (2), M (3), M (4), M (5), M (6), Corr);
+         Plain := TO.Flexural_Torsional_Load
            (M (1).Value, M (2).Value, M (3).Value, M (4).Value, M (5).Value,
             M (6).Value);
       else
@@ -471,7 +478,9 @@ begin
          elsif Is_Ltb (Name) then
             Ltb_Row (Line);
             Ltb_Rows := Ltb_Rows + 1;
-         elsif Name in "torsional_load" | "flexural_torsional_symmetric" then
+         elsif Name in "torsional_load" | "flexural_torsional_symmetric"
+           | "flexural_torsional_load"
+         then
             Torsional_Row (Line);
             Tors_Rows := Tors_Rows + 1;
          elsif Name in "plate_critical_stress" | "plate_k_compression_free_edge" then
@@ -498,7 +507,7 @@ begin
    begin
       Check (PL.U.Image (O.Note) = "near_limit: nu", "plate near_limit nu");
    end;
-   Check (Tors_Rows = 8, "torsional reference rows read");
+   Check (Tors_Rows = 12, "torsional reference rows read");
    --  Seam (h = 1, py = pz) and near_limit of the torsional functions.
    declare
       Seam : constant TO.U.Output :=
@@ -513,6 +522,27 @@ begin
       Check (TO.U.Image (Seam.Note) = "near_limit: py", "torsional seam note");
       Check (Lost.Note.Kind = TO.U.Unavailable, "torsional seam with h std_dev");
       Check (TO.U.Image (Near.Note) = "near_limit: cw", "torsional near_limit cw");
+   end;
+   --  Flexural-torsional load: decoupled tie, near r0 limit, refused input.
+   declare
+      Tie  : constant TO.U.Output :=
+        TO.Flexural_Torsional_Load
+          ((100.0, 1.0), (100.0, 1.0), (200.0, 0.0), (0.0, 0.0), (0.0, 0.0),
+           (10.0, 0.0));
+      Near : constant TO.U.Output :=
+        TO.Flexural_Torsional_Load
+          ((100.0, 0.0), (150.0, 0.0), (200.0, 0.0), (6.0, 0.0), (0.0, 0.0),
+           (6.5, 0.4));
+      Bad  : TO.U.Output (6);
+   begin
+      Check (TO.U.Image (Tie.Note) = "near_limit: px", "load tie note");
+      Check (TO.U.Image (Near.Note) = "near_limit: r0", "load r0 note");
+      Bad := TO.Flexural_Torsional_Load
+          ((100.0, 0.0), (150.0, 0.0), (200.0, 0.0), (9.0, 0.0), (0.0, 0.0),
+           (5.0, 0.0));
+      Check (False, "load refused input raises " & Bad.Plain'Image);
+   exception
+      when TO.U.Invalid_Input => null;
    end;
    Check (Johnson_Rows = 26, "Johnson reference rows read");
 
