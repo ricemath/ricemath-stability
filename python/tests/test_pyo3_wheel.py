@@ -51,7 +51,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     verify(rm.BACKEND == "pyo3", f"backend is {rm.BACKEND}")
     verify(location.suffix in {".so", ".pyd"}, f"not a compiled module: {location}")
     verify("site-packages" in location.parts, f"module not from the installed wheel: {location}")
-    verify(rm.euler_load is native.euler_load)
+    verify(getattr(rm.euler_load, "__wrapped__", None) is native.euler_load)
 
 
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
