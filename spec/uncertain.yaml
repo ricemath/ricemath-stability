@@ -7,8 +7,11 @@ items: [Measured, Warning, WarningKind, Uncertain, Unavailable, Field, Fraction,
 signatures: |
   pub struct Measured<T>
   pub struct Warning
+  pub enum WarningKind
   pub struct Uncertain<T>
   pub struct Unavailable
+  pub type Field<T>
+  pub use Fraction
   pub struct Propagated<T, const N: usize>
 summary: "measured inputs, independent output availability and first-order covariance propagation"
 fixture: cases.tsv euler_load
