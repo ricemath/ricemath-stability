@@ -328,13 +328,31 @@ mod tests {
         }
     }
 
+    #[test]
+    fn nan_input_gives_nan_and_negative_zero_keeps_its_sign() {
+        // IEEE 754 leaves the sign and payload of a NaN from a conversion open:
+        // RISC-V gives 0x7fc00000 and x86-64 gives 0xffc00000 for the same input.
+        for b in [
+            0xfff0_0000_0000_0001_u64,
+            0x7ff0_0000_0000_0001,
+            0xffff_ffff_ffff_ffff,
+        ] {
+            let actual = <f32 as Float>::from_f64(f64::from_bits(b));
+            assert!(actual.is_nan(), "{b:#x}");
+        }
+        let negative_zero = <f32 as Float>::from_f64(-0.0);
+        assert_eq!(negative_zero.to_bits(), (-0.0_f32).to_bits());
+        assert_eq!(negative_zero.to_bits() >> 31, 1);
+    }
+
     fn check_rounding(b: u64) {
         let value = f64::from_bits(b);
-        let expected = super::f64_to_f32(value);
         let actual = <f32 as Float>::from_f64(value);
-        if expected.is_nan() {
+        if value.is_nan() {
+            // The sign and payload of a NaN are not fixed by IEEE 754: assert only the NaN.
             assert!(actual.is_nan(), "{b:#x}");
         } else {
+            let expected = super::f64_to_f32(value);
             assert_eq!(actual.to_bits(), expected.to_bits(), "{b:#x}");
         }
     }
