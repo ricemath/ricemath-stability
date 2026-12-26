@@ -58,4 +58,7 @@ python-source = "."
 features = ["pyo3/extension-module"]
 locked = true
 strip = true
-include = [{ path = "pyrmathstability/_lib/*", format = "wheel" }]
+include = [
+  { path = "pyrmathstability/_lib/*", format = "wheel" },
+  { path = "../vendor/generated/num-core/**/*", format = "sdist" },
+]
