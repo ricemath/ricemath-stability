@@ -19,6 +19,15 @@ KEYS = ["name", "module", "status", "row", "items", "signatures", "summary", "fi
         "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
 ITEM = re.compile(r"^pub (?:const fn|fn|const|struct) (\w+)", re.MULTILINE)
+REEXPORT = re.compile(r"^pub use [\w:]+::(?:(\w+)|\{([^}]*)\});", re.MULTILINE)
+
+
+def items_of(text: str) -> list:
+    """Return the public items of a module text, re-exported names included."""
+    found = ITEM.findall(text)
+    for single, group in REEXPORT.findall(text):
+        found += [single] if single else [n.strip() for n in group.split(",") if n.strip()]
+    return found
 
 
 def fixture_keys(name: str) -> set[tuple[str, str]] | None:
@@ -46,7 +55,7 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
         errors.append(f"{where}: file name differs from name {name}")
     if not path.is_file() or f"mod {mod};" not in lib:
         return [*errors, f"{where}: src/{mod}.rs missing or not a module of src/lib.rs"]
-    present = set(ITEM.findall(path.read_text(encoding="utf-8")))
+    present = set(items_of(path.read_text(encoding="utf-8")))
     listed = [f.strip() for f in top["items"].strip("[]").split(",") if f.strip()]
     for f in listed:
         if f in owner:
@@ -109,7 +118,7 @@ def main() -> None:
         errors += check_spec(spec, lib, owner, keys_used)
     modules = {mod for _, mod in owner.values()}
     for mod in sorted(modules):
-        for item in ITEM.findall((ROOT / "src" / f"{mod}.rs").read_text(encoding="utf-8")):
+        for item in items_of((ROOT / "src" / f"{mod}.rs").read_text(encoding="utf-8")):
             if item not in owner:
                 errors.append(f"src/{mod}.rs: pub item {item} is in no spec")
     functions = {f for f, _ in fixture_keys("cases.tsv") or set()}

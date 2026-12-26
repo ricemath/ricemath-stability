@@ -3,7 +3,7 @@ name: uncertain
 module: uncertain
 status: implemented
 row: STAB-UNCERTAIN-02-RUST-U-FUNCTIONS
-items: [Measured, Warning, Uncertain, Unavailable, Propagated]
+items: [Measured, Warning, WarningKind, Uncertain, Unavailable, Field, Fraction, Propagated]
 signatures: |
   pub struct Measured<T>
   pub struct Warning
