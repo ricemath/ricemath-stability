@@ -26,7 +26,7 @@ include = [
     "!/tests/excel_xll_uncertain_a.rs", "!/tests/excel_xll_uncertain_b.rs",
     "!/tests/excel_xll_uncertain_coverage.rs", "!/tests/fortran_uncertain.rs",
     "!/tests/fortran_uncertain_coverage.rs", "!/tests/matlab_coverage.rs",
-    "!/tests/repo_plain_api_docs.rs", "!/tests/test_bdd_stability_python.py",
+    "!/tests/repo_plain_api_docs.rs", "!/tests/repo_doc_links.rs", "!/tests/test_bdd_stability_python.py",
     "!/tests/test_bdd_stability_r.py", "!/tests/features/**",
 ]
 
