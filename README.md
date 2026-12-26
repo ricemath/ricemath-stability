@@ -1149,5 +1149,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 <!-- bibliography:begin -->
-Sources: 24 of 119 public functions in the first modules have a complete source entry; 95 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
+Sources: 20 of 115 public functions in the first modules have a complete source entry; 95 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
 <!-- bibliography:end -->

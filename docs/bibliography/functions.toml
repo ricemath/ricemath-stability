@@ -1,20 +1,5 @@
 # Written by hand; checked by tools/bibliography.py. Form: docs/bibliography/README.md.
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-refs = []
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-
 ["amplification_end_moments"]
 kind = "textbook"
 method = "docs/methods/beamcolumn.md#amplification_end_moments"
