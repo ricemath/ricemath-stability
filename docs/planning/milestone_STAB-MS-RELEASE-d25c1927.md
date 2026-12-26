@@ -1,0 +1,38 @@
+# Milestone STAB-MS-RELEASE-d25c1927: Release: the next version
+
+- STAB-CSHARP-1-BINDING-TESTS-AND-PAGE | stability: C# binding in csharp/ over the C library, with replay tests and the user page | afdfd979b79d98fd41f10014fdc6067a6d7f5ac7
+  - STAB-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | stability: Java jar with the C library for each platform, and the Maven Central workflow | de6865137bf943ab2709a0b2abb2ee63f42117c2
+    - STAB-JAVA-1-BINDING-TESTS-AND-PAGE | stability: Java binding in java/ over the C library, with replay tests and the user page | 14c3fd9b59c610f5632c99365a4460094413a541
+    - STAB-PLATFORM-TEMPLATE | ricemath-stability: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | fdcad74f0b66eb4b7866773b3bdeaccfd7a98965
+- STAB-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | stability: NuGet package with the C library for each platform, and its publish workflow | 83b6b149cc78921c449ff719e9ed295690e7ff3f
+- STAB-UNCERTAIN-04-PYTHON-AND-R | stability: Python and R functions accept uncertain numbers under the same name | 9d607374e303c9f6f5f7442c5f245b364c70cddb
+  - STAB-UNCERTAIN-03-C-ABI | stability: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - STAB-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | stability: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | 0ec465bbe1c007272d07ad464fe60230e431dd8a
+      - STAB-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | stability: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | 75c632e709f8ebdbf9fb4f1e3652b6e0a95ed782
+        - STAB-UNCERTAIN-02-RUST-U-FUNCTIONS | stability: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | e389e5601367b0ecce796a90bb525a5138eb5085
+          - STAB-UNCERTAIN-01-PLAIN-CALLS-PINNED | stability: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | c5b793e1e970fb4a01234baa28be64f783de2a0d
+    - STAB-UNCERTAIN-03-C-ABI-1 | stability: Add the optional C uncertainty header, shared types and note API | 032f9c917723485d61df3956c0476e516a36bf48
+    - STAB-UNCERTAIN-03-C-ABI-2 | stability: Export C propagation functions with correlated gradients and seam handling | 769f6b974600face42fcf1aa58d10eac4d6c5758
+    - STAB-UNCERTAIN-03-C-ABI-3 | stability: Complete measured C calls in both precisions and document their use | 634f9cc28444828553eb6a3c2d5f1f29afbc7458
+  - STAB-UNCERTAIN-04-PYTHON-AND-R-1 | stability: verify and complete C uncertainty propagation for scoped functions | none (closed without a recorded merge)
+  - STAB-UNCERTAIN-04-PYTHON-AND-R-2 | stability: accept measured inputs through existing Python functions | e6b027307433d90ff6118d10e99ce1ef3bec6460
+  - STAB-UNCERTAIN-04-PYTHON-AND-R-3 | stability: accept S3 uncertain inputs in R and verify both bindings | 6f29c4cf224e9541464a911ea66f5a0ef04a5a21
+- STAB-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | stability: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - STAB-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | Add same-name uncertain calls to the stability JavaScript bindings | 6e02ea57cfc5076fb6b0c93ee940780fde8e0241
+  - STAB-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | Add same-name uncertain calls to the stability Perl bindings | 36ca78fa41ba38ad63ea25ecc05468bbe806b352
+  - STAB-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | Add MATLAB uncertain calls and verify stability across all existing bindings | f91bfc216263aaacc4ec8e81382e113b5ecf7858
+- STAB-UNCERTAIN-06-ADA-FORTRAN-COBOL | stability: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - STAB-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | Ada: functions in scope accept Measured numbers under the same name | d6fe06e74b073ff25fd81ecdff102b5e4677930c
+  - STAB-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | Fortran: generic interfaces accept type(measured) under the same name | 93de4165de9dadd4d53151d5b72a3b1208c5b257
+  - STAB-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | COBOL: copybook entries with the ending -U call the _propagate functions | a262c3c09570c99c47ed4828b63e4e85dbf9bf8f
+- STAB-UNCERTAIN-07-GO | stability: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - STAB-UNCERTAIN-07-GO-1 | stability: Implement native Go uncertainty propagation and result types | 5ac31f7230fb352d220cd28f7b49ae518dd2aad4
+  - STAB-UNCERTAIN-07-GO-2 | stability: Port Go uncertainty functions without formula seams and replay reference cases | b52263f1dccc4194c1541ae95eb64c8bde67dccf
+  - STAB-UNCERTAIN-07-GO-3 | stability: Port Go uncertainty functions with seams and verify the complete library and documentation | 79420dd7562f78cbe15365950f11e48aef8e5356
+- STAB-UNCERTAIN-08-EXCEL | stability: Excel functions with _U take values and standard deviations from cells | 4e629a267b971587b85f3cb1a1e95da7ecdb37e7
+- STAB-UNCERTAIN-09-JAVA | stability: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - STAB-UNCERTAIN-09-JAVA-1 | Java uncertainty core: Measured, result record, Propagate bridge, new exception kinds | d2083c0591c9f0ede5fa83e8880944818202c74b
+  - STAB-UNCERTAIN-09-JAVA-2 | Java uncertain overloads with the same name for every in-scope method, with near_limit and seam rules | 8eeb972f8b9e123b9538fdd8cb5e9d7ba00dc0a6
+  - STAB-UNCERTAIN-09-JAVA-3 | Java overload-safety tests, reference replay, README, pages, changelog and gate | 22471dd261571c73a440b101b92a6239b71cd17c
+- STAB-UNCERTAIN-10-USER-DOCUMENTATION | stability: user pages explain numbers with an uncertainty and that plain calls do not change | 9d03a0db0afcac279bd3d83f1ed83cb5b991db11
+- STAB-UNCERTAIN-11-CSHARP | stability: C# methods accept uncertain numbers under the same name | 69a20205738a473d27a2c0d7468217a73bfd117e
