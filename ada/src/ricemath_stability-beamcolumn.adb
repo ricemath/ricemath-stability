@@ -452,6 +452,8 @@ is
       end;
    end End_Gradient;
 
+   function Range_Note_For (P, Beta : U.Measured) return U.Note;
+
    function Range_Note_For (P, Beta : U.Measured) return U.Note is
       Pv : constant Real := P.Value;
       Bv : constant Real := Beta.Value;
@@ -470,9 +472,13 @@ is
                else U.Clear)));
    end Range_Note_For;
 
+   function Seam_Window (Qs : U.Vector; Bv : Real) return Real;
+
    function Seam_Window (Qs : U.Vector; Bv : Real) return Real is
       Window : Real := 0.0;
    begin
+      goto Skip;
+      <<Skip>>
       for Q of Qs loop
          if Q > 0.0 and then Q < 1.0 then
             declare
