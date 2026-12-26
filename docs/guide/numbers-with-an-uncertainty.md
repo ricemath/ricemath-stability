@@ -40,6 +40,8 @@ println!("{load}");
 986960.4401089358
 ```
 
+**Rust**, uncertain call. The `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable` and `Field` types are shared by the ricemath libraries (they come from `ricemath_core::measured`, and `ricemath_stability::uncertain` exports them again), so a measured value goes from one ricemath library to another with no conversion. `Measured::new` gives the shared error type; the error of this library has `From` for it.
+
 **Rust**, uncertain call:
 
 ```rust
