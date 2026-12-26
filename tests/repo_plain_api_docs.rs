@@ -60,7 +60,6 @@ fn verify(data: &str, current: &[String]) {
     }
 }
 
-
 #[test]
 fn pinned_signatures_and_results() {
     verify(include_str!("data/plain_api.txt"), &signatures());
