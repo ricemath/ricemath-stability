@@ -24,6 +24,10 @@ The wheel checks use `test_replay.py` and `test_pyo3_wheel.py`.
 They compare the installed wheel with `target/fixture_results.tsv`.
 The wheel build also adds the C library and licence files.
 
+## Package test
+
+In the jobs `native`, `musl` (Alpine) and `emulated`, the crate is tested from the unpacked `.crate` file, as a user gets it: `cargo package --locked`, exactly one `.crate` file, then `cargo test --release` (`cross test --release --target` with `CROSS_CONFIG` = `.github/cross.toml` in `emulated`) in the unpacked folder. On Windows the folder goes through `cygpath -u`. `LIB_CORE_PATCH` points cargo at the vendored core, and the copy of the core into the unpacked folder is only for this test; delete both when the core crate is on crates.io. The other crates of the workspace keep their tests with `--workspace --exclude`.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.
