@@ -112,15 +112,18 @@ def uncertain_text(short: str, inputs: list[str], outputs: list[str]) -> tuple[s
     iface += "            import :: c_double, c_int32_t, rm_stability_error_detail\n"
     iface += "            real(c_double), intent(in) :: value(*), std_dev(*)\n"
     iface += "            real(c_double), intent(in), optional :: corr(*)\n"
-    iface += f"            real(c_double), intent(inout) :: out_value{shape}, out_std_dev{shape}, out_grad(*)\n"
+    iface += f"            real(c_double), intent(inout) :: out_value{shape}, "
+    iface += f"out_std_dev{shape}, out_grad(*)\n"
     iface += f"            integer(c_int32_t), intent(inout) :: out_note{shape}\n"
     iface += "            type(rm_stability_error_detail), intent(out), optional :: detail\n"
     iface += f"            integer(c_int32_t) :: code\n        end function {c_name}\n"
     generic = f"    interface rm_stability_{short}\n        procedure rm_plain_{short}\n"
-    generic += f"        module procedure rm_stability_{short}_u\n    end interface rm_stability_{short}\n"
+    generic += f"        module procedure rm_stability_{short}_u\n"
+    generic += f"    end interface rm_stability_{short}\n"
     width = max(len(x) for x in inputs)
     names = ", ".join(f"'{x:<{width}}'" for x in inputs)
-    code = wrap(f"function rm_stability_{short}_u(", [*inputs, *outputs, "detail", "corr"], ") &", " " * 4)
+    dummies = [*inputs, *outputs, "detail", "corr"]
+    code = wrap(f"function rm_stability_{short}_u(", dummies, ") &", " " * 4)
     code += "        result(code)\n"
     code += wrap("type(measured), intent(in) :: ", inputs, "", " " * 8)
     code += wrap("type(measured_result), intent(out) :: ", outputs, "", " " * 8)
@@ -155,7 +158,8 @@ def uncertain() -> str:
     parts = [uncertain_text(*f) for f in funcs]
     renames = ", &\n".join(f"        rm_plain_{f[0]} => rm_stability_{f[0]}" for f in funcs)
     ifaces = "    interface\n" + "".join(p[0] for p in parts) + "    end interface\n"
-    private = ["    private :: " + ", &\n        ".join(f"rm_c_{f[0]}_propagate" for f in funcs) + "\n"]
+    joined = ", &\n        ".join(f"rm_c_{f[0]}_propagate" for f in funcs)
+    private = ["    private :: " + joined + "\n"]
     body = "".join(p[1] for p in parts)
     template = (HERE / "uncertain.f90.in").read_text(encoding="utf-8")
     template = template.replace("!@RENAMES@\n", renames + "\n")
@@ -171,14 +175,16 @@ def uncertain_dispatch() -> str:
         cases += f"        case ('{short}')\n"
         pargs = [f"v({i + 1})" for i in range(n)] + [f"plain({j + 1})" for j in range(m)]
         cases += wrap(f"pc = rm_stability_{short}(", pargs, ")", " " * 12)
-        mine = [f"measured(v({i + 1}), u({i + 1}))" for i in range(n)] + [f"r({j + 1})" for j in range(m)]
+        mine = [f"measured(v({i + 1}), u({i + 1}))" for i in range(n)]
+        mine += [f"r({j + 1})" for j in range(m)]
         cases += "            if (linked) then\n"
         cases += wrap(f"code = rm_stability_{short}(", [*mine, "corr=c"], ")", " " * 16)
         cases += "            else\n"
         cases += wrap(f"code = rm_stability_{short}(", mine, ")", " " * 16)
         cases += "            end if\n"
         cases += f"            n_out = {m}\n"
-    text = NOTE + """!> Test helper: call the plain and the uncertain form of a function by its short name.
+    text = NOTE + "!> Test helper: call the plain and the uncertain form of a function by "
+    text += """its short name.
 module uncertain_dispatch
     use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
     use ricemath_stability_uncertain

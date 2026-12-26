@@ -122,7 +122,7 @@ function readText(view, address, max) {
  * @param {string} exportName Name of the call export.
  * @param {readonly string[]} names Function names of the module.
  * @param {number} bad Status of a wrong call.
- * @returns {{call: (name: string, args: readonly number[]) => Readonly<number[]> | number} & Record<string, any>}
+ * @returns {{call: (name: string, args: readonly unknown[]) => unknown} & Record<string, any>}
  */
 function precision(instance, exportName, names, bad) {
   /** @type {any} */
