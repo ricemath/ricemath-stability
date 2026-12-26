@@ -20,6 +20,14 @@ include = [
     "/docs/python.md", "/docs/wasm.md", "/spec/alignment.yaml", "/spec/beamcolumn.yaml",
     "/spec/euler.yaml", "/spec/johnson.yaml", "/spec/ltb.yaml", "/spec/plate.yaml",
     "/spec/secant.yaml", "/spec/torsional.yaml", "/spec/uncertain.yaml", "/spec/euler_uncertain.yaml",
+    # Repository tests: they read files outside the package or start another program (gprbuild,
+    # gfortran, bash). They run in tools/gate.sh, not in the package.
+    "!/tests/ada_uncertain.rs", "!/tests/ada_uncertain_coverage.rs", "!/tests/cobol_uncertain.rs",
+    "!/tests/excel_xll_uncertain_a.rs", "!/tests/excel_xll_uncertain_b.rs",
+    "!/tests/excel_xll_uncertain_coverage.rs", "!/tests/fortran_uncertain.rs",
+    "!/tests/fortran_uncertain_coverage.rs", "!/tests/matlab_coverage.rs",
+    "!/tests/repo_plain_api_docs.rs", "!/tests/test_bdd_stability_python.py",
+    "!/tests/test_bdd_stability_r.py", "!/tests/features/**",
 ]
 
 [lib]
