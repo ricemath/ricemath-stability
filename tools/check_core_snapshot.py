@@ -1,10 +1,10 @@
-"""Check the vendored ricemath-core copy against its SNAPSHOT file (standard library only).
+"""Check the vendored ricemath-core copy against its SNAPSHOT file.
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
        check_core_snapshot.py --self-test (works on copies below target/)
 
-Each `file <sha256> <path>` line of SNAPSHOT is checked. A missing, extra, changed or linked
-file is an error that names the file.
+Each `file <sha256> <path>` line of SNAPSHOT is checked. A missing, extra, changed or
+linked file is an error that names the file.
 """
 
 import hashlib
