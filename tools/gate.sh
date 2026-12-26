@@ -221,6 +221,35 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crates.io package: unpack it and run its tests as a user does (no python3, node or git)"
+# The core crate 0.1.3 is not on crates.io yet: the --config below points cargo at the vendored core.
+# The copy of the core into the unpacked folder is only for this test.
+PKG_CONFIG='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+cargo package --no-verify --allow-dirty --offline --config "$PKG_CONFIG"
+PKG_FILES=(target/package/ricemath-stability-*.crate)
+[ "${#PKG_FILES[@]}" -eq 1 ] && [ -f "${PKG_FILES[0]}" ] || fail "expected exactly one ricemath-stability .crate file in target/package"
+PKG_TMP=$(mktemp -d "${TMPDIR:-/tmp}/ricemath-package-test.XXXXXX")
+tar -xzf "${PKG_FILES[0]}" -C "$PKG_TMP"
+PKG_DIR=("$PKG_TMP"/ricemath-stability-*/)
+[ "${#PKG_DIR[@]}" -eq 1 ] || fail "the package did not unpack to one folder"
+mkdir -p "${PKG_DIR[0]}vendor/generated"
+cp -R vendor/generated/num-core "${PKG_DIR[0]}vendor/generated/num-core"
+PKG_BIN="$PKG_TMP/bin"
+mkdir -p "$PKG_BIN"
+PKG_CARGO=$(command -v cargo)
+for tool in cargo rustc cc gcc ld as ar; do
+  ln -s "$(command -v "$tool")" "$PKG_BIN/$tool" || fail "cannot link $tool for the package test"
+done
+PKG_ROOT=$PWD
+(
+  cd "${PKG_DIR[0]}"
+  PATH="$PKG_BIN" CARGO_TARGET_DIR="$PKG_ROOT/target/package-test" "$PKG_CARGO" test --offline --config "$PKG_CONFIG" 2>&1 | tee "$PKG_TMP/test.log"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || exit 1
+)
+PKG_RAN=$(grep -E '^test result: ok\. [0-9]+ passed' "$PKG_TMP/test.log" | awk '{n += $4} END {print n + 0}')
+[ "$PKG_RAN" -gt 0 ] || fail "the package test ran 0 tests"
+echo "crates.io package: $PKG_RAN tests passed in the unpacked package"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

@@ -59,7 +59,7 @@ dispatch! {
     ("tangent_modulus_stress", r::johnson::tangent_modulus_stress, one, [e, sigma_02, n, slenderness]);
 }
 
-pub(crate) fn signatures() -> Vec<String> {
+pub(crate) fn rust_signatures() -> Vec<String> {
     let mut result = Vec::new();
     let mut paths: Vec<_> = std::fs::read_dir("src")
         .unwrap()
@@ -106,6 +106,11 @@ pub(crate) fn signatures() -> Vec<String> {
             }
         }
     }
+    result
+}
+
+pub(crate) fn signatures() -> Vec<String> {
+    let mut result = rust_signatures();
     let header = std::fs::read_to_string("capi/include/ricemath_stability.h").unwrap();
     for line in header
         .lines()

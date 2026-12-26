@@ -3,7 +3,7 @@
 mod common;
 mod plain_api_support;
 
-use plain_api_support::{bits, signatures};
+use plain_api_support::{bits, rust_signatures, signatures};
 
 fn verify(data: &str, current: &[String]) {
     let mut counts = std::collections::BTreeMap::new();
@@ -62,87 +62,22 @@ fn verify(data: &str, current: &[String]) {
 }
 
 #[test]
-fn pinned_signatures_and_results() {
-    verify(include_str!("data/plain_api.txt"), &signatures());
-}
-
-#[test]
-fn rejects_changed_signature_and_result_and_missing_function() {
+fn pinned_results() {
     let data = include_str!("data/plain_api.txt");
-    let current = signatures();
-    let missing = current.iter().skip(1).cloned().collect::<Vec<_>>();
-    assert!(std::panic::catch_unwind(|| verify(data, &missing)).is_err());
-    let changed = data.replacen("rust\t", "rust\tchanged_", 1);
-    assert!(std::panic::catch_unwind(|| verify(&changed, &current)).is_err());
-    let line = data.lines().find(|l| l.starts_with("bits\t")).unwrap();
-    let mut fields: Vec<_> = line.split('\t').collect();
-    fields[4] = "0000000000000000";
-    let changed = data.replace(line, &fields.join("\t"));
-    assert!(std::panic::catch_unwind(|| verify(&changed, &current)).is_err());
-    let mut added = current;
-    added.push("rust\tfuture\tpubfnnew_function()".to_string());
-    verify(data, &added);
-}
-
-fn verify_table(table: &str) {
-    for signature in signatures() {
-        let name = if signature.starts_with("c\t") {
-            signature
-                .split("rm_stability_")
-                .nth(1)
-                .unwrap()
-                .split('(')
-                .next()
-                .map(|name| format!("rm_stability_{name}"))
-        } else if signature.contains("pubfn") {
-            signature
-                .split("pubfn")
-                .nth(1)
-                .unwrap()
-                .split(['<', '('])
-                .next()
-                .map(str::to_string)
-        } else if signature.starts_with("rust\tfloat\tfn") {
-            signature
-                .split("\tfn")
-                .nth(1)
-                .unwrap()
-                .split('(')
-                .next()
-                .map(|name| format!("Float::{name}"))
-        } else {
-            None
-        };
-        let Some(name) = name else {
-            continue;
-        };
-        let row = table
-            .lines()
-            .find(|line| line.starts_with(&format!("| `{name}` |")))
-            .unwrap_or_else(|| panic!("missing uncertainty row: {name}"));
-        assert!(
-            row.contains("| In scope |") || row.contains("| Not in scope:"),
-            "missing scope/reason: {name}"
+    // In the repository the C header is read too. The crate package has no C header: the C lines
+    // are then taken as present here (tests/repo_plain_api_docs.rs checks them in the gate).
+    let current = if std::path::Path::new("capi/include/ricemath_stability.h").exists() {
+        signatures()
+    } else {
+        let mut current = rust_signatures();
+        current.extend(
+            data.lines()
+                .filter(|l| l.starts_with("c\t"))
+                .map(str::to_string),
         );
-    }
-}
-
-#[test]
-fn uncertainty_table_covers_public_functions() {
-    verify_table(&std::fs::read_to_string("docs/uncertainty-scope.md").unwrap());
-}
-
-#[test]
-fn rejects_missing_scope_row_or_decision() {
-    let table = std::fs::read_to_string("docs/uncertainty-scope.md").unwrap();
-    let missing = table
-        .lines()
-        .filter(|line| !line.starts_with("| `euler_load` |"))
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(std::panic::catch_unwind(|| verify_table(&missing)).is_err());
-    let missing = table.replace("| `euler_load` | In scope |", "| `euler_load` | Unknown |");
-    assert!(std::panic::catch_unwind(|| verify_table(&missing)).is_err());
+        current
+    };
+    verify(data, &current);
 }
 
 #[test]
