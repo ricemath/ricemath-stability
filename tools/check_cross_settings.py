@@ -46,7 +46,7 @@ def matrix_targets(jl):
             m = re.match(r"^          - ([A-Za-z0-9_.-]+)\s*$", line)
             if m:
                 targets.append(m.group(1))
-            elif line.strip() and not line.startswith("          "):
+            elif line.strip() and not line.startswith("        "):
                 in_matrix = False
     return targets
 
