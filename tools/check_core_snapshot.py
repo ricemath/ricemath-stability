@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored ricemath-core copy against its SNAPSHOT file (standard library only).
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -7,6 +6,7 @@ Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
 Each `file <sha256> <path>` line of SNAPSHOT is checked. A missing, extra, changed or linked
 file is an error that names the file.
 """
+
 import hashlib
 import os
 import shutil
@@ -53,6 +53,12 @@ def check(folder):
     return errors
 
 
+def write(folder, name, data, mode):
+    """Write bytes into a file of the src folder."""
+    with open(os.path.join(folder, "src", name), mode) as handle:
+        handle.write(data)
+
+
 def self_test():
     """Make copies below target/ and check that each fault is found and named."""
     work = os.path.join(ROOT, "target", "core-snapshot-selftest")
@@ -63,9 +69,9 @@ def self_test():
             return ["the real folder does not pass"]
         failures = []
         faults = {
-            "changed": lambda d: open(os.path.join(d, "src", "lib.rs"), "ab").write(b"x"),
+            "changed": lambda d: write(d, "lib.rs", b"x", "ab"),
             "missing": lambda d: os.remove(os.path.join(d, "src", "lib.rs")),
-            "extra": lambda d: open(os.path.join(d, "src", "extra.rs"), "wb").close(),
+            "extra": lambda d: write(d, "extra.rs", b"", "wb"),
             "linked": lambda d: os.symlink("lib.rs", os.path.join(d, "src", "link.rs")),
         }
         for kind, fault in faults.items():
@@ -73,7 +79,12 @@ def self_test():
             shutil.copytree(DEFAULT, copy)
             fault(copy)
             errors = check(copy)
-            wanted = {"changed": "lib.rs", "missing": "lib.rs", "extra": "extra.rs", "linked": "link.rs"}
+            wanted = {
+                "changed": "lib.rs",
+                "missing": "lib.rs",
+                "extra": "extra.rs",
+                "linked": "link.rs",
+            }
             if not any(wanted[kind] in e for e in errors):
                 failures.append(f"{kind}: not found")
         return failures
@@ -83,7 +94,11 @@ def self_test():
 
 def main(argv):
     """Run the check or the self-test."""
-    errors = self_test() if argv[1:] == ["--self-test"] else check(argv[1] if len(argv) > 1 else DEFAULT)
+    errors = (
+        self_test()
+        if argv[1:] == ["--self-test"]
+        else check(argv[1] if len(argv) > 1 else DEFAULT)
+    )
     for error in errors:
         sys.stderr.write(f"check_core_snapshot: {error}\n")
     return 1 if errors else 0
