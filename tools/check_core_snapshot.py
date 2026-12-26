@@ -10,8 +10,11 @@ linked file is an error that names the file.
 import hashlib
 import shutil
 import sys
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "vendor" / "generated" / "num-core"
