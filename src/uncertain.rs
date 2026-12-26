@@ -5,151 +5,10 @@
 use crate::{Error, Float};
 use core::fmt;
 
-/// A nominal input and its nonnegative, finite standard deviation.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Constructs an input. Its nominal domain is checked by the receiving function.
-    ///
-    /// # Usage
-    /// Pass one nominal value and its standard deviation, in the units of the input.
-    /// # Errors
-    /// Returns `BadStdDev` for a negative or nonfinite standard deviation.
-    /// # Examples
-    /// ```
-    /// use ricemath_stability::uncertain::Measured;
-    /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
-    /// assert!(Measured::new(1.0_f64, -0.1).is_err());
-    /// ```
-    /// # See also
-    /// [`Measured::exact`]
-    /// # References
-    ///
-    /// - Kind: definition. Method: `docs/methods/uncertain.md#measurednew`.
-    /// - Status: complete.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Constructs an exact input; its nominal value is not validated here.
-    ///
-    /// # Usage
-    /// Use for an input with no uncertainty; the standard deviation is 0.
-    /// # Examples
-    /// ```
-    /// use ricemath_stability::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Measured::new`]
-    /// # References
-    ///
-    /// - Kind: definition. Method: `docs/methods/uncertain.md#measuredexact`.
-    /// - Status: complete.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// The nominal input value.
-    ///
-    /// # Usage
-    /// Reads the nominal value back.
-    /// # Examples
-    /// ```
-    /// use ricemath_stability::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
-    /// ```
-    /// # See also
-    /// [`Measured::std_dev`]
-    /// # References
-    ///
-    /// - Kind: definition. Method: `docs/methods/uncertain.md#measured`.
-    /// - Status: complete.
-    #[must_use]
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// The standard deviation, in input units.
-    ///
-    /// # Usage
-    /// Reads the standard deviation back.
-    /// # Examples
-    /// ```
-    /// use ricemath_stability::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Measured::value`]
-    /// # References
-    ///
-    /// - Kind: definition. Method: `docs/methods/uncertain.md#measured`.
-    /// - Status: complete.
-    #[must_use]
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// A condition that requires attention without discarding the numeric result.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The two-standard-deviation interval crosses a limit or seam.
-    NearLimit,
-}
-/// A warning that identifies the affected input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Warning classification.
-    pub kind: WarningKind,
-    /// Input or branch quantity responsible for the warning.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// An output with its standard deviation and any warning.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The unmodified plain result.
-    pub value: T,
-    /// Standard deviation in the output units.
-    pub std_dev: T,
-    /// A limit or seam warning, when present.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning {
-            write!(f, " (warning: {warning})")?;
-        }
-        Ok(())
-    }
-}
-/// Why a numeric output cannot be assigned a meaningful uncertainty.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// A reason that identifies the input or seam.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One independently available output of a multiple-output function.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+/// The measured-value types are shared by the ricemath libraries.
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+
 /// Errors specific to uncertain calls; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -179,6 +38,18 @@ impl fmt::Display for UncertainError {
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(reason) => reason.fmt(f),
             Self::Plain(error) => error.fmt(f),
+        }
+    }
+}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(error: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match error {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(reason) => Self::Unavailable(reason),
+            // The shared enum is non_exhaustive; a later variant has no local peer.
+            _ => Self::BadStdDev { input: "" },
         }
     }
 }
@@ -401,4 +272,3 @@ pub(crate) fn seam_result<T: Float, const N: usize>(
 }
 
 impl core::error::Error for UncertainError {}
-impl core::error::Error for Unavailable {}
