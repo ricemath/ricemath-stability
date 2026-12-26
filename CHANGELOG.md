@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and on tags, and on pull requests; task branches are gated on the developer's computer before merge, and a new push cancels the older gate run of the same ref except for tags and release branches.
 - Gate: a failed `Ada: gnatcheck` step prints the file, line, column and rule text of each finding from `gnatcheck.out` (in the Ada object folder) and deletes an old `gnatcheck.out` before it runs; when no finding is found, it prints the gnatcheck output and the path it looked for.
 - Fortran, MATLAB and Octave: every function of the C library has a wrapper, and every function with a `_propagate` form has an uncertain form. Fortran: `fortran/gen_fortran.py` writes `ricemath_stability_uncertain.f90`. MATLAB: `tools/matlab/gen_mex.py` binds all functions (19 more). New coverage tests `tests/fortran_uncertain_coverage.rs` and `tests/matlab_coverage.rs` are in the gate.
 - Tests: `cargo test` passes on a computer with only Rust. A test that needs `cc`, `c++`, `bash`, `gfortran`, `gprbuild` or `cobc` prints a SKIP line when the program is missing (`tests/tool_present/mod.rs`); with `RICEMATH_REPO_TESTS=1`, which `tools/gate.sh` exports before the first `cargo test`, a missing program is an error.
