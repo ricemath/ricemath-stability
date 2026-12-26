@@ -3,7 +3,7 @@
 mod common;
 mod plain_api_support;
 
-use plain_api_support::bits;
+use plain_api_support::{bits, rust_signatures, signatures};
 
 fn verify(data: &str, current: &[String]) {
     let mut counts = std::collections::BTreeMap::new();
@@ -64,13 +64,19 @@ fn verify(data: &str, current: &[String]) {
 #[test]
 fn pinned_results() {
     let data = include_str!("data/plain_api.txt");
-    // The signature lines need the C header, which is not in the package: they are checked by
-    // tests/repo_plain_api_docs.rs. Here every signature line is taken as present.
-    let current: Vec<String> = data
-        .lines()
-        .filter(|l| l.starts_with("rust\t") || l.starts_with("c\t"))
-        .map(str::to_string)
-        .collect();
+    // In the repository the C header is read too. The crate package has no C header: the C lines
+    // are then taken as present here (tests/repo_plain_api_docs.rs checks them in the gate).
+    let current = if std::path::Path::new("capi/include/ricemath_stability.h").exists() {
+        signatures()
+    } else {
+        let mut current = rust_signatures();
+        current.extend(
+            data.lines()
+                .filter(|l| l.starts_with("c\t"))
+                .map(str::to_string),
+        );
+        current
+    };
     verify(data, &current);
 }
 
