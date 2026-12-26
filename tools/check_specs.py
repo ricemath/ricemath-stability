@@ -61,7 +61,8 @@ def check_spec(spec: pathlib.Path, lib: str, owner: dict, keys_used: set) -> lis
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = (where, mod)
-        if all(f"pub {w} {f}" not in text for w in ("fn", "const", "const fn", "struct", "enum", "type", "use")):
+        kinds = ("fn", "const", "const fn", "struct", "enum", "type", "use")
+        if all(f"pub {w} {f}" not in text for w in kinds):
             errors.append(f"{where}: signatures do not name {f}")
     parts = top["fixture"].split()
     keys = fixture_keys(parts[0]) if parts else None
