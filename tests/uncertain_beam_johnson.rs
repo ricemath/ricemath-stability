@@ -214,7 +214,7 @@ fn tangent_modulus_slope_at_zero_stress() {
 #[test]
 fn bad_inputs_are_refused() {
     assert!(matches!(
-        Measured::new(0.5, f64::NAN),
+        Measured::new(0.5, f64::NAN).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     assert!(matches!(

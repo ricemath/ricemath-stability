@@ -8,7 +8,7 @@ use ricemath_stability::{
 #[test]
 fn measured_contract_and_euler_exactness() {
     assert!(matches!(
-        Measured::new(1.0, -1.0),
+        Measured::new(1.0, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { input: "" })
     ));
     assert!(Measured::new(f64::NAN, 0.0).is_ok());

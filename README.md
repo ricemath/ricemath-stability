@@ -1079,6 +1079,8 @@ uncertain:  euler_load_u(Measured::new(200_000.0, 20.0)?, Measured::new(8.0, 0.0
 result:     986960.4401089358 +/- 241.75494745796098
 ```
 
+The `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable` and `Field` types are shared by the ricemath libraries (they come from `ricemath_core::measured`, and `ricemath_stability::uncertain` exports them again), so a measured value goes from one ricemath library to another with no conversion. `Measured::new` gives the shared error type; the error of this library has `From` for it.
+
 The value is the same as in the plain call. Read the [guide on numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) for warnings, unavailable outputs and linked inputs.
 
 ## Accuracy
@@ -1147,5 +1149,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 <!-- bibliography:begin -->
-Sources: 24 of 119 public functions in the first modules have a complete source entry; 95 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
+Sources: 20 of 115 public functions in the first modules have a complete source entry; 95 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
 <!-- bibliography:end -->

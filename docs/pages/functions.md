@@ -575,7 +575,7 @@ let measured = euler_load_u(Measured::new(200_000.0_f64, 100.0)?,
 Each result retains the plain value and adds a standard deviation in the same units.
 An interval of two standard deviations reaching an input limit gives `NearLimit`,
 with the input name. A nominal value outside its range still gives the plain error.
-`Measured::exact` gives zero input uncertainty. Standard deviations must be finite
+`Measured::exact` gives zero input uncertainty. The `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable` and `Field` types are shared by the ricemath libraries (they come from `ricemath_core::measured`, and `ricemath_stability::uncertain` exports them again), so a measured value goes from one ricemath library to another with no conversion. `Measured::new` gives the shared error type; the error of this library has `From` for it. Standard deviations must be finite
 and nonnegative. Inputs are independent unless a `_propagate` call supplies a
 symmetric positive semidefinite correlation matrix with diagonal one.
 
