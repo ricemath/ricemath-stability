@@ -477,8 +477,6 @@ is
    function Seam_Window (Qs : U.Vector; Bv : Real) return Real is
       Window : Real := 0.0;
    begin
-      goto Skip;
-      <<Skip>>
       for Q of Qs loop
          if Q > 0.0 and then Q < 1.0 then
             declare
