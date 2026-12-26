@@ -452,6 +452,45 @@ is
       end;
    end End_Gradient;
 
+   function Range_Note_For (P, Beta : U.Measured) return U.Note;
+
+   function Range_Note_For (P, Beta : U.Measured) return U.Note is
+      Pv : constant Real := P.Value;
+      Bv : constant Real := Beta.Value;
+   begin
+      return
+        U.First
+          (U.Limit ("p", Pv, P.Std_Dev, 0.0, True),
+           U.First
+             ((if P.Std_Dev > 0.0 and then Pv + 2.0 * P.Std_Dev >= 1.0
+               then U.Near_Limit_Note ("p")
+               else U.Clear),
+              (if Beta.Std_Dev > 0.0
+                 and then (Bv - 2.0 * Beta.Std_Dev < -1.0
+                           or else Bv + 2.0 * Beta.Std_Dev > 1.0)
+               then U.Near_Limit_Note ("beta")
+               else U.Clear)));
+   end Range_Note_For;
+
+   function Seam_Window (Qs : U.Vector; Bv : Real) return Real;
+
+   function Seam_Window (Qs : U.Vector; Bv : Real) return Real is
+      Window : Real := 0.0;
+   begin
+      for Q of Qs loop
+         if Q > 0.0 and then Q < 1.0 then
+            declare
+               Cq : constant Real := Cos (Half_Turn (Q));
+            begin
+               if Bv - (2.0 * Cq * Cq - 1.0) > 0.0 then
+                  Window := Real'Max (Window, abs (End_Active (Q, Bv) - 1.0));
+               end if;
+            end;
+         end if;
+      end loop;
+      return Window;
+   end Seam_Window;
+
    function Amplification_End_Moments
      (P, Beta : U.Measured; Corr : U.Matrix) return U.Output
    is
@@ -467,18 +506,7 @@ is
       if not F.Success then
          raise U.Invalid_Input with Display (F.Fault);
       end if;
-      Range_Note :=
-        U.First
-          (U.Limit ("p", Pv, P.Std_Dev, 0.0, True),
-           U.First
-             ((if P.Std_Dev > 0.0 and then Pv + 2.0 * P.Std_Dev >= 1.0
-               then U.Near_Limit_Note ("p")
-               else U.Clear),
-              (if Beta.Std_Dev > 0.0
-                 and then (Bv - 2.0 * Beta.Std_Dev < -1.0
-                           or else Bv + 2.0 * Beta.Std_Dev > 1.0)
-               then U.Near_Limit_Note ("beta")
-               else U.Clear)));
+      Range_Note := Range_Note_For (P, Beta);
       declare
          Cu     : constant Real := Cos (Half_Turn (Pv));
          G      : constant Real := Bv - (2.0 * Cu * Cu - 1.0);
@@ -508,25 +536,13 @@ is
                  (if Seam_P > 0.0
                   then abs (End_Active (Seam_P, Bv) - 1.0)
                   else 0.0);
-               Window : Real := 0.0;
                Ua     : constant Real := U.Combine (Act, Us, Corr);
                Reach  : constant Real :=
                  (if Gg (1) = 0.0 then 0.0 else 2.0 * Sigma / abs Gg (1));
                Factor : Real;
                Qs     : constant U.Vector := [Pv - Reach, Pv + Reach];
+               Window : constant Real := Seam_Window (Qs, Bv);
             begin
-               for Q of Qs loop
-                  if Q > 0.0 and then Q < 1.0 then
-                     declare
-                        Cq : constant Real := Cos (Half_Turn (Q));
-                     begin
-                        if Bv - (2.0 * Cq * Cq - 1.0) > 0.0 then
-                           Window :=
-                             Real'Max (Window, abs (End_Active (Q, Bv) - 1.0));
-                        end if;
-                     end;
-                  end if;
-               end loop;
                if Step <= 1.0E-12 * abs F.Value then
                   Step := 0.0;
                end if;

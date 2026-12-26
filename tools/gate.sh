@@ -839,6 +839,11 @@ if hits=$(grep -rnE "'Epsilon([^A-Za-z0-9_]|$)" ada/ --include=*.ads --include=*
 fi
 
 step "Ada: build with warnings as errors (ada/)"
+# The gnatcheck tool is in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 ada_obj="$PWD/target/ada"
 if command -v gprbuild >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/ricemath_stability.gpr
@@ -857,7 +862,7 @@ step "Ada: gnatcheck"
 gc_out="$ada_obj/lib/gnatcheck.out"
 rm -f "$gc_out"
 if command -v gnatcheck >/dev/null 2>&1; then
-  if ! RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_stability.gpr -rules -from=ada/gnatcheck.rules; then
+  if ! RICEMATH_ADA_OBJ="$ada_obj" gnatcheck -q -P ada/ricemath_stability.gpr -rules -from="$PWD/ada/gnatcheck.rules"; then
     gc_findings=""
     if [ -f "$gc_out" ]; then
       gc_findings=$(grep -E '^[^[:space:]]+\.(ads|adb|ada):[0-9]+:[0-9]+:' "$gc_out" || true)
@@ -880,8 +885,11 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && [ -f /usr/share/gpr/aunit.gpr ]; then
-  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_tests.gpr
+if command -v gprbuild >/dev/null 2>&1; then
+  if [ ! -f /usr/share/gpr/aunit.gpr ]; then
+    fail "AUnit is not installed: /usr/share/gpr/aunit.gpr is missing (gprbuild was found)"
+  fi
+  GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_tests.gpr
   "$ada_obj/tests/run_tests" | tee "$ada_obj/tests/run.out"
   grep -q 'Failed Assertions: 0' "$ada_obj/tests/run.out"
   grep -q 'Unexpected Errors: 0' "$ada_obj/tests/run.out"
