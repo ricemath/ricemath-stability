@@ -7,7 +7,7 @@ use core::fmt;
 
 pub use num_core::Fraction;
 /// The measured-value types are shared by the ricemath libraries.
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Errors specific to uncertain calls; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]

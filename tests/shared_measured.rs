@@ -1,6 +1,9 @@
 //! The measured-value types are the shared types of ricemath-core.
-use num_core::{Fraction, measured::Measured};
-use ricemath_stability::{euler, uncertain::UncertainError};
+use num_core::measured::Measured;
+use ricemath_stability::{
+    euler,
+    uncertain::{Fraction, UncertainError},
+};
 
 #[test]
 fn shared_measured_goes_into_a_u_function() {
@@ -19,8 +22,7 @@ fn from_fraction_gives_no_uncertainty() {
     let e = Measured::new(200_000.0_f64, 100.0).unwrap();
     let l = Measured::new(4.0_f64, 0.01).unwrap();
     assert!(euler::euler_load_u(e, m, l).is_ok());
-    let same = ricemath_stability::uncertain::Fraction::new(1, 3).unwrap();
-    assert!(Measured::<f64>::from_fraction(same).is_some());
+    assert!(Measured::<f64>::from_fraction(Fraction::new(1, 3).unwrap()).is_some());
 }
 
 fn convert(sd: f64) -> Result<Measured<f64>, UncertainError> {
