@@ -28,3 +28,4 @@ I will rerun with XDG_CACHE_HOME set to /tmp, then inspect whether any other def
 - 2026-12-27T05:52:23Z launcher: no commit for 60 s; 834 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
 With XDG_CACHE_HOME under /tmp, the rerun passed prerequisites, crate package tests, clippy, all lint stages, and is back in cargo test.
 The working tree diff is whitespace-clean, and the root and Go NOTICE files compare equal.
+- 2026-12-27T05:54:17Z launcher: no commit for 68 s; 947 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
