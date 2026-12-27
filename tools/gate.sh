@@ -43,6 +43,9 @@ require_tool gfortran
 require_tool fpm
 require_tool cobc
 
+step "third-party compiled crate licence texts in NOTICE"
+python3 -I tools/third_party_notices.py --check
+
 step "vendored ricemath-core copy matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
@@ -721,6 +724,20 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not install
   [ "$#" -eq 1 ] && [ -f "$1" ] || fail "expected exactly one pyrmathstability-0.1.2-cp311-abi3-*.whl in target/wheels"
   WHEEL="$1"
   python3 -m zipfile -l "$WHEEL" > target/wheels/contents.txt
+  python3 -I - "$WHEEL" <<'PYWHEELNOTICE'
+import pathlib
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [name for name in names if name.endswith(".dist-info/" + filename)]
+        if len(matches) != 1:
+            raise SystemExit(f"wheel: expected one dist-info/{filename}, found {matches}")
+        if wheel.read(matches[0]) != pathlib.Path(filename).read_bytes():
+            raise SystemExit(f"wheel: {filename} differs from the root file")
+PYWHEELNOTICE
   grep -q 'pyrmathstability/_native_pyo3\.abi3\.so' target/wheels/contents.txt \
     || fail "wheel $WHEEL holds no pyo3 module pyrmathstability/_native_pyo3.abi3.so"
   grep -q 'pyrmathstability/_lib/libricemath_stability_capi\.so' target/wheels/contents.txt \

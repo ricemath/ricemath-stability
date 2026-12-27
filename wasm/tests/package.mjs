@@ -35,7 +35,9 @@ test('build-npm.sh puts the module and the licence files into wasm/js', () => {
   for (const f of ['stability.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(pkgDir, f)), `${f} missing`);
   }
-  assert.deepEqual(readFileSync(join(pkgDir, 'NOTICE')), readFileSync(join(root, 'NOTICE')));
+  for (const f of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    assert.deepEqual(readFileSync(join(pkgDir, f)), readFileSync(join(root, f)), `${f} differs from root`);
+  }
   const ignored = execFileSync('git', ['check-ignore', 'wasm/js/stability.wasm', 'wasm/js/LICENSE-MIT',
     'wasm/js/LICENSE-APACHE', 'wasm/js/NOTICE'], { cwd: root, encoding: 'utf8' });
   assert.equal(ignored.trim().split('\n').length, 4, 'copied files are git-ignored');
