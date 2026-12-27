@@ -19,3 +19,5 @@ I am waiting for the gate result, then I will inspect the final diff and record 
 - 2026-12-27T05:47:05Z launcher: no commit for 60 s; 516 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
 Full cargo tests and ARM64 NEON checks have passed; the gate is now in no_std and cross-target checks.
 The only output so far beyond passing tests is the known static glibc linker warning from ARM64 test linking.
+The no_std build, C checks, and first Java build/replay have passed.
+I am letting the remaining language and packaging checks finish before verifying the final gate line.
