@@ -8,6 +8,13 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_stability_capi.so";
 
+fn ok<T, E: std::fmt::Debug>(result: Result<T, E>, what: &str) -> T {
+    match result {
+        Ok(value) => value,
+        Err(error) => panic!("{what}: {error:?}"),
+    }
+}
+
 fn library_path() -> PathBuf {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -27,7 +34,7 @@ fn dynamic_section(path: &PathBuf) -> String {
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf must run");
+        ;
     assert!(out.status.success(), "readelf -d failed");
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -53,10 +60,10 @@ fn soname_is_the_short_name() {
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = library_path();
     let dir = std::env::temp_dir().join(format!("ricemath-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp dir");
+    std::fs::create_dir_all(&dir);
     let source = dir.join("empty.c");
     let program = dir.join("linked");
-    std::fs::write(&source, "int main(void) { return 0; }\n").expect("write source");
+    std::fs::write(&source, "int main(void) { return 0; }\n");
 
     let status = Command::new("cc")
         .arg("-std=c99")
@@ -66,7 +73,7 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         .arg("-o")
         .arg(&program)
         .status()
-        .expect("cc must run");
+        ;
     assert!(status.success(), "linking with the full path failed");
 
     let text = dynamic_section(&program);
