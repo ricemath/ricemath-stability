@@ -10,7 +10,7 @@ Written by hand from the code. A function with a Definition or Derivation line i
 
 **Steps of the code.** u from p; h = u/2; s = sin h / h (1 at h = 0); result s*s / cos u.
 
-**Range and errors.** `InvalidInput` for `p` finite, >= 0 and < 1 (`p`). `NotFinite` when the result does not fit the type.
+**Range and errors.** `InvalidInput` when `p` is not finite or is outside [0, 1). `NotFinite` when the result does not fit the type.
 
 **Derivation.** Set `k^2 = P/(E I)`, `P_e = pi^2 E I/L^2`,
 `p = P/P_e`, and `u = kL/2 = (pi/2)sqrt(p)`.
@@ -34,7 +34,7 @@ at zero, justifying the zero case. The ratio is dimensionless;
 
 **Steps of the code.** u from p; tan u / u for u > 0, else 1.
 
-**Range and errors.** `InvalidInput` for `p` finite, >= 0 and < 1 (`p`). `NotFinite` when the result does not fit the type.
+**Range and errors.** `InvalidInput` when `p` is not finite or is outside [0, 1). `NotFinite` when the result does not fit the type.
 
 **Derivation.** On the left half measured from the support,
 `M'' + k^2 M = 0`, `M(0) = 0`, so `M = C sin(kx)`.
