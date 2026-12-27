@@ -22,7 +22,7 @@ nice -n 10 cargo build --offline --locked -j 2 --release \
   --target x86_64-pc-windows-gnu -p ricemath-stability-capi
 ```
 
-It obtains native link libraries from `cargo rustc --print native-static-libs`,
+The build obtains native link libraries from `cargo rustc --print native-static-libs`,
 then uses MinGW to link `excel-xll/src/xll.c` and the static library into
 `target/xll/ricemath_stability.xll`.
 The XLL needs no separately installed Rust C-library DLL.
@@ -856,8 +856,7 @@ nice -n 10 bash tools/gate.sh
 ```
 
 It also builds `target/xll/harness.exe`.
-The gate has no
-signing step or certificate placeholder. Its last line on success is
+Its last line on success is
 `GATE GREEN`; read any `SKIPPED` messages, since a missing compiler or Rust
 target skips XLL builds and checks, and missing Wine skips execution.
 
