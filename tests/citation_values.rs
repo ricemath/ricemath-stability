@@ -24,28 +24,48 @@ fn close(actual: f64, expected: f64) {
 #[test]
 fn named_functions_have_derived_rustdoc() {
     for (source, names) in [
-        (include_str!("../src/beamcolumn.rs"), &[
-            "amplification_uniform_load", "amplification_point_load", "amplification_end_moments",
-            "amplification_fixed_uniform_mid", "amplification_fixed_uniform_end",
-            "amplification_fixed_point_load", "deflection_amplification_uniform_load",
-            "deflection_amplification_point_load", "deflection_amplification_fixed_uniform_load",
-            "deflection_amplification_fixed_point_load",
-        ][..]),
-        (include_str!("../src/secant.rs"), &[
-            "secant_max_stress", "secant_yield_stress", "secant_max_stress_unequal",
-            "secant_yield_stress_unequal",
-        ][..]),
-        (include_str!("../src/johnson.rs"), &[
-            "johnson_stress", "johnson_transition", "rankine_stress",
-        ][..]),
-        (include_str!("../src/euler.rs"), &[
-            "euler_load_foundation", "stepped_column_factor",
-        ][..]),
+        (
+            include_str!("../src/beamcolumn.rs"),
+            &[
+                "amplification_uniform_load",
+                "amplification_point_load",
+                "amplification_end_moments",
+                "amplification_fixed_uniform_mid",
+                "amplification_fixed_uniform_end",
+                "amplification_fixed_point_load",
+                "deflection_amplification_uniform_load",
+                "deflection_amplification_point_load",
+                "deflection_amplification_fixed_uniform_load",
+                "deflection_amplification_fixed_point_load",
+            ][..],
+        ),
+        (
+            include_str!("../src/secant.rs"),
+            &[
+                "secant_max_stress",
+                "secant_yield_stress",
+                "secant_max_stress_unequal",
+                "secant_yield_stress_unequal",
+            ][..],
+        ),
+        (
+            include_str!("../src/johnson.rs"),
+            &["johnson_stress", "johnson_transition", "rankine_stress"][..],
+        ),
+        (
+            include_str!("../src/euler.rs"),
+            &["euler_load_foundation", "stepped_column_factor"][..],
+        ),
     ] {
         for name in names {
             let signature = format!("pub fn {name}<");
-            let (before, _) = source.rsplit_once(&signature).unwrap_or_else(|| panic!("signature missing: {name}"));
-            let references = before.rsplit_once("/// # References").unwrap_or_else(|| panic!("references missing: {name}")).1;
+            let (before, _) = source
+                .rsplit_once(&signature)
+                .unwrap_or_else(|| panic!("signature missing: {name}"));
+            let references = before
+                .rsplit_once("/// # References")
+                .unwrap_or_else(|| panic!("references missing: {name}"))
+                .1;
             assert!(references.contains("Kind: derived."), "{name}");
             assert!(references.contains("Status: complete."), "{name}");
         }
@@ -63,7 +83,10 @@ fn pinned_moments_satisfy_slice_equilibrium() {
     let curvature = (moment(x + dx) - 2.0 * moment(x) + moment(x - dx)) / dx.powi(2);
     assert!((curvature + moment(x) + 1.0).abs() < 2e-7);
     close(moment(u), 0.0);
-    close(amplification_uniform_load(p).unwrap() * u * u / 2.0, moment(0.0));
+    close(
+        amplification_uniform_load(p).unwrap() * u * u / 2.0,
+        moment(0.0),
+    );
     // Q = 2: the support-to-centre moment has derivative Q/2 at the centre.
     let c = 1.0 / u.cos();
     close(c * u.cos(), 1.0);
@@ -87,8 +110,14 @@ fn fixed_moments_satisfy_zero_rotation() {
         // q = k = 1: integrate M = A cos x - 1 from the centre to the end.
         let a = u / u.sin();
         close(a * u.sin() - u, 0.0);
-        close(amplification_fixed_uniform_mid(p).unwrap() * u * u / 6.0, a - 1.0);
-        close(amplification_fixed_uniform_end(p).unwrap() * (-u * u / 3.0), a * u.cos() - 1.0);
+        close(
+            amplification_fixed_uniform_mid(p).unwrap() * u * u / 6.0,
+            a - 1.0,
+        );
+        close(
+            amplification_fixed_uniform_end(p).unwrap() * (-u * u / 3.0),
+            a * u.cos() - 1.0,
+        );
         // Q = 2, k = 1: M = sin(x-u/2)/cos(u/2) on the half span.
         let h = u / 2.0;
         close((-h).cos() - h.cos(), 0.0);
@@ -101,20 +130,33 @@ fn deflections_satisfy_moment_equilibrium_and_zero_load_limits() {
     for u in [0.4_f64, 1.3] {
         let p = (2.0 * u / core::f64::consts::PI).powi(2);
         // E I = k = P = q = 1; Q = 2 for point loads.
-        close(deflection_amplification_uniform_load(p).unwrap() * 5.0 * u.powi(4) / 24.0,
-            1.0 / u.cos() - 1.0 - u * u / 2.0);
-        close(deflection_amplification_point_load(p).unwrap() * u.powi(3) / 3.0,
-            u.tan() - u);
-        close(deflection_amplification_fixed_uniform_load(p).unwrap() * u.powi(4) / 24.0,
-            u * (u / 2.0).tan() - u * u / 2.0);
-        close(deflection_amplification_fixed_point_load(p).unwrap() * u.powi(3) / 12.0,
-            2.0 * ((u / 2.0).tan() - u / 2.0));
+        close(
+            deflection_amplification_uniform_load(p).unwrap() * 5.0 * u.powi(4) / 24.0,
+            1.0 / u.cos() - 1.0 - u * u / 2.0,
+        );
+        close(
+            deflection_amplification_point_load(p).unwrap() * u.powi(3) / 3.0,
+            u.tan() - u,
+        );
+        close(
+            deflection_amplification_fixed_uniform_load(p).unwrap() * u.powi(4) / 24.0,
+            u * (u / 2.0).tan() - u * u / 2.0,
+        );
+        close(
+            deflection_amplification_fixed_point_load(p).unwrap() * u.powi(3) / 12.0,
+            2.0 * ((u / 2.0).tan() - u / 2.0),
+        );
     }
     let functions: [fn(f64) -> Result<f64, Error>; 9] = [
-        amplification_uniform_load, amplification_point_load, amplification_fixed_uniform_mid,
-        amplification_fixed_uniform_end, amplification_fixed_point_load,
-        deflection_amplification_uniform_load, deflection_amplification_point_load,
-        deflection_amplification_fixed_uniform_load, deflection_amplification_fixed_point_load,
+        amplification_uniform_load,
+        amplification_point_load,
+        amplification_fixed_uniform_mid,
+        amplification_fixed_uniform_end,
+        amplification_fixed_point_load,
+        deflection_amplification_uniform_load,
+        deflection_amplification_point_load,
+        deflection_amplification_fixed_uniform_load,
+        deflection_amplification_fixed_point_load,
     ];
     for function in functions {
         close(function(0.0).unwrap(), 1.0);
@@ -129,8 +171,10 @@ fn secant_stresses_satisfy_eccentric_equilibrium_and_yield() {
     let ecc = 0.3;
     let sigma = 80.0;
     let u = slenderness * 0.5 * f64::sqrt(sigma / e);
-    close(secant_max_stress(sigma, e, slenderness, ecc).unwrap(),
-        sigma + sigma * ecc / u.cos());
+    close(
+        secant_max_stress(sigma, e, slenderness, ecc).unwrap(),
+        sigma + sigma * ecc / u.cos(),
+    );
     let sy = 250.0;
     let s = secant_yield_stress(sy, e, slenderness, ecc).unwrap();
     let angle = slenderness * 0.5 * f64::sqrt(s / e);
@@ -139,15 +183,21 @@ fn secant_stresses_satisfy_eccentric_equilibrium_and_yield() {
         let s = secant_yield_stress_unequal(sy, e, slenderness, beta * ecc, ecc).unwrap();
         let angle = slenderness * 0.5 * f64::sqrt(s / e);
         let amp = if beta > (2.0 * angle).cos() {
-            f64::sqrt(1.0 + beta * beta - 2.0 * beta * (2.0 * angle).cos())
-                / (2.0 * angle).sin()
-        } else { 1.0 };
+            f64::sqrt(1.0 + beta * beta - 2.0 * beta * (2.0 * angle).cos()) / (2.0 * angle).sin()
+        } else {
+            1.0
+        };
         close(s * (1.0 + ecc * amp), sy);
-        close(secant_max_stress_unequal(s, e, slenderness, beta * ecc, ecc).unwrap(), sy);
+        close(
+            secant_max_stress_unequal(s, e, slenderness, beta * ecc, ecc).unwrap(),
+            sy,
+        );
     }
     close(secant_max_stress(0.0, e, slenderness, 0.0).unwrap(), 0.0);
-    close(secant_yield_stress_unequal(sy, e, slenderness, 0.0, 0.0).unwrap(),
-        sy.min(core::f64::consts::PI.powi(2) * e / slenderness.powi(2)));
+    close(
+        secant_yield_stress_unequal(sy, e, slenderness, 0.0, 0.0).unwrap(),
+        sy.min(core::f64::consts::PI.powi(2) * e / slenderness.powi(2)),
+    );
 }
 
 #[test]
@@ -157,13 +207,22 @@ fn johnson_tangency_and_rankine_reciprocals() {
     let lt = johnson_transition(sy, e).unwrap();
     let c = sy * sy / (4.0 * core::f64::consts::PI.powi(2) * e);
     close(sy - c * lt * lt, sy / 2.0);
-    close(-2.0 * c * lt, -2.0 * core::f64::consts::PI.powi(2) * e / lt.powi(3));
+    close(
+        -2.0 * c * lt,
+        -2.0 * core::f64::consts::PI.powi(2) * e / lt.powi(3),
+    );
     for lambda in [0.0, lt / 2.0, lt, 2.0 * lt] {
-        let expected = if lambda <= lt { sy - c * lambda * lambda }
-            else { core::f64::consts::PI.powi(2) * e / lambda.powi(2) };
+        let expected = if lambda <= lt {
+            sy - c * lambda * lambda
+        } else {
+            core::f64::consts::PI.powi(2) * e / lambda.powi(2)
+        };
         close(johnson_stress(sy, e, lambda).unwrap(), expected);
         let s = rankine_stress(sy, e, lambda).unwrap();
-        close(1.0 / s, 1.0 / sy + lambda * lambda / (core::f64::consts::PI.powi(2) * e));
+        close(
+            1.0 / s,
+            1.0 / sy + lambda * lambda / (core::f64::consts::PI.powi(2) * e),
+        );
     }
 }
 
@@ -192,6 +251,8 @@ fn stepped_column_matches_segment_slopes_and_uniform_limit() {
     let slope = k2 * (k2 * l2).cos();
     let zs = n2 / n1 * (k2 * l2).sin();
     close(-zs * k1 * (k1 * l1).sin() + slope * (k1 * l1).cos(), 0.0);
-    close(stepped_column_factor(e, i1, l1, n1, i1, l2, n1).unwrap(),
-        core::f64::consts::PI.powi(2) * e * i1 / (4.0 * (l1 + l2).powi(2) * n1));
+    close(
+        stepped_column_factor(e, i1, l1, n1, i1, l2, n1).unwrap(),
+        core::f64::consts::PI.powi(2) * e * i1 / (4.0 * (l1 + l2).powi(2) * n1),
+    );
 }
