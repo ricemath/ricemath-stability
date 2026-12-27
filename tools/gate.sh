@@ -58,6 +58,10 @@ step "cross settings: emulated job has CROSS_CONFIG, binfmt before cross test, n
 python3 -I tools/check_cross_settings.py --self-test
 python3 -I tools/check_cross_settings.py .github/workflows/release-ci.yml .github/cross.toml
 
+step "install lines: no pip or npm install line names a version (standard-library check)"
+python3 -I tools/check_install_versions.py --self-test
+python3 -I tools/check_install_versions.py README.md python/README.md wasm/js/README.md go/README.md perl/README.md docs
+
 step "workflow before-script-linux: no cd outside a subshell (standard-library check)"
 python3 -I tools/check_workflow_cd.py --self-test
 python3 -I tools/check_workflow_cd.py .github/workflows
