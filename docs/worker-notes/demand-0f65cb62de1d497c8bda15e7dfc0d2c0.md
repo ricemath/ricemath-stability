@@ -9,3 +9,6 @@ Next I am checking Python lint, generator determinism, and the npm package test.
 The focused generator check passed and the npm package suite passed all seven tests.
 The first npm attempt hit a read-only default cache; setting npm_config_cache under /tmp fixed it.
 I am running tools/gate.sh now to validate the wheel and repository checks.
+The gate has passed its prerequisite checks, package replay, fixture/spec checks, and core lint stages so far.
+I found and corrected a stale go/NOTICE copy after updating the libm statement in root NOTICE.
+The gate is continuing through binding and wheel checks.
