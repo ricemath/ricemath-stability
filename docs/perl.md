@@ -1422,13 +1422,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 To report a fault or to ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-stability/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 For maintainers of the Perl module.
@@ -1440,3 +1433,10 @@ For maintainers of the Perl module.
 - `perl/t/20-docs.t` checks that the first Perl block of this page is `perl/examples/example.pl`, that each output line matches, that every exported name has a section, and that every example block of a function prints the text block that follows it.
 - `perl/t/21-dist.t` copies the distribution into a temporary directory, runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks that the tarball has the example and the tests. It skips with a reason when `make` is absent.
 - More detail on the C library: [docs/c-api.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

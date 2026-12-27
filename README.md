@@ -48,8 +48,8 @@ For `no_std`, use `ricemath-stability = { version = "0.1", default-features = fa
 
 You can use the same functions from other languages. See the Languages line at the top of this page.
 
-- Python: `pip install pyrmathstability` (PyPI, release 0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/python.md).
-- JavaScript and TypeScript: `npm install @ricemath/stability` (npm, release 0.1.1, Node 22 or later). See [docs/wasm.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/wasm.md).
+- Python: `pip install pyrmathstability` (PyPI). See [docs/python.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/python.md).
+- JavaScript and TypeScript: `npm install @ricemath/stability` (npm, Node 22 or later). See [docs/wasm.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/wasm.md).
 - Ada: a native Ada 2022 port in `ada/`. The crate is not in the Alire index yet. Build it from a copy of this repository: see [docs/ada.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md).
 - Go: `go get ricemath.com/stability@v0.1.2` installs the package. To build from a checkout instead, see [docs/go.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/go.md) shows.
 - Perl: `cpanm Math::RiceMath::Stability` installs the module from CPAN. It needs the C library. See [docs/perl.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md).
@@ -1141,13 +1141,15 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-stability/blob/main/Cargo.toml).
 
+## Technical notes
+
+<!-- bibliography:begin -->
+Sources: 115 of 115 public functions in the first modules have a complete source entry; 0 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
+<!-- bibliography:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<!-- bibliography:begin -->
-Sources: 115 of 115 public functions in the first modules have a complete source entry; 0 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
-<!-- bibliography:end -->
