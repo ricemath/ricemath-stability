@@ -58,6 +58,15 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Given the built wheel, it holds the pyo3 module, the ctypes files and the C library."""
     with zipfile.ZipFile(wheel_path()) as wheel:
         names = set(wheel.namelist())
+        for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+            matches = [
+                name
+                for name in names
+                if ".dist-info/" in name and name.rsplit("/", 1)[-1] == filename
+            ]
+            verify(len(matches) == 1, f"wheel has {len(matches)} copies of {filename}")
+            equal = wheel.read(matches[0]) == (ROOT / filename).read_bytes()
+            verify(equal, f"wheel {filename} differs from root")
     verify(re.search(r"-cp311-abi3-", wheel_path().name) is not None, wheel_path().name)
     verify(any(re.fullmatch(r"pyrmathstability/_native_pyo3\.(abi3\.so|pyd)", n) for n in names))
     for name in ("_native.py", "_functions.py", "_errors.py", "_types.py", "py.typed"):
