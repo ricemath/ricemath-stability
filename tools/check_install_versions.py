@@ -17,7 +17,7 @@ INSTALL = re.compile(r"\b(?:pip|npm)\s+install\b")
 VERSION = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
 
 
-def bad_lines(text):
+def bad_lines(text: str) -> list[tuple[int, str]]:
     """Return (line number, line) for each install line that names a version."""
     found = []
     for number, line in enumerate(text.splitlines(), start=1):
@@ -26,7 +26,7 @@ def bad_lines(text):
     return found
 
 
-def collect(paths):
+def collect(paths: list[str]) -> list[pathlib.Path]:
     files = []
     for raw in paths:
         path = pathlib.Path(raw)
@@ -37,7 +37,8 @@ def collect(paths):
     return files
 
 
-def self_test():
+def self_test() -> None:
+    """Check the rule on lines that must pass and lines that must fail."""
     assert bad_lines("pip install pyrmathstability\n") == []
     assert bad_lines("npm install @ricemath/stability\n") == []
     assert bad_lines("pip install maturin\nnpm install -g npm@11\n") == []
@@ -49,7 +50,8 @@ def self_test():
     print("check_install_versions: self-test OK")
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check on the given files and folders."""
     if argv == ["--self-test"]:
         self_test()
         return 0
