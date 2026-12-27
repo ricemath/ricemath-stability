@@ -19,11 +19,11 @@ VERSION = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
 
 def bad_lines(text: str) -> list[tuple[int, str]]:
     """Return (line number, line) for each install line that names a version."""
-    found = []
-    for number, line in enumerate(text.splitlines(), start=1):
-        if INSTALL.search(line) and VERSION.search(line):
-            found.append((number, line))
-    return found
+    return [
+        (number, line)
+        for number, line in enumerate(text.splitlines(), start=1)
+        if INSTALL.search(line) and VERSION.search(line)
+    ]
 
 
 def collect(paths: list[str]) -> list[pathlib.Path]:
@@ -40,14 +40,14 @@ def collect(paths: list[str]) -> list[pathlib.Path]:
 
 def self_test() -> None:
     """Check the rule on lines that must pass and lines that must fail."""
-    assert bad_lines("pip install pyrmathstability\n") == []
-    assert bad_lines("npm install @ricemath/stability\n") == []
-    assert bad_lines("pip install maturin\nnpm install -g npm@11\n") == []
-    assert bad_lines("Node 22 or later\n") == []
+    assert not bad_lines("pip install pyrmathstability\n")
+    assert not bad_lines("npm install @ricemath/stability\n")
+    assert not bad_lines("pip install maturin\nnpm install -g npm@11\n")
+    assert not bad_lines("Node 22 or later\n")
     assert [n for n, _ in bad_lines("ok\npip install pyx (PyPI, release 0.1.1)\n")] == [2]
     assert [n for n, _ in bad_lines("npm install @ricemath/stability@0.1.1\n")] == [1]
-    assert bad_lines("pip install pkg\nversion 0.1.1 in Cargo.toml\n") == []
-    assert bad_lines("pip install pyx 1.2.3.4\n") == []
+    assert not bad_lines("pip install pkg\nversion 0.1.1 in Cargo.toml\n")
+    assert not bad_lines("pip install pyx 1.2.3.4\n")
     print("check_install_versions: self-test OK")
 
 
