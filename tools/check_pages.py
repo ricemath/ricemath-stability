@@ -177,13 +177,15 @@ def self_test() -> int:
     )
     kt = "kotlin/README.md"
     cases.append(("in-preparation page without functions passes", fn, prep, False, kt))
-    cases.append(("language page with no marker and no functions", fn, prep.replace(PREP, ""), True, kt))
+    bare = prep.replace(PREP, "")
+    cases.append(("language page with no marker and no functions", fn, bare, True, kt))
     code = 0
     for name, fn_text, page_text, fails, *where in cases:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             lib = "pub use euler::{euler_load, k_braced};\n"
-            files = {"src/lib.rs": lib, OWN[0]: fn_text, where[0] if where else "python/README.md": page_text}
+            target = where[0] if where else "python/README.md"
+            files = {"src/lib.rs": lib, OWN[0]: fn_text, target: page_text}
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text, encoding="utf-8")
