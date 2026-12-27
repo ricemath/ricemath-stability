@@ -173,9 +173,9 @@ kind = "same-as"
 of = "euler_stress"
 
 ["flexural_torsional_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/torsional.md#flexural_torsional_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["flexural_torsional_load_propagate"]
 kind = "same-as"
@@ -186,9 +186,9 @@ kind = "same-as"
 of = "flexural_torsional_load"
 
 ["flexural_torsional_symmetric"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/torsional.md#flexural_torsional_symmetric"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["flexural_torsional_symmetric_propagate"]
 kind = "same-as"
@@ -251,9 +251,9 @@ kind = "same-as"
 of = "johnson_transition"
 
 ["k_braced"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/alignment.md#k_braced"
-refs = [{ work = "julian1959", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "julian1959", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["k_braced_propagate"]
 kind = "same-as"
@@ -264,9 +264,9 @@ kind = "same-as"
 of = "k_braced"
 
 ["k_sway"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/alignment.md#k_sway"
-refs = [{ work = "julian1959", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "julian1959", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["k_sway_propagate"]
 kind = "same-as"
@@ -277,9 +277,9 @@ kind = "same-as"
 of = "k_sway"
 
 ["ltb_length"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ltb.md#ltb_length"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["ltb_length_propagate"]
 kind = "same-as"
@@ -290,14 +290,14 @@ kind = "same-as"
 of = "ltb_length"
 
 ["ltb_moment"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ltb.md#ltb_moment"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["ltb_moment_monosymmetric"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ltb.md#ltb_moment_monosymmetric"
-refs = [{ work = "trahair", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "trahair", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["ltb_moment_monosymmetric_propagate"]
 kind = "same-as"
@@ -316,9 +316,9 @@ kind = "same-as"
 of = "ltb_moment"
 
 ["plate_critical_stress"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/plate.md#plate_critical_stress"
-refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["plate_critical_stress_propagate"]
 kind = "same-as"
@@ -329,9 +329,9 @@ kind = "same-as"
 of = "plate_critical_stress"
 
 ["plate_k_biaxial"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/plate.md#plate_k_biaxial"
-refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["plate_k_biaxial_propagate"]
 kind = "same-as"
@@ -342,14 +342,14 @@ kind = "same-as"
 of = "plate_k_biaxial"
 
 ["plate_k_compression"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/plate.md#plate_k_compression"
-refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["plate_k_compression_clamped"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/plate.md#plate_k_compression_clamped"
-refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["plate_k_compression_clamped_propagate"]
 kind = "same-as"
@@ -360,9 +360,9 @@ kind = "same-as"
 of = "plate_k_compression_clamped"
 
 ["plate_k_compression_free_edge"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/plate.md#plate_k_compression_free_edge"
-refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "timoshenko_plates", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["plate_k_compression_free_edge_propagate"]
 kind = "same-as"
@@ -446,9 +446,9 @@ kind = "same-as"
 of = "secant_yield_stress_unequal"
 
 ["stability_functions"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/alignment.md#stability_functions"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["stability_functions_propagate"]
 kind = "same-as"
@@ -490,9 +490,9 @@ kind = "same-as"
 of = "tangent_modulus"
 
 ["torsional_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/torsional.md#torsional_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["torsional_load_propagate"]
 kind = "same-as"

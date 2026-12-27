@@ -81,10 +81,10 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_compression`.
-/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Kind: derived. Method: `docs/methods/plate.md#plate_k_compression`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: see-also; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -153,10 +153,10 @@ pub fn plate_k_compression<T: Float>(alpha: T) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_biaxial`.
-/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Kind: derived. Method: `docs/methods/plate.md#plate_k_biaxial`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: see-also; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -222,10 +222,10 @@ pub fn plate_k_biaxial<T: Float>(alpha: T, phi: T) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/plate.md#plate_critical_stress`.
-/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Kind: derived. Method: `docs/methods/plate.md#plate_critical_stress`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: see-also; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -325,10 +325,10 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_compression_clamped`.
-/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Kind: derived. Method: `docs/methods/plate.md#plate_k_compression_clamped`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: see-also; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Mixed evaluation: ordinary operations are evaluated in `T`; the hyperbolic tangent uses f64 evaluation through `libm` and is converted to `T`, so the returned value is the last rounded result in `T`.
@@ -420,10 +420,10 @@ fn clamped_k<T: Float>(alpha: T, m: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/plate.md#plate_k_compression_free_edge`.
-/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: formula; locator missing; not read.
+/// - Kind: derived. Method: `docs/methods/plate.md#plate_k_compression_free_edge`.
+/// - Timoshenko and Woinowsky-Krieger (missing), Theory of Plates and Shells: see-also; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Mixed evaluation: the residual and the root search use f64 evaluation through `libm` (the sign of the residual needs it for long plates), and the root is converted to `T`, so the returned value is the last rounded result in `T`.

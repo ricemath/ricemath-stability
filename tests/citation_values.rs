@@ -256,3 +256,140 @@ fn stepped_column_matches_segment_slopes_and_uniform_limit() {
         core::f64::consts::PI.powi(2) * e * i1 / (4.0 * (l1 + l2).powi(2) * n1),
     );
 }
+
+fn near(actual: f64, expected: f64, tol: f64) {
+    assert!(
+        (actual - expected).abs() <= tol * expected.abs().max(1.0),
+        "{actual} != {expected}"
+    );
+}
+
+#[test]
+fn stability_functions_match_the_closed_form_and_identity() {
+    // Given p = 0.5, w = pi sqrt(p) and Dn = 2 - 2 cos w - w sin w.
+    let pi = core::f64::consts::PI;
+    let [s, t] = ricemath_stability::alignment::stability_functions(0.5_f64).unwrap();
+    let w = pi * f64::sqrt(0.5);
+    let dn = 2.0 - 2.0 * w.cos() - w * w.sin();
+    near(s, w * (w.sin() - w * w.cos()) / dn, 1e-12);
+    near(t, w * (w - w.sin()) / dn, 1e-12);
+    near(s * s - t * t, w.powi(3) * w.sin() / dn, 1e-11);
+    let [s0, t0] = ricemath_stability::alignment::stability_functions(0.0_f64).unwrap();
+    near(s0, 4.0, 1e-15);
+    near(t0, 2.0, 1e-15);
+}
+
+#[test]
+fn alignment_roots_satisfy_the_chart_equations() {
+    // Given ga = 1.5 and gb = 0.8, the K of the code solves each chart equation.
+    let pi = core::f64::consts::PI;
+    let (ga, gb) = (1.5_f64, 0.8_f64);
+    let kb = ricemath_stability::k_braced(ga, gb).unwrap();
+    assert!(kb > 0.5 && kb < 1.0);
+    let w = pi / kb;
+    let braced = ga * gb / 4.0 * w * w
+        + f64::midpoint(ga, gb) * (1.0 - w / w.tan())
+        + 2.0 * (w / 2.0).tan() / w
+        - 1.0;
+    near(braced, 0.0, 1e-9);
+    let ks = ricemath_stability::k_sway(ga, gb).unwrap();
+    assert!(ks > 1.0);
+    let w = pi / ks;
+    near(
+        (ga * gb * w * w - 36.0) / (6.0 * (ga + gb)),
+        w / w.tan(),
+        1e-9,
+    );
+}
+
+#[test]
+fn torsional_loads_satisfy_the_determinant() {
+    // Given a section with a shear-centre offset y0 on the symmetry axis.
+    let pi = core::f64::consts::PI;
+    let (e, g, j, cw, l, r0) = (200.0_f64, 80.0, 0.3, 40.0, 5.0, 2.0);
+    let pz = ricemath_stability::torsional_load(e, g, j, cw, l, r0).unwrap();
+    near(pz, (g * j + (pi / l).powi(2) * e * cw) / (r0 * r0), 1e-13);
+    let (py, y0) = (30.0_f64, 1.2_f64);
+    let h = 1.0 - (y0 / r0).powi(2);
+    let p = ricemath_stability::flexural_torsional_symmetric(py, pz, h).unwrap();
+    near(h * p * p - (py + pz) * p + py * pz, 0.0, 1e-9 * py * pz);
+    assert!(p < py.min(pz));
+    // The cubic with a large Px has the same lowest root.
+    let q = ricemath_stability::flexural_torsional_load(1.0e6, py, pz, 0.0, y0, r0).unwrap();
+    near(q, p, 1e-9);
+    let (px, x0) = (45.0_f64, 0.5_f64);
+    let c = ricemath_stability::flexural_torsional_load(px, py, pz, x0, y0, r0).unwrap();
+    let f = (c - px) * (c - py) * (c - pz)
+        - c * c * ((x0 / r0).powi(2) * (c - py) + (y0 / r0).powi(2) * (c - px));
+    near(f, 0.0, 1e-9 * px * py * pz);
+    assert!(c < px.min(py).min(pz));
+}
+
+#[test]
+fn ltb_functions_satisfy_the_buckling_equations() {
+    // Given a beam with E, G, Iy, J, Cw and the span L.
+    let pi = core::f64::consts::PI;
+    let (e, g, iy, j, cw, l) = (200.0_f64, 80.0, 3.0, 0.2, 500.0, 6.0);
+    let m = ricemath_stability::ltb_moment(e, g, iy, j, cw, l, 1.0, 1.0).unwrap();
+    let q = (pi / l).powi(2);
+    near(m * m, q * e * iy * (g * j + q * e * cw), 1e-12);
+    near(
+        ricemath_stability::ltb_length(e, g, iy, j, cw, m).unwrap(),
+        l,
+        1e-12,
+    );
+    let beta = 0.7_f64;
+    let mm = ricemath_stability::ltb::ltb_moment_monosymmetric(e, g, iy, j, cw, beta, l).unwrap();
+    let py = q * e * iy;
+    near(
+        mm * mm - py * beta * mm - py * (g * j + q * e * cw),
+        0.0,
+        1e-11 * mm * mm,
+    );
+    let zero = ricemath_stability::ltb::ltb_moment_monosymmetric(e, g, iy, j, cw, 0.0, l).unwrap();
+    near(zero, m, 1e-12);
+}
+
+#[test]
+fn plate_coefficients_satisfy_the_plate_equation_modes() {
+    use ricemath_stability::plate::{plate_k_compression_clamped, plate_k_compression_free_edge};
+    let pi = core::f64::consts::PI;
+    // Simply supported: k = (m/alpha + alpha/m)^2 and the lowest whole m is next to alpha.
+    let alpha = 1.5_f64;
+    let [k, m] = ricemath_stability::plate_k_compression(alpha).unwrap();
+    let kk = |mm: f64| (mm / alpha + alpha / mm).powi(2);
+    near(k, kk(m), 1e-13);
+    assert!(k <= kk(1.0) + 1e-12 && k <= kk(2.0) + 1e-12 && k <= kk(3.0) + 1e-12);
+    // Biaxial: k (mu + phi) = (mu + 1)^2.
+    let phi = 0.25_f64;
+    let [kb, mb] = ricemath_stability::plate_k_biaxial(alpha, phi).unwrap();
+    let mu = (mb / alpha).powi(2);
+    near(kb * (mu + phi), (mu + 1.0).powi(2), 1e-12);
+    // Critical stress: sigma = k pi^2 E t^2 / (12 (1 - nu^2) b^2).
+    let (e, nu, t, b) = (200_000.0_f64, 0.3, 4.0, 400.0);
+    let sigma = ricemath_stability::plate_critical_stress(k, e, nu, t, b).unwrap();
+    near(
+        sigma,
+        k * pi * pi * e * t * t / (12.0 * (1.0 - nu * nu) * b * b),
+        1e-12,
+    );
+    // Clamped edges: r tanh r cos z + z sin z = 0.
+    let [kc, mc] = plate_k_compression_clamped(alpha).unwrap();
+    let q = pi / 2.0 * mc / alpha;
+    let s = pi / 2.0 * kc.sqrt();
+    let z = (q * s - q * q).sqrt();
+    let r = (q * s + q * q).sqrt();
+    near(r * r.tanh() * z.cos() + z * z.sin(), 0.0, 1e-7);
+    // Free edge: b u^2 tanh a cos b - a v^2 sin b = 0.
+    let alpha = 2.0_f64;
+    let kf = plate_k_compression_free_edge(alpha, nu).unwrap();
+    let q = pi / alpha;
+    let s = pi * kf.sqrt();
+    let (a, bb) = ((q * s + q * q).sqrt(), (q * s - q * q).sqrt());
+    let (u, v) = (a * a - nu * q * q, bb * bb + nu * q * q);
+    near(
+        bb * u * u * a.tanh() * bb.cos() - a * v * v * bb.sin(),
+        0.0,
+        1e-7,
+    );
+}

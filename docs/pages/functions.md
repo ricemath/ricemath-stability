@@ -326,7 +326,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves the alignment chart equation for a frame that cannot sway, by a root search.
 
-**Sources:** Julian and Lawrence (1959) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/alignment.md#k_braced`. Status: open gap.
+**Sources:** Julian and Lawrence (1959) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/alignment.md#k_braced`. Status: complete.
 
 **More detail:** In a frame, the ends of a column are not pinned. The beams that join the column hold it, more or less. The effective length factor `K` tells how long an equal pinned column would be, as a share of the real length. A braced frame cannot sway, so `K` is between 1/2 and 1. The inputs `ga` and `gb` describe the ends: each is the stiffness `E I / L` of the columns divided by that of the beams at that joint. A fixed end is the limit of a small `ga`, and a pinned end is the limit of a large one. You give a small or large finite number, and the tests use values from 1e-6 to 1e6. The code solves the equation of the alignment chart with [bisection](https://en.wikipedia.org/wiki/Bisection_method). For `ga` = `gb` = 1, the result is 0.774.
 
@@ -344,7 +344,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves the alignment chart equation for a frame that can sway, by a root search.
 
-**Sources:** Julian and Lawrence (1959) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/alignment.md#k_sway`. Status: open gap.
+**Sources:** Julian and Lawrence (1959) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/alignment.md#k_sway`. Status: complete.
 
 **More detail:** In a frame that can sway, the top of the column moves sideways when it buckles. The column then behaves as if it were longer than it is, so `K` is above 1. The inputs `ga` and `gb` have the same meaning as for [k_braced](#k_braced), and the same limits for fixed and pinned ends. The code solves the sway equation of the alignment chart by [bisection](https://en.wikipedia.org/wiki/Bisection_method). For `ga` = `gb` = 1, the result is 1.317.
 
@@ -364,7 +364,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Adds the twist stiffness of the section and its warping stiffness, then divides by the polar radius squared.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#torsional_load`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#torsional_load`. Status: complete.
 
 **More detail:** A thin open section, such as an angle or a channel, can twist about its shear centre instead of bending. Two things resist the twist: the St. Venant [torsion constant](https://en.wikipedia.org/wiki/Torsion_constant) `j`, and the warping constant `cw`. The formula is `P = (g * j + pi^2 * e * cw / l_z^2) / r0^2`, where `l_z` is the effective length for twisting and `r0` is the polar radius about the shear centre. The warping constant may be 0. With `e` = 160 000, `g` = 80 000, `j` = 2, `cw` = 0, `l_z` = 3000 and `r0` = 4, the doc test gives 10 000 N.
 
@@ -382,7 +382,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves a quadratic equation and takes the smaller root.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#flexural_torsional_symmetric`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#flexural_torsional_symmetric`. Status: complete.
 
 **More detail:** When the shear centre and the centroid are apart, bending and twisting couple. The column then buckles at a load at or below both the bending load `py` and the twisting load `pz`. The number `h` is `1 - y0^2 / r0^2`: it is 1 when there is no offset, and smaller when the offset is larger. The load is the smaller root of the quadratic equation `h * P^2 - (py + pz) * P + py * pz = 0`. With `py` = `pz` = 5 and `h` = 1, the doc test gives 5.
 
@@ -400,7 +400,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Finds the lowest root of the coupled cubic equation by a root search.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#flexural_torsional_load`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/torsional.md#flexural_torsional_load`. Status: complete.
 
 **More detail:** A section with no axis of symmetry couples bending about both axes with twisting. Its buckling load is the smallest root of a cubic equation in `P` that contains `px`, `py`, `pz`, the offsets `x0` and `y0` of the shear centre, and the polar radius `r0`. The code scales the equation by the smallest of the three loads and finds the root on [0, 1] by [bisection](https://en.wikipedia.org/wiki/Bisection_method). The offsets must be smaller than `r0`, as `(x0 / r0)^2 + (y0 / r0)^2` must be below 1. With zero offsets the answer is the smallest of `px`, `py` and `pz`; the doc test gives 3 for 3, 5 and 4.
 
@@ -420,7 +420,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** The elastic formula for a beam with equal end moments, with one term for twisting and one for warping.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/ltb.md#ltb_moment`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/ltb.md#ltb_moment`. Status: complete.
 
 **More detail:** A deep, narrow beam that bends about its strong axis can suddenly bend sideways and twist. This is [lateral-torsional buckling](https://en.wikipedia.org/wiki/Buckling). The function gives the moment at which it starts, for a beam with a doubly symmetric section and a uniform moment between its lateral supports: `M = (pi / (k * l)) * sqrt(e * iy * (g * j + pi^2 * e * cw / (kw * l)^2))`. The span `l` is the distance between side supports. The factors `k` and `kw` are effective length factors for sideways bending and for warping. The warping constant `cw` may be 0. The result is a force times a length.
 
@@ -438,7 +438,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Solves the critical moment formula for the span.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/ltb.md#ltb_length`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/ltb.md#ltb_length`. Status: complete.
 
 **More detail:** Say that the moment on the beam is fixed. This function gives the longest span between side supports for which the beam just starts to fall sideways. It solves the formula of [ltb_moment](#ltb_moment), with `k` = `kw` = 1, for the span. The equation is a quadratic in `pi^2 / l^2`, and the code uses a stable form of its root. A doc test shows that the span that [ltb_moment](#ltb_moment) gets from 3000 comes back as 3000, within 1e-9.
 
@@ -458,7 +458,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
 
-**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_k_compression`. Status: open gap.
+**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_k_compression`. Status: complete.
 
 **More detail:** A thin flat plate pushed along its length buckles into half waves. The coefficient `k` says how many times the stress is larger than a basic value. The plate has length `a` and width `b`, with aspect ratio `alpha = a / b`. The plate buckles in `m` half waves along its length, and the formula is `k = (m / alpha + alpha / m)^2`. The code tests the whole numbers `m0 = max(1, floor(alpha))` and `m0 + 1`, and keeps the one with the smaller `k`. The value of `k` is never below 4, and it is exactly 4 when `alpha` is a whole number. For a square plate, the doc test gives `k` = 4 with one half wave. For `alpha` = 1.5, the function gives `k` = 4.34 with two half waves. All four edges are simply supported.
 
@@ -478,7 +478,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, with the cross stress added.
 
-**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_k_biaxial`. Status: open gap.
+**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_k_biaxial`. Status: complete.
 
 **More detail:** This is the same problem as in [plate_k_compression](#plate_k_compression), with a second stress across the width. The ratio `phi` is the cross stress divided by the stress along the length. A negative `phi` means cross tension, and `phi` = 0 gives the same answer as [plate_k_compression](#plate_k_compression). The formula is `k = (mu + 1)^2 / (mu + phi)` with `mu = (m / alpha)^2`. The code tests two neighbouring whole numbers `m`, and keeps the one with the smaller `k`. The model has one half wave across the width, which is the lowest case when `phi` is at most 2.
 
@@ -496,7 +496,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** The classic plate buckling formula: `k` times a stiffness term times thickness over width, squared.
 
-**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_critical_stress`. Status: open gap.
+**Sources:** Timoshenko and Woinowsky-Krieger (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/plate.md#plate_critical_stress`. Status: complete.
 
 **More detail:** The stress along the length at which the plate buckles is `sigma = k * pi^2 * e / (12 * (1 - nu^2)) * (t / b)^2`. The thickness `t` and the width `b` matter most: a thin, wide plate buckles at a low stress. [Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) `nu` must be above -1 and at most 0.5. With `k` = 4, `e` = 200 000 MPa, `nu` = 0.3, `t` = 2 mm and `b` = 200 mm, the function gives 72.30 MPa.
 

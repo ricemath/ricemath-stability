@@ -81,9 +81,9 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_moment`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/ltb.md#ltb_moment`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -150,9 +150,9 @@ pub fn ltb_moment<T: Float>(e: T, g: T, iy: T, j: T, cw: T, l: T, k: T, kw: T) -
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_length`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/ltb.md#ltb_length`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -206,10 +206,10 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/ltb.md#ltb_moment_monosymmetric`.
-/// - Trahair (missing), the monosymmetric uniform-moment equation (as named in the spec): formula; locator missing; not read.
+/// - Kind: derived. Method: `docs/methods/ltb.md#ltb_moment_monosymmetric`.
+/// - Trahair (missing), the monosymmetric uniform-moment equation (as named in the spec): see-also; locator missing; not read.
 /// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
