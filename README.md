@@ -35,10 +35,10 @@ The `simd` feature is off by default. To turn it on, use:
 ricemath-stability = { version = "0.1", features = ["simd"] }
 ```
 
-It runs the Euler batch functions with AVX2 on supported x86-64 processors or NEON on ARM64.
+On ARM64 it runs the Euler batch functions with NEON. The AVX2 path for x86-64 was removed: it was
+slower than the plain loop in every measured row (see `docs/benchmarks.md`), so x86-64 uses the scalar kernel.
 Other processors use the scalar kernel. Each result has the same bits as the scalar function.
 Use `batch_kernel()` to see which kernel runs. See [measured timings](docs/benchmarks.md).
-With `no_std` on x86-64, enable the AVX2 target feature at compile time to use AVX2.
 
 For `no_std`, use `ricemath-stability = { version = "0.1", default-features = false }`.
 
