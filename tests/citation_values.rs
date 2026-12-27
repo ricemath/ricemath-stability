@@ -287,9 +287,10 @@ fn alignment_roots_satisfy_the_chart_equations() {
     let kb = ricemath_stability::k_braced(ga, gb).unwrap();
     assert!(kb > 0.5 && kb < 1.0);
     let w = pi / kb;
-    let braced =
-        ga * gb / 4.0 * w * w + (ga + gb) / 2.0 * (1.0 - w / w.tan()) + 2.0 * (w / 2.0).tan() / w
-            - 1.0;
+    let braced = ga * gb / 4.0 * w * w
+        + f64::midpoint(ga, gb) * (1.0 - w / w.tan())
+        + 2.0 * (w / 2.0).tan() / w
+        - 1.0;
     near(braced, 0.0, 1e-9);
     let ks = ricemath_stability::k_sway(ga, gb).unwrap();
     assert!(ks > 1.0);
