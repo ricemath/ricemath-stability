@@ -94,6 +94,10 @@ test('the tarball holds the .wasm file and no file outside the "files" list', ()
   console.log(`npm pack file list: ${paths.join(' ')}`);
   assert.ok(paths.includes('stability.wasm'));
   assert.deepEqual(paths, [...manifest.files, 'package.json'].sort());
+  for (const f of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    const packedFile = execFileSync('tar', ['-xOf', tarball, `package/${f}`]);
+    assert.deepEqual(packedFile, readFileSync(join(root, f)), `packed ${f} differs from root`);
+  }
 });
 
 test('load() with no argument and load(bytes) from the installed tarball replay a fixture row', () => {
