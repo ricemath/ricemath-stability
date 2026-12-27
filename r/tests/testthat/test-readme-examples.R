@@ -25,7 +25,12 @@ test_that("the R examples of r/README.md run in order in one new environment", {
   examples <- blocks[!is_install & !is_call_only]
   expect_gte(length(examples), 1L)
 
-  env <- new.env(parent = globalenv())
+  # The environment is attached to the search path, as the global environment is for a user, so the
+  # S3 methods that an example defines are found by the package. A plain child environment hides them.
+  env_name <- "ricemath-readme-examples"
+  env <- attach(NULL, name = env_name, warn.conflicts = FALSE)
+  on.exit(detach(env_name, character.only = TRUE), add = TRUE)
+  parent.env(env) <- globalenv()  # so the packages attached later are found from this environment
   failure <- tryCatch({
     for (k in seq_along(examples)) {
       for (e in parse(text = examples[[k]], keep.source = FALSE)) eval(e, env)
