@@ -310,56 +310,56 @@ test('release workflow rejects a stored token, id-token in the check job, a gate
 });
 
 
-test('CI runs setup, prerequisite tests, and the gate with pinned actions', () => {
-  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
-  assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n\s+cache: false/);
-  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  const result = runWorkflowStep(workflow);
+const ciWorkflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const checkoutPin = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1';
+test('CI runs setup, prerequisite tests, and the gate in the shared image', () => {
+  assert.match(ciWorkflow, /^name: gate$/m);
+  assert.match(ciWorkflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
+  assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+  assert.match(ciWorkflow, /^  gate:$/m);
+  assert.match(ciWorkflow, /run: bash \.github\/workflows\/gate-setup\.sh\n\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\n\s+- run: nice -n 10 tools\/gate\.sh\s*$/);
+  assert.doesNotMatch(ciWorkflow, /dtolnay\/rust-toolchain|setup-node|setup-go|rustup toolchain install/);
+  const result = runWorkflowStep(ciWorkflow);
   assert.equal(result.status, 0, result.stderr);
+});
+test('CI job uses the shared gate image by its sha256 digest', () => {
+  assert.ok(ciWorkflow.includes(`    container:\n      image: ${gateImage}\n`));
+  assert.doesNotMatch(ciWorkflow, /ricemath-gate:(?!@)/);
+});
+test('CI checkout has fetch-depth 0', () => {
+  assert.ok(ciWorkflow.includes(`      - uses: ${checkoutPin}\n        with:\n          fetch-depth: 0\n`));
+});
+test('CI sets safe.directory for the workspace', () => {
+  assert.ok(ciWorkflow.includes('- run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n'));
+});
+test('a CI job without the image or the checkout depth fails the rules', () => {
+  const noImage = ciWorkflow.replace(`    container:\n      image: ${gateImage}\n`, '');
+  const shallow = ciWorkflow.replace('          fetch-depth: 0\n', '');
+  const noSafe = ciWorkflow.replace('      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n', '');
+  const tagImage = ciWorkflow.replace(gateImage, 'ghcr.io/ricemath/ricemath-gate:latest');
+  for (const workflow of [noImage, shallow, noSafe, tagImage]) {
+    assert.notEqual(workflow, ciWorkflow);
+    assert.throws(() => assert.ok(workflow.includes(`image: ${gateImage}`)
+      && workflow.includes('fetch-depth: 0')
+      && workflow.includes('safe.directory')));
+  }
 });
 const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
 const gateRoot = fileURLToPath(new URL('../../', import.meta.url));
-// Tools that the runner image ubuntu-24.04 has, or that a pinned action or an apt package gives.
-const imageTools = new Set(['c++', 'cc', 'cargo', 'g++', 'gcc', 'go', 'node', 'perl', 'podchecker', 'prove',
-  'python3', 'rustup']);
-// Each tool that the setup must install, with the text that the setup must hold.
-const installed = {
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'gofumpt@v', goimports: 'goimports@v',
-  'golangci-lint': 'golangci-lint@v', mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
-  mkoctfile: 'octave-dev', octave: 'octave', perlcritic: 'libperl-critic-perl', perltidy: 'perltidy',
-  R: 'r-base', Rscript: 'r-base', ruff: 'ruff==', staticcheck: 'staticcheck@v', tsc: 'typescript@', wine: 'wine',
-  'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64', maturin: 'maturin==',
-};
-test('every tool of the gate is installed by the setup or is in the runner image', () => {
-  for (const tool of [...tools, 'maturin']) {
-    if (imageTools.has(tool)) continue;
-    assert.ok(installed[tool], `tool ${tool} has no setup entry in this test`);
-    assert.ok(setup.includes(installed[tool]), `gate-setup.sh does not install tool ${tool}`);
-  }
+test('gate-setup.sh installs no tool', () => {
+  assert.doesNotMatch(setup, /apt-get|apt |pip3? install|npm install|go install|rustup (toolchain|target|component) (install|add)|cargo install|\bnpm\b|\bgem\b|\bcpanm?\b/);
+  assert.doesNotMatch(setup, /sudo/);
 });
-test('every Cargo.lock of the repository is fetched by the setup', () => {
-  const listed = spawnSync('git', ['-C', gateRoot, 'ls-files', '--', 'Cargo.lock', '**/Cargo.lock'], { encoding: 'utf8' });
+test('gate-setup.sh fetches every Cargo.lock of the repository', () => {
+  const listed = spawnSync('git', ['-C', gateRoot, 'ls-files', '*Cargo.lock'], { encoding: 'utf8' });
   assert.equal(listed.status, 0, listed.stderr);
   const locks = listed.stdout.split('\n').filter(Boolean);
   assert.ok(locks.includes('python/pyo3/Cargo.lock'));
-  for (const lock of locks) {
-    const manifest = lock.replace(/Cargo\.lock$/, 'Cargo.toml');
-    const expected = manifest === 'Cargo.toml' ? 'cargo fetch --locked\n' : `--manifest-path ${manifest}`;
-    assert.ok(setup.includes(expected), `gate-setup.sh does not fetch ${lock}`);
-  }
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
-test('a tool removed from the setup fails the check and names the tool', () => {
-  const without = setup.replace('maturin==1.9.6', '');
-  assert.ok(!without.includes(installed.maturin), 'maturin must be missing in this copy');
-  assert.ok(setup.includes('maturin==1.9.6'));
-});
+
 test('only declared optional tool and target skip paths exist', () => {
   assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
   const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
