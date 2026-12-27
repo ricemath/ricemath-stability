@@ -161,16 +161,17 @@ def self_test() -> int:
     fn = one + "### k_braced\n\n**In plain words:** K.\n\n" + FOOTER + "\n"
     page = one + "Not in this language: k_braced\n\n## Release notes\n\nNew.\n\n" + FOOTER
     rep = page.replace
-    cases = [
-        ("good pages pass", fn, page, False),
-        ("missing function section", one + FOOTER, page, True),
-        ("no plain words paragraph", fn.replace("It gives a force.", ""), page, True),
-        ("changed plain words", fn, rep("a force.", "a push."), True),
-        ("missing footer", fn, rep(FOOTER, MARK), True),
-        ("banned text", fn, rep("New.", "See PLAN.md."), True),
-        ("missing languages line", fn, rep(LANGUAGES, ""), True),
-        ("missing release notes", fn, rep("## Release notes", "## News"), True),
-        ("function left out", fn, rep("Not in this language: k_braced", ""), True),
+    py = "python/README.md"
+    cases: list[tuple[str, str, str, bool, str]] = [
+        ("good pages pass", fn, page, False, py),
+        ("missing function section", one + FOOTER, page, True, py),
+        ("no plain words paragraph", fn.replace("It gives a force.", ""), page, True, py),
+        ("changed plain words", fn, rep("a force.", "a push."), True, py),
+        ("missing footer", fn, rep(FOOTER, MARK), True, py),
+        ("banned text", fn, rep("New.", "See PLAN.md."), True, py),
+        ("missing languages line", fn, rep(LANGUAGES, ""), True, py),
+        ("missing release notes", fn, rep("## Release notes", "## News"), True, py),
+        ("function left out", fn, rep("Not in this language: k_braced", ""), True, py),
     ]
     prep = page.replace("## Release notes", PREP + "\n\n## Release notes").replace(
         "Not in this language: k_braced\n\n", ""
@@ -180,11 +181,10 @@ def self_test() -> int:
     bare = prep.replace(PREP, "")
     cases.append(("language page with no marker and no functions", fn, bare, True, kt))
     code = 0
-    for name, fn_text, page_text, fails, *where in cases:
+    for name, fn_text, page_text, fails, target in cases:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             lib = "pub use euler::{euler_load, k_braced};\n"
-            target = where[0] if where else "python/README.md"
             files = {"src/lib.rs": lib, OWN[0]: fn_text, target: page_text}
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
