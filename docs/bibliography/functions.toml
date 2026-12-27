@@ -1,9 +1,9 @@
 # Written by hand; checked by tools/bibliography.py. Form: docs/bibliography/README.md.
 
 ["amplification_end_moments"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#amplification_end_moments"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["amplification_end_moments_propagate"]
 kind = "same-as"
@@ -14,9 +14,9 @@ kind = "same-as"
 of = "amplification_end_moments"
 
 ["amplification_fixed_point_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#amplification_fixed_point_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["amplification_fixed_point_load_propagate"]
 kind = "same-as"
@@ -27,9 +27,9 @@ kind = "same-as"
 of = "amplification_fixed_point_load"
 
 ["amplification_fixed_uniform_end"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#amplification_fixed_uniform_end"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["amplification_fixed_uniform_end_propagate"]
 kind = "same-as"
@@ -40,9 +40,9 @@ kind = "same-as"
 of = "amplification_fixed_uniform_end"
 
 ["amplification_fixed_uniform_mid"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#amplification_fixed_uniform_mid"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["amplification_fixed_uniform_mid_propagate"]
 kind = "same-as"
@@ -53,9 +53,9 @@ kind = "same-as"
 of = "amplification_fixed_uniform_mid"
 
 ["amplification_point_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#amplification_point_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["amplification_point_load_propagate"]
 kind = "same-as"
@@ -66,9 +66,9 @@ kind = "same-as"
 of = "amplification_point_load"
 
 ["amplification_uniform_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#amplification_uniform_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["amplification_uniform_load_propagate"]
 kind = "same-as"
@@ -89,9 +89,9 @@ method = "docs/methods/batch.md#batch_kernel"
 refs = []
 
 ["deflection_amplification_fixed_point_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#deflection_amplification_fixed_point_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["deflection_amplification_fixed_point_load_propagate"]
 kind = "same-as"
@@ -102,9 +102,9 @@ kind = "same-as"
 of = "deflection_amplification_fixed_point_load"
 
 ["deflection_amplification_fixed_uniform_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#deflection_amplification_fixed_uniform_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["deflection_amplification_fixed_uniform_load_propagate"]
 kind = "same-as"
@@ -115,9 +115,9 @@ kind = "same-as"
 of = "deflection_amplification_fixed_uniform_load"
 
 ["deflection_amplification_point_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#deflection_amplification_point_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["deflection_amplification_point_load_propagate"]
 kind = "same-as"
@@ -128,9 +128,9 @@ kind = "same-as"
 of = "deflection_amplification_point_load"
 
 ["deflection_amplification_uniform_load"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/beamcolumn.md#deflection_amplification_uniform_load"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["deflection_amplification_uniform_load_propagate"]
 kind = "same-as"
@@ -150,9 +150,9 @@ kind = "same-as"
 of = "euler_load"
 
 ["euler_load_foundation"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/euler.md#euler_load_foundation"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["euler_slenderness"]
 kind = "derived"
@@ -225,9 +225,9 @@ kind = "same-as"
 of = "g_for_k_sway"
 
 ["johnson_stress"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/johnson.md#johnson_stress"
-refs = [{ work = "johnson", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "johnson", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["johnson_stress_propagate"]
 kind = "same-as"
@@ -238,9 +238,9 @@ kind = "same-as"
 of = "johnson_stress"
 
 ["johnson_transition"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/johnson.md#johnson_transition"
-refs = [{ work = "johnson", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "johnson", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["johnson_transition_propagate"]
 kind = "same-as"
@@ -381,9 +381,9 @@ kind = "same-as"
 of = "plate_k_compression"
 
 ["rankine_stress"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/johnson.md#rankine_stress"
-refs = [{ work = "johnson", locator = "missing", read = "none", role = "formula" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "johnson", locator = "missing", read = "none", role = "see-also" }, { work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["rankine_stress_propagate"]
 kind = "same-as"
@@ -394,9 +394,9 @@ kind = "same-as"
 of = "rankine_stress"
 
 ["secant_max_stress"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/secant.md#secant_max_stress"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }, { work = "young_roark", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }, { work = "young_roark", locator = "missing", read = "none", role = "see-also" }]
 
 ["secant_max_stress_propagate"]
 kind = "same-as"
@@ -407,9 +407,9 @@ kind = "same-as"
 of = "secant_max_stress"
 
 ["secant_max_stress_unequal"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/secant.md#secant_max_stress_unequal"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["secant_max_stress_unequal_propagate"]
 kind = "same-as"
@@ -420,9 +420,9 @@ kind = "same-as"
 of = "secant_max_stress_unequal"
 
 ["secant_yield_stress"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/secant.md#secant_yield_stress"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }, { work = "young_roark", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }, { work = "young_roark", locator = "missing", read = "none", role = "see-also" }]
 
 ["secant_yield_stress_propagate"]
 kind = "same-as"
@@ -433,9 +433,9 @@ kind = "same-as"
 of = "secant_yield_stress"
 
 ["secant_yield_stress_unequal"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/secant.md#secant_yield_stress_unequal"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["secant_yield_stress_unequal_propagate"]
 kind = "same-as"
@@ -459,9 +459,9 @@ kind = "same-as"
 of = "stability_functions"
 
 ["stepped_column_factor"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/euler.md#stepped_column_factor"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["tangent_modulus"]
 kind = "derived"

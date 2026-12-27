@@ -1144,7 +1144,7 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 ## Technical notes
 
 <!-- bibliography:begin -->
-Sources: 20 of 115 public functions in the first modules have a complete source entry; 95 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
+Sources: 73 of 115 public functions in the first modules have a complete source entry; 42 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
 <!-- bibliography:end -->
 
 ---

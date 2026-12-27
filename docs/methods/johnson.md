@@ -12,7 +12,16 @@ Written by hand from the code. A function with a Definition or Derivation line i
 
 **Range and errors.** `InvalidInput` `yield_stress`, `e` not finite and > 0. `NotFinite` when the result does not fit the type.
 
-**Source.** The parabolic formula as cited by the spec; no text was read.
+**Derivation.** Define the parabola `s = sy-C lambda^2` and require
+value and slope agreement with `s_E = pi^2 E/lambda^2` at positive lambda_t.
+Slope equality gives `C lambda_t^4 = pi^2 E`.
+Value equality then gives `sy-C lambda_t^2 = C lambda_t^2`,
+so `C lambda_t^2 = sy/2`. Eliminating C yields
+`lambda_t^2 = 2 pi^2 E/sy`, hence `lambda_t = pi sqrt(2 E/sy)`.
+Positive stress inputs select the positive, dimensionless root.
+The fallback separates square roots to avoid intermediate overflow.
+
+**Source.** Derived from the stated model above. Unread works in the register are see-also only.
 
 ## johnson_stress
 
@@ -20,11 +29,22 @@ Written by hand from the code. A function with a Definition or Derivation line i
 
 **Equation.** lambda <= lambda_t: sigma = sigma_y (1 - t^2/2), t = lambda / lambda_t; else sigma = pi^2 E / lambda^2.
 
-**Steps of the code.** Computes lambda_t as `johnson_transition`; branches on lambda <= lambda_t.
+**Steps of the code.** Computes the direct expression lambda_t = pi sqrt(2 e) / sqrt(yield_stress), checking it for finiteness; branches on lambda <= lambda_t. There is no overflow fallback in this function.
 
 **Range and errors.** `InvalidInput` `yield_stress`, `e` not > 0; `slenderness` not finite and >= 0. `NotFinite` when the result does not fit the type.
 
-**Source.** The parabolic formula as cited by the spec; no text was read.
+**Derivation.** Tangency in `johnson_transition` gives
+`C = sy/(2 lambda_t^2) = sy^2/(4 pi^2 E)`.
+Substitution in `s = sy-C lambda^2` gives
+`s = sy[1-(lambda/lambda_t)^2/2]` through lambda_t.
+At the join, value sy/2 and slope `-sy/lambda_t` agree with Euler.
+Above lambda_t the code returns `pi^2 E/lambda^2`; at zero it returns sy.
+This is a stipulated parabola with a tangency condition, with no design-code
+strength factors. Positive finite sy and E and nonnegative finite lambda
+are required. The code computes the direct transition locally, without the
+fallback of `johnson_transition`, and can report `NotFinite` for that intermediate.
+
+**Source.** Derived from the stated model above. Unread works in the register are see-also only.
 
 ## rankine_stress
 
@@ -36,7 +56,17 @@ Written by hand from the code. A function with a Definition or Derivation line i
 
 **Range and errors.** `InvalidInput` as `johnson_stress`. `NotFinite` when the result does not fit the type.
 
-**Source.** Cited by the spec with the Johnson entry; no text was read.
+**Derivation.** Stipulate `1/s = 1/sy+1/s_E`, with
+`s_E = pi^2 E/lambda^2` for lambda > 0.
+Substitution gives `1/s = (1/sy)[1+(sy/E)(lambda/pi)^2]`.
+Inversion yields `s = sy/[1+(sy/E)(lambda/pi)^2]`, the code expression.
+As lambda tends to zero, the Euler reciprocal term vanishes, giving s = sy;
+this continuous extension defines the zero case. For positive lambda the
+reciprocal sum exceeds either term, so s is below both limiting stresses.
+Positive finite sy and E and nonnegative finite lambda are required.
+The ratio sy/E and slenderness are dimensionless.
+
+**Source.** Derived from the stated model above. Unread works in the register are see-also only.
 
 ## tangent_modulus
 
