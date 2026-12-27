@@ -10,7 +10,7 @@ use ricemath_stability::beamcolumn::{
 use ricemath_stability::euler::{euler_load_foundation, stepped_column_factor};
 use ricemath_stability::secant::{secant_max_stress_unequal, secant_yield_stress_unequal};
 use ricemath_stability::{
-    Error, Float, johnson_stress, johnson_transition, rankine_stress, secant_max_stress,
+    Error, johnson_stress, johnson_transition, rankine_stress, secant_max_stress,
     secant_yield_stress,
 };
 
@@ -44,8 +44,8 @@ fn named_functions_have_derived_rustdoc() {
     ] {
         for name in names {
             let signature = format!("pub fn {name}<");
-            let (before, _) = source.split_once(&signature).unwrap();
-            let references = before.rsplit_once("/// # References").unwrap().1;
+            let (before, _) = source.rsplit_once(&signature).unwrap_or_else(|| panic!("signature missing: {name}"));
+            let references = before.rsplit_once("/// # References").unwrap_or_else(|| panic!("references missing: {name}")).1;
             assert!(references.contains("Kind: derived."), "{name}");
             assert!(references.contains("Status: complete."), "{name}");
         }
