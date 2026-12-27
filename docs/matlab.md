@@ -15,8 +15,7 @@ What differs: Octave builds the MEX with `mkoctfile` and can install a package a
 ### Octave
 
 Use Octave 8 or later, `mkoctfile`, Cargo and Python 3. Run these commands from
-the repository root. These are the gate's static-library and MEX build commands
-(on Linux), with two Cargo jobs:
+the repository root. Build the static library and MEX on Linux with two Cargo jobs:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-stability-capi
@@ -49,9 +48,7 @@ Octave ABI. Rebuild it on the destination platform. The builder is an Octave
 packaging tool; MATLAB users add the source and generated paths directly.
 After installation, start a fresh Octave session and use `pkg load
 ricemath-stability` to select the installed copy. `pkg uninstall -local
-ricemath-stability` removes it. The package test redirects both the prefix and
-package list to a temporary folder in an isolated Octave process and removes
-that folder with `onCleanup`.
+ricemath-stability` removes it.
 
 ### MATLAB
 
@@ -67,7 +64,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
 ```
 
 Use a MATLAB-supported C compiler and the platform's library/linker options
-on other systems. The gate does not run MATLAB: no MATLAB licence is available.
+on other systems.
 Octave's `%!test` blocks are run by Octave, not by MATLAB.
 
 The import line: after `addpath` (or `pkg load ricemath-stability`), call a function with its full name, for example `ricemath.stability.euler_load(200000, 1e6, 3000)`. No `import` is needed.
@@ -185,12 +182,7 @@ Printed result:
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ### `amplification_fixed_point_load`
 
@@ -1543,6 +1535,10 @@ between single and double computations.
 
 ### Lint and tests
 
+The package test redirects both the prefix and
+package list to a temporary folder in an isolated Octave process and removes
+that folder with `onCleanup`.
+
 Run the declared gate from the repository root:
 
 ```sh
@@ -1571,6 +1567,13 @@ reports a differing output line, and checks every function in `--list`.
 repository binding paths in the child process. The Octave tests must finish in
 under one minute. Missing optional tools are reported as `SKIPPED` by the gate;
 a successful gate ends with `GATE GREEN`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

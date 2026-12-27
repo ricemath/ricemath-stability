@@ -14,14 +14,8 @@ Build the XLL from a checkout, then add it to Excel. It needs 64-bit Excel for W
 
 ### Build the XLL
 
-From the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
-`x86_64-pc-windows-gnu` target and Wine installed, run the project gate:
-
-```sh
-nice -n 10 bash tools/gate.sh
-```
-
-The gate builds the C static library with:
+From the repository root, use mingw-w64 (`x86_64-w64-mingw32-gcc`) and the Rust
+`x86_64-pc-windows-gnu` target. Build the C static library with:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release \
@@ -30,11 +24,8 @@ nice -n 10 cargo build --offline --locked -j 2 --release \
 
 It obtains native link libraries from `cargo rustc --print native-static-libs`,
 then uses MinGW to link `excel-xll/src/xll.c` and the static library into
-`target/xll/ricemath_stability.xll`. It also builds `target/xll/harness.exe`.
-The XLL needs no separately installed Rust C-library DLL. The gate has no
-signing step or certificate placeholder. Its last line on success is
-`GATE GREEN`; read any `SKIPPED` messages, since a missing compiler or Rust
-target skips XLL builds and checks, and missing Wine skips execution.
+`target/xll/ricemath_stability.xll`.
+The XLL needs no separately installed Rust C-library DLL.
 
 ### Install the XLL
 
@@ -132,12 +123,7 @@ Type a formula such as `=STABILITY.EULER_LOAD(200000,1000000,3000)`. Arguments a
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ### `amplification_point_load`
 
@@ -702,36 +688,6 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stabili
 
 To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-stability/issues).
 
-## Technical notes
-
-### Function table
-
-The Excel name, its arguments, the C function and the result. [The C library](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) holds the C functions.
-
-| Excel name | Arguments with units | C function | Result (units) |
-|---|---|---|---|
-| `STABILITY.EULER_LOAD` | e (S), i (L⁴), l_eff (L) | `rm_stability_euler_load` | Load (F) |
-| `STABILITY.EULER_STRESS` | e (S), slenderness (1) | `rm_stability_euler_stress` | Stress (S) |
-| `STABILITY.EULER_SLENDERNESS` | e (S), stress (S) | `rm_stability_euler_slenderness` | Slenderness (1) |
-| `STABILITY.SECANT_MAX_STRESS` | sigma (S), e (S), slenderness (1), ecc (1) | `rm_stability_secant_max_stress` | Maximum stress (S) |
-| `STABILITY.SECANT_YIELD_STRESS` | yield_stress (S), e (S), slenderness (1), ecc (1) | `rm_stability_secant_yield_stress` | Mean stress at first yield (S) |
-| `STABILITY.K_BRACED` | ga (1), gb (1) | `rm_stability_k_braced` | Effective length factor (1) |
-| `STABILITY.K_SWAY` | ga (1), gb (1) | `rm_stability_k_sway` | Effective length factor (1) |
-| `STABILITY.AMPLIFICATION_UNIFORM_LOAD` | p (1) | `rm_stability_amplification_uniform_load` | Moment amplification (1) |
-| `STABILITY.AMPLIFICATION_POINT_LOAD` | p (1) | `rm_stability_amplification_point_load` | Moment amplification (1) |
-| `STABILITY.AMPLIFICATION_END_MOMENTS` | p (1), beta (1) | `rm_stability_amplification_end_moments` | Moment amplification (1) |
-| `STABILITY.JOHNSON_TRANSITION` | yield_stress (S), e (S) | `rm_stability_johnson_transition` | Transition slenderness (1) |
-| `STABILITY.JOHNSON_STRESS` | yield_stress (S), e (S), slenderness (1) | `rm_stability_johnson_stress` | Stress (S) |
-| `STABILITY.RANKINE_STRESS` | yield_stress (S), e (S), slenderness (1) | `rm_stability_rankine_stress` | Stress (S) |
-| `STABILITY.LTB_MOMENT` | e (S), g (S), iy (L⁴), j (L⁴), cw (L⁶), l (L), k (1), kw (1) | `rm_stability_ltb_moment` | Moment (F·L) |
-| `STABILITY.LTB_LENGTH` | e (S), g (S), iy (L⁴), j (L⁴), cw (L⁶), m (F·L) | `rm_stability_ltb_length` | Span (L) |
-| `STABILITY.PLATE_K_COMPRESSION` | alpha (1) | `rm_stability_plate_k_compression` | Horizontal pair [k, m] (1, 1) |
-| `STABILITY.PLATE_K_BIAXIAL` | alpha (1), phi (1) | `rm_stability_plate_k_biaxial` | Horizontal pair [k, m] (1, 1) |
-| `STABILITY.PLATE_CRITICAL_STRESS` | k (1), e (S), nu (1), t (L), b (L) | `rm_stability_plate_critical_stress` | Stress (S) |
-| `STABILITY.TORSIONAL_LOAD` | e (S), g (S), j (L⁴), cw (L⁶), l_z (L), r0 (L) | `rm_stability_torsional_load` | Load (F) |
-| `STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC` | py (F), pz (F), h (1) | `rm_stability_flexural_torsional_symmetric` | Smaller coupled load (F) |
-| `STABILITY.FLEXURAL_TORSIONAL_LOAD` | px (F), py (F), pz (F), x0 (L), y0 (L), r0 (L) | `rm_stability_flexural_torsional_load` | Smallest coupled load (F) |
-
 ## Uncertain forms
 
 The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
@@ -828,6 +784,37 @@ Put the input values in row 1 (columns A, B, C and on) and their standard deviat
 | `tangent_modulus_stress` | `=STABILITY.TANGENT_MODULUS_STRESS_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.TANGENT_MODULUS_STRESS_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
 | `torsional_load` | `=STABILITY.TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,0,0,0,0,0,0)` | `=STABILITY.TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,A2,B2,C2,D2,E2,F2)` |
 
+
+## Technical notes
+
+### Function table
+
+The Excel name, its arguments, the C function and the result. [The C library](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) holds the C functions.
+
+| Excel name | Arguments with units | C function | Result (units) |
+|---|---|---|---|
+| `STABILITY.EULER_LOAD` | e (S), i (L⁴), l_eff (L) | `rm_stability_euler_load` | Load (F) |
+| `STABILITY.EULER_STRESS` | e (S), slenderness (1) | `rm_stability_euler_stress` | Stress (S) |
+| `STABILITY.EULER_SLENDERNESS` | e (S), stress (S) | `rm_stability_euler_slenderness` | Slenderness (1) |
+| `STABILITY.SECANT_MAX_STRESS` | sigma (S), e (S), slenderness (1), ecc (1) | `rm_stability_secant_max_stress` | Maximum stress (S) |
+| `STABILITY.SECANT_YIELD_STRESS` | yield_stress (S), e (S), slenderness (1), ecc (1) | `rm_stability_secant_yield_stress` | Mean stress at first yield (S) |
+| `STABILITY.K_BRACED` | ga (1), gb (1) | `rm_stability_k_braced` | Effective length factor (1) |
+| `STABILITY.K_SWAY` | ga (1), gb (1) | `rm_stability_k_sway` | Effective length factor (1) |
+| `STABILITY.AMPLIFICATION_UNIFORM_LOAD` | p (1) | `rm_stability_amplification_uniform_load` | Moment amplification (1) |
+| `STABILITY.AMPLIFICATION_POINT_LOAD` | p (1) | `rm_stability_amplification_point_load` | Moment amplification (1) |
+| `STABILITY.AMPLIFICATION_END_MOMENTS` | p (1), beta (1) | `rm_stability_amplification_end_moments` | Moment amplification (1) |
+| `STABILITY.JOHNSON_TRANSITION` | yield_stress (S), e (S) | `rm_stability_johnson_transition` | Transition slenderness (1) |
+| `STABILITY.JOHNSON_STRESS` | yield_stress (S), e (S), slenderness (1) | `rm_stability_johnson_stress` | Stress (S) |
+| `STABILITY.RANKINE_STRESS` | yield_stress (S), e (S), slenderness (1) | `rm_stability_rankine_stress` | Stress (S) |
+| `STABILITY.LTB_MOMENT` | e (S), g (S), iy (L⁴), j (L⁴), cw (L⁶), l (L), k (1), kw (1) | `rm_stability_ltb_moment` | Moment (F·L) |
+| `STABILITY.LTB_LENGTH` | e (S), g (S), iy (L⁴), j (L⁴), cw (L⁶), m (F·L) | `rm_stability_ltb_length` | Span (L) |
+| `STABILITY.PLATE_K_COMPRESSION` | alpha (1) | `rm_stability_plate_k_compression` | Horizontal pair [k, m] (1, 1) |
+| `STABILITY.PLATE_K_BIAXIAL` | alpha (1), phi (1) | `rm_stability_plate_k_biaxial` | Horizontal pair [k, m] (1, 1) |
+| `STABILITY.PLATE_CRITICAL_STRESS` | k (1), e (S), nu (1), t (L), b (L) | `rm_stability_plate_critical_stress` | Stress (S) |
+| `STABILITY.TORSIONAL_LOAD` | e (S), g (S), j (L⁴), cw (L⁶), l_z (L), r0 (L) | `rm_stability_torsional_load` | Load (F) |
+| `STABILITY.FLEXURAL_TORSIONAL_SYMMETRIC` | py (F), pz (F), h (1) | `rm_stability_flexural_torsional_symmetric` | Smaller coupled load (F) |
+| `STABILITY.FLEXURAL_TORSIONAL_LOAD` | px (F), py (F), pz (F), x0 (L), y0 (L), r0 (L) | `rm_stability_flexural_torsional_load` | Smallest coupled load (F) |
+
 The adapter's ABI enums (not worksheet arguments) are pinned in
 [`xll_abi.h`](https://github.com/ricemath/ricemath-stability/blob/main/excel-xll/src/xll_abi.h):
 
@@ -861,6 +848,22 @@ Compile-time size checks pin 64-bit pointers, 2-byte UTF-16 `XCHAR`, a type
 field at byte offset 24 and a 32-byte `XLOPER12`. The union reserves 24 bytes
 and has 8-byte alignment. These checks and the host harness constrain this
 Windows ABI; they do not establish compatibility with 32-bit Excel.
+
+### Build checks
+
+From the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target and Wine installed, run the project gate:
+
+```sh
+nice -n 10 bash tools/gate.sh
+```
+
+It also builds `target/xll/harness.exe`.
+The XLL needs no separately installed Rust C-library DLL. The gate has no
+signing step or certificate placeholder. Its last line on success is
+`GATE GREEN`; read any `SKIPPED` messages, since a missing compiler or Rust
+target skips XLL builds and checks, and missing Wine skips execution.
+
 
 ### Lint and tests
 
@@ -901,6 +904,13 @@ has one function-table row, and compares the following block with results
 from the loaded XLL. Missing documentation or an altered example fails the
 harness; the first differing example line is printed with expected and found
 text. The harness also prints replay diagnostics and its final failure count.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
