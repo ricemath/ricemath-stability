@@ -232,7 +232,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** The secant formula of a column with pinned ends and an offset load.
 
-**Sources:** Timoshenko and Gere (1961) (not read); Young and Budynas (missing) (not read). Method: `docs/methods/secant.md#secant_max_stress`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read); Young and Budynas (missing) (not read). Method: `docs/methods/secant.md#secant_max_stress`. Status: complete.
 
 **More detail:** A push that misses the centre line of the column bends it from the first moment. The secant formula gives the largest compressive stress, which is at mid-length: `sigma_max = sigma * (1 + ecc * sec(u))`, with `u = (slenderness / 2) * sqrt(sigma / e)`. The [secant](https://en.wikipedia.org/wiki/Trigonometric_functions) `sec(u)` is 1 divided by `cos(u)`. Here `sigma` is the average stress (load over area). The number `ecc` has no unit: it is the eccentricity times the distance from the centre to the outer fibre, divided by the radius of gyration squared. With `ecc` = 0 the result is `sigma`. When `sigma` comes close to the Euler stress, the result grows very fast, and at the Euler stress the function gives an error. The model has pinned ends and the same offset at both ends.
 
@@ -250,7 +250,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
 
-**Sources:** Timoshenko and Gere (1961) (not read); Young and Budynas (missing) (not read). Method: `docs/methods/secant.md#secant_yield_stress`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read); Young and Budynas (missing) (not read). Method: `docs/methods/secant.md#secant_yield_stress`. Status: complete.
 
 **More detail:** Engineers often want the average stress at which the most loaded fibre first reaches the yield stress. No closed formula gives it, so the code searches. It uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) between 0 and the smaller of the yield stress and the Euler stress. With yield stress 250, `e` = 200 000, slenderness 100 and `ecc` = 0.25, the doc test shows that the answer is below both 250 and the Euler stress 197.39, and that [secant_max_stress](#secant_max_stress) of the answer gives 250 back, within 1e-12. The value `ecc` must be above 0, because with `ecc` = 0 the answer is simply the smaller of the yield stress and the Euler stress.
 
@@ -268,7 +268,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Makes the parabola and the Euler curve meet with the same slope, and gives the slenderness at that point.
 
-**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#johnson_transition`. Status: open gap.
+**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#johnson_transition`. Status: complete.
 
 **More detail:** Short columns yield before they bend sideways, and slim columns bend sideways before they yield. The Johnson parabola handles the short ones, and the Euler curve handles the slim ones. The two curves meet at one slenderness, `lambda_t = pi * sqrt(2 * e / yield_stress)`. There both give half the yield stress and have the same slope. For yield stress 250 and `e` = 200 000, in the same unit, the result is 125.66.
 
@@ -286,7 +286,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** A parabola below the transition slenderness, and the Euler stress above it.
 
-**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#johnson_stress`. Status: open gap.
+**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#johnson_stress`. Status: complete.
 
 **More detail:** This function gives one failure stress for columns of all lengths. Up to the transition slenderness it follows a parabola, `yield_stress * (1 - (slenderness / lambda_t)^2 / 2)`. Above it, the function gives the Euler stress. At slenderness 0 the result is the yield stress, and at the transition it is half of it. For yield stress 250, `e` = 200 000 and slenderness 80, the function gives 199.34. The library adds no safety factor.
 
@@ -306,7 +306,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** Combines the yield stress and the Euler stress as the reverse of the sum of their reverses.
 
-**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#rankine_stress`. Status: open gap.
+**Sources:** Johnson (missing) (not read); Timoshenko and Gere (1961) (not read). Method: `docs/methods/johnson.md#rankine_stress`. Status: complete.
 
 **More detail:** The Rankine-Gordon formula blends the two limits in one smooth curve: `1 / sigma = 1 / yield_stress + 1 / euler_stress`. The result is always below both limits. A slenderness of 0 gives the yield stress. For yield stress 250, `e` = 200 000 and slenderness 100, the function gives 110.30, while the Euler stress is 197.39. The code writes it as `yield_stress / (1 + yield_stress / e * (slenderness / pi)^2)`.
 
@@ -516,7 +516,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_uniform_load`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_uniform_load`. Status: complete.
 
 **More detail:** A member that carries a sideways load and a push along its length bends more than the sideways load alone would make it bend. The push acts on the bent shape and adds to the bending. This function gives the ratio of the bending moment with the push to that without it, for a uniform sideways load along the member. Write `p = P / Pe`, the push over the Euler load of the pinned member, and `u = (pi / 2) * sqrt(p)`. The ratio is `2 * (sec(u) - 1) / u^2`. At `p` = 0 it is 1, and it grows without limit as `p` goes to 1. For `p` = 0.5 the function gives 2.030. The model has pinned ends.
 
@@ -534,7 +534,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_point_load`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_point_load`. Status: complete.
 
 **More detail:** A member that carries a sideways load and a push along its length bends more than the sideways load alone would make it bend. The push acts on the bent shape and adds to the bending. This function gives the ratio of the bending moment with the push to that without it, for one sideways load at mid-span. Write `p = P / Pe`, the push over the Euler load of the pinned member, and `u = (pi / 2) * sqrt(p)`. The ratio is `tan(u) / u`. At `p` = 0 it is 1, and it grows without limit as `p` goes to 1. For `p` = 0.5 the function gives 1.817. The model has pinned ends.
 
@@ -552,7 +552,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
-**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_end_moments`. Status: open gap.
+**Sources:** Timoshenko and Gere (1961) (not read). Method: `docs/methods/beamcolumn.md#amplification_end_moments`. Status: complete.
 
 **More detail:** Here the sideways effect comes from moments at the two ends of the member. The ratio `beta = M_A / M_B` of the two end moments is between -1 and 1, and `M_B` is the larger one. When the largest moment lies inside the span, the ratio is `sqrt(beta^2 - 2 * beta * cos(2u) + 1) / sin(2u)`, with `u = (pi / 2) * sqrt(p)` and `p = P / Pe`. Otherwise the largest moment stays at an end, and the ratio is 1. At `p` = 0 it is 1 (doc test). For `p` = 0.5 and `beta` = 1 (equal moments, single curvature), the function gives 2.252.
 

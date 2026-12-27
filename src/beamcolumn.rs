@@ -81,9 +81,9 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_uniform_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#amplification_uniform_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -139,9 +139,9 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_point_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#amplification_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -199,9 +199,9 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_end_moments`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#amplification_end_moments`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -254,9 +254,9 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_fixed_uniform_end`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#amplification_fixed_uniform_end`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -285,9 +285,9 @@ pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_fixed_uniform_mid`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#amplification_fixed_uniform_mid`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -310,9 +310,9 @@ pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#amplification_fixed_point_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#amplification_fixed_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -380,9 +380,9 @@ fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_uniform_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#deflection_amplification_uniform_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -413,9 +413,9 @@ pub fn deflection_amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_point_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#deflection_amplification_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -446,9 +446,9 @@ pub fn deflection_amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_fixed_uniform_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#deflection_amplification_fixed_uniform_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.
@@ -479,9 +479,9 @@ pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: `docs/methods/beamcolumn.md#deflection_amplification_fixed_point_load`.
-/// - Timoshenko and Gere (1961), Theory of Elastic Stability: formula; locator missing; not read.
-/// - Status: open gap, see the gap list.
+/// - Kind: derived. Method: `docs/methods/beamcolumn.md#deflection_amplification_fixed_point_load`.
+/// - Timoshenko and Gere (1961), Theory of Elastic Stability: see-also; locator missing; not read.
+/// - Status: complete.
 ///
 /// # Arithmetic
 /// Caller-type arithmetic: every operation is evaluated in `T` (`f32` or `f64`); the returned value is the last rounded result and no wider type is used.

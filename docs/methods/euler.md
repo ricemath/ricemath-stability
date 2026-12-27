@@ -26,7 +26,29 @@ Written by hand from the code. A function with a Definition or Derivation line i
 
 **Range and errors.** `InvalidInput` for the first input not finite and > 0. `NotFinite` when the result does not fit the type. `NotConverged` from the root search.
 
-**Source.** Timoshenko and Gere; the book was not read. The spec says the equation is derived from segment equilibrium, but no full derivation is written here.
+**Derivation.** Physical forces are `lambda n1` in the base segment and
+`lambda n2` in the tip segment. Measure x from the tip toward the step.
+Relative tip displacement y gives `M = lambda n2 y`; combining with
+`M = -E I2 y''` yields `y''+k2^2 y = 0`,
+`k_j = sqrt(lambda n_j/(E I_j))`. Zero tip moment gives `y = A sin(k2 x)`.
+At the step the slope is `d = A k2 cos(k2 l2)` and the moment is
+`lambda n2 A sin(k2 l2)`. In segment 1 define `M = lambda n1 z`.
+Moment continuity gives `zs = (n2/n1)A sin(k2 l2)`; slope continuity gives
+`z'(0) = d`. Measured from the step toward the base,
+`z = zs cos(k1 s)+(d/k1)sin(k1 s)` solves the base segment equation.
+Zero base rotation requires `-k1 zs sin(k1 l1)+d cos(k1 l1) = 0`.
+Cancel A, substitute zs and d, and multiply by n1/k2 to obtain
+`n1 cos(k1 l1)cos(k2 l2)-n2 r sin(k1 l1)sin(k2 l2) = 0`,
+`r = k1/k2 = sqrt(n1 I2/(n2 I1))`. The code residual is its negative.
+At lambda = 0 that residual is -n1. Up to the first quarter-wave of either
+segment, the equivalent `tan(k1 l1)tan(k2 l2) = n1/(n2 r)` increases
+strictly from zero to infinity. Thus the first positive root is unique below
+`min((pi/(2l1))^2 E I1/n1, (pi/(2l2))^2 E I2/n2)`.
+For equal n and I, the equation becomes `cos(k(l1+l2)) = 0`, giving
+`lambda = pi^2 E I1/[4 n1(l1+l2)^2]`, the uniform cantilever limit.
+All seven inputs must be positive finite values.
+
+**Source.** Derived from the stated model above. Unread works in the register are see-also only.
 
 ## euler_load_foundation
 
@@ -38,7 +60,23 @@ Written by hand from the code. A function with a Definition or Derivation line i
 
 **Range and errors.** `InvalidInput` `e`, `i`, `l` not > 0, `k_f` not >= 0. `NotFinite` when the result does not fit the type.
 
-**Source.** Timoshenko and Gere; the book was not read.
+**Derivation.** Start with `E I v''''+P v''+k_f v = 0`,
+with pinned conditions `v = v'' = 0` at x = 0 and L.
+Sine modes `v = a sin(m pi x/L)` satisfy both ends for positive integer m.
+Writing `q_m = m pi/L`, their derivatives are `v'' = -q_m^2 v`
+and `v'''' = q_m^4 v`. Substitution gives
+`E I q_m^4-P q_m^2+k_f = 0`, hence
+`P_m = E I (m pi/L)^2+k_f (L/(m pi))^2`.
+Foundation k_f has units force/length^2, so both terms have force units.
+Let `t = m^2`, `a = pi^2 E I/L^2`, `b = k_f L^2/pi^2`.
+Then `P(t) = a t+b/t`, `P'(t) = a-b/t^2`, `P''(t) = 2b/t^3 >= 0`.
+For k_f > 0 the minimum satisfies `m*^4 = b/a = k_f L^4/(pi^4 E I)`.
+The function decreases before m* and increases after it. Only
+`m0 = max(1, floor(m*))` and m0+1 can minimize over positive integers.
+The code chooses m0 on a tie. At k_f = 0 it returns the first Euler mode.
+The other inputs must be positive and finite.
+
+**Source.** Derived from the stated model above. Unread works in the register are see-also only.
 
 ## euler_stress
 
