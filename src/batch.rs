@@ -8,7 +8,7 @@
 mod kernel;
 
 pub(crate) use kernel::Op;
-#[cfg(feature = "simd")]
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
 pub(crate) use kernel::lane;
 pub(crate) use kernel::{LOAD, SLENDERNESS, STRESS};
 

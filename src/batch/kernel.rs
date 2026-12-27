@@ -16,7 +16,7 @@ pub(crate) const SLENDERNESS: Op = 2;
 /// The code of an operation. It is a number so that the sealed trait of `Float` can name it.
 pub(crate) type Op = u8;
 
-#[cfg(feature = "simd")]
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
 /// The raw result of `op` for one lane, with the operations of the scalar function.
 pub(crate) fn lane<T: Float>(op: Op, a: T, b: T, c: T) -> T {
     match op {
