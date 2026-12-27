@@ -150,9 +150,9 @@ Their unloaded magnitude is `Q L/8 = Q h/(2k)`, so the ratio is
 
 **What it calculates.** Mid-span deflection amplification of a pinned beam-column (uniform load).
 
-**Equation.** The ratio of the deflection with axial load to the one without. Pinned, uniform load: 24 (sec u - 1 - u^2/2) / (5 u^4); pinned, point load: 3 (tan u - u) / u^3, with u = (pi/2) sqrt(p). Fixed cases use u = (pi/4) sqrt(p) and the point-load form.
+**Equation.** 24 (sec u - 1 - u^2/2) / (5 u^4), u = (pi/2) sqrt(p); 1 at p = 0.
 
-**Steps of the code.** u from p. u <= 1: a power series in z = u^2 (up to 16 terms, stop when the sum does not change) divided by cos u. u > 1: the closed form above. The fixed point-load function calls the fixed uniform-load function.
+**Steps of the code.** Sets u from p. For u <= 1: sums the normalized numerator series (up to 16 terms, stopping when the sum is unchanged), then divides by cos(u). Above 1: evaluates the closed form.
 
 **Range and errors.** `InvalidInput` `p` not in [0, 1). `NotFinite` when the result does not fit the type.
 
@@ -178,9 +178,9 @@ the pinned range is `0 <= p < 1`.
 
 **What it calculates.** Mid-span deflection amplification of a pinned beam-column (point load).
 
-**Equation.** The ratio of the deflection with axial load to the one without. Pinned, uniform load: 24 (sec u - 1 - u^2/2) / (5 u^4); pinned, point load: 3 (tan u - u) / u^3, with u = (pi/2) sqrt(p). Fixed cases use u = (pi/4) sqrt(p) and the point-load form.
+**Equation.** 3 (tan u - u) / u^3, u = (pi/2) sqrt(p); 1 at p = 0.
 
-**Steps of the code.** u from p. u <= 1: a power series in z = u^2 (up to 16 terms, stop when the sum does not change) divided by cos u. u > 1: the closed form above. The fixed point-load function calls the fixed uniform-load function.
+**Steps of the code.** Sets u from p. For u <= 1: sums the normalized numerator series (up to 16 terms, stopping when the sum is unchanged), then divides by cos(u). Above 1: evaluates the closed form.
 
 **Range and errors.** `InvalidInput` `p` not in [0, 1). `NotFinite` when the result does not fit the type.
 
@@ -204,9 +204,9 @@ The pinned subcritical range is `0 <= p < 1`.
 
 **What it calculates.** Mid-span deflection amplification of a fixed-ended beam-column (fixed uniform load).
 
-**Equation.** The ratio of the deflection with axial load to the one without. Pinned, uniform load: 24 (sec u - 1 - u^2/2) / (5 u^4); pinned, point load: 3 (tan u - u) / u^3, with u = (pi/2) sqrt(p). Fixed cases use u = (pi/4) sqrt(p) and the point-load form.
+**Equation.** 3 (tan h - h) / h^3, h = (pi/4) sqrt(p); 1 at p = 0.
 
-**Steps of the code.** u from p. u <= 1: a power series in z = u^2 (up to 16 terms, stop when the sum does not change) divided by cos u. u > 1: the closed form above. The fixed point-load function calls the fixed uniform-load function.
+**Steps of the code.** Sets h from p. For h <= 1: sums the normalized numerator series (up to 16 terms, stopping when the sum is unchanged), then divides by cos(h). Above 1: evaluates the closed form.
 
 **Range and errors.** `InvalidInput` `p` not in [0, 4). `NotFinite` when the result does not fit the type.
 
@@ -228,9 +228,9 @@ The code uses `h = (pi/4)sqrt(p)`, with limit 1 at zero and range `0 <= p < 4`.
 
 **What it calculates.** Mid-span deflection amplification of a fixed-ended beam-column (fixed point load).
 
-**Equation.** The ratio of the deflection with axial load to the one without. Pinned, uniform load: 24 (sec u - 1 - u^2/2) / (5 u^4); pinned, point load: 3 (tan u - u) / u^3, with u = (pi/2) sqrt(p). Fixed cases use u = (pi/4) sqrt(p) and the point-load form.
+**Equation.** 3 (tan h - h) / h^3, h = (pi/4) sqrt(p); 1 at p = 0.
 
-**Steps of the code.** u from p. u <= 1: a power series in z = u^2 (up to 16 terms, stop when the sum does not change) divided by cos u. u > 1: the closed form above. The fixed point-load function calls the fixed uniform-load function.
+**Steps of the code.** Delegates to `deflection_amplification_fixed_uniform_load`, because the ratios coincide.
 
 **Range and errors.** `InvalidInput` `p` not in [0, 4). `NotFinite` when the result does not fit the type.
 

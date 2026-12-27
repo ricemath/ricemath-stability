@@ -29,7 +29,7 @@ The fallback separates square roots to avoid intermediate overflow.
 
 **Equation.** lambda <= lambda_t: sigma = sigma_y (1 - t^2/2), t = lambda / lambda_t; else sigma = pi^2 E / lambda^2.
 
-**Steps of the code.** Computes lambda_t as `johnson_transition`; branches on lambda <= lambda_t.
+**Steps of the code.** Computes the direct expression lambda_t = pi sqrt(2 e) / sqrt(yield_stress), checking it for finiteness; branches on lambda <= lambda_t. There is no overflow fallback in this function.
 
 **Range and errors.** `InvalidInput` `yield_stress`, `e` not > 0; `slenderness` not finite and >= 0. `NotFinite` when the result does not fit the type.
 
