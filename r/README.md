@@ -6,9 +6,17 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 ## Install
 
-```r
+You need R, a C compiler (for example gcc) and Rust with cargo. Run these shell commands in order, from the first to the last, in a fresh clone. The package is built from the folder `r/`, and it needs no variable of its own: `r/src/Makevars` finds the C header by a path relative to the repository root, so run `R CMD INSTALL r` from the root of the clone.
+
+```sh
+git clone https://github.com/ricemath/ricemath-stability.git
+cd ricemath-stability
+cargo build --release --manifest-path capi/Cargo.toml
 R CMD INSTALL r
+export RICEMATH_STABILITY_LIB="$PWD/target/release/libricemath_stability_capi.so"
 ```
+
+The first build makes the C library. `R CMD INSTALL r` installs the R package. The last line tells R where the C library is.
 
 Then load the package. It calls the C library of this project, so set `RICEMATH_STABILITY_LIB` to the path of that library, or call `stability_load(path)`:
 
