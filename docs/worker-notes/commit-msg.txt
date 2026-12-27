@@ -1,7 +1,0 @@
-STAB-CITATIONS-FROM-PLACES-2: derivations for 14 stability functions
-
-Closed 42 register entries (14 functions and their _u and _propagate forms) with full
-derivations in docs/methods; all formulas agree with the code. Doc comments only in src/.
-Added residual tests in tests/citation_values.rs.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
