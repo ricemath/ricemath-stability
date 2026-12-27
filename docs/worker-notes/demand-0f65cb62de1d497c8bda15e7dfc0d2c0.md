@@ -34,3 +34,5 @@ The gate is on packaged C# and final multi-language checks; I will do one last d
 - 2026-12-27T05:56:22Z launcher: no commit for 61 s; 1073 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
 The cache-adjusted rerun passed staticcheck, golangci-lint, Go race tests, and benchmarks.
 It is in Go cross-build checks before the remaining wasm and wheel stages.
+Go cross-builds and the module-only tests passed; npm README packaging tests failed on npm's default read-only cache.
+XDG_CACHE_HOME does not control npm's cache here, so I am rerunning with npm_config_cache set to /tmp as well.
