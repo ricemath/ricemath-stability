@@ -47,3 +47,4 @@ It has reached Go; npm and wheel checks remain later in the gate.
 The full gate passed npm README packaging, then its Python validation reported two long lines I added to the wheel test.
 I wrapped those lines; ruff check and format check pass for the changed test file. The gate is in pyo3 build/tests.
 - 2026-12-27T06:05:52Z launcher: no commit for 61 s; 1643 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
+- 2026-12-27T06:06:57Z launcher: no commit for 61 s; 1708 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
