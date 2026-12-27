@@ -732,7 +732,7 @@ import zipfile
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     names = set(wheel.namelist())
     for filename in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        matches = [name for name in names if name.endswith(".dist-info/" + filename)]
+        matches = [name for name in names if ".dist-info/" in name and name.rsplit("/", 1)[-1] == filename]
         if len(matches) != 1:
             raise SystemExit(f"wheel: expected one dist-info/{filename}, found {matches}")
         if wheel.read(matches[0]) != pathlib.Path(filename).read_bytes():
