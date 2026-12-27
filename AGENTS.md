@@ -147,3 +147,5 @@ stays clean. A lint exception is a `pragma Warnings (Off, "<text>", Reason => "<
 `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<why>")` on the smallest scope, with a reason of one
 line. Never switch a warning off for a whole unit. A unit with float arithmetic has `SPARK_Mode => Off`
 and a one-line reason.
+
+The folders `kotlin`, `php`, `swift` and `vb` each have their package, their tests, their page and their own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
