@@ -3,7 +3,7 @@
 //! (the gate does this).
 #![cfg(target_os = "linux")]
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SHORT: &str = "libricemath_stability_capi.so";
@@ -29,12 +29,8 @@ fn library_path() -> PathBuf {
     path
 }
 
-fn dynamic_section(path: &PathBuf) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        ;
+fn dynamic_section(path: &Path) -> String {
+    let out = ok(Command::new("readelf").arg("-d").arg(path).output(), "readelf must run");
     assert!(out.status.success(), "readelf -d failed");
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -60,20 +56,22 @@ fn soname_is_the_short_name() {
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = library_path();
     let dir = std::env::temp_dir().join(format!("ricemath-soname-{}", std::process::id()));
-    std::fs::create_dir_all(&dir);
+    ok(std::fs::create_dir_all(&dir), "temp dir");
     let source = dir.join("empty.c");
     let program = dir.join("linked");
-    std::fs::write(&source, "int main(void) { return 0; }\n");
+    ok(std::fs::write(&source, "int main(void) { return 0; }\n"), "write source");
 
-    let status = Command::new("cc")
-        .arg("-std=c99")
-        .arg(&source)
-        .arg("-Wl,--no-as-needed")
-        .arg(&lib)
-        .arg("-o")
-        .arg(&program)
-        .status()
-        ;
+    let status = ok(
+        Command::new("cc")
+            .arg("-std=c99")
+            .arg(&source)
+            .arg("-Wl,--no-as-needed")
+            .arg(&lib)
+            .arg("-o")
+            .arg(&program)
+            .status(),
+        "cc must run",
+    );
     assert!(status.success(), "linking with the full path failed");
 
     let text = dynamic_section(&program);
