@@ -30,7 +30,10 @@ fn library_path() -> PathBuf {
 }
 
 fn dynamic_section(path: &Path) -> String {
-    let out = ok(Command::new("readelf").arg("-d").arg(path).output(), "readelf must run");
+    let out = ok(
+        Command::new("readelf").arg("-d").arg(path).output(),
+        "readelf must run",
+    );
     assert!(out.status.success(), "readelf -d failed");
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -59,7 +62,10 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
     ok(std::fs::create_dir_all(&dir), "temp dir");
     let source = dir.join("empty.c");
     let program = dir.join("linked");
-    ok(std::fs::write(&source, "int main(void) { return 0; }\n"), "write source");
+    ok(
+        std::fs::write(&source, "int main(void) { return 0; }\n"),
+        "write source",
+    );
 
     let status = ok(
         Command::new("cc")
