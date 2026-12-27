@@ -59,3 +59,5 @@ The gate passed the Windows XLL cross-build and static analysis and is running t
 - 2026-12-27T06:12:49Z launcher: no commit for 61 s; 2059 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
 The gate finished with GATE GREEN after all language, wheel, npm, independent replay, and Excel checks passed.
 I am recording final clean-diff and notice-copy checks and then stopping.
+The npm package test now reads LICENSE-MIT, LICENSE-APACHE, and NOTICE back from the packed tarball and compares each with root.
+All seven npm package tests passed after that final assertion; the earlier full gate ended with GATE GREEN.
