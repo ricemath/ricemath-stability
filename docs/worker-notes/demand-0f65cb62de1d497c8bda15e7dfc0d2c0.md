@@ -37,3 +37,5 @@ It is in Go cross-build checks before the remaining wasm and wheel stages.
 Go cross-builds and the module-only tests passed; npm README packaging tests failed on npm's default read-only cache.
 XDG_CACHE_HOME does not control npm's cache here, so I am rerunning with npm_config_cache set to /tmp as well.
 - 2026-12-27T05:58:27Z launcher: no commit for 60 s; 1197 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
+The third gate run has now passed npm packaging with npm_config_cache redirected, plus Rust, C and Python lint/test stages so far.
+No project check failure remains; I am waiting for the final language and wheel checks.
