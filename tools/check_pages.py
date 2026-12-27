@@ -6,17 +6,16 @@ import tempfile
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-stability/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 LANGUAGES = (
     f"**Languages:** [Rust]({B}README.md) | [Go]({B}go/README.md) | [Python]({B}python/README.md)"
     f" | [JavaScript and TypeScript]({B}wasm/js/README.md) | [C]({B}docs/c-api.md)"
     f" | [R]({B}r/README.md) | [Perl]({B}docs/perl.md)"
     f" | [Java]({B}java/README.md) | [Ada]({B}docs/ada.md)"
-    f" | [Kotlin (under construction)]({U}kotlin) | [Fortran]({B}fortran/README.md)"
+    f" | [Kotlin]({B}kotlin/README.md) | [Fortran]({B}fortran/README.md)"
     f" | [COBOL]({B}cobol/README.md)"
     f" | [MATLAB and Octave]({B}docs/matlab.md) | [C# and .NET]({B}csharp/README.md)"
-    f" | [Excel]({B}docs/excel-xll.md) | [PHP (under construction)]({U}php)"
-    f" | [Swift (under construction)]({U}swift) | [Visual Basic (under construction)]({U}vb)"
+    f" | [Excel]({B}docs/excel-xll.md) | [PHP]({B}php/README.md)"
+    f" | [Swift]({B}swift/README.md) | [Visual Basic]({B}vb/README.md)"
 )
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -28,12 +27,15 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "r/README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
 PAGES += ["fortran/README.md", "java/README.md", "csharp/README.md", "cobol/README.md"]
+PAGES += ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 LONE = ("docs/guide/numbers-with-an-uncertainty.md",)
 OWN = ("docs/pages/functions.md", "docs/pages/under-construction.md")
 HEAD = re.compile(r"^(#{1,6})\s+(.*)$")
 PLAIN = re.compile(r"\*\*In plain words:\*\*\s*(.*?)(?:\n\s*\n|\Z)", re.DOTALL)
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
+LANG_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 TECH = re.compile(r"^## Technical notes\s*$", re.MULTILINE)
 
@@ -123,7 +125,7 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
         faults.append(f"{rel}: the '## Release notes' section is missing")
     main = text[: m.start()] if (m := TECH.search(text)) else text
     faults.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in main)
-    if rel in OWN or rel in LONE:
+    if rel in OWN or rel in LONE or (rel in LANG_PAGES and PREP in text):
         return faults
     fkeys = {key(n) for n in names}
     found = documented(main, fkeys)
@@ -170,12 +172,18 @@ def self_test() -> int:
         ("missing release notes", fn, rep("## Release notes", "## News"), True),
         ("function left out", fn, rep("Not in this language: k_braced", ""), True),
     ]
+    prep = page.replace("## Release notes", PREP + "\n\n## Release notes").replace(
+        "Not in this language: k_braced\n\n", ""
+    )
+    kt = "kotlin/README.md"
+    cases.append(("in-preparation page without functions passes", fn, prep, False, kt))
+    cases.append(("language page with no marker and no functions", fn, prep.replace(PREP, ""), True, kt))
     code = 0
-    for name, fn_text, page_text, fails in cases:
+    for name, fn_text, page_text, fails, *where in cases:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             lib = "pub use euler::{euler_load, k_braced};\n"
-            files = {"src/lib.rs": lib, OWN[0]: fn_text, "python/README.md": page_text}
+            files = {"src/lib.rs": lib, OWN[0]: fn_text, where[0] if where else "python/README.md": page_text}
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text, encoding="utf-8")
