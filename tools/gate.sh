@@ -54,6 +54,10 @@ step "action pins: no known-bad publish pin, every uses: line has a full commit 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "cross settings: emulated job has CROSS_CONFIG, binfmt before cross test, native runners (standard-library check)"
+python3 -I tools/check_cross_settings.py --self-test
+python3 -I tools/check_cross_settings.py .github/workflows/release-ci.yml .github/cross.toml
+
 step "workflow before-script-linux: no cd outside a subshell (standard-library check)"
 python3 -I tools/check_workflow_cd.py --self-test
 python3 -I tools/check_workflow_cd.py .github/workflows
