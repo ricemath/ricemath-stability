@@ -50,6 +50,16 @@ pub(crate) fn run_op<T: Float>(
     for ((o, x), (y, z)) in chunks {
         let r = raw.split_at_mut(o.len()).0;
         if T::vector(op, x, y, z, r) {
+            // One pass without branches: when all inputs and results are valid, write `Ok` directly.
+            let good = |v: &T| (*v > T::ZERO) & v.is_finite();
+            let all = x.iter().all(good) & y.iter().all(good) & z.iter().all(good)
+                & r.iter().all(|v| v.is_finite());
+            if all {
+                for (res, &v) in o.iter_mut().zip(r.iter()) {
+                    *res = Ok(v);
+                }
+                continue;
+            }
             let lanes = x.iter().zip(y).zip(z).zip(r.iter());
             for (res, (((&p, &q), &s), &v)) in o.iter_mut().zip(lanes) {
                 *res = check(p, q, s).and_then(|()| crate::error::finite(v));
