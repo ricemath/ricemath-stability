@@ -25,3 +25,4 @@ I am letting the remaining language and packaging checks finish before verifying
 - 2026-12-27T05:50:45Z launcher: no commit for 63 s; 735 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
 The gate reached Go staticcheck and stopped because its default cache is under the read-only home directory.
 I will rerun with XDG_CACHE_HOME set to /tmp, then inspect whether any other default cache needs relocation.
+- 2026-12-27T05:52:23Z launcher: no commit for 60 s; 834 s elapsed. Files changed so far: .github/workflows/c-release.yml, NOTICE, docs/worker-notes/demand-0f65cb62de1d497c8bda15e7dfc0d2c0.md, go/NOTICE, python/tests/test_pyo3_wheel.py, tools/gate.sh, tools/third_party_notices.py, wasm/tests/package.mjs.
