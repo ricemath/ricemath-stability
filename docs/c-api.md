@@ -9,7 +9,6 @@ ricemath-stability is a library of small calculations for slim parts that can be
 The C library is in this repository. It is in no package registry. Build it from a checkout.
 Run the commands from the repository root. You need a Rust toolchain and a C compiler.
 
-
 ```sh
 cargo build --release -p ricemath-stability-capi
 ```
@@ -1017,6 +1016,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
+The Quick start section shows the output of `capi/examples/example.c`.
 The gate builds it with both libraries and compares both outputs to this block.
 
 `capi/` is a thin C layer over the Rust crate. It has no formula of its own.

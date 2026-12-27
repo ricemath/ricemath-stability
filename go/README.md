@@ -1476,8 +1476,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 To report a fault or to ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-stability/issues).
 
-
-
 ## Technical notes
 
 For maintainers of the Go package.

@@ -182,8 +182,6 @@ Printed result:
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
 
-
-
 ### `amplification_fixed_point_load`
 
 - **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when both ends are fixed and one sideways load acts at mid-span.
@@ -1567,13 +1565,6 @@ reports a differing output line, and checks every function in `--list`.
 repository binding paths in the child process. The Octave tests must finish in
 under one minute. Missing optional tools are reported as `SKIPPED` by the gate;
 a successful gate ends with `GATE GREEN`.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -123,8 +123,6 @@ Type a formula such as `=STABILITY.EULER_LOAD(200000,1000000,3000)`. Arguments a
 
 - **Method:** A closed formula from the beam-column equation for pinned ends.
 
-
-
 ### `amplification_point_load`
 
 - **In plain words:** Tells you by how much a compression force makes the bending of a column grow, when one sideways load acts at mid-span.
@@ -784,7 +782,6 @@ Put the input values in row 1 (columns A, B, C and on) and their standard deviat
 | `tangent_modulus_stress` | `=STABILITY.TANGENT_MODULUS_STRESS_U(A1,B1,C1,D1,0,0,0,0)` | `=STABILITY.TANGENT_MODULUS_STRESS_U(A1,B1,C1,D1,A2,B2,C2,D2)` |
 | `torsional_load` | `=STABILITY.TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,0,0,0,0,0,0)` | `=STABILITY.TORSIONAL_LOAD_U(A1,B1,C1,D1,E1,F1,A2,B2,C2,D2,E2,F2)` |
 
-
 ## Technical notes
 
 ### Function table
@@ -859,11 +856,10 @@ nice -n 10 bash tools/gate.sh
 ```
 
 It also builds `target/xll/harness.exe`.
-The XLL needs no separately installed Rust C-library DLL. The gate has no
+The gate has no
 signing step or certificate placeholder. Its last line on success is
 `GATE GREEN`; read any `SKIPPED` messages, since a missing compiler or Rust
 target skips XLL builds and checks, and missing Wine skips execution.
-
 
 ### Lint and tests
 
@@ -904,13 +900,6 @@ has one function-table row, and compares the following block with results
 from the loaded XLL. Missing documentation or an altered example fails the
 harness; the first differing example line is printed with expected and found
 text. The harness also prints replay diagnostics and its final failure count.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
