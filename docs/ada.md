@@ -63,7 +63,7 @@ that is negative, infinite or NaN, or a nominal value outside its range, raises 
 
 Plain calls do not change: same signature, same result bits, no new argument.
 
-Every function that has a `_u` or `_propagate` form in the C library has an uncertain form in Ada. The page of each of `Stepped_Column_Factor`, `Secant_Max_Stress`, `Secant_Yield_Stress`, `Secant_Max_Stress_Unequal` and `Secant_Yield_Stress_Unequal` shows a plain call and a call with an uncertainty. The test `ada_uncertain_coverage` in the gate keeps this so.
+Every function that has a `_u` or `_propagate` form in the C library has an uncertain form in Ada. The page of each of `Stepped_Column_Factor`, `Secant_Max_Stress`, `Secant_Yield_Stress`, `Secant_Max_Stress_Unequal` and `Secant_Yield_Stress_Unequal` shows a plain call and a call with an uncertainty.
 
 ## Functions
 
@@ -538,12 +538,6 @@ plate_k_compression: k 4.0000 at m 1.0000
 error: invalid input e: must be finite and greater than 0
 ```
 
-## Tests
-
-Run the project gate from the repository root with `tools/gate.sh`. Its Ada steps build the library with warnings as errors, check the
-format and the rules, prove the code with GNATprove, and run the AUnit tests for `Float` and `Long_Float`. Two tests check this page:
-one checks that each public function has a section here, and one checks the example code and its output.
-
 ## Release notes
 
 - 0.1.1: the first Ada release. It has all 40 public functions of the Rust crate, for `Float` and `Long_Float`.
@@ -551,6 +545,16 @@ one checks that each public function has a section here, and one checks the exam
 ## Licence
 
 MIT or Apache-2.0, at your option. The licence files are in the root of the repository.
+
+## Technical notes
+
+### Tests
+
+The test `ada_uncertain_coverage` in the gate keeps this so.
+
+Run the project gate from the repository root with `tools/gate.sh`. Its Ada steps build the library with warnings as errors, check the
+format and the rules, prove the code with GNATprove, and run the AUnit tests for `Float` and `Long_Float`. Two tests check this page:
+one checks that each public function has a section here, and one checks the example code and its output.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

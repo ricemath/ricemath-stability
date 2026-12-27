@@ -1476,13 +1476,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 To report a fault or to ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-stability/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 For maintainers of the Go package.
@@ -1493,3 +1486,10 @@ For maintainers of the Go package.
 - Tests replay the case files of the repository for both precisions. They check result bounds, error kinds and input names. `tools/gate.sh` runs `go build`, `go vet`, `gofumpt`, `goimports`, `staticcheck`, `golangci-lint`, `go test -race` and cross builds for the targets in the Install section.
 - `TestModuleReadmeExamples` in `go/docs_test.go` extracts each example of this page, runs it and compares its output with the block that follows it.
 - More detail: [docs/go.md](https://github.com/ricemath/ricemath-stability/blob/main/docs/go.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -1141,13 +1141,15 @@ Ask a question or report a problem on the [issues page](https://github.com/ricem
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-stability/blob/main/Cargo.toml).
 
+## Technical notes
+
+<!-- bibliography:begin -->
+Sources: 73 of 115 public functions in the first modules have a complete source entry; 42 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
+<!-- bibliography:end -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-stability/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<!-- bibliography:begin -->
-Sources: 73 of 115 public functions in the first modules have a complete source entry; 42 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
-<!-- bibliography:end -->
