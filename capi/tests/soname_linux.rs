@@ -8,34 +8,32 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_stability_capi.so";
 
-fn ok<T, E: std::fmt::Debug>(result: Result<T, E>, what: &str) -> T {
-    match result {
-        Ok(value) => value,
-        Err(error) => panic!("{what}: {error:?}"),
-    }
-}
-
-fn library_path() -> PathBuf {
+fn library_path() -> Result<PathBuf, String> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join("target")
         .join("release")
         .join(SHORT);
-    assert!(
-        path.is_file(),
-        "{} is missing: run cargo build --release -p ricemath-stability-capi",
-        path.display()
-    );
-    path
+    if path.is_file() {
+        Ok(path)
+    } else {
+        Err(format!(
+            "{} is missing: run cargo build --release -p ricemath-stability-capi",
+            path.display()
+        ))
+    }
 }
 
-fn dynamic_section(path: &Path) -> String {
-    let out = ok(
-        Command::new("readelf").arg("-d").arg(path).output(),
-        "readelf must run",
-    );
-    assert!(out.status.success(), "readelf -d failed");
-    String::from_utf8_lossy(&out.stdout).into_owned()
+fn dynamic_section(path: &Path) -> Result<String, String> {
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(path)
+        .output()
+        .map_err(|e| format!("readelf must run: {e}"))?;
+    if !out.status.success() {
+        return Err("readelf -d failed".to_string());
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn bracketed(line: &str) -> Option<String> {
@@ -44,48 +42,46 @@ fn bracketed(line: &str) -> Option<String> {
     Some(line[start..end].to_string())
 }
 
-#[test]
-fn soname_is_the_short_name() {
-    let text = dynamic_section(&library_path());
-    let soname: Vec<String> = text
-        .lines()
-        .filter(|l| l.contains("(SONAME)"))
+fn entries(text: &str, tag: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| l.contains(tag))
         .filter_map(bracketed)
-        .collect();
-    assert_eq!(soname, vec![SHORT.to_string()], "SONAME must be {SHORT}");
+        .collect()
 }
 
 #[test]
-fn program_linked_by_full_path_needs_only_the_short_name() {
-    let lib = library_path();
+fn soname_is_the_short_name() -> Result<(), String> {
+    let text = dynamic_section(&library_path()?)?;
+    let soname = entries(&text, "(SONAME)");
+    assert_eq!(soname, vec![SHORT.to_string()], "SONAME must be {SHORT}");
+    Ok(())
+}
+
+#[test]
+fn program_linked_by_full_path_needs_only_the_short_name() -> Result<(), String> {
+    let lib = library_path()?;
     let dir = std::env::temp_dir().join(format!("ricemath-soname-{}", std::process::id()));
-    ok(std::fs::create_dir_all(&dir), "temp dir");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("temp dir: {e}"))?;
     let source = dir.join("empty.c");
     let program = dir.join("linked");
-    ok(
-        std::fs::write(&source, "int main(void) { return 0; }\n"),
-        "write source",
-    );
+    std::fs::write(&source, "int main(void) { return 0; }\n")
+        .map_err(|e| format!("write source: {e}"))?;
 
-    let status = ok(
-        Command::new("cc")
-            .arg("-std=c99")
-            .arg(&source)
-            .arg("-Wl,--no-as-needed")
-            .arg(&lib)
-            .arg("-o")
-            .arg(&program)
-            .status(),
-        "cc must run",
-    );
-    assert!(status.success(), "linking with the full path failed");
+    let status = Command::new("cc")
+        .arg("-std=c99")
+        .arg(&source)
+        .arg("-Wl,--no-as-needed")
+        .arg(&lib)
+        .arg("-o")
+        .arg(&program)
+        .status()
+        .map_err(|e| format!("cc must run: {e}"))?;
+    if !status.success() {
+        return Err("linking with the full path failed".to_string());
+    }
 
-    let text = dynamic_section(&program);
-    let needed: Vec<String> = text
-        .lines()
-        .filter(|l| l.contains("(NEEDED)"))
-        .filter_map(bracketed)
-        .collect();
+    let text = dynamic_section(&program)?;
+    let needed = entries(&text, "(NEEDED)");
     let _ = std::fs::remove_dir_all(&dir);
     assert!(
         needed.iter().any(|n| n == SHORT),
@@ -95,4 +91,5 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
         needed.iter().all(|n| !n.contains('/')),
         "NEEDED must have no path, got {needed:?}"
     );
+    Ok(())
 }
