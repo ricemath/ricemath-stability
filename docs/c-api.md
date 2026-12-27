@@ -27,6 +27,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_stability_capi -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself: on Linux its SONAME is `lib<name>.so`, and on macOS its install name is `@rpath/lib<name>.dylib`. A program finds it through an rpath or a standard folder, not through the build folder.
+
 - The header is [`capi/include/ricemath_stability.h`](https://github.com/ricemath/ricemath-stability/blob/main/capi/include/ricemath_stability.h). It is C99. It also works in C++.
 - Import line: `#include "ricemath_stability.h"`.
 - The platforms are Linux (shown here) and other systems that Rust and a C99 compiler support.
