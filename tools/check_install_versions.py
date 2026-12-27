@@ -27,6 +27,7 @@ def bad_lines(text: str) -> list[tuple[int, str]]:
 
 
 def collect(paths: list[str]) -> list[pathlib.Path]:
+    """Expand the folders in the arguments to their *.md files."""
     files = []
     for raw in paths:
         path = pathlib.Path(raw)
