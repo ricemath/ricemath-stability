@@ -27,10 +27,11 @@ test_that("the R examples of r/README.md run in order in one new environment", {
 
   # The environment is attached to the search path, as the global environment is for a user, so the
   # S3 methods that an example defines are found by the package. A plain child environment hides them.
+  # The package is attached first, so the new environment sits above it on the search path and finds it.
+  suppressPackageStartupMessages(library(ricemathstability))
   env_name <- "ricemath-readme-examples"
   env <- attach(NULL, name = env_name, warn.conflicts = FALSE)
   on.exit(detach(env_name, character.only = TRUE), add = TRUE)
-  parent.env(env) <- globalenv()  # so the packages attached later are found from this environment
   failure <- tryCatch({
     for (k in seq_along(examples)) {
       for (e in parse(text = examples[[k]], keep.source = FALSE)) eval(e, env)

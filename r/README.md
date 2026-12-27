@@ -22,7 +22,7 @@ Then load the package. It calls the C library of this project, so set `RICEMATH_
 
 ```r
 library(ricemathstability)
-stability_load("libricemath_stability_capi.so")
+stability_load(Sys.getenv("RICEMATH_STABILITY_LIB"))
 ```
 
 ## Quick start
