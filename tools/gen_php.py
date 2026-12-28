@@ -7,6 +7,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_csharp_uncertain import pascal
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_stability.h", "capi/include/ricemath_stability_uncertain.h")
 PREFIX = "rm_stability_"
@@ -56,11 +59,6 @@ def camel(snake: str) -> str:
     return head + "".join(p[:1].upper() + p[1:] for p in rest)
 
 
-def pascal(snake: str) -> str:
-    """Return the PascalCase name of a snake case name."""
-    return "".join(p[:1].upper() + p[1:] for p in snake.split("_"))
-
-
 def declarations() -> str:
     """Return the C declarations for FFI::cdef: no preprocessor lines, each type once."""
     types: dict[str, str] = {}
@@ -103,11 +101,6 @@ def groups() -> dict[str, Group]:
                 group.outs = [p.removeprefix("out").removeprefix("_") for p in outs]
                 group.inputs = [p for p in params if not p.startswith("out")]
     return found
-
-
-def c_names() -> list[str]:
-    """Return every C function name of the headers."""
-    return [m[1] for text in read_headers() for m in PROTO.finditer(text)]
 
 
 def result_class(outs: list[str], tail: str) -> str:
