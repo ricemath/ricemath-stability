@@ -59,7 +59,10 @@ Run it with `dotnet run`. Output:
 
 <!-- expected output of the example -->
 ```text
-OUTPUT
+Euler load: 219324.542246 N
+InvalidInput: l_eff: must be finite and greater than 0
+Value: 986960.440 +/- 241.755
+Warning: near_limit: lEff
 ```
 
 ## Errors
