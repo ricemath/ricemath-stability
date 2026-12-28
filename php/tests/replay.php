@@ -8,6 +8,7 @@ use RiceMath\Stability\Stability;
 use RiceMath\Stability\StabilityException;
 
 const TOLERANCE = 1e-9;
+$replayed = [];
 
 function camelName(string $snake): string
 {
@@ -66,6 +67,7 @@ function replayPlain(bool $single): int
 /** @param list<string> $c */
 function replayRow(array $c, bool $single, float $eps): void
 {
+    $GLOBALS['replayed'][$c[0]] = true;
     $method = camelName($c[0]) . ($single ? 'F32' : '');
     try {
         $result = Stability::$method(...numbers($c[3]));
@@ -102,6 +104,7 @@ function replayUncertain(): int
         if ($line[0] === '#' || $f[0] === 'function' || $f[3] !== 'identity') {
             continue;
         }
+        $GLOBALS['replayed'][$f[0]] = true;
         $name = camelName($f[0]);
         $values = numbers($f[1]);
         $devs = numbers($f[2]);
@@ -130,10 +133,15 @@ $single = replayPlain(true);
 $rows = replayUncertain();
 check($double > 600 && $single > 100 && $rows > 0, 'empty replay');
 echo "replay: passed, $double double rows, $single float rows, $rows uncertain rows\n";
-$note = [];
+$bases = [];
 foreach (headerFunctions() as $name) {
-    if (!str_ends_with($name, '_propagate') && !preg_match('/_(u|f32|f32_u|propagate_f32)$/', $name)) {
-        $note[] = $name;
+    $base = preg_replace('/(_f32)?(_u|_propagate(_f32)?)?$/', '', substr($name, strlen('rm_stability_')));
+    if (!in_array($base, ['error_kind', 'error_kind_name', 'version', 'note', 'note_text'], true)) {
+        $bases[$base] = true;
     }
 }
-echo "replay: no replay data is checked for the f32 uncertain forms; they share the code of the double forms\n";
+foreach (array_keys($bases) as $base) {
+    if (!isset($GLOBALS['replayed'][$base])) {
+        echo "replay: no replay data for $base (the data tables have no row for it; not a failure)\n";
+    }
+}
