@@ -311,7 +311,7 @@ test('release workflow rejects a stored token, id-token in the check job, a gate
 
 
 const ciWorkflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
-const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+const gateImage = 'ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9';
 const checkoutPin = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1';
 test('CI runs setup, prerequisite tests, and the gate in the shared image', () => {
   assert.match(ciWorkflow, /^name: gate$/m);
