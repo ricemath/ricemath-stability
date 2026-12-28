@@ -7,6 +7,7 @@ is an error. Standard library only.
 
 from __future__ import annotations
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass
@@ -41,6 +42,19 @@ UTILITY_SWIFT = (
     "    String(cString: rm_stability_note_text(note))\n}\n"
 )
 SUFFIXES = ("_f32_u", "_propagate_f32", "_propagate", "_f32", "_u")
+
+
+def _load_kotlin() -> object:
+    """Load the sibling generator; python3 -I hides the folder of the script."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    return importlib.import_module("gen_kotlin")
+
+
+_KOTLIN = _load_kotlin()
+java_sections = _KOTLIN.java_sections
+paragraph = _KOTLIN.paragraph
+inputs_text = _KOTLIN.inputs_text
+lib_names = _KOTLIN.lib_names
 
 
 @dataclass
@@ -199,8 +213,8 @@ def reason_of(name: str) -> str:
 
 def render_tsv(names: list[str], calls: dict[str, str]) -> str:
     """Return the text of not-in-this-package.tsv."""
-    rows = [f"rm_stability_{n}\t{reason_of(n)}\n" for n in names if n not in calls]
-    return "function\treason\n" + "".join(rows)
+    missing = (n for n in names if n not in calls)
+    return "function\treason\n" + "".join(f"rm_stability_{n}\t{reason_of(n)}\n" for n in missing)
 
 
 def replay_entry(func: Func) -> str:
@@ -241,32 +255,13 @@ def render_replay(funcs: list[Func]) -> str:
     return head + plain + flt + meas
 
 
-def java_sections(java_page: str) -> dict[str, str]:
-    """Map a function name to its section text of the Java page."""
-    return {m.group(1): m.group(2) for m in SECTION.finditer(java_page + "\n## end\n")}
-
-
-def paragraph(body: str, label: str) -> str:
-    """Return the text of the paragraph that starts with a label."""
-    m = re.search(re.escape(label) + r"\s*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
-    return " ".join(m.group(1).split()) if m else ""
-
-
-def inputs_text(body: str) -> str:
-    """Return the inputs of a section as 'name (unit)' pieces."""
-    pieces = []
-    for line in body.split("\n"):
-        cells = [c.strip().replace("`", "") for c in line.strip().strip("|").split("|")]
-        if line.startswith("| `") and len(cells) >= 4:
-            unit = cells[3] if cells[2] == "none" else cells[2]
-            pieces.append(f"{cells[0]} ({unit})")
-    return ", ".join(pieces) or "none"
-
-
 def result_text(body: str) -> str:
     """Return the result text of a section, with the Java names changed to Swift names."""
-    text = paragraph(body, "**Result:**")
-    return text.replace("`PlateResult`", "a `KMResult`").replace("record", "result")
+    return (
+        paragraph(body, "**Result:**")
+        .replace("`PlateResult`", "a `KMResult`")
+        .replace("record", "result")
+    )
 
 
 def table_row(func: Func, body: str) -> str:
@@ -286,14 +281,6 @@ def utility_row(name: str) -> str:
     shown = "" if arg == "none" else arg
     inputs = "none" if arg == "none" else f"{arg} (the C value, a whole number)"
     return f"| `{swift}({shown})` | - | {inputs} | {text} |"
-
-
-def lib_names(root: Path) -> list[str]:
-    """Return the function names that the crate root exports."""
-    text = (root / "src/lib.rs").read_text(encoding="utf-8")
-    blocks = re.findall(r"^pub use\s+\w+::(\{[^}]*\}|\w+);", text, re.MULTILINE)
-    names = [n.strip() for b in blocks for n in b.strip("{}").split(",")]
-    return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n))
 
 
 def render_sections(funcs: list[Func], sections: dict[str, str]) -> list[str]:
@@ -355,18 +342,27 @@ def outputs(root: Path) -> dict[str, str]:
     }
 
 
+def differing(root: Path) -> list[str]:
+    """Return the generated files that differ from the disk."""
+    return [
+        rel
+        for rel, text in outputs(root).items()
+        if not (root / rel).exists() or (root / rel).read_text(encoding="utf-8") != text
+    ]
+
+
+def write_all(root: Path) -> None:
+    """Write every generated file."""
+    for rel, text in outputs(root).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
+
+
 def main() -> int:
     """Write the files, or with --check compare them; return the exit code."""
-    check = "--check" in sys.argv[1:]
-    bad = []
-    for rel, text in outputs(ROOT).items():
-        path = ROOT / rel
-        if check:
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                bad.append(rel)
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+    if "--check" not in sys.argv[1:]:
+        write_all(ROOT)
+    bad = differing(ROOT)
     if bad:
         print("gen_swift: differs from the generator: " + ", ".join(bad))
         return 1
