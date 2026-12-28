@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Example</AssemblyName>
+    <RootNamespace>Example</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.vb" />
+    <ProjectReference Include="../../csharp/src/RiceMath.Stability.csproj" />
+  </ItemGroup>
+</Project>
