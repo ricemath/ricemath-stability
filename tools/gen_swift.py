@@ -12,6 +12,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_stability.h", "capi/include/ricemath_stability_uncertain.h")
@@ -24,7 +25,6 @@ BEGIN = "<!-- functions:begin (written by tools/gen_swift.py) -->"
 END = "<!-- functions:end -->"
 BANNER = "// DO NOT EDIT: this file is written by tools/gen_swift.py from the C headers.\n"
 PROTO = re.compile(r"^(?:int32_t|const char \*) ?rm_stability_(\w+)\(([^)]*)\)", re.MULTILINE)
-SECTION = re.compile(r"^### `(\w+)`\n(.*?)(?=^### |^## )", re.DOTALL | re.MULTILINE)
 UTILITY = {
     "error_kind": ("errorKind", "code", "The error kind of the status (a whole number)."),
     "error_kind_name": ("errorKindName", "code", "The C name of the kind, a text."),
@@ -44,7 +44,7 @@ UTILITY_SWIFT = (
 SUFFIXES = ("_f32_u", "_propagate_f32", "_propagate", "_f32", "_u")
 
 
-def _load_kotlin() -> object:
+def _load_kotlin() -> ModuleType:
     """Load the sibling generator; python3 -I hides the folder of the script."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     return importlib.import_module("gen_kotlin")
@@ -211,12 +211,6 @@ def reason_of(name: str) -> str:
     return "The Swift package has no call for this function."
 
 
-def render_tsv(names: list[str], calls: dict[str, str]) -> str:
-    """Return the text of not-in-this-package.tsv."""
-    missing = (n for n in names if n not in calls)
-    return "function\treason\n" + "".join(f"rm_stability_{n}\t{reason_of(n)}\n" for n in missing)
-
-
 def replay_entry(func: Func) -> str:
     """Return one line of a replay table."""
     args = ", ".join(f"{label}: v[{i}]" for i, label in enumerate(func.labels))
@@ -337,7 +331,8 @@ def outputs(root: Path) -> dict[str, str]:
         SRC + "Utility.swift": render_utility(),
         SRC + "Coverage.swift": render_coverage(calls),
         TESTS + "ReplayTable.swift": render_replay(funcs),
-        TSV: render_tsv(names, calls),
+        TSV: "function\treason\n"
+        + "".join(f"rm_stability_{n}\t{reason_of(n)}\n" for n in names if n not in calls),
         PAGE: render_page(root, funcs),
     }
 
