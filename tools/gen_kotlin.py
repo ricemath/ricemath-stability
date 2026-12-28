@@ -32,7 +32,7 @@ TYPES = {
     "Measured": "Measured",
     "UncertainResult[]": "Array<UncertainResult>",
     "UncertainResult": "UncertainResult",
-    "StabilityException.Kind": "StabilityException.Kind",
+    "StabilityException.Kind": "com.ricemath.stability.StabilityException.Kind",
 }
 
 UTILITY_TEXT = {
@@ -118,8 +118,10 @@ def render_stability(methods: list[Method], records: list[str]) -> str:
         BANNER
         + f"package {PACKAGE}\n\n"
         + "import com.ricemath.stability.Stability as J\n"
-        + "import com.ricemath.stability.StabilityException\n"
-        + "import com.ricemath.stability.UncertainResult\n\n"
+        + "/** The error of a rejected call. */\n"
+        + "typealias StabilityException = com.ricemath.stability.StabilityException\n\n"
+        + "/** One output of an uncertain call. */\n"
+        + "typealias UncertainResult = com.ricemath.stability.UncertainResult\n\n"
     )
     aliases = "".join(
         f"/** A paired result with named fields. */\ntypealias {r} = J.{r}\n\n" for r in records
