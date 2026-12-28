@@ -80,7 +80,11 @@ def parse_java(text: str) -> tuple[list[Method], list[str]]:
     """Return the public static methods and the record names of the Java class."""
     methods = []
     for m in METHOD.finditer(text):
-        params = [tuple(p.split()) for p in m.group(4).split(",") if p.strip()]
+        params: list[tuple[str, str]] = []
+        for p in m.group(4).split(","):
+            if p.strip():
+                kind, name = p.split()[-2:]
+                params.append((kind, name))
         methods.append(Method(m.group(3), m.group(2), params, doc_lines(m.group(1))))
     return methods, RECORD.findall(text)
 
