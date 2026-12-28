@@ -70,11 +70,11 @@ Module Program
     End Function
 
     ' Rows of one function from the replay tables that the C# tests read.
-    Private Function Rows(root As String, name As String, single As Boolean) As List(Of String())
+    Private Function Rows(root As String, name As String, isSingle As Boolean) As List(Of String())
         Dim files As New List(Of String)
-        files.Add(Path.Combine(root, "tests", "fixtures", If(single, "cases_f32.tsv", "cases.tsv")))
+        files.Add(Path.Combine(root, "tests", "fixtures", If(isSingle, "cases_f32.tsv", "cases.tsv")))
         For Each p As String In Directory.GetFiles(Path.Combine(root, "tests", "data"), "*.tsv")
-            If Path.GetFileName(p) <> "uncertain_reference.tsv" AndAlso p.EndsWith("_f32.tsv", StringComparison.Ordinal) = single Then
+            If Path.GetFileName(p) <> "uncertain_reference.tsv" AndAlso p.EndsWith("_f32.tsv", StringComparison.Ordinal) = isSingle Then
                 files.Add(p)
             End If
         Next
@@ -90,8 +90,8 @@ Module Program
         Return result
     End Function
 
-    Private Function Tolerance(c As String(), single As Boolean) As Double
-        Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
+    Private Function Tolerance(c As String(), isSingle As Boolean) As Double
+        Dim eps As Double = If(isSingle, Math.Pow(2, -23), Math.Pow(2, -52))
         Return Number(c(8)) * eps * Number(c(7))
     End Function
 
