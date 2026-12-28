@@ -2,7 +2,7 @@
 
 Processor family: Intel Xeon E5-2650 v4 (Broadwell, x86-64, AVX2).
 Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
-Selected kernel: `avx2`. Build: Cargo release profile, default `std` plus `simd`.
+Selected kernel at measurement: `avx2` (removed since). Build: Cargo release profile, default `std` plus `simd`.
 No target CPU flags were set. These numbers do not measure NEON.
 
 Run from the repository root:
@@ -53,12 +53,19 @@ Slenderness inputs use stress 250 with a step of 0.5.
 | euler_slenderness_batch | f64 | 1000 | 9.043 | 13.536 | 12.472 |
 | euler_slenderness_batch | f64 | 100000 | 8.221 | 8.455 | 12.605 |
 
-The gain is smaller than expected. SIMD is slower than the direct scalar loop in every row.
-Some larger `f32` batches improve on the scalar batch kernel.
-For example, stress at 100,000 elements takes 5.823 ns with SIMD and 8.097 ns with scalar batch.
-It still takes only 3.824 ns with the direct scalar loop.
-These measurements do not support a general speed claim for this processor.
-Times can change with processor load and clock speed. Repeat the command for your workload.
+Cause and result. The arithmetic of one element is a few multiplies and divides, and its cost is
+small next to the result type: each lane writes a `Result<T, Error>` and needs its own input
+check. The AVX2 path added a pass over memory (inputs to a 64-lane buffer, then a per-lane check and
+copy into `Result`) on top of that work, so it could not win (cause c). One repair was tried: check
+a whole group of inputs and results in one branch-free pass and write `Ok` values directly. It was
+slower still (SIMD batch 6.6 to 14.6 ns per element in the repeat run, against 3.9 to 11.4 before),
+so it was reverted. Rule 3 of the task then applies: no kernel was faster than the plain loop at
+1000 elements, so no kernel keeps an AVX2 path. The AVX2 module `src/simd/x86_64.rs` is removed.
+On x86-64 the feature `simd` uses the scalar kernel; the table above is the last AVX2
+measurement (before) and the scalar batch column is the speed of the code that now runs.
+The NEON kernel has no measurement here and is unchanged.
+Times can change with processor load and clock speed. The shared machine gave a spread of about
+30 percent between runs; the median of five samples is in each cell.
 
 To check the table format and README text without running timings:
 
