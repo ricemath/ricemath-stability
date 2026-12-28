@@ -19,9 +19,10 @@ final class ErrorTests: XCTestCase {
         }
     }
 
-    func testNotFiniteIsAKind() {
+    func testNotANumberNamesTheInput() {
         XCTAssertThrowsError(try eulerLoad(e: Double.nan, i: 1e6, lEff: 3000.0)) { error in
-            XCTAssertEqual((error as? StabilityError)?.kind, .notFinite)
+            XCTAssertEqual((error as? StabilityError)?.field, "e")
+            XCTAssertEqual((error as? StabilityError)?.position, 0)
         }
     }
 
