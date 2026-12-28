@@ -253,6 +253,13 @@ def render_block(root: Path, methods: list[Method]) -> str:
         parts.append(
             f"### `{name}`\n\n**In plain words:** {plain}\n\n**Call:** `{name}({names})`.\n"
         )
+    names = c_names(root)
+    calls = calls_of(methods, names)
+    bulk = [n for n in names if n not in calls and re.search("bulk|batch", n)]
+    if bulk:
+        parts.append(
+            "No Kotlin call (C bulk and batch calls): " + ", ".join(f"`{n}`" for n in bulk) + "\n"
+        )
     keys = {n.replace("_", "").lower() for n in unique}
     missing = [n for n in lib_names(root) if n.replace("_", "").lower() not in keys]
     if missing:

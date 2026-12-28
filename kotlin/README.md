@@ -54,7 +54,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib=target/release/
 Output:
 
 ```text
-OUTPUT
+PLACEHOLDER
 ```
 
 ## How to read an error
