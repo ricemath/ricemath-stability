@@ -2,6 +2,124 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-stability/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-stability/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-stability/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-stability/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-stability/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-stability/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-stability/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-stability/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-stability/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-stability/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-stability/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-stability/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-stability/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-stability/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-stability/blob/main/docs/excel-xll.md) | [PHP](https://github.com/ricemath/ricemath-stability/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-stability/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-stability/blob/main/vb/README.md)
 
+ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong. The PHP package calls the C library of this project with the FFI extension of PHP. It has one static method for each C function.
+
+## Install
+
+Use PHP 8.2 or later with the `ffi` extension. The package has no other dependency.
+
+The package is not on Packagist yet. Install it from the source. Run these steps in a copy of this repository:
+
+1. Build the C library with cargo:
+
+```sh
+cargo build --release -p ricemath-stability-capi
+```
+
+2. Copy the `php/` folder to your project, for example to `libs/ricemath-stability`. Put the C library from `target/release/` in the `lib/` folder of the copy, or set the variable `RICEMATH_STABILITY_LIB` to the full path of the C library.
+
+3. Add a Composer path repository to the `composer.json` of your project, and ask for the package:
+
+```json
+{
+    "repositories": [
+        { "type": "path", "url": "libs/ricemath-stability" }
+    ],
+    "require": {
+        "ricemath/stability": "*"
+    }
+}
+```
+
+4. Run `composer update ricemath/stability`.
+
+The loader looks for the C library in this order: the variable `RICEMATH_STABILITY_LIB`, the `lib/` folder of the package, and then the system search path. When none of them works, the exception names each place that it tried.
+
+### FFI settings
+
+The FFI extension must be on, and `ffi.enable` must allow it:
+
+- On the command line, `ffi.enable` is `true` by default, and the extension works at once.
+- On a web server, the default value of `ffi.enable` is `preload`. In this mode, FFI works only in a script that PHP loads at start. Set `ffi.enable=1` in `php.ini` to use FFI in all scripts. Or keep `preload` and put a preload script in `opcache.preload`. The preload script calls `FFI::load` or loads the classes of this package.
+- Set `ffi.enable=1` only for code that you trust. FFI lets a PHP script call any function of a C library.
+
+Run a program on the command line with `php -d ffi.enable=1 example.php`.
+
+## Example
+
+Save this complete program as `example.php` next to the `vendor` folder of Composer:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\Stability\Measured;
+use RiceMath\Stability\Stability;
+use RiceMath\Stability\StabilityException;
+
+$load = Stability::eulerLoad(200000.0, 1e6, 3000.0);
+printf("Euler load: %.6f N\n", $load);
+
+$measured = Stability::eulerLoadU(
+    new Measured(200000.0, 20.0),
+    new Measured(8.0, 0.0008),
+    new Measured(4.0, 0.0004),
+);
+printf("Measured: %.4f +- %.4f, note %d\n", $measured->value, $measured->stdDev, $measured->note);
+
+try {
+    Stability::eulerLoad(200000.0, 1e6, 0.0);
+} catch (StabilityException $error) {
+    echo $error->kind->name, ': ', $error->field, ': ', $error->reason, "\n";
+}
+```
+
+Run it:
+
+```sh
+RICEMATH_STABILITY_LIB=/path/to/libricemath_stability_capi.so php -d ffi.enable=1 example.php
+```
+
+Output:
+
+```text
+Euler load: 219324.542246 N
+Measured: 986960.4401 +- 241.7549, note 0
+InvalidInput: l_eff: must be finite and greater than 0
+```
+
+Use one set of units for all inputs. Angles are in radians. The results are elastic values of mechanics, not design strengths.
+
+## How to read an error
+
+A call that fails throws `RiceMath\Stability\StabilityException`. It has these read-only fields:
+
+- `kind`: a value of the enum `ErrorKind`: `InvalidInput`, `NotFinite`, `NotConverged`, `NullPointer`, `Panic`, `UnknownError`, `Jump` or `LibraryNotFound` (the loader did not find the C library).
+- `field`: the name of the input that is wrong, for example `l_eff`.
+- `reason`: the text of the problem.
+- `position`: the zero-based position of the input in the C call, or -1 when there is none.
+- `set`: a bit mask of the optional fields: 1 for `expected`, 2 for `found`, 4 for `index`, 8 for `expectedValue` and 16 for `foundValue`.
+- `expected`, `found`, `index`, `expectedValue`, `foundValue` and `status`: the other fields of the C error detail and the C status code.
+
+No result is given when a call fails. The package keeps no error state between calls.
+
+## Numbers with an uncertainty
+
+The [guide on numbers with an uncertainty](https://github.com/ricemath/ricemath-stability/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain call and the uncertain call side by side. The plain call does not change.
+
+For each plain method there is a method with the suffix `U`. It takes one `Measured` (value and standard deviation) for each input, in the order of the plain call. A standard deviation of 0 means an exact input: use `Measured::exact($x)`. The result is a `MeasuredResult` with the fields `value`, `stdDev` and `note`. A call with two outputs gives an object with one `MeasuredResult` for each output, for example `$result->k` and `$result->m`.
+
+The note is a number. 0 means that there is nothing to report. A note of the kind 1 (`near_limit`) means that an input is near a limit: the result is correct, but the standard deviation is not safe. A note of the kind 2 (`unavailable`) means that the result has no value (`NaN`). `$result->noteText()` gives the text of the note, or `null`. The note number is kind + 256 * (position of the input + 1).
+
+The `Propagate` methods take the list of values, the list of standard deviations, and an optional correlation matrix. With `$gradient = true`, they also give the partial derivatives, one row for each output. They give a `PropagateResult`. Each method has a `F32` form for `float` numbers (the name has `F32` before the suffix).
+
+## Functions
+
+Call static methods on `RiceMath\Stability\Stability`. Each function has a `double` form, a `float` form (`F32`) and the uncertain forms (`U`, `Propagate`). The table gives one line for each function: the inputs with their units, and the result with its unit. A function with two results gives an object with two fields, for example `KMResult` with `k` and `m`. `Stability::version()` gives the version of the loaded C library.
+
 <!-- BEGIN GENERATED FUNCTIONS: python3 -I tools/gen_php.py -->
 
 | Function | Inputs (unit) | Result (unit) | Methods |
@@ -375,7 +493,7 @@ These Rust batch functions have no entry in the C header.
 
 ## Release notes
 
-No release yet.
+0.1.2: PHP 8.2 or later package over the C library with FFI. It has a method for every function in the C header, in both precisions, with uncertain forms and detailed errors. It is not published yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
