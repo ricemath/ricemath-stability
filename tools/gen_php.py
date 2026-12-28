@@ -99,7 +99,8 @@ def groups() -> dict[str, Group]:
             group.forms[form] = m[1]
             if form == "plain":
                 params = parse_params(m[2])[:-1]
-                group.outs = [p.removeprefix("out").removeprefix("_") for p in params if p.startswith("out")]
+                outs = [p for p in params if p.startswith("out")]
+                group.outs = [p.removeprefix("out").removeprefix("_") for p in outs]
                 group.inputs = [p for p in params if not p.startswith("out")]
     return found
 
