@@ -1,2 +1,3 @@
 Plan: model swift package on kotlin (gen_kotlin.py, kotlin/gate.sh); write tools/gen_swift.py, swift/Package.swift, tests, gate, page.
 - 2026-12-28T01:36:29Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-5ffcf64ffc3f4ae493a7efc02f8aa72c.md.
+19:36:44 read kotlin model + headers; writing gen_swift.py + hand-written Support.swift next
