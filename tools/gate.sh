@@ -472,6 +472,9 @@ env -u RICEMATH_STABILITY_LIB dotnet restore csharp/replay/RiceMath.Stability.Re
 env -u RICEMATH_STABILITY_LIB dotnet build csharp/replay/RiceMath.Stability.Replay.csproj --no-restore -nologo -warnaserror -p:PackageVersion="$CS_VERSION"
 env -u RICEMATH_STABILITY_LIB dotnet target/csharp/RiceMath.Stability.Replay/bin/Debug/net10.0/RiceMath.Stability.Replay.dll
 
+step "C#: csharp/pack.sh builds the package, checks it and replays the fixtures from it"
+bash csharp/pack.sh
+
 step "Java: pom.xml is well formed, has the Maven Central fields and the version of Cargo.toml; maven.yml publishes only on a v* tag"
 python3 -I - <<'PY'
 import re
