@@ -4,7 +4,82 @@
 
 ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong.
 
-PLACEHOLDER_BODY
+It is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. It has no Swift package index entry: use it from the source folder.
+
+## Install
+
+Build the C library with cargo, then use the `swift/` folder of a copy of this repository as a path dependency. You need Swift 6 and a Rust toolchain. Run this in the copy:
+
+```sh
+cargo build --release -p ricemath-stability-capi
+```
+
+In the `Package.swift` of your program, add the dependency and the product:
+
+```swift
+dependencies: [.package(path: "path/to/ricemath-stability/swift")],
+targets: [
+    .executableTarget(
+        name: "MyProgram",
+        dependencies: [.product(name: "RiceMathStability", package: "swift")]),
+]
+```
+
+Build and run with the folder of the C library, so that the linker finds `libricemath_stability_capi.so`:
+
+```sh
+swift build -Xlinker -L -Xlinker /path/to/ricemath-stability/target/release \
+  -Xlinker -rpath -Xlinker /path/to/ricemath-stability/target/release
+```
+
+## Example
+
+Save this complete program as `main.swift` of an executable target:
+
+```swift
+import RiceMathStability
+
+let load = try eulerLoad(e: 200000.0, i: 1e6, lEff: 3000.0)
+print("Euler load: \(load) N")
+let measured = try eulerLoad(
+    e: Measured(200000.0, stdDev: 20.0), i: Measured(8.0, stdDev: 0.0008),
+    lEff: Measured(4.0, stdDev: 0.0004))
+print("With uncertainty: \(measured.value) +- \(measured.stdDev)")
+print("Warnings: \(measured.warnings)")
+do {
+    _ = try eulerLoad(e: 200000.0, i: 1e6, lEff: 0.0)
+} catch let error as StabilityError {
+    print("\(error.kind): \(error.field): \(error.reason)")
+}
+```
+
+Output:
+
+```text
+Euler load: 219324.54224643015 N
+With uncertainty: 986960.4401089358 +- 241.75494745796098
+Warnings: []
+invalidInput: l_eff: must be finite and greater than 0
+```
+
+## How to read an error
+
+A call that the C library rejects throws a `StabilityError`. Its `kind` is `invalidInput`, `notFinite`, `notConverged`, `nullPointer`, `panic`, `unknownError` or `jump`. Its `field` names the input, its `position` is the zero-based place of that input, and its `reason` tells the problem. Catch it with `catch let error as StabilityError`.
+
+## Numbers with an uncertainty
+
+Each function that has a `Double` form has also a form with `Measured` numbers. A `Measured` number has a `value` and a `stdDev`, the standard uncertainty. `stdDev` is 0 by default, so `Measured(5.0)` is an exact number. The call gives an `UncertainResult`:
+
+- `value`: the result. It has the same bits as the plain call.
+- `stdDev`: the standard uncertainty of the result.
+- `gradient`: the partial derivatives of the result, one for each input.
+- `note` and `warnings`: the note of the C library. `near_limit: input 1` means that two standard deviations reach a limit of input 1 (the first input is input 0). The call still gives a result. When an output is not available, its `value` and `stdDev` are not a number and the note says `unavailable`.
+
+Give the optional argument `correlation` (a row-major table of the correlations of the inputs) when the inputs are not independent. A function with two results gives an array of `UncertainResult` in the `Measured` form. The `Float` form has no `Measured` form.
+
+## Functions
+
+Each function is a top-level function of the module `RiceMathStability`. Use consistent units. Angles are in radians. The `Float` form gives a `Float`. A function with two results gives a `KMResult` with the fields `k` and `m`. The Swift code is in `swift/Sources/RiceMathStability/`; the generator `tools/gen_swift.py` writes it from the C headers. The file `swift/not-in-this-package.tsv` lists each C function that has no Swift call, with the reason.
 
 <!-- functions:begin (written by tools/gen_swift.py) -->
 
@@ -301,7 +376,7 @@ Not in this language: batch_force_scalar, batch_kernel, euler_load_batch, euler_
 
 ## Release notes
 
-PLACEHOLDER_NOTES
+The first release of the Swift package for Linux. It has the `Double` and `Float` forms, the `Measured` form, and the error type `StabilityError`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
