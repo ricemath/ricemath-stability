@@ -316,7 +316,8 @@ def render_block(root: Path, funcs: list[Func]) -> str:
     rows += [utility_row(n) for n in UTILITY]
     names = c_names(root)
     bulk = [n for n in names if n not in calls_of(funcs) and re.search("bulk|batch", n)]
-    rows += [f"| `{n}` | - | none | A C call for a whole column: not in this package. |" for n in bulk]
+    text = "A C call for a whole column: not in this package."
+    rows += [f"| `{n}` | - | none | {text} |" for n in bulk]
     parts = [head + "\n".join(rows) + "\n", *render_sections(funcs, sections)]
     if bulk:
         listed = ", ".join(f"`{n}`" for n in bulk)
