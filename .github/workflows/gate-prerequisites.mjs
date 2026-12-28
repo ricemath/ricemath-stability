@@ -475,3 +475,11 @@ for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 
     });
   });
 }
+
+test('nuget workflow publishes nothing and uploads the package artifact', () => {
+  const workflow = readFileSync(new URL('./nuget.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(workflow, /^  publish:/m);
+  assert.doesNotMatch(workflow, /secrets\.|NUGET_API_KEY|environment:|id-token/);
+  assert.match(workflow, /name: nuget-package/);
+  assert.match(readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8'), /^bash csharp\/pack\.sh$/m);
+});
