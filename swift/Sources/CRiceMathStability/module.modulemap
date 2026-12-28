@@ -1,0 +1,5 @@
+module CRiceMathStability [system] {
+    header "../../../capi/include/ricemath_stability_uncertain.h"
+    link "ricemath_stability_capi"
+    export *
+}
