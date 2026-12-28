@@ -207,9 +207,10 @@ def inputs_text(body: str) -> str:
     """Return the inputs of a section as 'name (unit)' pieces."""
     pieces = []
     for line in body.split("\n"):
-        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
-        if line.startswith("| `") and len(cells) >= 3:  # noqa: PLR2004
-            pieces.append(f"{cells[0]} ({cells[2]})")
+        cells = [c.strip().replace("`", "") for c in line.strip().strip("|").split("|")]
+        if line.startswith("| `") and len(cells) >= 4:
+            unit = cells[3] if cells[2] == "none" else cells[2]
+            pieces.append(f"{cells[0]} ({unit})")
     return ", ".join(pieces) or "none"
 
 

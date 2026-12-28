@@ -82,14 +82,14 @@ Each function is a top-level function of the package `com.ricemath.stability.kot
 |---|---|---|---|
 | `eulerLoad(e, i, lEff)` | Double, Float, Measured | e (for example Pa), i (length to the power 4), l_eff (length) | The critical force, in the force unit that fits `e` and the lengths. |
 | `eulerStress(e, slenderness)` | Double, Float, Measured | e (stress), slenderness (no unit) | The critical stress, in the unit of `e`. |
-| `eulerSlenderness(e, stress)` | Double, Float, Measured | e (stress), stress (none) | The slenderness (no unit). |
-| `secantMaxStress(sigma, e, slenderness, ecc)` | Double, Float, Measured | sigma (stress), e (none), slenderness (no unit), ecc (no unit) | The largest stress, in the unit of `sigma`. |
-| `secantYieldStress(yieldStress, e, slenderness, ecc)` | Double, Float, Measured | yield_stress (stress), e (none), slenderness (none), ecc (no unit) | The average stress at first yield, in the unit of `yield_stress`. |
-| `johnsonTransition(yieldStress, e)` | Double, Float, Measured | yield_stress (stress), e (none) | The transition slenderness (no unit). |
-| `johnsonStress(yieldStress, e, slenderness)` | Double, Float, Measured | yield_stress (stress), e (none), slenderness (none) | The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress. |
-| `rankineStress(yieldStress, e, slenderness)` | Double, Float, Measured | yield_stress (stress), e (none), slenderness (none) | The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress. |
-| `kBraced(ga, gb)` | Double, Float, Measured | ga (no unit), gb (none) | The effective length factor K (no unit). |
-| `kSway(ga, gb)` | Double, Float, Measured | ga (no unit), gb (none) | The effective length factor K (no unit), above 1. |
+| `eulerSlenderness(e, stress)` | Double, Float, Measured | e (stress), stress (target stress, same unit as e) | The slenderness (no unit). |
+| `secantMaxStress(sigma, e, slenderness, ecc)` | Double, Float, Measured | sigma (stress), e (elastic modulus, same unit), slenderness (no unit), ecc (no unit) | The largest stress, in the unit of `sigma`. |
+| `secantYieldStress(yieldStress, e, slenderness, ecc)` | Double, Float, Measured | yield_stress (stress), e (elastic modulus, same unit), slenderness (no unit), ecc (no unit) | The average stress at first yield, in the unit of `yield_stress`. |
+| `johnsonTransition(yieldStress, e)` | Double, Float, Measured | yield_stress (stress), e (elastic modulus, same unit) | The transition slenderness (no unit). |
+| `johnsonStress(yieldStress, e, slenderness)` | Double, Float, Measured | yield_stress (stress), e (elastic modulus, same unit), slenderness (no unit) | The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress. |
+| `rankineStress(yieldStress, e, slenderness)` | Double, Float, Measured | yield_stress (stress), e (elastic modulus, same unit), slenderness (no unit) | The stress, in the unit of `yield_stress`. A slenderness of 0 gives the yield stress. |
+| `kBraced(ga, gb)` | Double, Float, Measured | ga (no unit), gb (same ratio at the other end) | The effective length factor K (no unit). |
+| `kSway(ga, gb)` | Double, Float, Measured | ga (no unit), gb (same ratio at the other end) | The effective length factor K (no unit), above 1. |
 | `torsionalLoad(e, g, j, cw, lZ, r0)` | Double, Float, Measured | e (stress), g (stress), j (length to the power 4), cw (length to the power 6), l_z (length), r0 (length) | The force at which twisting starts. |
 | `flexuralTorsionalSymmetric(py, pz, h)` | Double, Float, Measured | py (force), pz (force), h (no unit) | The smaller force at which bending and twisting buckle together. |
 | `flexuralTorsionalLoad(px, py, pz, x0, y0, r0)` | Double, Float, Measured | px (force), py (force), pz (force), x0 (length), y0 (length), r0 (length) | The smallest force at which bending and twisting buckle together. |
@@ -97,29 +97,29 @@ Each function is a top-level function of the package `com.ricemath.stability.kot
 | `ltbLength(e, g, iy, j, cw, m)` | Double, Float, Measured | e (stress), g (stress), iy (length to the power 4), j (length to the power 4), cw (length to the power 6), m (force times length) | The span (length). |
 | `plateKCompression(alpha)` | Double, Float, Measured | alpha (no unit) | A `PlateResult` with two fields: `k`, the coefficient (no unit), and `m`, the number of half waves of the buckled shape (as a float). |
 | `plateKBiaxial(alpha, phi)` | Double, Float, Measured | alpha (no unit), phi (no unit) | A `PlateResult` with two fields: `k`, the coefficient (no unit), and `m`, the number of half waves (as a float). |
-| `plateCriticalStress(k, e, nu, t, b)` | Double, Float, Measured | k (no unit), e (stress), nu (no unit), t (length), b (length, same unit as `t) | The critical stress, in the unit of `e`. |
+| `plateCriticalStress(k, e, nu, t, b)` | Double, Float, Measured | k (no unit), e (stress), nu (no unit), t (length), b (length, same unit as t) | The critical stress, in the unit of `e`. |
 | `amplificationUniformLoad(p)` | Double, Float, Measured | p (no unit) | The factor by which the bending grows (no unit). |
 | `amplificationPointLoad(p)` | Double, Float, Measured | p (no unit) | The factor by which the bending grows (no unit). |
 | `amplificationEndMoments(p, beta)` | Double, Float, Measured | p (no unit), beta (no unit) | The factor by which the bending grows (no unit). |
 | `steppedColumnFactor(e, i1, l1, n1, i2, l2, n2)` | Double, Float, Measured | e (stress, for example N/mm²), i1 (length⁴), l1 (length), n1 (force), i2 (length⁴), l2 (length), n2 (force) | The smallest positive buckling load factor. Multiply it with the two reference forces to get the buckling forces. With reference forces of 1 it is the buckling load itself. |
 | `eulerLoadFoundation(e, i, l, kF)` | Double, Float, Measured | e (stress, for example N/mm²), i (length⁴), l (length), k_f (force/length²) | A `FoundationResult` with two fields: `load` is the critical force (in the force unit of the inputs), and `mode` is the number of half waves of the buckled shape (a float). With `k_f = 0` the load is the Euler load and `mode` is 1. |
-| `secantMaxStressUnequal(sigma, e, slenderness, eccA, eccB)` | Double, Float, Measured | sigma (stress), e (stress), slenderness (none), ecc_a (none), ecc_b (none) | The largest compressive stress, in the unit of `sigma`. |
-| `secantYieldStressUnequal(yieldStress, e, slenderness, eccA, eccB)` | Double, Float, Measured | yield_stress (stress), e (stress), slenderness (none), ecc_a (none), ecc_b (none) | The average stress at first yield, in the unit of `yield_stress`. It is between 0 and the smaller of the yield stress and the Euler stress. |
-| `gForKBraced(k, gb)` | Double, Float, Measured | k (none), gb (none) | The end restraint factor of the first end (no unit). |
-| `gForKSway(k, gb)` | Double, Float, Measured | k (none), gb (none) | The end restraint factor of the first end (no unit). |
-| `stabilityFunctions(p)` | Double, Float, Measured | p (none) | A `StabilityFunctions` with two fields: `s` and `c` (no unit). At `p = 0`, `s` is 4 and `c` is 0.5. |
-| `amplificationFixedUniformEnd(p)` | Double, Float, Measured | p (none) | The amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `amplificationFixedUniformMid(p)` | Double, Float, Measured | p (none) | The amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `amplificationFixedPointLoad(p)` | Double, Float, Measured | p (none) | The amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `deflectionAmplificationUniformLoad(p)` | Double, Float, Measured | p (none) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `deflectionAmplificationPointLoad(p)` | Double, Float, Measured | p (none) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `deflectionAmplificationFixedUniformLoad(p)` | Double, Float, Measured | p (none) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `deflectionAmplificationFixedPointLoad(p)` | Double, Float, Measured | p (none) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
-| `tangentModulus(e, sigma02, n, sigma)` | Double, Float, Measured | e (stress), sigma_02 (stress), n (none), sigma (stress) | The tangent modulus, in the unit of `e`. It equals `e` at zero stress. |
-| `tangentModulusStress(e, sigma02, n, slenderness)` | Double, Float, Measured | e (stress), sigma_02 (stress), n (none), slenderness (none) | The buckling stress, in the unit of `e`. It is below the Euler stress. |
+| `secantMaxStressUnequal(sigma, e, slenderness, eccA, eccB)` | Double, Float, Measured | sigma (stress), e (stress), slenderness (effective length over radius of gyration), ecc_a (end ratio at end a: offset times distance to the outer fibre over radius of gyration squared), ecc_b (same ratio at end b) | The largest compressive stress, in the unit of `sigma`. |
+| `secantYieldStressUnequal(yieldStress, e, slenderness, eccA, eccB)` | Double, Float, Measured | yield_stress (stress), e (stress), slenderness (effective length over radius of gyration), ecc_a (end ratio at end a (see secant_max_stress_unequal)), ecc_b (end ratio at end b) | The average stress at first yield, in the unit of `yield_stress`. It is between 0 and the smaller of the yield stress and the Euler stress. |
+| `gForKBraced(k, gb)` | Double, Float, Measured | k (target effective length factor), gb (end restraint factor of the other end) | The end restraint factor of the first end (no unit). |
+| `gForKSway(k, gb)` | Double, Float, Measured | k (target effective length factor), gb (end restraint factor of the other end) | The end restraint factor of the first end (no unit). |
+| `stabilityFunctions(p)` | Double, Float, Measured | p (load over the Euler load of the member) | A `StabilityFunctions` with two fields: `s` and `c` (no unit). At `p = 0`, `s` is 4 and `c` is 0.5. |
+| `amplificationFixedUniformEnd(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `amplificationFixedUniformMid(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `amplificationFixedPointLoad(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `deflectionAmplificationUniformLoad(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `deflectionAmplificationPointLoad(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `deflectionAmplificationFixedUniformLoad(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `deflectionAmplificationFixedPointLoad(p)` | Double, Float, Measured | p (load over the Euler load of the pinned member) | The deflection amplification factor (no unit). It is 1 when `p` is 0 and it grows with `p`. |
+| `tangentModulus(e, sigma02, n, sigma)` | Double, Float, Measured | e (stress), sigma_02 (stress), n (Ramberg-Osgood exponent: how sharply the curve bends), sigma (stress) | The tangent modulus, in the unit of `e`. It equals `e` at zero stress. |
+| `tangentModulusStress(e, sigma02, n, slenderness)` | Double, Float, Measured | e (stress), sigma_02 (stress), n (Ramberg-Osgood exponent: how sharply the curve bends), slenderness (effective length over radius of gyration) | The buckling stress, in the unit of `e`. It is below the Euler stress. |
 | `ltbMomentMonosymmetric(e, g, iy, j, cw, betaX, l)` | Double, Float, Measured | e (stress), g (stress), iy (length⁴), j (length⁴), cw (length⁶), beta_x (length), l (length) | The critical moment, in the force unit of `e` times the length unit. |
-| `plateKCompressionClamped(alpha)` | Double, Float, Measured | alpha (none) | A `PlateResult` with two fields: `k` is the coefficient (no unit) and `m` is the number of half waves of the buckled shape (a float). |
-| `plateKCompressionFreeEdge(alpha, nu)` | Double, Float, Measured | alpha (none), nu (none) | The coefficient `k` (a float, no unit). |
+| `plateKCompressionClamped(alpha)` | Double, Float, Measured | alpha (length over width of the plate) | A `PlateResult` with two fields: `k` is the coefficient (no unit) and `m` is the number of half waves of the buckled shape (a float). |
+| `plateKCompressionFreeEdge(alpha, nu)` | Double, Float, Measured | alpha (length over width of the plate), nu (Poisson's ratio) | The coefficient `k` (a float, no unit). |
 | `errorKind(code)` | - | code (the C status, a whole number) | The error kind of the status. |
 | `errorKindName(code)` | - | code (the C status, a whole number) | The C name of the kind, a text. |
 | `version()` | - | none | The version of the C library, a text. |
