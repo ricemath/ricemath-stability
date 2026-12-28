@@ -54,7 +54,10 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib=target/release/
 Output:
 
 ```text
-PLACEHOLDER
+Euler load: 219324.542246 N
+With uncertainty: 986960.4401 +- 241.7549
+Warnings: []
+INVALID_INPUT: l_eff: must be finite and greater than 0
 ```
 
 ## How to read an error
