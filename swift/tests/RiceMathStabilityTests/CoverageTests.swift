@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 
-@testable import RiceMathStability
+import RiceMathStability
 
 final class CoverageTests: XCTestCase {
     func headerNames() throws -> [String] {
