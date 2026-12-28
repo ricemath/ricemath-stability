@@ -4,7 +4,8 @@
     <RootNamespace>RiceMath.Stability</RootNamespace>
     <Version>0.1.2</Version>
     <PackageId>RiceMath.Stability</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <NativeRoot Condition="'$(NativeRoot)' == ''">$(NativeDir)</NativeRoot>
     <Description>Elastic stability functions of mechanics for columns, beams and plates, over the ricemath-stability C library. The package holds the C library for each platform.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>

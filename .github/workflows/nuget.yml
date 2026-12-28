@@ -1,9 +1,10 @@
 name: NuGet
 
-# A v* tag builds, tests and publishes. A manual start builds and tests only.
+# Builds and tests the NuGet package. It publishes nothing: ricemath/ricemath-publish uploads the artifact nuget-package.
 on:
   push:
     tags: ['v*']
+    branches: ['nuget/**']
   workflow_dispatch:
 
 permissions:
@@ -145,35 +146,3 @@ jobs:
           dotnet restore csharp/replay/RiceMath.Stability.Replay.csproj --configfile csharp/nuget.config --source bundle --packages target/csharp/nuget-cache -p:PackageVersion="$version"
           dotnet build csharp/replay/RiceMath.Stability.Replay.csproj --no-restore -nologo -warnaserror -p:PackageVersion="$version"
           dotnet target/csharp/RiceMath.Stability.Replay/bin/Debug/net10.0/RiceMath.Stability.Replay.dll
-
-  publish:
-    needs: replay
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    environment: nuget
-    permissions:
-      contents: read
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-    steps:
-      - name: Stop with a clear message when the secret is not set
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget" >&2
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: nuget-package
-          path: bundle
-      - name: Push the package, or do nothing when this version is already on NuGet
-        run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          url="https://api.nuget.org/v3-flatcontainer/ricemath.stability/$version/ricemath.stability.$version.nupkg"
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
-          if [ "$code" = 200 ]; then
-            echo "Version $version is already on NuGet: nothing to publish."
-            exit 0
-          fi
-          dotnet nuget push "bundle/RiceMath.Stability.$version.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
