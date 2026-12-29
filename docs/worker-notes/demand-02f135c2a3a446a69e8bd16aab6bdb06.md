@@ -30,3 +30,5 @@ The only remaining review issue is whether CHANGELOG.md should be allowed for th
 The second full gate reached WebAssembly and failed because npm tried writing its cache under read-only /home/kevin.
 I recorded the required owner question about CHANGELOG.md; I will make one final gate run with writable Go and npm caches.
 - 2026-12-29T17:31:21Z launcher: no commit for 60 s; 909 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
+The third gate run has passed through C, Rust, and cross target checks with Go and npm caches redirected.
+Java and subsequent package integrations remain; this run is specifically checking for the final GATE GREEN marker.
