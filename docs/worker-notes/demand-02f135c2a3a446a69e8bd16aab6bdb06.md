@@ -14,3 +14,5 @@ I am waiting for the remaining language and integration gate steps before record
 The gate has also passed cargo test, Ada Rust integration tests, C tests, and SIMD checks.
 Cross target checks are running; afterward I will inspect the working diff and resolve the changelog scope question.
 - 2026-12-29T17:22:45Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
+The gate has cleared no_std, cross-target and Java checks; C# replay and package checks are running.
+No Ada failures have appeared, and the AUnit transcript confirmed 28 tests ran.
