@@ -6,3 +6,4 @@ Focused test passed: the Ada gate build step fails with a PATH that has no gprbu
 The environment does have gprbuild, so I will run the actual Ada suite and uncertain checker next.
 I restored CHANGELOG.md to the declared base because the retained review finding rejects that edit.
 - 2026-12-29T17:18:13Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
+- 2026-12-29T17:19:13Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
