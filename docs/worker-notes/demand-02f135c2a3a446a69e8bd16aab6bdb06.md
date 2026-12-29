@@ -20,3 +20,5 @@ No Ada failures have appeared, and the AUnit transcript confirmed 28 tests ran.
 The full gate stopped at Go staticcheck because /home/kevin/.cache is read-only in this sandbox.
 I will rerun with XDG_CACHE_HOME under /tmp to check whether this environmental failure can be cleared.
 - 2026-12-29T17:25:47Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
+The rerun with a writable Go cache has passed through all Rust and C checks, including Ada Rust tests.
+Java and the remaining project gate sections are running now.
