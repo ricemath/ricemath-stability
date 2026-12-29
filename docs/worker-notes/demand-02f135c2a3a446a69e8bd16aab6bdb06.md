@@ -25,3 +25,5 @@ Java and the remaining project gate sections are running now.
 - 2026-12-29T17:27:18Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
 Java replay and C# build are passing on the second gate run; waiting on remaining C# packaging and final gate output.
 - 2026-12-29T17:28:50Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
+The writable-cache rerun passed Go staticcheck, race tests and benchmark checks; cross builds are running.
+The only remaining review issue is whether CHANGELOG.md should be allowed for the explicitly required changelog line.
