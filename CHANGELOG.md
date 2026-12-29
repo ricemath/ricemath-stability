@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate: when `gprbuild` is missing, the Ada build, AUnit and uncertain-overload steps of `tools/gate.sh` fail and name `gprbuild` (they no longer print SKIPPED); gnatformat, gnatcheck and gnatprove keep their SKIPPED lines. `tests/ada_uncertain.rs` checks this with a PATH that has no `gprbuild`.
 - Pages: new pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation); the Languages line links to them; `tools/gate.sh` has a step for each language; `tools/check_pages.py` accepts a page marked `<!-- package: in preparation -->` without functions.
 - C library: the shared library now names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program that links with it starts on another machine, not only on the build machine.
 - CI: the `emulated` job of `release-ci.yml` sets `CROSS_CONFIG` to `.github/cross.toml` for every step, so each `cross test` step has the settings file (s390x and powerpc64le use the `native` runner). The QEMU handler step (tonistiigi/binfmt) comes before the first `cross test`. `tools/check_cross_settings.py` (run by `tools/gate.sh`) fails when a `cross test` step has no settings, the binfmt step is late, or a matrix target has no table or a missing `native` runner. This run had no network, so the workflow was not started; the next platform run is the proof.
