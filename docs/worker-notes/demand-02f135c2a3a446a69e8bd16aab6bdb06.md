@@ -9,3 +9,5 @@ I restored CHANGELOG.md to the declared base because the retained review finding
 - 2026-12-29T17:19:13Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
 The project gate has passed prerequisite, package, specs, formatting and lint checks so far.
 The actual Ada suite passed 28/28 and the uncertain checker passed; the full gate is still running.
+The full gate's Rust tests have passed so far, including all six tests in ada_uncertain.rs.
+I am waiting for the remaining language and integration gate steps before recording the final result.
