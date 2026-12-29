@@ -7,8 +7,8 @@ use std::process::Command;
 mod tool_present;
 
 /// Given the Ada tests and the reference table, when the check program is built
-/// and run, then it prints UNCERTAIN OK. Without gprbuild the test is skipped,
-/// as in tools/gate.sh.
+/// and run, then it prints UNCERTAIN OK. Without gprbuild the test is skipped
+/// here, but tools/gate.sh fails on a missing gprbuild (see the test below).
 #[test]
 fn ada_agrees_with_the_reference_table() {
     if !tool_present::tool_present("gprbuild", "--version") {
@@ -35,6 +35,65 @@ fn ada_agrees_with_the_reference_table() {
         matches!(&text, Ok(t) if t.lines().last() == Some("UNCERTAIN OK")),
         "{text:?}"
     );
+}
+
+/// Given a PATH without gprbuild, when the Ada build step of tools/gate.sh runs,
+/// then it exits with an error and its output names gprbuild.
+#[test]
+fn gate_ada_build_fails_without_gprbuild() {
+    let gate = std::fs::read_to_string("tools/gate.sh").unwrap_or_default();
+    let lines: Vec<&str> = gate.lines().collect();
+    let start = lines
+        .iter()
+        .position(|l| l.starts_with("step \"Ada: build with warnings"));
+    let end = lines
+        .iter()
+        .position(|l| l.starts_with("step \"Ada: gnatformat"));
+    let (Some(start), Some(end)) = (start, end) else {
+        panic!("the Ada build step is not found in tools/gate.sh");
+    };
+    // The step and fail helpers, and require_gprbuild, are copied from the gate.
+    let mut script = vec!["set -euo pipefail".to_string()];
+    let mut in_req = false;
+    for l in &lines {
+        if l.starts_with("step() {") || l.starts_with("fail() {") {
+            script.push((*l).to_string());
+        }
+        if l.starts_with("require_gprbuild() {") {
+            in_req = true;
+        }
+        if in_req {
+            script.push((*l).to_string());
+            if *l == "}" {
+                in_req = false;
+            }
+        }
+    }
+    script.extend(lines[start..end].iter().map(|l| (*l).to_string()));
+    let dir = std::env::temp_dir().join("ricemath_gate_no_gprbuild");
+    std::fs::create_dir_all(&dir).expect("temp dir");
+    let file = dir.join("ada_build_step.sh");
+    std::fs::write(&file, script.join("\n")).expect("write script");
+    // A PATH with no gprbuild: bash is run by its absolute path.
+    let bash = ["/bin/bash", "/usr/bin/bash"]
+        .into_iter()
+        .find(|p| Path::new(p).exists())
+        .expect("bash");
+    let out = Command::new(bash)
+        .arg(&file)
+        .current_dir(std::env::current_dir().expect("cwd"))
+        .env_clear()
+        .env("PATH", &dir)
+        .env("HOME", &dir)
+        .output()
+        .expect("run the Ada build step");
+    let text = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!out.status.success(), "{text}");
+    assert!(text.contains("gprbuild"), "{text}");
 }
 
 /// Given the Ada page, when it is read, then the plain call comes first with no
