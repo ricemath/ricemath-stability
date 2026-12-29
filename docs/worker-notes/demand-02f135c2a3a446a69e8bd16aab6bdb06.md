@@ -27,3 +27,5 @@ Java replay and C# build are passing on the second gate run; waiting on remainin
 - 2026-12-29T17:28:50Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
 The writable-cache rerun passed Go staticcheck, race tests and benchmark checks; cross builds are running.
 The only remaining review issue is whether CHANGELOG.md should be allowed for the explicitly required changelog line.
+The second full gate reached WebAssembly and failed because npm tried writing its cache under read-only /home/kevin.
+I recorded the required owner question about CHANGELOG.md; I will make one final gate run with writable Go and npm caches.
