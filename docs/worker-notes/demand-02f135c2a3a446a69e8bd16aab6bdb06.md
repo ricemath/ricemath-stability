@@ -11,3 +11,5 @@ The project gate has passed prerequisite, package, specs, formatting and lint ch
 The actual Ada suite passed 28/28 and the uncertain checker passed; the full gate is still running.
 The full gate's Rust tests have passed so far, including all six tests in ada_uncertain.rs.
 I am waiting for the remaining language and integration gate steps before recording the final result.
+The gate has also passed cargo test, Ada Rust integration tests, C tests, and SIMD checks.
+Cross target checks are running; afterward I will inspect the working diff and resolve the changelog scope question.
