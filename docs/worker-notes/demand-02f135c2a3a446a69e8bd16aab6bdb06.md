@@ -44,3 +44,6 @@ The gate has passed Python, Perl, MATLAB/Octave replay and tests; XLL Windows ch
 The final gate result is the only verification item left; the owner scope question is recorded in NEEDS_OWNER.json.
 - 2026-12-29T17:40:26Z launcher: no commit for 60 s; 1454 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
 - 2026-12-29T17:41:28Z launcher: no commit for 61 s; 1516 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-02f135c2a3a446a69e8bd16aab6bdb06.md.
+Final gate run reached and passed Ada, then exited 123 in the unrelated PHP package step because a PHP source file was missing.
+The final review leaves the Ada source/test changes intact, CHANGELOG.md at base, and NEEDS_OWNER.json records the packet scope conflict.
+Final check: no whitespace errors; stopping with the PHP gate failure and changelog permission question documented.
