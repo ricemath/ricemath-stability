@@ -15,6 +15,9 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
+require_gprbuild() {
+  command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is not installed: install the package gprbuild"
+}
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -902,11 +905,8 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH
 fi
 ada_obj="$PWD/target/ada"
-if command -v gprbuild >/dev/null 2>&1; then
-  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/ricemath_stability.gpr
-else
-  echo "SKIPPED: gprbuild"
-fi
+require_gprbuild
+RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/ricemath_stability.gpr
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_stability.gpr
@@ -942,25 +942,19 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1; then
-  if [ ! -f /usr/share/gpr/aunit.gpr ]; then
-    fail "AUnit is not installed: /usr/share/gpr/aunit.gpr is missing (gprbuild was found)"
-  fi
-  GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_tests.gpr
-  "$ada_obj/tests/run_tests" | tee "$ada_obj/tests/run.out"
-  grep -q 'Failed Assertions: 0' "$ada_obj/tests/run.out"
-  grep -q 'Unexpected Errors: 0' "$ada_obj/tests/run.out"
-else
-  echo "SKIPPED: aunit"
+require_gprbuild
+if [ ! -f /usr/share/gpr/aunit.gpr ]; then
+  fail "AUnit is not installed: /usr/share/gpr/aunit.gpr is missing"
 fi
+GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_tests.gpr
+"$ada_obj/tests/run_tests" | tee "$ada_obj/tests/run.out"
+grep -q 'Failed Assertions: 0' "$ada_obj/tests/run.out"
+grep -q 'Unexpected Errors: 0' "$ada_obj/tests/run.out"
 step "Ada: uncertain overloads against the reference table"
-if command -v gprbuild >/dev/null 2>&1; then
-  RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_uncertain.gpr
-  "$ada_obj/uncertain/uncertain_check" tests/data/uncertain_reference.tsv | tee "$ada_obj/uncertain/run.out"
-  grep -q '^UNCERTAIN OK$' "$ada_obj/uncertain/run.out"
-else
-  echo "SKIPPED: gprbuild"
-fi
+require_gprbuild
+RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_uncertain.gpr
+"$ada_obj/uncertain/uncertain_check" tests/data/uncertain_reference.tsv | tee "$ada_obj/uncertain/run.out"
+grep -q '^UNCERTAIN OK$' "$ada_obj/uncertain/run.out"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; else echo "no excel/tools/addin.mjs yet: nothing to check"; fi
 step "Excel: tsc --strict --noEmit"
 require_tool tsc
