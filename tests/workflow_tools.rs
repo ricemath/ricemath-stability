@@ -80,26 +80,37 @@ fn check(name: &str, text: &str) -> Vec<String> {
         let install_cpanm = |l: &str| l.contains("apt-get install") && l.contains("cpanminus");
         if let Some(call) = first(&call_cpanm) {
             let ok = first(&install_cpanm).is_some_and(|i| i < call)
-                && live.iter().any(|l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
+                && live
+                    .iter()
+                    .any(|l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
             if !ok {
-                problems.push(format!("{name}: job {job} calls cpanm without Install cpanm and PERL5LIB"));
+                problems.push(format!(
+                    "{name}: job {job} calls cpanm without Install cpanm and PERL5LIB"
+                ));
             }
         }
         let call_pytest = |l: &str| l.contains("-m pytest");
         let install_pytest = |l: &str| l.contains("pip install") && l.contains("pytest");
         if let Some(call) = first(&call_pytest) {
             if !first(&install_pytest).is_some_and(|i| i < call) {
-                problems.push(format!("{name}: job {job} calls pytest and no earlier step installs it"));
+                problems.push(format!(
+                    "{name}: job {job} calls pytest and no earlier step installs it"
+                ));
             }
         }
         let uses_java = |l: &str| {
             let t = l.trim_start();
-            t.starts_with("javac ") || t.starts_with("java ") || t.starts_with("mvn ") || t.contains(" mvn ")
+            t.starts_with("javac ")
+                || t.starts_with("java ")
+                || t.starts_with("mvn ")
+                || t.contains(" mvn ")
         };
         if let Some(call) = first(&uses_java) {
             let setup = |l: &str| l.contains("actions/setup-java@");
             if !first(&setup).is_some_and(|i| i < call) {
-                problems.push(format!("{name}: job {job} uses java and no earlier step is setup-java"));
+                problems.push(format!(
+                    "{name}: job {job} uses java and no earlier step is setup-java"
+                ));
             }
         }
     }
@@ -119,20 +130,30 @@ fn release_workflows_install_what_they_call() {
         let path = entry.expect("folder entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = fs::read_to_string(&path).expect("read a workflow file");
-            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            let name = path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
             problems.extend(check(&name, &text));
             seen += 1;
         }
     }
     assert!(seen > 0, "no workflow file in {}", dir.display());
-    assert!(problems.is_empty(), "workflow faults:\n{}", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "workflow faults:\n{}",
+        problems.join("\n")
+    );
 }
 
 #[test]
 fn undefined_lib_name_is_named() {
     let bad = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_B\"\n";
     let found = check("bad.yml", bad);
-    assert_eq!(found, vec!["bad.yml: LIB_B is used and not defined".to_string()]);
+    assert_eq!(
+        found,
+        vec!["bad.yml: LIB_B is used and not defined".to_string()]
+    );
 }
 
 #[test]
