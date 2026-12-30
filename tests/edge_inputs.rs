@@ -78,9 +78,9 @@ fn euler_and_secant() {
             => euler::stepped_column_factor(e, i1, l1, n1, i2, l2, n2);
         secant_max_stress(s = 100.0, e = 2.0e5, l = 100.0, c = 0.25) => secant_max_stress(s, e, l, c);
         secant_yield_stress(y = 250.0, e = 2.0e5, l = 100.0, c = 0.25) => secant_yield_stress(y, e, l, c);
-        secant_max_stress_unequal(s = 100.0, e = 2.0e5, l = 100.0, a = 0.25, b = 0.1)
+        secant_max_stress_unequal(s = 100.0, e = 2.0e5, l = 100.0, a = 0.1, b = 0.25)
             => secant::secant_max_stress_unequal(s, e, l, a, b);
-        secant_yield_stress_unequal(y = 250.0, e = 2.0e5, l = 100.0, a = 0.25, b = 0.1)
+        secant_yield_stress_unequal(y = 250.0, e = 2.0e5, l = 100.0, a = 0.1, b = 0.25)
             => secant::secant_yield_stress_unequal(y, e, l, a, b);
     }
 }
