@@ -46,6 +46,9 @@ require_tool gfortran
 require_tool fpm
 require_tool cobc
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "third-party compiled crate licence texts in NOTICE"
 python3 -I tools/third_party_notices.py --check
 
@@ -269,10 +272,6 @@ python3 -I tools/check_fixtures.py
 
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
-
-step "user pages: function sections, plain words, languages line, footer, banned text (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "source register: every public function has an entry, a method section and a true read state (standard-library check)"
 python3 -I tests/bibliography/check_failures.py
@@ -986,5 +985,14 @@ step "Swift package tests"
 if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: function sections, plain words, languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 
 printf '\nGATE GREEN\n'

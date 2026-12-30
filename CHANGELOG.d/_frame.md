@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - Gate: when `gprbuild` is missing, the Ada build, AUnit and uncertain-overload steps of `tools/gate.sh` fail and name `gprbuild` (they no longer print SKIPPED); gnatformat, gnatcheck and gnatprove keep their SKIPPED lines. `tests/ada_uncertain.rs` checks this with a PATH that has no `gprbuild`.
 - Pages: new pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation); the Languages line links to them; `tools/gate.sh` has a step for each language; `tools/check_pages.py` accepts a page marked `<!-- package: in preparation -->` without functions.
 - C library: the shared library now names itself (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program that links with it starts on another machine, not only on the build machine.

@@ -8,6 +8,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values (float64 closed forms, polynomial roots) |
 | scipy (`optimize.brentq`) | 1.18.1 | BSD-3-Clause | documentation | route X values; called only, source not read |
 | Timoshenko and Gere, Theory of Elastic Stability; Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells; Young and Budynas, Roark's Formulas for Stress and Strain; Julian and Lawrence (1959, the alignment chart equations); J. B. Johnson (the parabolic column formula) | as published | books and papers (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
+<!-- parts -->
 
 ## Citations
 
