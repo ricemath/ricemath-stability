@@ -1,0 +1,3 @@
+# Gate scope
+
+- A review (SKYBUILD_REVIEW_BASE set) runs only the gate steps of the languages that changed (tools/gate_scope.py); the merge gate runs every step.
