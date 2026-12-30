@@ -1,0 +1,1 @@
+- Release workflows run to their end: cpan.yml installs cpanm and sets PERL5LIB; maven.yml uses setup-java 25 in every job with Java; c-release.yml installs pytest; new test tests/workflow_tools.rs checks $LIB_ names, cpanm, pytest and setup-java. release.yml, npm.yml, wheels.yml and nuget.yml were read: no fault found.

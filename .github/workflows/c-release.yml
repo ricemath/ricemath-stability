@@ -193,6 +193,9 @@ jobs:
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
           & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=$arch -host_arch=$arch && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
+      - name: Install pytest
+        if: env.CAN_RUN == 'yes'
+        run: python -m pip install pytest
       - name: Replay the fixtures against the library of the archive
         if: env.CAN_RUN == 'yes'
         run: |
