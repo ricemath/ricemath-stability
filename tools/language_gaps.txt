@@ -199,4 +199,3 @@ torsional_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab pe
 torsional_load_propagate: ada excel excel-xll java matlab perl r
 torsional_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 torsional_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-version: excel-xll
