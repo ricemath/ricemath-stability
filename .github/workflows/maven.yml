@@ -92,17 +92,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-staging/native
-      - name: Select a JDK of version 22 or later
-        run: |
-          for v in 25 24 23 22; do
-            home_var="JAVA_HOME_${v}_X64"
-            if [ -n "${!home_var:-}" ]; then
-              echo "JAVA_HOME=${!home_var}" >> "$GITHUB_ENV"
-              echo "${!home_var}/bin" >> "$GITHUB_PATH"
-              exit 0
-            fi
-          done
-          java -version 2>&1 | grep -E '"(2[2-9]|[3-9][0-9])\.' || { echo "ERROR: the runner has no JDK 22 or later" >&2; exit 1; }
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the version and the platform set
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -134,15 +127,10 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            jdk: JAVA_HOME_25_X64
           - os: ubuntu-24.04-arm
-            jdk: JAVA_HOME_25_ARM64
           - os: macos-15-intel
-            jdk: JAVA_HOME_25_X64
           - os: macos-15
-            jdk: JAVA_HOME_25_ARM64
           - os: windows-2025
-            jdk: JAVA_HOME_25_X64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -153,11 +141,12 @@ jobs:
         with:
           name: maven-bundle
           path: bundle
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the jar, with no library property and no library path
-        env:
-          JDK_VAR: ${{ matrix.jdk }}
         run: |
-          if [ -n "${!JDK_VAR:-}" ]; then export PATH="${!JDK_VAR}/bin:$PATH"; fi
           java -version
           jar=$(ls bundle/ricemath-stability-*.jar | grep -v -e sources -e javadoc | head -n 1)
           mkdir -p target/replay
@@ -204,13 +193,14 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-staging/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+        if: env.SKIP != '1'
       - name: Import the signing key and deploy
         if: env.SKIP != '1'
         run: |
-          for v in 25 24 23 22; do
-            home_var="JAVA_HOME_${v}_X64"
-            if [ -n "${!home_var:-}" ]; then export JAVA_HOME="${!home_var}"; export PATH="$JAVA_HOME/bin:$PATH"; break; fi
-          done
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
           mkdir -m 700 "$GNUPGHOME"
           printf '%s' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
