@@ -1,0 +1,1 @@
+- Edge-input, property and API-name tests, a pin test of libm, and the gaps list of the validation report (docs/validation-gaps.tsv). libm is exactly =0.2.16. The edge test found no panic and no NaN, so no behaviour changed.

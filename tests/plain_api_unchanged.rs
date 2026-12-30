@@ -91,3 +91,30 @@ fn independent_fixture_replay() {
         });
     }
 }
+
+// not here: error_kind: C only, it turns an error code into a number for C callers
+// not here: error_kind_name: C only, it gives a text
+// not here: note_text: C only, it gives a text
+// not here: version: C only, it gives a text (the Rust constant is VERSION)
+// not here: batch_kernel: gives a text, no argument
+// not here: batch_force_scalar: its argument is a switch, not a number
+
+/// All ricemath libraries use one version of `libm`: the same bits and one copy in a build.
+#[test]
+fn libm_version_is_exact() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+    // The file of the repository has `libm = "..."`; the packaged file has a `[dependencies.libm]` table.
+    let start = text
+        .find("\nlibm")
+        .or_else(|| text.find("[dependencies.libm]"))
+        .expect("Cargo.toml names libm");
+    let rest = text.get(start + 1..).unwrap();
+    let section = rest.split("\n[").next().unwrap();
+    let line = if section.starts_with("libm") {
+        section.lines().next().unwrap()
+    } else {
+        section
+    };
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!line.contains("force-soft-floats"), "{line}");
+}
