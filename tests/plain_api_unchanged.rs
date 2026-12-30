@@ -101,10 +101,14 @@ fn independent_fixture_replay() {
 #[test]
 fn libm_version_is_exact() {
     let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
-    let line = text
-        .lines()
-        .find(|l| l.trim_start().starts_with("libm"))
+    // The file of the repository has `libm = "..."`; the packaged file has a `[dependencies.libm]` table.
+    let start = text
+        .find("\nlibm")
+        .or_else(|| text.find("[dependencies.libm]"))
         .expect("Cargo.toml names libm");
+    let rest = text.get(start + 1..).unwrap();
+    let section = rest.split("\n[").next().unwrap();
+    let line = if section.starts_with("libm") { section.lines().next().unwrap() } else { section };
     assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
     assert!(!line.contains("force-soft-floats"), "{line}");
 }
