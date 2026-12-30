@@ -1,0 +1,1 @@
+- Repository basics: one check tool (tools/check_basics.py) for files, versions, workflows, links and words; parts list (SBOM) and build proof for the crate file and the C archives; pkg-config file for the C archives; the job publish of wheels.yml for tags py-v*.

@@ -31,7 +31,7 @@ fn valid_workflow(text: &str) -> bool {
         .lines()
         .filter_map(|line| line.trim().trim_start_matches("- ").strip_prefix("uses: "))
         .collect();
-    let pinned = actions.len() == 5
+    let pinned = actions.len() == 7
         && actions.iter().all(|action| {
             let Some((_, reference)) = action.split_once('@') else {
                 return false;
@@ -55,6 +55,8 @@ fn valid_workflow(text: &str) -> bool {
         && release_steps.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt")
         && release_steps.contains("sha256sum -c SHA256SUMS.txt")
         && release_steps.contains("gh release upload")
+        && release_steps.contains("tools/make_sbom.py")
+        && release_settings.contains("      id-token: write\n      attestations: write\n")
         && !build.contains("gh release")
 }
 

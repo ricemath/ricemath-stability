@@ -1,7 +1,7 @@
 Package: ricemathstability
 Type: Package
 Title: Elastic Stability of Columns, Beams and Plates
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("RiceMath", "Authors", role = c("aut", "cre"), email = "noreply@example.com")
 Description: Elastic buckling values of pure mechanics: Euler loads, secant and Johnson
     stresses, effective length factors, torsional and lateral-torsional loads, plate
