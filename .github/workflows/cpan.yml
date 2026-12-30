@@ -19,10 +19,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-stability-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install the Perl build and test modules
         run: |
           set -euo pipefail
-          command -v cpanm >/dev/null || sudo apt-get install -y cpanminus
           cpanm --notest FFI::Platypus Test2::V0
       - name: Build the distribution tarball
         working-directory: perl
@@ -98,11 +102,16 @@ jobs:
             exit 1
           fi
           echo "present=false" >> "$GITHUB_OUTPUT"
+      - name: Install cpanm
+        if: steps.check.outputs.present != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: steps.check.outputs.present != 'true'
         run: |
           set -euo pipefail
-          command -v cpanm >/dev/null || sudo apt-get install -y cpanminus
           cpanm --notest CPAN::Uploader
       - name: Upload to PAUSE
         if: steps.check.outputs.present != 'true'
