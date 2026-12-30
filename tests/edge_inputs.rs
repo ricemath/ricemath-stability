@@ -148,14 +148,32 @@ fn batch_lengths() {
     let a = [2.0e5_f64; 3];
     let mut out = [Ok(0.0); 3];
     let mut none: [Result<f64, Error>; 0] = [];
-    for (name, n_in, n_out) in [("empty input", 0, 3), ("short", 2, 3), ("long", 3, 2), ("empty out", 3, 0)] {
+    for (name, n_in, n_out) in [
+        ("empty input", 0, 3),
+        ("short", 2, 3),
+        ("long", 3, 2),
+        ("empty out", 3, 0),
+    ] {
         let input = a.get(..n_in).unwrap();
         let slot = out.get_mut(..n_out).unwrap();
         let r = catch_unwind(AssertUnwindSafe(|| euler_load_batch(input, &a, &a, slot)));
         let r = r.unwrap_or_else(|_| panic!("panic in euler_load_batch {name}"));
-        assert_eq!(r.is_ok(), n_in == 3 && n_out == 3, "euler_load_batch {name}");
+        assert_eq!(
+            r.is_ok(),
+            n_in == 3 && n_out == 3,
+            "euler_load_batch {name}"
+        );
     }
-    assert!(euler_load_batch::<f64>(&[], &[], &[], &mut none).is_ok(), "empty lists are fine");
-    assert!(euler_stress_batch(&a, &a[..2], &mut out).is_err(), "euler_stress_batch");
-    assert!(euler_slenderness_batch(&a[..1], &a, &mut out).is_err(), "euler_slenderness_batch");
+    assert!(
+        euler_load_batch::<f64>(&[], &[], &[], &mut none).is_ok(),
+        "empty lists are fine"
+    );
+    assert!(
+        euler_stress_batch(&a, &a[..2], &mut out).is_err(),
+        "euler_stress_batch"
+    );
+    assert!(
+        euler_slenderness_batch(&a[..1], &a, &mut out).is_err(),
+        "euler_slenderness_batch"
+    );
 }

@@ -108,7 +108,11 @@ fn libm_version_is_exact() {
         .expect("Cargo.toml names libm");
     let rest = text.get(start + 1..).unwrap();
     let section = rest.split("\n[").next().unwrap();
-    let line = if section.starts_with("libm") { section.lines().next().unwrap() } else { section };
+    let line = if section.starts_with("libm") {
+        section.lines().next().unwrap()
+    } else {
+        section
+    };
     assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
     assert!(!line.contains("force-soft-floats"), "{line}");
 }
