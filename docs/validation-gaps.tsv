@@ -1,0 +1,24 @@
+# function	reason (a function that the report does not list)
+amplification_fixed_point_load	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+amplification_fixed_uniform_end	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+amplification_fixed_uniform_mid	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+deflection_amplification_fixed_point_load	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+deflection_amplification_fixed_uniform_load	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+deflection_amplification_point_load	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+deflection_amplification_uniform_load	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+error_kind	gives a code number from an error code: C only, no float result
+error_kind_name	gives a text
+euler_load_foundation	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+g_for_k_braced	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+g_for_k_sway	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+ltb_moment_monosymmetric	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+note_text	gives a text
+plate_k_compression_clamped	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+plate_k_compression_free_edge	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+secant_max_stress_unequal	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+secant_yield_stress_unequal	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+stability_functions	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+stepped_column_factor	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+tangent_modulus	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+tangent_modulus_stress	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
+version	gives a text
