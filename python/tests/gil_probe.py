@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
