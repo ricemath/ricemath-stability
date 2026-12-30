@@ -92,7 +92,7 @@ fn check(name: &str, text: &str) -> Vec<String> {
         let call_pytest = |l: &str| l.contains("-m pytest");
         let install_pytest = |l: &str| l.contains("pip install") && l.contains("pytest");
         if let Some(call) = first(&call_pytest) {
-            if !first(&install_pytest).is_some_and(|i| i < call) {
+            if first(&install_pytest).is_none_or(|i| i >= call) {
                 problems.push(format!(
                     "{name}: job {job} calls pytest and no earlier step installs it"
                 ));
@@ -107,7 +107,7 @@ fn check(name: &str, text: &str) -> Vec<String> {
         };
         if let Some(call) = first(&uses_java) {
             let setup = |l: &str| l.contains("actions/setup-java@");
-            if !first(&setup).is_some_and(|i| i < call) {
+            if first(&setup).is_none_or(|i| i >= call) {
                 problems.push(format!(
                     "{name}: job {job} uses java and no earlier step is setup-java"
                 ));
@@ -161,5 +161,5 @@ fn tool_without_install_is_found() {
     let bad = "jobs:\n  j:\n    steps:\n      - run: |\n          cpanm --notest X\n          python -m pytest\n          mvn -B package\n";
     assert_eq!(check("bad.yml", bad).len(), 3);
     let good = "jobs:\n  j:\n    steps:\n      - run: |\n          sudo apt-get install -y cpanminus\n          echo \"PERL5LIB=x\" >> \"$GITHUB_ENV\"\n      - run: cpanm X\n";
-    assert!(check("good.yml", good).is_empty());
+    assert_eq!(check("good.yml", good), Vec::<String>::new());
 }
