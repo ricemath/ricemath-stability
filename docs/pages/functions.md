@@ -246,7 +246,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** An input is not finite or is 0 or less; the search finds no answer; or the result is too large.
 
-**Uncertain form:** Call `secant_yield_stress_u` (Rust, Go `SecantYieldStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress > 0; e,slenderness > 0; ecc > 0). Near a seam of the formula (Minimum root bound at yield_stress=Euler stress (S0); No interior seam; the inverse endpoint fallback is S0. [source](../src/secant.rs#L494)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `secant_yield_stress_u` (Rust, Go `SecantYieldStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress > 0; e,slenderness > 0; ecc > 0). Near a seam of the formula (Minimum root bound at yield_stress=Euler stress (S0); No interior seam; the inverse endpoint fallback is S0. [source](../../src/secant.rs#L494)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Searches by bisection for the stress at which the largest stress equals the yield stress.
 
@@ -264,7 +264,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `yield_stress` or `e` is not finite or is 0 or less; or the result is too large.
 
-**Uncertain form:** Call `johnson_transition_u` (Rust, Go `JohnsonTransitionU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0). Near a seam of the formula (Finite/overflow fallback to reordered square roots (S0); threshold depends on float type. [source](../src/johnson.rs#L499)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `johnson_transition_u` (Rust, Go `JohnsonTransitionU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0). Near a seam of the formula (Finite/overflow fallback to reordered square roots (S0); threshold depends on float type. [source](../../src/johnson.rs#L499)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Makes the parabola and the Euler curve meet with the same slope, and gives the slenderness at that point.
 
@@ -282,7 +282,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `yield_stress` or `e` is 0 or less; `slenderness` is below 0; an input is not finite; or the result is too large.
 
-**Uncertain form:** Call `johnson_stress_u` (Rust, Go `JohnsonStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0; slenderness >= 0). Near a seam of the formula (Parabola/Euler at lambda_t=pi sqrt(2e/yield_stress), J. [source](../src/johnson.rs#L555)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `johnson_stress_u` (Rust, Go `JohnsonStressU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (yield_stress,e > 0; slenderness >= 0). Near a seam of the formula (Parabola/Euler at lambda_t=pi sqrt(2e/yield_stress), J. [source](../../src/johnson.rs#L555)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A parabola below the transition slenderness, and the Euler stress above it.
 
@@ -340,7 +340,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `ga` or `gb` is not finite or is 0 or less; the search finds no answer; or the result is not finite.
 
-**Uncertain form:** Call `k_sway_u` (Rust, Go `KSwayU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (ga,gb > 0). Near a seam of the formula (sin(x)/x limit at search endpoint x=0; no interior seam. [source](../src/alignment.rs#L569)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `k_sway_u` (Rust, Go `KSwayU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (ga,gb > 0). Near a seam of the formula (sin(x)/x limit at search endpoint x=0; no interior seam. [source](../../src/alignment.rs#L569)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Solves the alignment chart equation for a frame that can sway, by a root search.
 
@@ -378,7 +378,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `py`, `pz` or `h` is 0 or less; `h` is above 1; an input is not finite; or the result is too large.
 
-**Uncertain form:** Call `flexural_torsional_symmetric_u` (Rust, Go `FlexuralTorsionalSymmetricU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (py,pz > 0; 0 < h <= 1). Near a seam of the formula (At h=1 result=min(py,pz); repeated-root seam R at py=pz. [source](../src/torsional.rs#L306)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `flexural_torsional_symmetric_u` (Rust, Go `FlexuralTorsionalSymmetricU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (py,pz > 0; 0 < h <= 1). Near a seam of the formula (At h=1 result=min(py,pz); repeated-root seam R at py=pz. [source](../../src/torsional.rs#L306)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Solves a quadratic equation and takes the smaller root.
 
@@ -396,7 +396,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** A force or `r0` is 0 or less; an offset is not finite; the offsets are too large for `r0`; the root search fails; or the result is too large.
 
-**Uncertain form:** Call `flexural_torsional_load_u` (Rust, Go `FlexuralTorsionalLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0²). Near a seam of the formula (Scaling minimum changes when two loads match (S0); decoupled lowest eigenvalue crossings R. [source](../src/torsional.rs#L453)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `flexural_torsional_load_u` (Rust, Go `FlexuralTorsionalLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (px,py,pz,r0 > 0; x0,y0 real; x0²+y0² < r0²). Near a seam of the formula (Scaling minimum changes when two loads match (S0); decoupled lowest eigenvalue crossings R. [source](../../src/torsional.rs#L453)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Finds the lowest root of the coupled cubic equation by a root search.
 
@@ -454,7 +454,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `alpha` is not finite or is 0 or less; or `k` is too large.
 
-**Uncertain form:** Call `plate_k_compression_u` (Rust, Go `PlateKCompressionU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (alpha > 0). Near a seam of the formula (floor(alpha), max(1) candidate switches S0; mode crossings P. [source](../src/plate.rs#L574)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `plate_k_compression_u` (Rust, Go `PlateKCompressionU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (alpha > 0). Near a seam of the formula (floor(alpha), max(1) candidate switches S0; mode crossings P. [source](../../src/plate.rs#L574)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, for a plate with simply supported edges.
 
@@ -474,7 +474,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `alpha` is 0 or less; `phi` is above 2; an input is not finite; or `k` is too large.
 
-**Uncertain form:** Call `plate_k_biaxial_u` (Rust, Go `PlateKBiaxialU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0). Near a seam of the formula (max(1-2phi,0) at phi=0.5 and floor of its scaled root (S0); invalid candidate denominator at zero; selected mode crossings B. [source](../src/plate.rs#L673)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `plate_k_biaxial_u` (Rust, Go `PlateKBiaxialU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (alpha > 0; phi <= 2; at least one candidate has (m/alpha)²+phi > 0). Near a seam of the formula (max(1-2phi,0) at phi=0.5 and floor of its scaled root (S0); invalid candidate denominator at zero; selected mode crossings B. [source](../../src/plate.rs#L673)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** Takes the lowest coefficient over the whole numbers of half waves, with the cross stress added.
 
@@ -512,7 +512,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `p` is below 0, is 1 or more, or is not finite; or the result is too large.
 
-**Uncertain form:** Call `amplification_uniform_load_u` (Rust, Go `AmplificationUniformLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1). Near a seam of the formula (p=0 removable limit Z; no interior seam. [source](../src/beamcolumn.rs#L713)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `amplification_uniform_load_u` (Rust, Go `AmplificationUniformLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1). Near a seam of the formula (p=0 removable limit Z; no interior seam. [source](../../src/beamcolumn.rs#L713)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
@@ -530,7 +530,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `p` is below 0, is 1 or more, or is not finite; or the result is too large.
 
-**Uncertain form:** Call `amplification_point_load_u` (Rust, Go `AmplificationPointLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1). Near a seam of the formula (p=0 removable limit Z; no interior seam. [source](../src/beamcolumn.rs#L782)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `amplification_point_load_u` (Rust, Go `AmplificationPointLoadU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1). Near a seam of the formula (p=0 removable limit Z; no interior seam. [source](../../src/beamcolumn.rs#L782)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
@@ -548,7 +548,7 @@ For the uncertain form of each function, read the [guide on numbers with an unce
 
 **It fails when:** `p` is below 0, is 1 or more, or is not finite; `beta` is outside -1 to 1 or not finite; or the result is too large.
 
-**Uncertain form:** Call `amplification_end_moments_u` (Rust, Go `AmplificationEndMomentsU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1; -1 <= beta <= 1). Near a seam of the formula (beta=cos(pi sqrt(p)) maximum switch E; p=0 endpoint. [source](../src/beamcolumn.rs#L657)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
+**Uncertain form:** Call `amplification_end_moments_u` (Rust, Go `AmplificationEndMomentsU`, same name in Python, Java and the other languages that have it) with one measured number (value, std_dev) for each input, in the order of the plain call. A warning near_limit names the input when the nominal value plus or minus 2 standard deviations leaves the limit (0 <= p < 1; -1 <= beta <= 1). Near a seam of the formula (beta=cos(pi sqrt(p)) maximum switch E; p=0 endpoint. [source](../../src/beamcolumn.rs#L657)) the result carries the near_limit warning when the step is small (a corner), and the output is unavailable, with the reason, when the step is large (a jump).
 
 **Method:** A closed formula from the beam-column equation for pinned ends.
 
