@@ -116,7 +116,8 @@ jobs:
         run: mvn -B -f java/pom.xml -Dmaven.test.skip=true package
       - name: Check the jar content
         run: |
-          jar tf java/target/ricemath-stability-*.jar > listing.txt
+          jar=$(ls java/target/ricemath-stability-*.jar | grep -v -e sources -e javadoc | head -n 1)
+          jar tf "$jar" > listing.txt
           for platform in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64; do
             grep -q "^native/$platform/" listing.txt
           done
