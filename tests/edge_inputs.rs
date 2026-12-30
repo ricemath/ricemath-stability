@@ -10,6 +10,8 @@ use std::panic::catch_unwind;
 // not here: error_kind_name: C only, it gives a text
 // not here: note_text: C only, it gives a text
 // not here: version: C only, it gives a text (the Rust constant is VERSION)
+// not here: batch_kernel: gives a text, no argument
+// not here: batch_force_scalar: its argument is a switch, not a number
 
 const SPECIAL: [f64; 12] = [
     f64::NAN,

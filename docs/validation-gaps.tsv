@@ -22,3 +22,5 @@ stepped_column_factor	the report lists only the functions of tests/validation_re
 tangent_modulus	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
 tangent_modulus_stress	the report lists only the functions of tests/validation_report.rs; the bits of this one are pinned in tests/plain_api_unchanged.rs
 version	gives a text
+batch_kernel	gives a text
+batch_force_scalar	its argument is a switch, not a number; the batch bits are compared in tests/batch.rs
