@@ -1,9 +1,11 @@
 """Source register of the public functions (standard library only).
 
-python3 -I tools/bibliography.py --check   fail when the register and the code or the files differ
+python3 -I tools/bibliography.py --check   fail when the register and the code or the files differ;
+                                           it writes works.bib and the bibliography page, which
+                                           are not in git, and does not compare them
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the rustdoc
-                                           `# References` parts, the Sources lines of the function
-                                           page and the README counts
+                                           `# References` parts and the Sources lines of the
+                                           function page
 
 Form: docs/bibliography/README.md. Options: --root DIR (repository root), --modules a.rs,b.rs
 (files under the root that hold the public functions in scope).
@@ -30,12 +32,12 @@ MODULES = [
     "src/uncertain.rs",
 ]
 BIB = "docs/bibliography/"
+MADE = (BIB + "works.bib", "docs/pages/bibliography.md")
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = ("none", "via", "direct")
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 FN = re.compile(r"^(\s*)pub fn (\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{")
-BEGIN, END = "<!-- bibliography:begin -->", "<!-- bibliography:end -->"
 
 
 def slug(heading: str) -> str:
@@ -76,7 +78,8 @@ def load(root: pathlib.Path) -> dict:
         if not path.is_file():
             return {}
         rows = [
-            ln.split("\t", 1) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()
+            ln.split("\t", 1) for ln in path.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and ln[0] != "#"
         ]
         return {r[0]: (r[1] if len(r) > 1 else "") for r in rows}
 
@@ -434,31 +437,20 @@ def generate(root: pathlib.Path, modules: list[str]) -> dict[str, str]:
     page = root / "docs/pages/functions.md"
     if page.is_file():
         out["docs/pages/functions.md"] = page_sources(page.read_text(encoding="utf-8"), data, done)
-    readme = root / "README.md"
-    if readme.is_file():
-        n, c = len(src), sum(done.values())
-        block = (
-            f"{BEGIN}\nSources: {c} of {n} public functions in the first modules have a "
-            "complete source entry; "
-            f"{n - c} are open gaps. See [the source register](docs/pages/bibliography.md) and "
-            f"[its form](docs/bibliography/README.md).\n{END}"
-        )
-        t = readme.read_text(encoding="utf-8")
-        if BEGIN in t and END in t:
-            t = t[: t.index(BEGIN)] + block + t[t.index(END) + len(END) :]
-        else:
-            t = t.rstrip("\n") + "\n\n" + block + "\n"
-        out["README.md"] = t
     return out
 
 
 def write_all(root: pathlib.Path, modules: list[str]) -> None:
     """Write the generated files that differ."""
     for rel, text in generate(root, modules).items():
-        path = root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+        write_file(root / rel, text)
+
+
+def write_file(path: pathlib.Path, text: str) -> None:
+    """Write a file when its text differs."""
+    if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def check_all(root: pathlib.Path, modules: list[str]) -> int:
@@ -466,7 +458,9 @@ def check_all(root: pathlib.Path, modules: list[str]) -> int:
     bad = faults(root, modules)
     if not bad:
         for rel, text in generate(root, modules).items():
-            if not (root / rel).is_file() or (root / rel).read_text(encoding="utf-8") != text:
+            if rel in MADE:
+                write_file(root / rel, text)
+            elif not (root / rel).is_file() or (root / rel).read_text(encoding="utf-8") != text:
                 bad.append(f"{rel}: differs from the generated text; run --write")
     for line in bad:
         print(f"bibliography: {line}")

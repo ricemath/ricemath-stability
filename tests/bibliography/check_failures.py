@@ -100,7 +100,6 @@ CHANGES: dict[str, dict[str, str]] = {
         "docs/missing-citations.txt": "plain\tr\n",
         "docs/bibliography/first-gaps.txt": "plain\nplain_u\n",
     },
-    "generated file differs": {"docs/bibliography/works.bib": "old\n"},
     "spec says more than the register": {
         "docs/bibliography/functions.toml": FUNCS.replace('"direct"', '"none"').replace(
             'locator = "p. 3"', 'locator = "missing"'
@@ -118,7 +117,6 @@ NEEDLES = {
     "via missing": "via must name a work",
     "heading missing": "method heading missing",
     "no locator": "a direct or via ref needs a locator",
-    "generated file differs": "works.bib: differs",
     "spec says more than the register": "says read: direct; the register says none",
 }
 
@@ -132,11 +130,16 @@ def main() -> int:
         code, out = run(root, "--check")
         if code != 0:
             bad.append(f"good sample failed: {out}")
+        made = root / "docs/bibliography/works.bib"
+        made.write_text("old\n", encoding="utf-8")
+        code, out = run(root, "--check")
+        if code != 0 or made.read_text(encoding="utf-8") == "old\n":
+            bad.append(f"--check must write works.bib and not compare it: {out}")
     for name, needle in NEEDLES.items():
         bad += expect_fail(name, needle)
     for line in bad:
         print("FAIL", line)
-    print("bibliography tests: FAIL" if bad else f"bibliography tests: {len(NEEDLES) + 1} cases ok")
+    print("bibliography tests: FAIL" if bad else f"bibliography tests: {len(NEEDLES) + 2} cases ok")
     return 1 if bad else 0
 
 

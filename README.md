@@ -1143,9 +1143,7 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 
 ## Technical notes
 
-<!-- bibliography:begin -->
-Sources: 115 of 115 public functions in the first modules have a complete source entry; 0 are open gaps. See [the source register](docs/pages/bibliography.md) and [its form](docs/bibliography/README.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-stability/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
