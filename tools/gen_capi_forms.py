@@ -194,7 +194,7 @@ def ratio_literal(value: Fraction) -> str:
     """Return the Rust text of an `RmRatio`."""
     if abs(value.numerator) >= LIMIT or value.denominator >= LIMIT:
         sys.exit(f"the example {value} does not fit in a ratio")
-    return f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}"
+    return f"RmRatio {{ num: {value.numerator:_}, den: {value.denominator:_} }}"
 
 
 def test_of(e: Export) -> str:
@@ -211,7 +211,7 @@ def test_of(e: Export) -> str:
                 f"    let code_{var} = unsafe {{ {fn}({', '.join(args)}, {outputs}, null_mut()) }};\n")
 
     plain = ", ".join(plain_literal(a, "_f64") for a in e.example)
-    plain_int = ", ".join(f"{i}.0_f64" for i in ints)
+    plain_int = ", ".join(f"{i:_}.0_f64" for i in ints)
     text = [f"#[test]\nfn {e.core}_forms() {{\n"]
     text.append(run(e.name, [plain], "want"))
     if e.ratio:
@@ -219,7 +219,7 @@ def test_of(e: Export) -> str:
         text.append("    assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));\n")
     if e.integer:
         text.append(run(e.name, [plain_int], "plain_int"))
-        text.append(run(f"{e.name}_i64", [str(i) for i in ints], "whole"))
+        text.append(run(f"{e.name}_i64", [f"{i:_}" for i in ints], "whole"))
         text.append("    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));\n")
     one = ", ".join(plain_literal(a, "_f32") for a in e.example)
     text.append(f"    let core = {e.module}::{e.core}::<f32>({one});\n"

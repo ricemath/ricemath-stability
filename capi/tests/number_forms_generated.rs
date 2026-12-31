@@ -18,14 +18,14 @@ fn euler_load_forms() {
     let code_want = unsafe { rm_stability_euler_load(200e9_f64, 8e-6_f64, 4.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_euler_load_ratio(RmRatio { num: 200000000000, den: 1 }, RmRatio { num: 1, den: 125000 }, RmRatio { num: 4, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_euler_load_ratio(RmRatio { num: 200_000_000_000, den: 1 }, RmRatio { num: 1, den: 125_000 }, RmRatio { num: 4, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_euler_load(200000000000.0_f64, 0.0_f64, 4.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_euler_load(200_000_000_000.0_f64, 0.0_f64, 4.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_euler_load_i64(200000000000, 0, 4, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_euler_load_i64(200_000_000_000, 0, 4, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_load::<f32>(200e9_f32, 8e-6_f32, 4.0_f32);
     let mut small = [7.5_f32; 1];
@@ -44,14 +44,14 @@ fn euler_stress_forms() {
     let code_want = unsafe { rm_stability_euler_stress(200_000.0_f64, 100.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_euler_stress_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_euler_stress_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_euler_stress(200000.0_f64, 100.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_euler_stress(200_000.0_f64, 100.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_euler_stress_i64(200000, 100, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_euler_stress_i64(200_000, 100, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_stress::<f32>(200_000.0_f32, 100.0_f32);
     let mut small = [7.5_f32; 1];
@@ -70,14 +70,14 @@ fn euler_slenderness_forms() {
     let code_want = unsafe { rm_stability_euler_slenderness(200_000.0_f64, 250.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_euler_slenderness_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 250, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_euler_slenderness_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 250, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_euler_slenderness(200000.0_f64, 250.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_euler_slenderness(200_000.0_f64, 250.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_euler_slenderness_i64(200000, 250, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_euler_slenderness_i64(200_000, 250, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_slenderness::<f32>(200_000.0_f32, 250.0_f32);
     let mut small = [7.5_f32; 1];
@@ -96,14 +96,14 @@ fn secant_max_stress_forms() {
     let code_want = unsafe { rm_stability_secant_max_stress(100.0_f64, 200_000.0_f64, 80.0_f64, 0.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_secant_max_stress_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_secant_max_stress_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_secant_max_stress(100.0_f64, 200000.0_f64, 80.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_secant_max_stress(100.0_f64, 200_000.0_f64, 80.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_secant_max_stress_i64(100, 200000, 80, 0, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_secant_max_stress_i64(100, 200_000, 80, 0, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_max_stress::<f32>(100.0_f32, 200_000.0_f32, 80.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 1];
@@ -122,14 +122,14 @@ fn secant_yield_stress_forms() {
     let code_want = unsafe { rm_stability_secant_yield_stress(250.0_f64, 200_000.0_f64, 100.0_f64, 0.25_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_secant_yield_stress_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 1, den: 4 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_secant_yield_stress_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 100, den: 1 }, RmRatio { num: 1, den: 4 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_secant_yield_stress(250.0_f64, 200000.0_f64, 100.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_secant_yield_stress(250.0_f64, 200_000.0_f64, 100.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_secant_yield_stress_i64(250, 200000, 100, 0, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_secant_yield_stress_i64(250, 200_000, 100, 0, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_yield_stress::<f32>(250.0_f32, 200_000.0_f32, 100.0_f32, 0.25_f32);
     let mut small = [7.5_f32; 1];
@@ -148,14 +148,14 @@ fn johnson_transition_forms() {
     let code_want = unsafe { rm_stability_johnson_transition(250.0_f64, 200_000.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_johnson_transition_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200000, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_johnson_transition_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200_000, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_johnson_transition(250.0_f64, 200000.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_johnson_transition(250.0_f64, 200_000.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_johnson_transition_i64(250, 200000, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_johnson_transition_i64(250, 200_000, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::johnson_transition::<f32>(250.0_f32, 200_000.0_f32);
     let mut small = [7.5_f32; 1];
@@ -174,14 +174,14 @@ fn johnson_stress_forms() {
     let code_want = unsafe { rm_stability_johnson_stress(250.0_f64, 200_000.0_f64, 80.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_johnson_stress_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 80, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_johnson_stress_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_johnson_stress(250.0_f64, 200000.0_f64, 80.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_johnson_stress(250.0_f64, 200_000.0_f64, 80.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_johnson_stress_i64(250, 200000, 80, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_johnson_stress_i64(250, 200_000, 80, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::johnson_stress::<f32>(250.0_f32, 200_000.0_f32, 80.0_f32);
     let mut small = [7.5_f32; 1];
@@ -200,14 +200,14 @@ fn rankine_stress_forms() {
     let code_want = unsafe { rm_stability_rankine_stress(250.0_f64, 200_000.0_f64, 100.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_rankine_stress_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_rankine_stress_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_rankine_stress(250.0_f64, 200000.0_f64, 100.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_rankine_stress(250.0_f64, 200_000.0_f64, 100.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_rankine_stress_i64(250, 200000, 100, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_rankine_stress_i64(250, 200_000, 100, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::rankine_stress::<f32>(250.0_f32, 200_000.0_f32, 100.0_f32);
     let mut small = [7.5_f32; 1];
@@ -278,14 +278,14 @@ fn torsional_load_forms() {
     let code_want = unsafe { rm_stability_torsional_load(2.0 * 80_000.0_f64, 80_000.0_f64, 2.0_f64, 0.0_f64, 3_000.0_f64, 4.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_torsional_load_ratio(RmRatio { num: 160000, den: 1 }, RmRatio { num: 80000, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3000, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_torsional_load_ratio(RmRatio { num: 160_000, den: 1 }, RmRatio { num: 80_000, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3_000, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_torsional_load(160000.0_f64, 80000.0_f64, 2.0_f64, 0.0_f64, 3000.0_f64, 4.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_torsional_load(160_000.0_f64, 80_000.0_f64, 2.0_f64, 0.0_f64, 3_000.0_f64, 4.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_torsional_load_i64(160000, 80000, 2, 0, 3000, 4, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_torsional_load_i64(160_000, 80_000, 2, 0, 3_000, 4, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = torsional::torsional_load::<f32>(2.0 * 80_000.0_f32, 80_000.0_f32, 2.0_f32, 0.0_f32, 3_000.0_f32, 4.0_f32);
     let mut small = [7.5_f32; 1];
@@ -356,14 +356,14 @@ fn ltb_moment_forms() {
     let code_want = unsafe { rm_stability_ltb_moment(2e5_f64, 8e4_f64, 1e6_f64, 1e4_f64, 1e10_f64, 3000.0_f64, 1.0_f64, 1.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_ltb_moment_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 80000, den: 1 }, RmRatio { num: 1000000, den: 1 }, RmRatio { num: 10000, den: 1 }, RmRatio { num: 10000000000, den: 1 }, RmRatio { num: 3000, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_ltb_moment_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80_000, den: 1 }, RmRatio { num: 1_000_000, den: 1 }, RmRatio { num: 10_000, den: 1 }, RmRatio { num: 10_000_000_000, den: 1 }, RmRatio { num: 3_000, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_ltb_moment(200000.0_f64, 80000.0_f64, 1000000.0_f64, 10000.0_f64, 10000000000.0_f64, 3000.0_f64, 1.0_f64, 1.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_ltb_moment(200_000.0_f64, 80_000.0_f64, 1_000_000.0_f64, 10_000.0_f64, 10_000_000_000.0_f64, 3_000.0_f64, 1.0_f64, 1.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_ltb_moment_i64(200000, 80000, 1000000, 10000, 10000000000, 3000, 1, 1, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_ltb_moment_i64(200_000, 80_000, 1_000_000, 10_000, 10_000_000_000, 3_000, 1, 1, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = ltb::ltb_moment::<f32>(2e5_f32, 8e4_f32, 1e6_f32, 1e4_f32, 1e10_f32, 3000.0_f32, 1.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
@@ -382,14 +382,14 @@ fn ltb_length_forms() {
     let code_want = unsafe { rm_stability_ltb_length(2e5_f64, 8e4_f64, 1e6_f64, 1e4_f64, 1e10_f64, 1e6_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_ltb_length_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 80000, den: 1 }, RmRatio { num: 1000000, den: 1 }, RmRatio { num: 10000, den: 1 }, RmRatio { num: 10000000000, den: 1 }, RmRatio { num: 1000000, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_ltb_length_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80_000, den: 1 }, RmRatio { num: 1_000_000, den: 1 }, RmRatio { num: 10_000, den: 1 }, RmRatio { num: 10_000_000_000, den: 1 }, RmRatio { num: 1_000_000, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_ltb_length(200000.0_f64, 80000.0_f64, 1000000.0_f64, 10000.0_f64, 10000000000.0_f64, 1000000.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_ltb_length(200_000.0_f64, 80_000.0_f64, 1_000_000.0_f64, 10_000.0_f64, 10_000_000_000.0_f64, 1_000_000.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_ltb_length_i64(200000, 80000, 1000000, 10000, 10000000000, 1000000, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_ltb_length_i64(200_000, 80_000, 1_000_000, 10_000, 10_000_000_000, 1_000_000, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = ltb::ltb_length::<f32>(2e5_f32, 8e4_f32, 1e6_f32, 1e4_f32, 1e10_f32, 1e6_f32);
     let mut small = [7.5_f32; 1];
@@ -460,14 +460,14 @@ fn plate_critical_stress_forms() {
     let code_want = unsafe { rm_stability_plate_critical_stress(4.0_f64, 200_000.0_f64, 0.3_f64, 2.0_f64, 200.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_plate_critical_stress_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 200, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_plate_critical_stress_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 200, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_plate_critical_stress(4.0_f64, 200000.0_f64, 0.0_f64, 2.0_f64, 200.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_plate_critical_stress(4.0_f64, 200_000.0_f64, 0.0_f64, 2.0_f64, 200.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_plate_critical_stress_i64(4, 200000, 0, 2, 200, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_plate_critical_stress_i64(4, 200_000, 0, 2, 200, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = plate::plate_critical_stress::<f32>(4.0_f32, 200_000.0_f32, 0.3_f32, 2.0_f32, 200.0_f32);
     let mut small = [7.5_f32; 1];
@@ -590,14 +590,14 @@ fn euler_load_foundation_forms() {
     let code_want = unsafe { rm_stability_euler_load_foundation(200e9_f64, 8e-6_f64, 4.0_f64, 0.0_f64, &raw mut want[0], &raw mut want[1], null_mut()) };
     let mut ratio = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_euler_load_foundation_ratio(RmRatio { num: 200000000000, den: 1 }, RmRatio { num: 1, den: 125000 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio[0], &raw mut ratio[1], null_mut()) };
+    let code_ratio = unsafe { rm_stability_euler_load_foundation_ratio(RmRatio { num: 200_000_000_000, den: 1 }, RmRatio { num: 1, den: 125_000 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio[0], &raw mut ratio[1], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_euler_load_foundation(200000000000.0_f64, 0.0_f64, 4.0_f64, 0.0_f64, &raw mut plain_int[0], &raw mut plain_int[1], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_euler_load_foundation(200_000_000_000.0_f64, 0.0_f64, 4.0_f64, 0.0_f64, &raw mut plain_int[0], &raw mut plain_int[1], null_mut()) };
     let mut whole = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_euler_load_foundation_i64(200000000000, 0, 4, 0, &raw mut whole[0], &raw mut whole[1], null_mut()) };
+    let code_whole = unsafe { rm_stability_euler_load_foundation_i64(200_000_000_000, 0, 4, 0, &raw mut whole[0], &raw mut whole[1], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_load_foundation::<f32>(200e9_f32, 8e-6_f32, 4.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 2];
@@ -616,14 +616,14 @@ fn secant_max_stress_unequal_forms() {
     let code_want = unsafe { rm_stability_secant_max_stress_unequal(100.0_f64, 200_000.0_f64, 80.0_f64, -0.3_f64, 0.3_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_secant_max_stress_unequal_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: -3, den: 10 }, RmRatio { num: 3, den: 10 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_secant_max_stress_unequal_ratio(RmRatio { num: 100, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: -3, den: 10 }, RmRatio { num: 3, den: 10 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_secant_max_stress_unequal(100.0_f64, 200000.0_f64, 80.0_f64, 0.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_secant_max_stress_unequal(100.0_f64, 200_000.0_f64, 80.0_f64, 0.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_secant_max_stress_unequal_i64(100, 200000, 80, 0, 0, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_secant_max_stress_unequal_i64(100, 200_000, 80, 0, 0, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_max_stress_unequal::<f32>(100.0_f32, 200_000.0_f32, 80.0_f32, -0.3_f32, 0.3_f32);
     let mut small = [7.5_f32; 1];
@@ -642,14 +642,14 @@ fn secant_yield_stress_unequal_forms() {
     let code_want = unsafe { rm_stability_secant_yield_stress_unequal(250.0_f64, 200_000.0_f64, 80.0_f64, -1.0_f64, 1.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_secant_yield_stress_unequal_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200000, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: -1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_secant_yield_stress_unequal_ratio(RmRatio { num: 250, den: 1 }, RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: -1, den: 1 }, RmRatio { num: 1, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_secant_yield_stress_unequal(250.0_f64, 200000.0_f64, 80.0_f64, -1.0_f64, 1.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_secant_yield_stress_unequal(250.0_f64, 200_000.0_f64, 80.0_f64, -1.0_f64, 1.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_secant_yield_stress_unequal_i64(250, 200000, 80, -1, 1, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_secant_yield_stress_unequal_i64(250, 200_000, 80, -1, 1, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_yield_stress_unequal::<f32>(250.0_f32, 200_000.0_f32, 80.0_f32, -1.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
@@ -928,14 +928,14 @@ fn tangent_modulus_forms() {
     let code_want = unsafe { rm_stability_tangent_modulus(200_000.0_f64, 250.0_f64, 5.0_f64, 0.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_tangent_modulus_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 250, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_tangent_modulus_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 250, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_tangent_modulus(200000.0_f64, 250.0_f64, 5.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_tangent_modulus(200_000.0_f64, 250.0_f64, 5.0_f64, 0.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_tangent_modulus_i64(200000, 250, 5, 0, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_tangent_modulus_i64(200_000, 250, 5, 0, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::tangent_modulus::<f32>(200_000.0_f32, 250.0_f32, 5.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 1];
@@ -954,14 +954,14 @@ fn tangent_modulus_stress_forms() {
     let code_want = unsafe { rm_stability_tangent_modulus_stress(200_000.0_f64, 250.0_f64, 5.0_f64, 100.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_tangent_modulus_stress_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 250, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_tangent_modulus_stress_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 250, den: 1 }, RmRatio { num: 5, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_tangent_modulus_stress(200000.0_f64, 250.0_f64, 5.0_f64, 100.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_tangent_modulus_stress(200_000.0_f64, 250.0_f64, 5.0_f64, 100.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_tangent_modulus_stress_i64(200000, 250, 5, 100, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_tangent_modulus_stress_i64(200_000, 250, 5, 100, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::tangent_modulus_stress::<f32>(200_000.0_f32, 250.0_f32, 5.0_f32, 100.0_f32);
     let mut small = [7.5_f32; 1];
@@ -980,14 +980,14 @@ fn ltb_moment_monosymmetric_forms() {
     let code_want = unsafe { rm_stability_ltb_moment_monosymmetric(2e5_f64, 8e4_f64, 1e6_f64, 1e4_f64, 1e10_f64, 0.0_f64, 3000.0_f64, &raw mut want[0], null_mut()) };
     let mut ratio = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_ratio = unsafe { rm_stability_ltb_moment_monosymmetric_ratio(RmRatio { num: 200000, den: 1 }, RmRatio { num: 80000, den: 1 }, RmRatio { num: 1000000, den: 1 }, RmRatio { num: 10000, den: 1 }, RmRatio { num: 10000000000, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3000, den: 1 }, &raw mut ratio[0], null_mut()) };
+    let code_ratio = unsafe { rm_stability_ltb_moment_monosymmetric_ratio(RmRatio { num: 200_000, den: 1 }, RmRatio { num: 80_000, den: 1 }, RmRatio { num: 1_000_000, den: 1 }, RmRatio { num: 10_000, den: 1 }, RmRatio { num: 10_000_000_000, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 3_000, den: 1 }, &raw mut ratio[0], null_mut()) };
     assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));
     let mut plain_int = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_plain_int = unsafe { rm_stability_ltb_moment_monosymmetric(200000.0_f64, 80000.0_f64, 1000000.0_f64, 10000.0_f64, 10000000000.0_f64, 0.0_f64, 3000.0_f64, &raw mut plain_int[0], null_mut()) };
+    let code_plain_int = unsafe { rm_stability_ltb_moment_monosymmetric(200_000.0_f64, 80_000.0_f64, 1_000_000.0_f64, 10_000.0_f64, 10_000_000_000.0_f64, 0.0_f64, 3_000.0_f64, &raw mut plain_int[0], null_mut()) };
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
-    let code_whole = unsafe { rm_stability_ltb_moment_monosymmetric_i64(200000, 80000, 1000000, 10000, 10000000000, 0, 3000, &raw mut whole[0], null_mut()) };
+    let code_whole = unsafe { rm_stability_ltb_moment_monosymmetric_i64(200_000, 80_000, 1_000_000, 10_000, 10_000_000_000, 0, 3_000, &raw mut whole[0], null_mut()) };
     assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = ltb::ltb_moment_monosymmetric::<f32>(2e5_f32, 8e4_f32, 1e6_f32, 1e4_f32, 1e10_f32, 0.0_f32, 3000.0_f32);
     let mut small = [7.5_f32; 1];

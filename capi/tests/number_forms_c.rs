@@ -49,12 +49,11 @@ fn a_ratio_is_rounded_once_and_a_denominator_of_0_is_an_error() {
     let big = RmRatio { num: BIG, den: 1 };
     let mut got = 0.0_f64;
     let mut want = 0.0_f64;
-    // SAFETY: both outputs are writable and a null detail is allowed.
-    let (a, b) = unsafe {
-        (
-            rm_stability_euler_load_ratio(big, one, one, &raw mut got, null_mut()),
-            rm_stability_euler_load(9_007_199_254_740_992.0, 1.0, 1.0, &raw mut want, null_mut()),
-        )
+    // SAFETY: got is writable and a null detail is allowed.
+    let a = unsafe { rm_stability_euler_load_ratio(big, one, one, &raw mut got, null_mut()) };
+    // SAFETY: want is writable and a null detail is allowed.
+    let b = unsafe {
+        rm_stability_euler_load(9_007_199_254_740_992.0, 1.0, 1.0, &raw mut want, null_mut())
     };
     assert_eq!((a, got.to_bits()), (b, want.to_bits()));
 }
