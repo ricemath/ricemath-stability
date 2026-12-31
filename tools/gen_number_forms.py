@@ -30,10 +30,11 @@ def listed() -> list[str]:
     """Return modules that have a registry file."""
     if not LISTS.is_dir():
         return []
-    return sorted(path.relative_to(LISTS).with_suffix("").as_posix() for path in LISTS.rglob("*.tsv"))
+    paths = (path.relative_to(LISTS).with_suffix("").as_posix() for path in LISTS.rglob("*.tsv"))
+    return sorted(paths)
 
 
-def check(complete: bool) -> None:
+def check(*, complete: bool) -> None:
     """Check basic registry presence and joined file consistency."""
     found = listed()
     missing = sorted(set(modules()) - set(found))
@@ -47,7 +48,8 @@ def check(complete: bool) -> None:
             if line and not line.startswith("#")
         )
         if JOINED.read_text(encoding="utf-8") != expected:
-            raise SystemExit("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
+            message = "docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join"
+            raise SystemExit(message)
     print(f"number forms: ok, {len(found)} modules; without a list: {' '.join(missing) or 'none'}")
 
 
@@ -55,7 +57,7 @@ def main() -> None:
     """Run the command line interface."""
     args = sys.argv[1:]
     if args and set(args) <= {"--check", "--complete"}:
-        check("--complete" in args)
+        check(complete="--complete" in args)
     elif args == ["--join"]:
         text = HEAD + "".join(
             f"{name}\t{line}\n"
@@ -65,7 +67,8 @@ def main() -> None:
         )
         JOINED.write_text(text, encoding="utf-8")
     elif args[:1] == ["--write"] and len(args) > 1:
-        raise SystemExit("number forms: this registry has no existing lists to write")
+        message = "number forms: this registry has no existing lists to write"
+        raise SystemExit(message)
     else:
         raise SystemExit(__doc__)
 
