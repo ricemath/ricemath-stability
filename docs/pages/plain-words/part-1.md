@@ -33,7 +33,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### ltb
 
-**In plain words:** Finds the bending force that makes a beam move sideways and twist, or the span that reaches that limit. Use this group for a beam whose cross section has matching halves across both centre lines and whose bending is constant along its length.
+**In plain words:** Finds how much bending makes a beam move sideways and twist, or the span that reaches that limit. Use this group for a beam whose cross section has matching halves across both centre lines and whose bending is constant along its length.
 
 ### plate
 
@@ -65,7 +65,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### plate_clamped
 
-**In plain words:** Finds the wrinkling limit and bend pattern of a compressed sheet whose unloaded edges cannot turn. Use it when the sheet is held firmly along those edges rather than resting on supports that allow rotation.
+**In plain words:** Gives a shape adjustment and bend count for finding when a compressed sheet wrinkles. Use it when the sheet's unloaded edges are held against turning.
 
 ### secant_uncertain
 
@@ -105,7 +105,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### plate_free
 
-**In plain words:** Finds the wrinkling limit of a compressed sheet with an unloaded edge left free and the opposite edge supported but able to turn. Use it when studying a sheet with an unsupported side.
+**In plain words:** Gives a number used to find a sheet's wrinkling limit when an unloaded edge is free. Use it for a compressed sheet whose opposite edge is supported but can turn.
 
 ### secant_unequal
 
