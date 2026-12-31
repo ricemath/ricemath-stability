@@ -153,6 +153,22 @@ this documented interval limit is retained, not silently extrapolated.
 
 V5 checks the complete generated bundle against all 27 implemented repository
 specs. V8 independently verifies matching/stale/no-write generator behavior.
-The extracted-package regression result is recorded below after execution.
+**CLOSED — packaged spec inventory/contract regressions:** a new local archive
+from `cargo package --offline --locked --allow-dirty --no-verify -p
+ricemath-stability` was extracted under `target/sverif-recheck/`.
+`mw-test --full tests/sverif.rs` in that extracted package passes all 37 tests,
+zero failed and zero ignored, 0.37 seconds. In particular,
+`audit::documentation_contracts` and
+`audit::evidence_matches_frozen_spec_signatures` pass with only the archive's
+original spec subset plus its generated complete bundle. Those audit tests
+require no Python or other external tool at runtime.
+The extracted manifest alone receives an empty `[workspace]` table to isolate
+it from the ancestor checkout; a command-line Cargo patch points num_core to
+the approved vendored dependency. No library, test, spec or bundled contract
+is modified. The first archive attempts stopped at the wrapper's rejection
+of parent-directory config paths and Cargo's ancestor-workspace detection;
+those were invocation failures, not passing tests. The extracted archive lacks
+release binding artifacts, so its two binding early returns certify nothing;
+repository V1/V2 and V4 provide the actual binding evidence.
 
 SVERIF: B 2026-12-31 048bf65407f4b42188bb3a40f0d6b466ec01d90a
