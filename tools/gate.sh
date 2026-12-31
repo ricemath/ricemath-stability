@@ -5,6 +5,81 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+
+# Collect every unavailable prerequisite before any build or generated-file write.
+require_tools() {
+  local missing=0 tool target installed="" module
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$tool" >&2
+      missing=1
+    fi
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    if ! installed=$(rustup target list --installed); then
+      printf 'MISSING TOOL: rustup target list --installed\n' >&2
+      missing=1
+    else
+      installed=${installed//$'\n'/ }
+      for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
+        case " $installed " in
+          *" $target "*) ;;
+          *) printf 'MISSING TOOL: Rust target %s\n' "$target" >&2; missing=1 ;;
+        esac
+      done
+    fi
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for module in FFI::Platypus Test2::V0; do
+      if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Perl module %s\n' "$module" >&2; missing=1
+      fi
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for module in pytest pip venv; do
+      if ! python3 -c "import $module" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Python module %s\n' "$module" >&2; missing=1
+      fi
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for module in testthat codetools; do
+      if ! Rscript -e "library($module)" >/dev/null 2>&1; then
+        printf 'MISSING TOOL: R package %s\n' "$module" >&2; missing=1
+      fi
+    done
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    for tool in fmt clippy; do
+      if ! cargo "$tool" --version >/dev/null 2>&1; then
+        printf 'MISSING TOOL: Rust component %s\n' "$tool" >&2; missing=1
+      fi
+    done
+  fi
+  if command -v php >/dev/null 2>&1 && ! php -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1; then
+    printf 'MISSING TOOL: PHP extension ffi\n' >&2; missing=1
+  fi
+  for module in @types/node typescript-eslint; do
+    if [ ! -d "$JS_TOOLS/node_modules/$module" ]; then
+      printf 'MISSING TOOL: Node module %s\n' "$module" >&2; missing=1
+    fi
+  done
+  if [ ! -f /usr/share/gpr/aunit.gpr ]; then
+    printf 'MISSING TOOL: AUnit\n' >&2; missing=1
+  fi
+  [ "$missing" -eq 0 ] || exit 1
+}
+
+require_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofmt gofumpt goimports \
+  golangci-lint mh_lint mh_metric mh_style mkoctfile node npm octave perl perlcritic \
+  perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine \
+  x86_64-w64-mingw32-gcc gfortran fpm cobc gprbuild gnatformat gnatcheck gnatprove \
+  qemu-aarch64 aarch64-linux-gnu-gcc java javac javadoc jar dotnet maturin \
+  eslint prettier kotlinc php swift pkg-config
+
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -24,10 +99,10 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  command -v "$1" >/dev/null 2>&1 || fail "MISSING TOOL: $1"
 }
 require_gprbuild() {
-  command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is not installed: install the package gprbuild"
+  command -v gprbuild >/dev/null 2>&1 || fail "MISSING TOOL: gprbuild"
 }
 require_target() {
   local installed
@@ -38,24 +113,6 @@ require_target() {
     *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
   esac
 }
-
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
-  golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
-  perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
-require_tool gfortran
-require_tool fpm
-require_tool cobc
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -302,7 +359,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files: nothing to check"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -314,7 +371,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files: nothing to check"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -361,10 +418,10 @@ case " $ARM64_INSTALLED " in
       RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=+crt-static" \
         cargo test --offline --locked $J --target "$ARM64_TARGET" --no-default-features --features simd --test batch -- --test-threads=1
     else
-      echo "SKIPPED: ARM64 NEON batch tests need qemu-aarch64 and aarch64-linux-gnu-gcc"
+      fail "MISSING TOOL: qemu-aarch64 or aarch64-linux-gnu-gcc"
     fi
     ;;
-  *) echo "SKIPPED: ARM64 NEON clippy and batch tests need $ARM64_TARGET" ;;
+  *) fail "MISSING TOOL: Rust target $ARM64_TARGET" ;;
 esac
 
 step "cargo test --no-default-features (no_std mode on the host)"
@@ -620,7 +677,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
 step "Go: the module alone (a copy of go/ outside the repository)"
-if command -v go >/dev/null 2>&1; then
+require_tool go
+{
   tmp=$(mktemp -d)
   git archive --format=tar --output="$tmp/go.tar" HEAD go
   tar -xf "$tmp/go.tar" -C "$tmp"
@@ -635,7 +693,7 @@ if command -v go >/dev/null 2>&1; then
     go mod tidy -diff
   )
   rm -rf "$tmp"
-fi
+}
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-stability-wasm --target wasm32-unknown-unknown
@@ -726,7 +784,7 @@ PYSDIST
 
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
 # A missing maturin fails the gate, as a missing tool does (no skip path).
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed"
+require_tool maturin
 {
   # Fresh output folders, so exactly one wheel of this build is found.
   python3 -c 'import shutil, sys; [shutil.rmtree(p, ignore_errors=True) for p in sys.argv[1:]]' \
@@ -921,7 +979,7 @@ step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gnatformat --check -P ada/ricemath_stability.gpr
 else
-  echo "SKIPPED: gnatformat"
+  fail "MISSING TOOL: gnatformat"
 fi
 step "Ada: gnatcheck"
 # gnatcheck writes its findings to gnatcheck.out in the object folder (Object_Dir of the project) and
@@ -943,18 +1001,18 @@ if command -v gnatcheck >/dev/null 2>&1; then
     fail "gnatcheck reported rule violations (the findings are printed above)"
   fi
 else
-  echo "SKIPPED: gnatcheck"
+  fail "MISSING TOOL: gnatcheck"
 fi
 step "Ada: gnatprove level 2, silver"
 if command -v gnatprove >/dev/null 2>&1; then
   RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_stability.gpr --level=2 --mode=silver --report=fail -j0
 else
-  echo "SKIPPED: gnatprove"
+  fail "MISSING TOOL: gnatprove"
 fi
 step "Ada: AUnit tests for Float and Long_Float"
 require_gprbuild
 if [ ! -f /usr/share/gpr/aunit.gpr ]; then
-  fail "AUnit is not installed: /usr/share/gpr/aunit.gpr is missing"
+  fail "MISSING TOOL: AUnit"
 fi
 GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" RICEMATH_ADA_OBJ="$ada_obj" gprbuild -q -p -P ada/tests/ricemath_stability_tests.gpr
 "$ada_obj/tests/run_tests" | tee "$ada_obj/tests/run.out"
@@ -969,12 +1027,12 @@ if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json 
 step "Excel: tsc --strict --noEmit"
 require_tool tsc
 tsc -p excel/tsconfig.json --noEmit
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required tool @types/node is not installed under $JS_TOOLS"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "MISSING TOOL: Node module @types/node"
 tsc --noEmit --strict --target es2023 --module nodenext --lib es2023 --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 require_tool eslint
 require_tool prettier
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "MISSING TOOL: Node module typescript-eslint"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- .+'; then

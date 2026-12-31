@@ -1013,6 +1013,11 @@ fn c_library(extension: &str) -> Option<std::path::PathBuf> {
     if path.is_file() {
         Some(path)
     } else {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "required C library is not built: {}",
+            path.display()
+        );
         println!(
             "SKIPPED: {} is not built (cargo build --release -p ricemath-stability-capi)",
             path.display()
@@ -1038,11 +1043,15 @@ fn write_rows(file: &str) -> (std::path::PathBuf, Vec<Row>) {
     std::fs::write(&path, lines.concat()).unwrap();
     (path, rows)
 }
-/// Runs a binding; a missing tool is SKIPPED with its reason, a failing run fails the test.
+/// Runs a binding; missing tools fail in the gate and may skip in a standalone package.
 fn run_binding(label: &str, command: &mut std::process::Command) -> Option<String> {
     let output = match command.output() {
         Ok(output) => output,
         Err(error) => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: {label}: {error}"
+            );
             println!("SKIPPED: {label}: cannot start the tool: {error}");
             return None;
         }
