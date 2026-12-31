@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+k_braced	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+k_sway	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+g_for_k_braced	yes	native	yes	rounded	yes		0.8_f64, 5.0	
+g_for_k_sway	yes	native	yes	rounded	yes		2.0_f64, 5.0	
+stability_functions	yes	native	yes	rounded	yes		0.0_f64	

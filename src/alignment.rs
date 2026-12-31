@@ -992,6 +992,11 @@ pub fn stability_functions_propagate<T: Float>(
     Ok([first?, second?])
 }
 
+#[rustfmt::skip]
+#[path = "generated/alignment.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::positive_k;

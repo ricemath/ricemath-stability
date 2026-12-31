@@ -93,16 +93,43 @@ pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of every function of the modules.
-pub use alignment::{k_braced, k_sway};
-pub use beamcolumn::{
-    amplification_end_moments, amplification_point_load, amplification_uniform_load,
+pub use alignment::{
+    g_for_k_braced_ratio, g_for_k_sway_ratio, k_braced, k_braced_ratio, k_sway, k_sway_ratio,
+    stability_functions_ratio,
 };
-pub use euler::{euler_load, euler_slenderness, euler_stress};
-pub use johnson::{johnson_stress, johnson_transition, rankine_stress};
-pub use ltb::{ltb_length, ltb_moment};
-pub use plate::{plate_critical_stress, plate_k_biaxial, plate_k_compression};
-pub use secant::{secant_max_stress, secant_yield_stress};
-pub use torsional::{flexural_torsional_load, flexural_torsional_symmetric, torsional_load};
+pub use beamcolumn::{
+    amplification_end_moments, amplification_end_moments_ratio,
+    amplification_fixed_point_load_ratio, amplification_fixed_uniform_end_ratio,
+    amplification_fixed_uniform_mid_ratio, amplification_point_load,
+    amplification_point_load_ratio, amplification_uniform_load, amplification_uniform_load_ratio,
+    deflection_amplification_fixed_point_load_ratio,
+    deflection_amplification_fixed_uniform_load_ratio, deflection_amplification_point_load_ratio,
+    deflection_amplification_uniform_load_ratio,
+};
+pub use euler::{
+    euler_load, euler_load_foundation_ratio, euler_load_ratio, euler_slenderness,
+    euler_slenderness_ratio, euler_stress, euler_stress_ratio, stepped_column_factor_ratio,
+};
+pub use johnson::{
+    johnson_stress, johnson_stress_ratio, johnson_transition, johnson_transition_ratio,
+    rankine_stress, rankine_stress_ratio, tangent_modulus_ratio, tangent_modulus_stress_ratio,
+};
+pub use ltb::{
+    ltb_length, ltb_length_ratio, ltb_moment, ltb_moment_monosymmetric_ratio, ltb_moment_ratio,
+};
+pub use plate::{
+    plate_critical_stress, plate_critical_stress_ratio, plate_k_biaxial, plate_k_biaxial_ratio,
+    plate_k_compression, plate_k_compression_clamped_ratio, plate_k_compression_free_edge_ratio,
+    plate_k_compression_ratio,
+};
+pub use secant::{
+    secant_max_stress, secant_max_stress_ratio, secant_max_stress_unequal_ratio,
+    secant_yield_stress, secant_yield_stress_ratio, secant_yield_stress_unequal_ratio,
+};
+pub use torsional::{
+    flexural_torsional_load, flexural_torsional_load_ratio, flexural_torsional_symmetric,
+    flexural_torsional_symmetric_ratio, torsional_load, torsional_load_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

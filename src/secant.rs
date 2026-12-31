@@ -862,6 +862,11 @@ pub fn secant_yield_stress_unequal_propagate<T: Float>(
     secant_yield_stress_unequal_uncertainty(values, deviations, correlation, true)
 }
 
+#[rustfmt::skip]
+#[path = "generated/secant.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{secant_max_stress, secant_yield_stress};

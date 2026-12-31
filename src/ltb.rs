@@ -642,3 +642,8 @@ pub fn ltb_moment_monosymmetric_propagate<T: Float>(
 ) -> Result<Propagated<T, 7>, UncertainError> {
     ltb_moment_monosymmetric_uncertainty(values, deviations, correlation, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/ltb.rs"]
+mod forms;
+pub use forms::*;

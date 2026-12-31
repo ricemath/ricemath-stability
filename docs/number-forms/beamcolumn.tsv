@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+amplification_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
+amplification_point_load	yes	native	yes	rounded	yes		0.0_f64	
+amplification_end_moments	yes	native	yes	rounded	yes		0.05_f64, -1.0	
+amplification_fixed_uniform_end	yes	native	yes	rounded	yes		0.0_f64	
+amplification_fixed_uniform_mid	yes	native	yes	rounded	yes		0.0_f64	
+amplification_fixed_point_load	yes	native	yes	rounded	yes		0.0_f64	
+deflection_amplification_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
+deflection_amplification_point_load	yes	native	yes	rounded	yes		0.0_f64	
+deflection_amplification_fixed_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
+deflection_amplification_fixed_point_load	yes	native	yes	rounded	yes		0.0_f64	

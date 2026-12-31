@@ -886,3 +886,8 @@ pub fn tangent_modulus_stress_propagate<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     tangent_modulus_stress_uncertainty(values, deviations, correlation, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/johnson.rs"]
+mod forms;
+pub use forms::*;

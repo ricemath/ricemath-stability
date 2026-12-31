@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+secant_max_stress	yes	native	yes	rounded	yes		100.0_f64, 200_000.0, 80.0, 0.0	
+secant_yield_stress	yes	native	yes	rounded	yes		250.0_f64, 200_000.0, 100.0, 0.25	
+secant_max_stress_unequal	yes	native	yes	rounded	yes		100.0_f64, 200_000.0, 80.0, -0.3, 0.3	
+secant_yield_stress_unequal	yes	native	yes	rounded	yes		250.0_f64, 200_000.0, 80.0, -1.0, 1.0	

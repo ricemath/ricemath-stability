@@ -59,7 +59,13 @@ def root_functions(root: Path) -> list[str]:
     text = (root / "src/lib.rs").read_text(encoding="utf-8")
     blocks = re.findall(r"^pub use\s+\w+::(\{[^}]*\}|\w+);", text, re.MULTILINE)
     names = [n.strip() for b in blocks for n in b.strip("{}").split(",")]
-    return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n))
+    # Generated forms follow their plain function in the user pages.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n) and n not in generated)
 
 
 def sections(text: str) -> list[tuple[str, str]]:
@@ -199,8 +205,13 @@ def self_test() -> int:
     for name, fn_text, page_text, fails, target in cases:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            lib = "pub use euler::{euler_load, k_braced};\n"
-            files = {"src/lib.rs": lib, OWN[0]: fn_text, target: page_text}
+            lib = "pub use euler::{euler_load, k_braced, euler_load_ratio};\n"
+            files = {
+                "src/lib.rs": lib,
+                "src/generated/euler.rs": "pub fn euler_load_ratio() {}\n",
+                OWN[0]: fn_text,
+                target: page_text,
+            }
             for rel, text in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(text, encoding="utf-8")
