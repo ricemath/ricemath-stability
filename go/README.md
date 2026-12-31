@@ -1459,7 +1459,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2
 
 - A Go package in `go/` has every function, for `float64` and `float32`. Install it with `go get ricemath.com/stability@v0.1.2`, or build it from a checkout, as the Install section shows.
 - New plain-language pages explain each function, its inputs, its result and when it gives an error.

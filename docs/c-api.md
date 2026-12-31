@@ -1010,7 +1010,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the C library is new. It is a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout.
+- The C library is a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout.
 - 0.1.1 and 0.1.0: no C release.
 
 ## Help

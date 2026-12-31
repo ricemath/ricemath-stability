@@ -6,7 +6,7 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 This page is about the Excel functions `STABILITY.<NAME>`. You type them in a cell as a formula. This repository has one route today: an XLL add-in for 64-bit Excel for Windows. An XLL is a file that adds worksheet functions to desktop Excel. The XLL calls the C library.
 
-An Office add-in (the web route) would also serve Excel on the web and on Mac. This repository has no Office add-in today. Choose the XLL. If an Office add-in appears later, it will use the same names, so load only one route at a time. This page is the one page for all functions.
+An Office add-in (the web route) also serves Excel on the web and on Mac. Choose either the Office add-in or the XLL, and load only one route at a time because both use the same names. This page is the one page for all functions.
 
 ## Install
 
