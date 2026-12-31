@@ -203,7 +203,12 @@ def self_test() -> int:
         if name == "registry availability claim":
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                for rel, text in {"src/lib.rs": "pub use euler::{euler_load, k_braced};\n", OWN[0]: fn_text, target: page_text}.items():
+                files = {
+                    "src/lib.rs": "pub use euler::{euler_load, k_braced};\n",
+                    OWN[0]: fn_text,
+                    target: page_text,
+                }
+                for rel, text in files.items():
                     (root / rel).parent.mkdir(parents=True, exist_ok=True)
                     (root / rel).write_text(text, encoding="utf-8")
                 named = any(target + ":" in fault and "package registry availability claim" in fault for fault in check(root))
