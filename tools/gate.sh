@@ -330,6 +330,7 @@ step "cargo test"
 cargo test --offline --locked $J --workspace
 
 step "worked examples: run Python blocks and compare printed results"
+python3 -I tools/document_examples.py --self-test
 python3 -I tools/document_examples.py
 
 step "Excel XLL coverage: each function with a _u or _propagate form in the C header has a _U form in excel-xll/ (or a reason)"
