@@ -63,6 +63,13 @@ mod tests {
     }
 
     #[test]
+    fn ltb_length_forms() {
+        assert_eq!(ltb_length_ratio(200_000_i64, 80_000_i64, 1_000_000_i64, 10_000_i64, 10_000_000_000_i64, 1_000_000_i64), super::super::ltb_length(200_000.0, 80_000.0, 1_000_000.0, 10_000.0, 10_000_000_000.0, 1_000_000.0));
+        let big = ltb_length_ratio(9_007_199_254_740_993_i64, 80_000_i64, 1_000_000_i64, 10_000_i64, 10_000_000_000_i64, 1_000_000_i64);
+        assert_eq!(big.err(), Some(number::refused("e")));
+    }
+
+    #[test]
     fn ltb_moment_monosymmetric_forms() {
         assert_eq!(ltb_moment_monosymmetric_ratio(200_000_i64, 80_000_i64, 1_000_000_i64, 10_000_i64, 10_000_000_000_i64, 0_i64, 3_000_i64), super::super::ltb_moment_monosymmetric(200_000.0, 80_000.0, 1_000_000.0, 10_000.0, 10_000_000_000.0, 0.0, 3_000.0));
         let big = ltb_moment_monosymmetric_ratio(9_007_199_254_740_993_i64, 80_000_i64, 1_000_000_i64, 10_000_i64, 10_000_000_000_i64, 0_i64, 3_000_i64);

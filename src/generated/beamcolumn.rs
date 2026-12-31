@@ -121,6 +121,13 @@ mod tests {
     }
 
     #[test]
+    fn amplification_fixed_uniform_mid_forms() {
+        assert_eq!(amplification_fixed_uniform_mid_ratio(0_i64), super::super::amplification_fixed_uniform_mid(0.0));
+        let big = amplification_fixed_uniform_mid_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
     fn amplification_fixed_point_load_forms() {
         assert_eq!(amplification_fixed_point_load_ratio(0_i64), super::super::amplification_fixed_point_load(0.0));
         let big = amplification_fixed_point_load_ratio(9_007_199_254_740_993_i64);

@@ -69,6 +69,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn johnson_transition_forms() {
+        assert_eq!(johnson_transition_ratio(250_i64, 200_000_i64), super::super::johnson_transition(250.0, 200_000.0));
+        let big = johnson_transition_ratio(9_007_199_254_740_993_i64, 200_000_i64);
+        assert_eq!(big.err(), Some(number::refused("yield_stress")));
+    }
+
+    #[test]
     fn johnson_stress_forms() {
         assert_eq!(johnson_stress_ratio(250_i64, 200_000_i64, 80_i64), super::super::johnson_stress(250.0, 200_000.0, 80.0));
         let big = johnson_stress_ratio(9_007_199_254_740_993_i64, 200_000_i64, 80_i64);

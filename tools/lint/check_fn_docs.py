@@ -72,7 +72,9 @@ def main(argv: list[str]) -> int:
     root = Path(argv[1]) if len(argv) > 1 else Path("src")
     problems = []
     for path in sorted(root.rglob("*.rs")):
-        problems.extend(check_file(path))
+        # Generated forms inherit the documentation of the plain function.
+        if "generated" not in path.relative_to(root).parts:
+            problems.extend(check_file(path))
     for p in problems:
         print(p)
     return 1 if problems else 0
