@@ -24,7 +24,10 @@ function requireBinding(member: string, available: typeof bound, documentation =
 }
 
 function requirePlainBindings(members: readonly string[], available: typeof bound): void {
-  for (const member of members.filter((name) => name !== "call")) {
+  // Excel exposes the plain functions; wasm number forms have their own registry coverage.
+  for (const member of members.filter(
+    (name) => name !== "call" && !name.endsWith("F32") && !name.endsWith("Ratio"),
+  )) {
     requireBinding(member, available);
   }
 }
