@@ -1,0 +1,1 @@
+- Fix the packaged-spec generator's lint errors while preserving its stale-bundle diagnostic and nonzero exit.
