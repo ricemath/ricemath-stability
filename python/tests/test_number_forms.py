@@ -205,12 +205,13 @@ def test_standalone_pyo3_ratio(tmp_path: Path) -> None:
     shutil.copyfile(extension, package / "_native_pyo3.abi3.so")
     env = os.environ | {"PYTHONPATH": str(tmp_path)}
     env.pop("RICEMATH_STABILITY_LIB", None)
-    command = (
-        "from fractions import Fraction; import pyrmathstability as p; "
-        "print(p.BACKEND, p.amplification_uniform_load(Fraction(0)))"
-    )
     result = subprocess.run(
-        [sys.executable, "-c", command],
+        [
+            sys.executable,
+            "-c",
+            "from fractions import Fraction; import pyrmathstability as p; "
+            "print(p.BACKEND, p.amplification_uniform_load(Fraction(0)))",
+        ],
         cwd=tmp_path,
         env=env,
         capture_output=True,
