@@ -10,8 +10,8 @@ Output: tests/sverif/generated/fresh_points.tsv. Columns: function prec index ar
 --extend retains independent rows for unavailable routes; --bindings replays committed O
 through local bindings after their gate builds, without generating reference values.
 k starts at the largest per-function fixture factor. Inverse sway near K=1 and
-amplification near its critical load additionally propagate input-dependent cancellation
-and pole sensitivity; see point_rows and docs/sverif/report.md.
+beam amplification bounds are measured at each rounded tuple by the independent
+float mirror (PLAN D10); see point_rows and docs/sverif/report.md.
 """
 
 from __future__ import annotations
@@ -354,10 +354,26 @@ def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
     # Near K=1 cancellation contributes eps/(K-1) relative error, from inputs alone.
     if name == "g_for_k_sway":
         k *= max(1.0, 1.0 / abs(a[0] - 1.0))
-    # A simple pole propagates phase rounding as eps/(1-p/pcrit) relative error.
+    # Reusing the largest near-pole fixture factor and multiplying by pole sensitivity
+    # counts the same conditioning twice. Measure each amplification tuple using the
+    # independent numpy mirror, with the D10 factor four and power-of-two rounding.
     if "amplification" in name:
-        critical = 4.0 if "fixed" in name else 1.0
-        k *= max(1.0, 1.0 / (1.0 - a[0] / critical))
+        dtype = np.float32 if prec == "f32" else np.float64
+        if name.startswith("deflection_"):
+            module = importlib.import_module("gen_beamcolumn_deflection")
+            value = module.mirror(a[0], dtype, module.NAMES.index(name))
+        elif "fixed" in name:
+            module = importlib.import_module("gen_beamcolumn_fixed")
+            value = module.mirror(a[0], dtype, module.NAMES.index(name))
+        else:
+            mirror = importlib.import_module("mirror").Mirror(dtype)
+            method = {"amplification_uniform_load": "amp_uniform",
+                      "amplification_point_load": "amp_point",
+                      "amplification_end_moments": "amp_end"}[name]
+            value = getattr(mirror, method)(*a)
+        expected = oracle(name, a)[0]
+        error = float(abs(mp.mpf(float(value)) - expected) / abs(expected))
+        k = 2 ** math.ceil(math.log2(max(16.0, 4 * error / float(np.finfo(dtype).eps))))
     rows = []
     for idx, ov in enumerate(oracle(name, a)):
         xs = "-" if (x is None or idx > 0) else repr(float(x))
