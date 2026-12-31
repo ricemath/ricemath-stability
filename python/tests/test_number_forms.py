@@ -1,10 +1,22 @@
 # Copyright 2026 Kevin J. Rice
 """Given real argument types, select the listed number form without silent integer loss."""
 
+import ast
+import csv
+import dataclasses
+import importlib
+import operator
+import struct
+import sys
 from fractions import Fraction
+from pathlib import Path
+from unittest.mock import patch
 
 import pyrmathstability as rm
 import pytest
+from pyrmathstability import _forms, _number_forms
+from pyrmathstability._functions import FUNCTIONS
+from pyrmathstability._table import TABLE
 
 
 @pytest.mark.parametrize("value", [2**53 + 1, Fraction(2**53 + 1)])
@@ -19,3 +31,140 @@ def test_bool_refused(value: bool) -> None:
     """Given a bool, when bound to a real input, then refuse the call."""
     with pytest.raises(TypeError):
         rm.euler_stress(200_000.0, value)
+
+
+# Test inputs come from the shared examples, never from hand-written fixture values.
+
+ROOT = Path(__file__).resolve().parents[2]
+with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
+    ROWS = list(csv.DictReader(source, delimiter="\t"))
+BOUND = {name for name, _, _ in TABLE}
+SCALARS = [row for row in ROWS if row["function"] in BOUND]
+OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+
+
+def example(text: str) -> list[Fraction]:
+    """Parse only the numeric arithmetic in the shared Rust argument examples."""
+    clean = text.replace("_f64", "").replace("_f32", "")
+
+    def value(node: ast.expr) -> Fraction:
+        if isinstance(node, ast.Constant):
+            return Fraction(ast.get_source_segment(clean, node).replace("_", ""))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -value(node.operand)
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+            return OPS[type(node.op)](value(node.left), value(node.right))
+        message = f"not a numeric example: {text}"
+        raise ValueError(message)
+
+    tree = ast.parse("(" + clean + ",)", mode="eval")
+    # The segment offsets above must refer to the same text parsed by ast.
+    clean = "(" + clean + ",)"
+    return [value(node) for node in tree.body.elts]
+
+
+def bits(result: object) -> tuple[bytes, ...]:
+    """Compare scalar and named-field results including signed zero."""
+    values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+    return tuple(struct.pack(">d", value) for value in values)
+
+
+def test_coverage() -> None:
+    """Given every shared row, expose its forms or document why the binding omits it."""
+    assert set(_number_forms.FORMS) == BOUND
+    page = (ROOT / "python/README.md").read_text(encoding="utf-8")
+    for row in ROWS:
+        name = row["function"]
+        if name not in BOUND:
+            assert f"`{name}`" in page
+            continue
+        assert callable(getattr(rm, name))
+        assert _number_forms.FORMS[name] == (row["f32"] != "-", row["ratio"] != "-")
+        assert callable(getattr(rm, name + "_f32")) == (row["f32"] != "-")
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+def test_every_form_example(row: dict[str, str]) -> None:
+    """Given each listed example, all supported types agree with their plain native form."""
+    name = row["function"]
+    function = getattr(rm, name)
+    fractions = example(row["example"])
+    plain = [float(value) for value in fractions]
+    expected = bits(FUNCTIONS[name](*plain))
+    assert bits(function(*plain)) == expected
+    assert bits(function(*fractions)) == expected
+    # Clearing denominators supplies whole-number inputs while preserving the example's domain.
+    integers = [int(value) for value in fractions]
+    if all(value.denominator == 1 for value in fractions):
+        assert bits(function(*integers)) == expected
+    else:
+        position = next((i for i, value in enumerate(fractions) if value.denominator == 1), None)
+        if position is not None:
+            mixed = list(fractions)
+            mixed[position] = int(mixed[position])
+            assert bits(function(*mixed)) == expected
+    numpy = importlib.import_module("numpy")
+    narrow = [numpy.float32(value) for value in plain]
+    assert bits(function(*narrow)) == bits(FUNCTIONS[name + "_f32"](*narrow))
+    assert bits(getattr(rm, name + "_f32")(*plain)) == bits(FUNCTIONS[name + "_f32"](*plain))
+
+
+@pytest.mark.parametrize("name", sorted(BOUND))
+def test_every_rounded_form_rejects_loss(name: str) -> None:
+    """Given each rounded binding, an integer above exact binary64 precision is refused."""
+    row = next(row for row in SCALARS if row["function"] == name)
+    values = example(row["example"])
+    values[0] = 2**53 + 1
+    for args in (values, [values[0], *(float(value) for value in values[1:])]):
+        with pytest.raises((ValueError, OverflowError)):
+            getattr(rm, name)(*args)
+
+
+def test_mixed_float_and_fraction() -> None:
+    """Given a float beside exact inputs, call the plain form with checked conversions."""
+    assert rm.euler_stress(200_000.0, Fraction(100)) == rm.euler_stress(200_000.0, 100.0)
+    with patch.object(_forms, "ratio_call", wraps=_forms.ratio_call) as ratio:
+        rm.euler_stress(200_000, Fraction(100))
+        ratio.assert_called_once()
+    with patch.object(_forms, "ratio_call", side_effect=AssertionError("wrong route")):
+        rm.euler_stress(200_000.0, Fraction(100))
+
+
+def test_denominator_zero() -> None:
+    """Given a zero denominator, Fraction refuses it before a native call can occur."""
+    with pytest.raises(ZeroDivisionError):
+        rm.euler_stress(200_000, Fraction(1, 0))
+
+
+def test_f32_overflow() -> None:
+    """Given an input above binary32 range, the explicit f32 form reports an error."""
+    with pytest.raises(rm.StabilityError):
+        rm.euler_stress_f32(1e40, 100.0)
+
+
+def test_no_numpy_import() -> None:
+    """Given no loaded numpy, importing dispatch and calling floats does not import it."""
+    with patch.dict(sys.modules):
+        sys.modules.pop("numpy", None)
+        importlib.reload(_number_forms)
+        assert rm.euler_stress(200_000.0, 100.0) > 0
+        assert "numpy" not in sys.modules
+
+
+def test_ratio_abi_bounds() -> None:
+    """Given a Fraction outside the C transport range, fail before integer truncation."""
+    for value in (Fraction(1, 2**64), Fraction(2**64)):
+        with pytest.raises((ValueError, OverflowError)):
+            rm.euler_stress(value, 100)
+
+
+def test_keyword_binding() -> None:
+    """Given reordered keyword arguments, the original signature and order still apply."""
+    assert rm.euler_stress(slenderness=Fraction(100), e=200_000) == rm.euler_stress(200_000, 100)
+    with pytest.raises(TypeError):
+        rm.euler_stress(200_000, e=200_000, slenderness=100)

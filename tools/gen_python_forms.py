@@ -22,7 +22,8 @@ def outputs() -> dict[Path, str]:
         HEADER,
         (PACKAGE / "_stub.pyi")
         .read_text(encoding="utf-8")
-        .replace("Protocol, TypeAlias", "Protocol, TypeAlias, overload"),
+        .replace("Protocol, TypeAlias", "Protocol, TypeAlias, overload")
+        + "\n",
     ]
     for name, params, count in table:
         row = rows[name]
@@ -48,7 +49,8 @@ def outputs() -> dict[Path, str]:
                 stubs.append(f"@overload\n{declaration}\n")
     metadata = HEADER + '"""Number forms supported by the scalar Python binding."""\n\n'
     metadata += (
-        "from typing import Any\n\nfrom ._forms import wrap\nfrom ._table import TABLE\n\nFORMS = {\n"
+        "from typing import Any\n\n"
+        "from ._forms import wrap\nfrom ._table import TABLE\n\nFORMS = {\n"
         + "".join(specs)
         + "}\n"
     )

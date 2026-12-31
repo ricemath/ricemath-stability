@@ -77,6 +77,7 @@ class Float32(Protocol):
     def __float__(self) -> f: ...
 
 Number: TypeAlias = f | int | Fraction | Float32
+
 @overload
 def euler_load(e: Number, i: Number, l_eff: Number) -> f: ...
 @overload
