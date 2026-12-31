@@ -3,7 +3,7 @@
 
 import csv
 import runpy
-import subprocess
+import json
 import sys
 from pathlib import Path
 
@@ -35,7 +35,11 @@ def outputs() -> dict[Path, str]:
                 continue
             for kind, out in (("Number", result), ("Number | Measured", "Any")):
                 args = ", ".join(f"{p}: {kind}" for p in params.split())
-                stubs.append(f"@overload\ndef {name}{suffix}({args}) -> {out}: ...\n")
+                declaration = f"def {name}{suffix}({args}) -> {out}: ..."
+                if len(declaration) > 100:
+                    args = "".join(f"    {p}: {kind},\n" for p in params.split())
+                    declaration = f"def {name}{suffix}(\n{args}) -> {out}: ..."
+                stubs.append(f"@overload\n{declaration}\n")
     metadata = HEADER + '"""Number forms supported by the scalar Python binding."""\n\n'
     metadata += "FORMS = {\n" + "".join(specs) + "}\n"
     return {PACKAGE / "_number_forms.py": metadata, PACKAGE / "__init__.pyi": "".join(stubs)}
@@ -45,26 +49,11 @@ def main() -> None:
     """Write formatted generated files, or check that each file matches."""
     failed = []
     for path, text in outputs().items():
-        formatted = subprocess.run(  # trusted repository output, no shell
-            [
-                "ruff",
-                "format",
-                "--config",
-                str(ROOT / "tools/lint/ruff.toml"),
-                "--stdin-filename",
-                str(path),
-                "-",
-            ],
-            input=text,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
         if "--check" in sys.argv:
-            if not path.exists() or path.read_text(encoding="utf-8") != formatted:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
                 failed.append(str(path.relative_to(ROOT)))
         else:
-            path.write_text(formatted, encoding="utf-8")
+            path.write_text(text, encoding="utf-8")
     if failed:
         sys.exit("Python number forms differ: " + ", ".join(failed))
     print("Python number forms: ok")

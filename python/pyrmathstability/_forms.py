@@ -65,16 +65,14 @@ def ratio_call(name: str, values: Sequence[int | Fraction], count: int) -> objec
 
 
 def wrap(
-    name: str,
+    spec: tuple[str, str, int],
     plain: Callable[..., object],
     narrow: Callable[..., object] | None,
-    params: str,
-    count: int,
     *,
     ratio: bool,
-    explicit_f32: bool = False,
 ) -> Callable[..., object]:
     """Bind the original signature and select the generated forms by real argument types."""
+    name, params, count = spec
     signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in params.split()])
 
     @functools.wraps(plain)
@@ -82,7 +80,7 @@ def wrap(
         values = tuple(signature.bind(*args, **kwargs).arguments.values())
         # Validate even mixed and explicit f32 calls before native conversion can lose digits.
         converted = tuple(checked_float(value) for value in values)
-        if ratio and not explicit_f32 and all(isinstance(v, (int, Fraction)) for v in values):
+        if ratio and all(isinstance(v, (int, Fraction)) for v in values):
             return ratio_call(name, values, count)
         numpy = sys.modules.get("numpy")
         float32 = getattr(numpy, "float32", None)
@@ -99,9 +97,9 @@ def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
     for name, params, count in TABLE:
         f32, ratio = FORMS[name]
         narrow = exports.get(name + "_f32") if f32 else None
-        wrapped[name] = wrap(name, exports[name], narrow, params, int(count), ratio=ratio)
+        wrapped[name] = wrap((name, params, int(count)), exports[name], narrow, ratio=ratio)
         if narrow is not None:
             wrapped[name + "_f32"] = wrap(
-                name, narrow, None, params, int(count), ratio=False, explicit_f32=True
+                (name, params, int(count)), narrow, None, ratio=False
             )
     return wrapped

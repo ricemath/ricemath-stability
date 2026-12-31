@@ -3,7 +3,7 @@
 from builtins import float as f
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any, Protocol, overload
+from typing import Any, Protocol, TypeAlias
 
 from ._native import Detail
 
@@ -76,8 +76,7 @@ class UncertainPlateResult(PlateResult):
 class Float32(Protocol):
     def __float__(self) -> f: ...
 
-Number = f | int | Fraction | Float32
-
+Number: TypeAlias = f | int | Fraction | Float32
 @overload
 def euler_load(e: Number, i: Number, l_eff: Number) -> f: ...
 @overload
@@ -131,7 +130,10 @@ def secant_yield_stress(
 ) -> Any: ...
 @overload
 def secant_yield_stress_f32(
-    yield_stress: Number, e: Number, slenderness: Number, ecc: Number
+    yield_stress: Number,
+    e: Number,
+    slenderness: Number,
+    ecc: Number,
 ) -> f: ...
 @overload
 def secant_yield_stress_f32(
@@ -152,25 +154,33 @@ def johnson_transition_f32(yield_stress: Number | Measured, e: Number | Measured
 def johnson_stress(yield_stress: Number, e: Number, slenderness: Number) -> f: ...
 @overload
 def johnson_stress(
-    yield_stress: Number | Measured, e: Number | Measured, slenderness: Number | Measured
+    yield_stress: Number | Measured,
+    e: Number | Measured,
+    slenderness: Number | Measured,
 ) -> Any: ...
 @overload
 def johnson_stress_f32(yield_stress: Number, e: Number, slenderness: Number) -> f: ...
 @overload
 def johnson_stress_f32(
-    yield_stress: Number | Measured, e: Number | Measured, slenderness: Number | Measured
+    yield_stress: Number | Measured,
+    e: Number | Measured,
+    slenderness: Number | Measured,
 ) -> Any: ...
 @overload
 def rankine_stress(yield_stress: Number, e: Number, slenderness: Number) -> f: ...
 @overload
 def rankine_stress(
-    yield_stress: Number | Measured, e: Number | Measured, slenderness: Number | Measured
+    yield_stress: Number | Measured,
+    e: Number | Measured,
+    slenderness: Number | Measured,
 ) -> Any: ...
 @overload
 def rankine_stress_f32(yield_stress: Number, e: Number, slenderness: Number) -> f: ...
 @overload
 def rankine_stress_f32(
-    yield_stress: Number | Measured, e: Number | Measured, slenderness: Number | Measured
+    yield_stress: Number | Measured,
+    e: Number | Measured,
+    slenderness: Number | Measured,
 ) -> Any: ...
 @overload
 def k_braced(ga: Number, gb: Number) -> f: ...
@@ -201,7 +211,12 @@ def torsional_load(
 ) -> Any: ...
 @overload
 def torsional_load_f32(
-    e: Number, g: Number, j: Number, cw: Number, l_z: Number, r0: Number
+    e: Number,
+    g: Number,
+    j: Number,
+    cw: Number,
+    l_z: Number,
+    r0: Number,
 ) -> f: ...
 @overload
 def torsional_load_f32(
@@ -216,17 +231,26 @@ def torsional_load_f32(
 def flexural_torsional_symmetric(py: Number, pz: Number, h: Number) -> f: ...
 @overload
 def flexural_torsional_symmetric(
-    py: Number | Measured, pz: Number | Measured, h: Number | Measured
+    py: Number | Measured,
+    pz: Number | Measured,
+    h: Number | Measured,
 ) -> Any: ...
 @overload
 def flexural_torsional_symmetric_f32(py: Number, pz: Number, h: Number) -> f: ...
 @overload
 def flexural_torsional_symmetric_f32(
-    py: Number | Measured, pz: Number | Measured, h: Number | Measured
+    py: Number | Measured,
+    pz: Number | Measured,
+    h: Number | Measured,
 ) -> Any: ...
 @overload
 def flexural_torsional_load(
-    px: Number, py: Number, pz: Number, x0: Number, y0: Number, r0: Number
+    px: Number,
+    py: Number,
+    pz: Number,
+    x0: Number,
+    y0: Number,
+    r0: Number,
 ) -> f: ...
 @overload
 def flexural_torsional_load(
@@ -239,7 +263,12 @@ def flexural_torsional_load(
 ) -> Any: ...
 @overload
 def flexural_torsional_load_f32(
-    px: Number, py: Number, pz: Number, x0: Number, y0: Number, r0: Number
+    px: Number,
+    py: Number,
+    pz: Number,
+    x0: Number,
+    y0: Number,
+    r0: Number,
 ) -> f: ...
 @overload
 def flexural_torsional_load_f32(
@@ -252,7 +281,14 @@ def flexural_torsional_load_f32(
 ) -> Any: ...
 @overload
 def ltb_moment(
-    e: Number, g: Number, iy: Number, j: Number, cw: Number, l: Number, k: Number, kw: Number
+    e: Number,
+    g: Number,
+    iy: Number,
+    j: Number,
+    cw: Number,
+    l: Number,
+    k: Number,
+    kw: Number,
 ) -> f: ...
 @overload
 def ltb_moment(
@@ -267,7 +303,14 @@ def ltb_moment(
 ) -> Any: ...
 @overload
 def ltb_moment_f32(
-    e: Number, g: Number, iy: Number, j: Number, cw: Number, l: Number, k: Number, kw: Number
+    e: Number,
+    g: Number,
+    iy: Number,
+    j: Number,
+    cw: Number,
+    l: Number,
+    k: Number,
+    kw: Number,
 ) -> f: ...
 @overload
 def ltb_moment_f32(
@@ -364,7 +407,13 @@ def amplification_end_moments_f32(p: Number, beta: Number) -> f: ...
 def amplification_end_moments_f32(p: Number | Measured, beta: Number | Measured) -> Any: ...
 @overload
 def stepped_column_factor(
-    e: Number, i1: Number, l1: Number, n1: Number, i2: Number, l2: Number, n2: Number
+    e: Number,
+    i1: Number,
+    l1: Number,
+    n1: Number,
+    i2: Number,
+    l2: Number,
+    n2: Number,
 ) -> f: ...
 @overload
 def stepped_column_factor(
@@ -378,7 +427,13 @@ def stepped_column_factor(
 ) -> Any: ...
 @overload
 def stepped_column_factor_f32(
-    e: Number, i1: Number, l1: Number, n1: Number, i2: Number, l2: Number, n2: Number
+    e: Number,
+    i1: Number,
+    l1: Number,
+    n1: Number,
+    i2: Number,
+    l2: Number,
+    n2: Number,
 ) -> f: ...
 @overload
 def stepped_column_factor_f32(
@@ -394,17 +449,27 @@ def stepped_column_factor_f32(
 def euler_load_foundation(e: Number, i: Number, l: Number, k_f: Number) -> FoundationResult: ...
 @overload
 def euler_load_foundation(
-    e: Number | Measured, i: Number | Measured, l: Number | Measured, k_f: Number | Measured
+    e: Number | Measured,
+    i: Number | Measured,
+    l: Number | Measured,
+    k_f: Number | Measured,
 ) -> Any: ...
 @overload
 def euler_load_foundation_f32(e: Number, i: Number, l: Number, k_f: Number) -> FoundationResult: ...
 @overload
 def euler_load_foundation_f32(
-    e: Number | Measured, i: Number | Measured, l: Number | Measured, k_f: Number | Measured
+    e: Number | Measured,
+    i: Number | Measured,
+    l: Number | Measured,
+    k_f: Number | Measured,
 ) -> Any: ...
 @overload
 def secant_max_stress_unequal(
-    sigma: Number, e: Number, slenderness: Number, ecc_a: Number, ecc_b: Number
+    sigma: Number,
+    e: Number,
+    slenderness: Number,
+    ecc_a: Number,
+    ecc_b: Number,
 ) -> f: ...
 @overload
 def secant_max_stress_unequal(
@@ -416,7 +481,11 @@ def secant_max_stress_unequal(
 ) -> Any: ...
 @overload
 def secant_max_stress_unequal_f32(
-    sigma: Number, e: Number, slenderness: Number, ecc_a: Number, ecc_b: Number
+    sigma: Number,
+    e: Number,
+    slenderness: Number,
+    ecc_a: Number,
+    ecc_b: Number,
 ) -> f: ...
 @overload
 def secant_max_stress_unequal_f32(
@@ -428,7 +497,11 @@ def secant_max_stress_unequal_f32(
 ) -> Any: ...
 @overload
 def secant_yield_stress_unequal(
-    yield_stress: Number, e: Number, slenderness: Number, ecc_a: Number, ecc_b: Number
+    yield_stress: Number,
+    e: Number,
+    slenderness: Number,
+    ecc_a: Number,
+    ecc_b: Number,
 ) -> f: ...
 @overload
 def secant_yield_stress_unequal(
@@ -440,7 +513,11 @@ def secant_yield_stress_unequal(
 ) -> Any: ...
 @overload
 def secant_yield_stress_unequal_f32(
-    yield_stress: Number, e: Number, slenderness: Number, ecc_a: Number, ecc_b: Number
+    yield_stress: Number,
+    e: Number,
+    slenderness: Number,
+    ecc_a: Number,
+    ecc_b: Number,
 ) -> f: ...
 @overload
 def secant_yield_stress_unequal_f32(
@@ -559,7 +636,10 @@ def tangent_modulus_stress(
 ) -> Any: ...
 @overload
 def tangent_modulus_stress_f32(
-    e: Number, sigma_02: Number, n: Number, slenderness: Number
+    e: Number,
+    sigma_02: Number,
+    n: Number,
+    slenderness: Number,
 ) -> f: ...
 @overload
 def tangent_modulus_stress_f32(
@@ -570,7 +650,13 @@ def tangent_modulus_stress_f32(
 ) -> Any: ...
 @overload
 def ltb_moment_monosymmetric(
-    e: Number, g: Number, iy: Number, j: Number, cw: Number, beta_x: Number, l: Number
+    e: Number,
+    g: Number,
+    iy: Number,
+    j: Number,
+    cw: Number,
+    beta_x: Number,
+    l: Number,
 ) -> f: ...
 @overload
 def ltb_moment_monosymmetric(
@@ -584,7 +670,13 @@ def ltb_moment_monosymmetric(
 ) -> Any: ...
 @overload
 def ltb_moment_monosymmetric_f32(
-    e: Number, g: Number, iy: Number, j: Number, cw: Number, beta_x: Number, l: Number
+    e: Number,
+    g: Number,
+    iy: Number,
+    j: Number,
+    cw: Number,
+    beta_x: Number,
+    l: Number,
 ) -> f: ...
 @overload
 def ltb_moment_monosymmetric_f32(
