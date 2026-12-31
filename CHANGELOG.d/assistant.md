@@ -1,0 +1,1 @@
+- Add a packaged assistant function catalog, plain-language search questions, and checks of API coverage, example results, search ranking and wheel resources.

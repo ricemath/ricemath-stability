@@ -12,6 +12,7 @@ import re
 import tomllib
 import zipfile
 from importlib import import_module
+from importlib.resources import files
 from unittest import TestCase
 
 import pyrmathstability as rm
@@ -128,3 +129,11 @@ def test_python_docs_describe_the_compiled_module() -> None:
     verify("wheel uses the compiled module" in text)
     verify("## Call overhead: ctypes and pyo3" in text)
     verify("maturin" in text)
+
+
+def test_installed_wheel_assistant_resource() -> None:
+    """Given the installed wheel, its assistant resource equals the documentation source."""
+    wheel_path()
+    resource = files("pyrmathstability").joinpath("assistant.json")
+    verify("site-packages" in str(resource), "resource must come from the installed wheel")
+    verify(resource.read_bytes() == (ROOT / "docs/assistant/functions.json").read_bytes())

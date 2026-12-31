@@ -112,6 +112,12 @@ lint_excel() {
     fi
 }
 
+require_tools() {
+    for tool in "$@"; do
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; return 1; }
+    done
+}
+
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
@@ -120,7 +126,21 @@ esac
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    (lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+    case "$language" in
+        capi) needed="cc c++" ;;
+        wasm) needed="node tsc" ;;
+        go) needed="gofmt go golangci-lint" ;;
+        ada) needed="gnatcheck" ;;
+        r) needed="Rscript" ;;
+        java) needed="javac" ;;
+        csharp) needed="dotnet" ;;
+        fortran) needed="gfortran" ;;
+        cobol) needed="cobc" ;;
+        perl) needed="perlcritic podchecker" ;;
+        matlab) needed="mh_lint mh_style" ;;
+        excel) needed="tsc node" ;;
+    esac
+    (require_tools $needed && lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 done
 test ! -e "$OUT/red"

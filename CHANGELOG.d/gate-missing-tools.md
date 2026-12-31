@@ -1,0 +1,1 @@
+- The gate checks required programs, Rust targets and language modules before builds, reports all missing prerequisites as `MISSING TOOL: name`, and fails instead of skipping checks.
