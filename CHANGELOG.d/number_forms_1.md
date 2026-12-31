@@ -1,1 +1,2 @@
 - Add exact ratio and integer input forms for alignment, beam-column, Euler, Johnson, lateral-torsional, plate, secant and torsional functions; retain native generic f32 evaluation.
+- Keep Kotlin, Swift and PHP page generation focused on plain functions by excluding declarations from the generated Rust number forms.

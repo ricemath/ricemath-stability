@@ -367,7 +367,7 @@ Each function is a top-level function of the package `com.ricemath.stability.kot
 
 **Call:** `plateKCompressionFreeEdge(alpha, nu)`.
 
-Not in this language: amplification_end_moments_ratio, amplification_fixed_point_load_ratio, amplification_fixed_uniform_end_ratio, amplification_fixed_uniform_mid_ratio, amplification_point_load_ratio, amplification_uniform_load_ratio, batch_force_scalar, batch_kernel, deflection_amplification_fixed_point_load_ratio, deflection_amplification_fixed_uniform_load_ratio, deflection_amplification_point_load_ratio, deflection_amplification_uniform_load_ratio, euler_load_batch, euler_load_foundation_ratio, euler_load_ratio, euler_slenderness_batch, euler_slenderness_ratio, euler_stress_batch, euler_stress_ratio, flexural_torsional_load_ratio, flexural_torsional_symmetric_ratio, g_for_k_braced_ratio, g_for_k_sway_ratio, johnson_stress_ratio, johnson_transition_ratio, k_braced_ratio, k_sway_ratio, ltb_length_ratio, ltb_moment_monosymmetric_ratio, ltb_moment_ratio, plate_critical_stress_ratio, plate_k_biaxial_ratio, plate_k_compression_clamped_ratio, plate_k_compression_free_edge_ratio, plate_k_compression_ratio, rankine_stress_ratio, secant_max_stress_ratio, secant_max_stress_unequal_ratio, secant_yield_stress_ratio, secant_yield_stress_unequal_ratio, stability_functions_ratio, stepped_column_factor_ratio, tangent_modulus_ratio, tangent_modulus_stress_ratio, torsional_load_ratio
+Not in this language: batch_force_scalar, batch_kernel, euler_load_batch, euler_slenderness_batch, euler_stress_batch
 
 <!-- functions:end -->
 
