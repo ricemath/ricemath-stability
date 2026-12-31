@@ -1,5 +1,5 @@
 // JavaScript wrapper of the ricemath-stability WebAssembly module (see docs/wasm.md).
-// It computes nothing: every number comes from the module. `load()` with no argument reads
+// Mechanics are evaluated by the module. `load()` with no argument reads
 // the packaged file stability.wasm next to this file (Node: node:fs/promises, browser: fetch).
 
 import { installNumberForms } from './number-forms-runtime.js';

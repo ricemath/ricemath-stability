@@ -32,8 +32,10 @@ test('registry coverage includes every available form or a documented omission',
 test('every form uses its registry example and preserves plain calls', () => {
   for (const row of rows.filter((r) => m.functionNames.includes(r.function))) {
     const name = camel(row.function);
-    // These registry examples are scalar decimal literals, including Rust suffixes.
-    const args = row.example.split(',').map((s) => s.split('*').map((v) => Number(v.trim().replace(/_/g, '').replace(/f64$/, ''))).reduce((a, b) => a * b, 1));
+    // Registry examples use scalar decimal literals, products and Rust suffixes.
+    const args = row.example.split(',').map((s) => s.split('*')
+      .map((v) => Number(v.trim().replace(/_/g, '').replace(/f64$/, '')))
+      .reduce((a, b) => a * b, 1));
     assert.ok(args.every(Number.isFinite), row.function);
     for (const p of [m.f64, m.f32]) {
       if (row.f32 !== '-') {
