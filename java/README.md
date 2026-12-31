@@ -6,26 +6,7 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 ## Install
 
-Use JDK 22 or later.
-
-Until then, build it from the source. Run these commands in a copy of this repository:
-
-```sh
-cargo build --release -p ricemath-stability-capi
-mkdir -p build/classes
-javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
-jar --create --file ricemath-stability.jar -C build/classes .
-```
-
-Run your program with the jar on the class path, `--enable-native-access=ALL-UNNAMED`, and the system property that names the C library:
-
-```sh
-java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib=/path/to/ricemath-stability/target/release/libricemath_stability_capi.so -cp ricemath-stability.jar:. Example
-```
-
-The package is not on Maven Central yet. When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform, so you install no C library.
-
-Maven:
+Use JDK 22 or later. Add the package with Maven:
 
 ```xml
 <dependency>
@@ -47,7 +28,22 @@ Gradle (Kotlin):
 implementation("com.ricemath:ricemath-stability:0.1.2")
 ```
 
-Run Java with `--enable-native-access=ALL-UNNAMED`.
+If the registry does not have this version, build it from the source:
+
+```sh
+cargo build --release -p ricemath-stability-capi
+mkdir -p build/classes
+javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
+jar --create --file ricemath-stability.jar -C build/classes .
+```
+
+Run your program with the jar on the class path, `--enable-native-access=ALL-UNNAMED`, and the system property that names the C library:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib=/path/to/ricemath-stability/target/release/libricemath_stability_capi.so -cp ricemath-stability.jar:. Example
+```
+
+For an installation from the registry, the jar holds the C library for each platform, so you install no C library.
 
 Platforms in the jar:
 

@@ -8,7 +8,7 @@ This page is about the package `ricemath.stability` for MATLAB and Octave. It ca
 
 ## Install
 
-The package is in no registry, not even File Exchange. Build it from a checkout of the repository. Use Octave 8 or later, or MATLAB with a supported C compiler. The build commands below are for Linux. For other systems, use the library and linker options of that system. The tests run only in Octave. No MATLAB licence is available to the tests.
+Install `ricemath.stability` from the MATLAB Add-On Explorer or Octave package index. If the registry does not have this version, build it from the source. Use Octave 8 or later, or MATLAB with a supported C compiler. The build commands below are for Linux. For other systems, use the library and linker options of that system. The tests run only in Octave. No MATLAB licence is available to the tests.
 
 What differs: Octave builds the MEX with `mkoctfile` and can install a package archive with `pkg install`. MATLAB builds the MEX with `mex` and uses `addpath`. The archive built for Octave only works for one machine type and one Octave version. Build it again on each machine.
 
@@ -1509,7 +1509,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. Only changes that a MATLAB and Octave user can see are listed.
 
-- **Unreleased:** MATLAB and Octave wrapper around the C library, with all 21 functions. Build it from a checkout. It is in no package registry.
+- MATLAB and Octave wrapper around the C library, with all 21 functions. Build it from a checkout.
 - **0.1.1 and 0.1.0 (2026-12-08):** no MATLAB and Octave package. These releases hold the Rust crate, which the C library wraps. The 21 functions were in the first release.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

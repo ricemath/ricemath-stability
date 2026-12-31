@@ -17,7 +17,7 @@ Load only one of the two at a time. Both use the same function names.
 
 **Supported:** Excel versions that run Office.js custom functions (Excel on the web, and Microsoft 365 desktop Excel for Windows and Mac). You need Node.js 22 or later to build the add-in files.
 
-Nothing is published: there is no store listing and no package. You build the add-in from a checkout and load it into Excel yourself. This is called sideloading.
+Build the add-in from a checkout and load it into Excel yourself. This is called sideloading.
 
 1. Build the add-in files: `node excel/tools/addin.mjs build target/excel/dist`.
 2. Serve the folder `target/excel/dist` over HTTPS on `localhost:3000`. Use a local certificate that Excel trusts. The URLs in the manifest are placeholders.
@@ -1264,7 +1264,7 @@ Functions that Excel does not have today have no `_U` twin: A function that is i
 
 Newest first. Only changes that an Excel user can see are listed.
 
-- **Unreleased:** Office.js add-in for Excel with 40 functions and 40 `_U` twins that take standard deviations. Build it from a checkout. It is in no store and no package registry.
+- Office.js add-in for Excel with 40 functions and 40 `_U` twins that take standard deviations. Build it from a checkout.
 - **0.1.1 and 0.1.0 (2026-12-08):** no Excel add-in. These releases hold the Rust crate.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

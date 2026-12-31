@@ -1405,7 +1405,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2
 
 - The Perl module `Math::RiceMath::Stability` is in this repository. It wraps the C library and has every function, for double and single precision. It is on CPAN as version 0.1.2: `cpanm Math::RiceMath::Stability` installs it. Or build it from a checkout, as the Install section shows.
 - New plain-language pages explain each function, its inputs, its result and when it gives an error.

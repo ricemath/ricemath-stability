@@ -8,7 +8,13 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 Use PHP 8.2 or later with the `ffi` extension. The package has no other dependency.
 
-The package is not on Packagist yet. Install it from the source. Run these steps in a copy of this repository:
+Install the package with Composer:
+
+```sh
+composer require ricemath/stability
+```
+
+If the registry does not have this version, build it from the source. Run these steps in a copy of this repository:
 
 1. Build the C library with cargo:
 
@@ -493,7 +499,7 @@ These Rust batch functions have no entry in the C header.
 
 ## Release notes
 
-0.1.2: PHP 8.2 or later package over the C library with FFI. It has a method for every function in the C header, in both precisions, with uncertain forms and detailed errors. It is not published yet.
+0.1.2: PHP 8.2 or later package over the C library with FFI. It has a method for every function in the C header, in both precisions, with uncertain forms and detailed errors.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
