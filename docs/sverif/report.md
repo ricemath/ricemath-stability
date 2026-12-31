@@ -11,9 +11,10 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
 ## Commands and results
 
 - **V1:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs -- --nocapture`:
-  the required-artifact run is recorded below. The earlier artifact-enabled run
-  without that environment flag passed 37 tests, zero failed and zero ignored,
-  in 19.39 seconds. Both native binding tests executed after the release build.
+  37 passed, zero failed, zero ignored, 1.49 seconds. Both native binding
+  tests execute after the release build; missing artifacts/tools are failures.
+  An earlier artifact-enabled run also passed all 37 tests in 19.39 seconds,
+  including the initial Go compilation.
 - **V2:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs --no-default-features`:
   37 passed, zero failed, zero ignored, 1.86 seconds. The flag makes missing C
   libraries or binding tools a failure instead of an early-return skip.
@@ -45,7 +46,7 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
   `package_specs: matching pass, stale rejected, check mode never writes`.
 - **V9:** `python3 -I tools/lint/check_lints.py`: `lint standard v1: ok,
   1 baseline exceptions`. `ruff check --config tools/lint/ruff-baseline.toml
-  tools/sverif`: `All checks passed!`. No lint exception is added.
+  tools tests`: `All checks passed!`. No lint exception is added.
 
 The first default/no_std runs had no release C library. Their two binding tests
 returned early, despite reporting harness success. Those runs are not accepted
@@ -118,7 +119,7 @@ missing local oracle import, clamped determinant generation and fresh binding
 replay are closed within the scopes recorded in the statement table.
 The following parts remain open or limited, and prevent grade A:
 
-- **F4-T — OPEN B, D7.3:** the two bound tests inspect fresh TSV factors, not
+- **F4-T — OPEN B, D7.3:** `tests/sverif/audit.rs` bound tests inspect fresh TSV factors, not
   every numerical assertion in the validation tests. Their passing result and
   V3 reproduction close the repaired vacuous amplification-bound defect only.
   Property, root-residual and truncation inequalities still need a per-assertion
@@ -148,6 +149,11 @@ V3 also reports two SKIPPED free-edge tuples: alpha=0.173, nu=0.4999 and their
 f32-rounded tuple. Their lowest root lies outside the oracle interval. Neither
 is counted among the 342 passing rows. Supported free-edge endpoint probes pass;
 this documented interval limit is retained, not silently extrapolated.
+
+The report consistency check reads all explicit OPEN/LIMIT grades, takes the
+lowest grade, and compares it with the final SVERIF line. It also verifies
+that each open finding ID appears in the rewritten follow-ups. Result:
+`report consistency: B; 4 open findings/limits; follow-ups match`.
 
 ## Packaged-audit review findings
 
