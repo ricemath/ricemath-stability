@@ -38,7 +38,8 @@ def outputs() -> dict[Path, str]:
         for suffix in ("", "_f32"):
             if suffix and row["f32"] == "-":
                 continue
-            for kind, out in (("Number", result), ("Number | Measured", "Any")):
+            measured = "Measured | f | None" if count == "1" else "Uncertain" + result
+            for kind, out in (("Number", result), ("Number | Measured", measured)):
                 args = ", ".join(f"{p}: {kind}" for p in params.split())
                 declaration = f"def {name}{suffix}({args}) -> {out}: ..."
                 if len(declaration) > 100:
