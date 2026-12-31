@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Given real argument types, select the listed number form without silent integer loss."""
 
@@ -10,6 +11,7 @@ import struct
 import sys
 from fractions import Fraction
 from pathlib import Path
+from unittest import TestCase
 from unittest.mock import patch
 
 import pyrmathstability as rm
@@ -34,6 +36,8 @@ def test_bool_refused(value: object) -> None:
 
 
 # Test inputs come from the shared examples, never from hand-written fixture values.
+
+verify = TestCase().assertTrue
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
@@ -76,16 +80,16 @@ def bits(result: object) -> tuple[bytes, ...]:
 
 def test_coverage() -> None:
     """Given every shared row, expose its forms or document why the binding omits it."""
-    assert set(_number_forms.FORMS) == BOUND
+    verify(set(_number_forms.FORMS) == BOUND)
     page = (ROOT / "python/README.md").read_text(encoding="utf-8")
     for row in ROWS:
         name = row["function"]
         if name not in BOUND:
-            assert f"`{name}`" in page
+            verify(f"`{name}`" in page)
             continue
-        assert callable(getattr(rm, name))
-        assert _number_forms.FORMS[name] == (row["f32"] != "-", row["ratio"] != "-")
-        assert callable(getattr(rm, name + "_f32")) == (row["f32"] != "-")
+        verify(callable(getattr(rm, name)))
+        verify(_number_forms.FORMS[name] == (row["f32"] != "-", row["ratio"] != "-"))
+        verify(callable(getattr(rm, name + "_f32")) == (row["f32"] != "-"))
 
 
 @pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
@@ -96,22 +100,22 @@ def test_every_form_example(row: dict[str, str]) -> None:
     fractions = example(row["example"])
     plain = [float(value) for value in fractions]
     expected = bits(FUNCTIONS[name](*plain))
-    assert bits(function(*plain)) == expected
-    assert bits(function(*fractions)) == expected
+    verify(bits(function(*plain)) == expected)
+    verify(bits(function(*fractions)) == expected)
     # Clearing denominators supplies whole-number inputs while preserving the example's domain.
     integers = [int(value) for value in fractions]
     if all(value.denominator == 1 for value in fractions):
-        assert bits(function(*integers)) == expected
+        verify(bits(function(*integers)) == expected)
     else:
         position = next((i for i, value in enumerate(fractions) if value.denominator == 1), None)
         if position is not None:
             mixed = list(fractions)
             mixed[position] = int(mixed[position])
-            assert bits(function(*mixed)) == expected
+            verify(bits(function(*mixed)) == expected)
     numpy = importlib.import_module("numpy")
     narrow = [numpy.float32(value) for value in plain]
-    assert bits(function(*narrow)) == bits(FUNCTIONS[name + "_f32"](*narrow))
-    assert bits(getattr(rm, name + "_f32")(*plain)) == bits(FUNCTIONS[name + "_f32"](*plain))
+    verify(bits(function(*narrow)) == bits(FUNCTIONS[name + "_f32"](*narrow)))
+    verify(bits(getattr(rm, name + "_f32")(*plain)) == bits(FUNCTIONS[name + "_f32"](*plain)))
 
 
 @pytest.mark.parametrize("name", sorted(BOUND))
@@ -127,7 +131,7 @@ def test_every_rounded_form_rejects_loss(name: str) -> None:
 
 def test_mixed_float_and_fraction() -> None:
     """Given a float beside exact inputs, call the plain form with checked conversions."""
-    assert rm.euler_stress(200_000.0, Fraction(100)) == rm.euler_stress(200_000.0, 100.0)
+    verify(rm.euler_stress(200_000.0, Fraction(100)) == rm.euler_stress(200_000.0, 100.0))
     with patch.object(_forms, "ratio_call", wraps=_forms.ratio_call) as ratio:
         rm.euler_stress(200_000, Fraction(100))
         ratio.assert_called_once()
@@ -152,8 +156,8 @@ def test_no_numpy_import() -> None:
     with patch.dict(sys.modules):
         sys.modules.pop("numpy", None)
         importlib.reload(_number_forms)
-        assert rm.euler_stress(200_000.0, 100.0) > 0
-        assert "numpy" not in sys.modules
+        verify(rm.euler_stress(200_000.0, 100.0) > 0)
+        verify("numpy" not in sys.modules)
 
 
 def test_ratio_abi_bounds() -> None:
@@ -165,6 +169,6 @@ def test_ratio_abi_bounds() -> None:
 
 def test_keyword_binding() -> None:
     """Given reordered keyword arguments, the original signature and order still apply."""
-    assert rm.euler_stress(slenderness=Fraction(100), e=200_000) == rm.euler_stress(200_000, 100)
+    verify(rm.euler_stress(slenderness=Fraction(100), e=200_000) == rm.euler_stress(200_000, 100))
     with pytest.raises(TypeError):
         rm.euler_stress(200_000, e=200_000, slenderness=100)

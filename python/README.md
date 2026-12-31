@@ -1519,10 +1519,10 @@ return the 32-bit result as an exact Python `float`; inputs above that range giv
 from fractions import Fraction
 import pyrmathstability as rm
 
-print(rm.amplification_uniform_load(0.0))       # plain float
-print(rm.amplification_uniform_load(0))         # checked integer
+print(rm.amplification_uniform_load(0.0))  # plain float
+print(rm.amplification_uniform_load(0))  # checked integer
 print(rm.amplification_uniform_load(Fraction(0, 1)))  # checked ratio
-print(rm.amplification_uniform_load_f32(0.0))   # explicit f32
+print(rm.amplification_uniform_load_f32(0.0))  # explicit f32
 ```
 
 Output:

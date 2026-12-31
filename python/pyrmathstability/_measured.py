@@ -85,13 +85,14 @@ def classify(name: str, value: object) -> tuple[Any, float, float] | None:
     return value, float(nominal), float(deviation)
 
 
-def correlation(inputs: list[Any], measured: list[Any], deviations: list[float]
+def correlation(
+    inputs: list[Any],
+    measured: list[Any],
+    deviations: list[float],
 ) -> list[float] | None:
     """Build the row-major correlation matrix from covariance functions, or None (identity)."""
     count = len(inputs)
-    if not any(
-        callable(getattr(m, "covariance", None)) for m in measured if m is not None
-    ):
+    if not any(callable(getattr(m, "covariance", None)) for m in measured if m is not None):
         return None
     matrix = [0.0] * (count * count)
     for i in range(count):
@@ -100,11 +101,7 @@ def correlation(inputs: list[Any], measured: list[Any], deviations: list[float]
             cov = 0.0
             for a, b in ((i, j), (j, i)):
                 method = getattr(measured[a], "covariance", None)
-                if (
-                    measured[a] is not None
-                    and measured[b] is not None
-                    and callable(method)
-                ):
+                if measured[a] is not None and measured[b] is not None and callable(method):
                     cov = float(cast("Any", method(inputs[b])))
                     break
             scale = deviations[i] * deviations[j]
@@ -121,7 +118,7 @@ def propagate(
 ) -> tuple[list[float], list[float], list[int]]:
     """Call the C _propagate function; return values, gradient rows and notes per output."""
     native_module = import_module(
-        "pyrmathstability._native"
+        "pyrmathstability._native",
     )  # the C library loads here only
     lib, detail_type = native_module.LIB, native_module.Detail
 
@@ -143,7 +140,12 @@ def propagate(
     outputs = (scalar * count)(), (scalar * count)(), (ct.c_int32 * count)()
     gradient, detail = (scalar * (count * size))(), detail_type()
     code = native(
-        array(*values), array(*deviations), flat, *outputs, gradient, ct.byref(detail)
+        array(*values),
+        array(*deviations),
+        flat,
+        *outputs,
+        gradient,
+        ct.byref(detail),
     )
     check(code, detail)
     return list(outputs[0]), list(gradient), list(outputs[2])
@@ -172,7 +174,9 @@ def measured_call(
     for note in dict.fromkeys(n for n in notes if n & 255 == NOTE_NEAR_LIMIT):
         where = f" at input {names[(note >> 8) - 1]}" if note >> 8 else ""
         warnings.warn(
-            f"{name}: near a limit or corner{where}", NearLimitWarning, stacklevel=3
+            f"{name}: near a limit or corner{where}",
+            NearLimitWarning,
+            stacklevel=3,
         )
     results, unavailable = [], {}
     labels = [f.name for f in fields(result_type)] if count > 1 else [name]
@@ -212,7 +216,9 @@ def wrap(
             return plain(*args, **kwargs)
         except TypeError as error:
             return measured_call(
-                (name, names, count, result_type), (args, kwargs), error
+                (name, names, count, result_type),
+                (args, kwargs),
+                error,
             )
 
     return call
@@ -228,6 +234,10 @@ def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
         for full in (name, name + "_f32"):
             if full in exports:
                 wrapped[full] = wrap(
-                    full, exports[full], params.split(), int(count), result_type
+                    full,
+                    exports[full],
+                    params.split(),
+                    int(count),
+                    result_type,
                 )
     return wrapped | EXPORTS

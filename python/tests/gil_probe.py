@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, as JSON."""
 
@@ -13,4 +14,4 @@ def gil_enabled() -> bool:
 
 before = gil_enabled()
 importlib.import_module("pyrmathstability")
-print(json.dumps({"before": before, "after": gil_enabled()}))
+sys.stdout.write(json.dumps({"before": before, "after": gil_enabled()}))
