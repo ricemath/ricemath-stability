@@ -321,10 +321,24 @@ def beam_oracle(name: str, a: tuple) -> list:
     }[name]]
 
 
-def route_x(name: str, a: tuple) -> float | None:
+def route_x(name: str, a: tuple) -> float | list[float] | None:
     """Return the numpy float64 value of route X, or None."""
     pi = np.pi
     v: list[Any] = [np.float64(t) for t in a]
+    if name in {"g_for_k_braced", "g_for_k_sway"}:
+        x = pi / v[0]
+        ct = x / np.tan(x)
+        if name == "g_for_k_braced":
+            return (1 - 2 * np.tan(x / 2) / x - v[1] / 2 * (1 - ct)) / (
+                v[1] / 4 * x*x + (1 - ct) / 2)
+        return (36 + 6 * v[1] * ct) / (v[1] * x*x - 6 * ct)
+    if name == "stability_functions":
+        w = pi * np.sqrt(v[0])
+        if w == 0:
+            return [4.0, 2.0]
+        denominator = 2 - 2 * np.cos(w) - w * np.sin(w)
+        return [w * (np.sin(w) - w * np.cos(w)) / denominator,
+                w * (w - np.sin(w)) / denominator]
     inner = (
         v[1] * v[3] + pi**2 * v[0] * v[4] / (v[7] * v[5]) ** 2 if len(v) > 7 else 0.0
     )
@@ -376,7 +390,8 @@ def point_rows(name: str, a: tuple, prec: str, k: float) -> list[str]:
         k = 2 ** math.ceil(math.log2(max(16.0, 4 * error / float(np.finfo(dtype).eps))))
     rows = []
     for idx, ov in enumerate(oracle(name, a)):
-        xs = "-" if (x is None or idx > 0) else repr(float(x))
+        component = x[idx] if isinstance(x, list) else x if idx == 0 else None
+        xs = "-" if component is None else repr(float(component))
         fields = [name, prec, str(idx), ",".join(repr(v) for v in a), mp.nstr(ov, 17), xs, repr(k)]
         rows.append("\t".join(fields))
     return rows

@@ -336,3 +336,53 @@ fn fresh_tolerances_are_discriminating() {
         }
     }
 }
+
+fn output_properties<T: Float>(precision: &str) {
+    for row in fresh_rows(precision) {
+        let values = call(row[0], &inputs::<T>(&row)).unwrap();
+        for (index, value) in values.iter().enumerate() {
+            assert!(value.is_finite());
+            if row[0] != "stability_functions" {
+                assert!(*value > T::ZERO, "{}: positive output", row[0]);
+                if index > 0 {
+                    assert_eq!(value.to_f64().fract(), 0.0, "integer mode");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn component_properties_both_types() {
+    output_properties::<f64>("f64");
+    output_properties::<f32>("f32");
+}
+
+#[test]
+fn independent_x_evidence_per_component() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for precision in ["f64", "f32"] {
+        let mut x_evidence = BTreeSet::new();
+        for folder in ["tests/fixtures", "tests/data"] {
+            for entry in std::fs::read_dir(root.join(folder)).unwrap() {
+                let path = entry.unwrap().path();
+                if path.extension().is_none_or(|ext| ext != "tsv")
+                    || path.file_stem().unwrap().to_str().unwrap().contains("f32") != (precision == "f32") {
+                    continue;
+                }
+                for line in std::fs::read_to_string(path).unwrap().lines() {
+                    let fields: Vec<_> = line.split('\t').collect();
+                    if !line.starts_with("#") && !line.starts_with("function\t") && fields.len() == 10 && fields[5] == "-" && fields[9] != "-" {
+                        x_evidence.insert((fields[0].to_string(), fields[4].to_string()));
+                    }
+                }
+            }
+        }
+        for row in fresh_rows(precision) {
+            if row[5] != "-" { x_evidence.insert((row[0].to_string(), row[2].to_string())); }
+        }
+        for row in fresh_rows(precision) {
+            assert!(x_evidence.contains(&(row[0].to_string(), row[2].to_string())), "{precision}: {} component {} lacks X", row[0], row[2]);
+        }
+    }
+}
