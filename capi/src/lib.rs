@@ -9,9 +9,12 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 
+#[rustfmt::skip]
+mod forms;
 pub mod measured;
 pub mod propagate;
 use core::ffi::{CStr, c_char};
+pub use forms::*;
 use ricemath_stability::{
     Error, Float, alignment, beamcolumn, euler, johnson, ltb, plate, secant, torsional,
 };
