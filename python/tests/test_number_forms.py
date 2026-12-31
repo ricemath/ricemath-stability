@@ -12,9 +12,11 @@ import shutil
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -33,7 +35,7 @@ def test_rounded_integer_loss(value: int | Fraction) -> None:
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_bool_refused(value: object) -> None:
+def test_bool_refused(value: bool) -> None:
     """Given a bool, when bound to a real input, then refuse the call."""
     with pytest.raises(TypeError):
         rm.euler_stress(200_000.0, value)
@@ -62,7 +64,11 @@ def example(text: str) -> list[Fraction]:
 
     def value(node: ast.expr) -> Fraction:
         if isinstance(node, ast.Constant):
-            return Fraction(ast.get_source_segment(clean, node).replace("_", ""))
+            segment = ast.get_source_segment(clean, node)
+            if segment is None:
+                message = f"missing numeric source: {text}"
+                raise ValueError(message)
+            return Fraction(segment.replace("_", ""))
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return -value(node.operand)
         if isinstance(node, ast.BinOp) and type(node.op) in OPS:
@@ -73,12 +79,19 @@ def example(text: str) -> list[Fraction]:
     tree = ast.parse("(" + clean + ",)", mode="eval")
     # The segment offsets above must refer to the same text parsed by ast.
     clean = "(" + clean + ",)"
+    if not isinstance(tree.body, ast.Tuple):
+        message = f"not an argument tuple: {text}"
+        raise ValueError(message)
     return [value(node) for node in tree.body.elts]
 
 
 def bits(result: object) -> tuple[bytes, ...]:
     """Compare scalar and named-field results including signed zero."""
-    values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+    values = (
+        dataclasses.astuple(result)
+        if dataclasses.is_dataclass(result) and not isinstance(result, type)
+        else (result,)
+    )
     return tuple(struct.pack(">d", value) for value in values)
 
 
@@ -113,7 +126,7 @@ def test_every_form_example(row: dict[str, str]) -> None:
     else:
         position = next((i for i, value in enumerate(fractions) if value.denominator == 1), None)
         if position is not None:
-            mixed = list(fractions)
+            mixed: list[Fraction | int] = list(fractions)
             mixed[position] = int(mixed[position])
             verify(bits(function(*mixed)) == expected)
     numpy = importlib.import_module("numpy")
@@ -126,7 +139,7 @@ def test_every_form_example(row: dict[str, str]) -> None:
 def test_every_rounded_form_rejects_loss(name: str) -> None:
     """Given each rounded binding, an integer above exact binary64 precision is refused."""
     row = next(row for row in SCALARS if row["function"] == name)
-    values = example(row["example"])
+    values: list[Fraction | int] = list(example(row["example"]))
     values[0] = 2**53 + 1
     for args in (values, [values[0], *(float(value) for value in values[1:])]):
         with pytest.raises((ValueError, OverflowError)):
@@ -175,7 +188,7 @@ def test_keyword_binding() -> None:
     """Given reordered keyword arguments, the original signature and order still apply."""
     verify(rm.euler_stress(slenderness=Fraction(100), e=200_000) == rm.euler_stress(200_000, 100))
     with pytest.raises(TypeError):
-        rm.euler_stress(200_000, e=200_000, slenderness=100)
+        cast("Callable[..., object]", rm.euler_stress)(200_000, e=200_000, slenderness=100)
 
 
 def test_pyo3_forms() -> None:
@@ -229,4 +242,4 @@ def test_bool_with_measured_input() -> None:
     """Given a bool beside a measured argument, reject it before uncertainty dispatch."""
     measured = SimpleNamespace(nominal=200_000.0, std_dev=1.0)
     with pytest.raises(TypeError):
-        rm.euler_stress(measured, slenderness=True)
+        rm.euler_stress(cast("rm.Measured", measured), slenderness=True)
