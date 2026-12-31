@@ -502,7 +502,18 @@ fn readme_index_covers_root_functions() -> Result<(), Box<dyn core::error::Error
         let (_, names) = statement.split_once('{').ok_or("missing export group")?;
         for name in names.trim_end().trim_end_matches('}').split(',') {
             let name = name.trim();
-            if !name.is_empty() {
+            // Generated forms follow their plain function in the README.
+            let generated = std::fs::read_dir("src/generated")?
+                .map(|entry| std::fs::read_to_string(entry?.path()))
+                .collect::<Result<Vec<_>, std::io::Error>>()?;
+            let is_generated = generated.iter().any(|source| {
+                source.lines().any(|line| {
+                    line.strip_prefix("pub fn ")
+                        .and_then(|rest| rest.split(['<', '(']).next())
+                        == Some(name)
+                })
+            });
+            if !name.is_empty() && !is_generated {
                 let row = format!("\n- [`{name}`](#{name}): returns ");
                 assert!(readme.contains(&row), "missing index row of {name}");
                 let section = format!("\n### `{name}`\n");
