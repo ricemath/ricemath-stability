@@ -14,6 +14,7 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -209,8 +210,10 @@ def test_standalone_pyo3_ratio(tmp_path: Path) -> None:
         [
             sys.executable,
             "-c",
-            "from fractions import Fraction; import pyrmathstability as p; "
-            "print(p.BACKEND, p.amplification_uniform_load(Fraction(0)))",
+            (
+                "from fractions import Fraction; import pyrmathstability as p; "
+                "print(p.BACKEND, p.amplification_uniform_load(Fraction(0)))"
+            ),
         ],
         cwd=tmp_path,
         env=env,
@@ -220,3 +223,10 @@ def test_standalone_pyo3_ratio(tmp_path: Path) -> None:
         timeout=10,
     )
     verify(result.stdout.strip() == "pyo3 1.0")
+
+
+def test_bool_with_measured_input() -> None:
+    """Given a bool beside a measured argument, reject it before uncertainty dispatch."""
+    measured = SimpleNamespace(nominal=200_000.0, std_dev=1.0)
+    with pytest.raises(TypeError):
+        rm.euler_stress(measured, slenderness=True)
