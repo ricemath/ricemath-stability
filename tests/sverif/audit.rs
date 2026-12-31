@@ -254,6 +254,7 @@ pub(super) fn accepts<T: Float>(row: &[&str], result: &Result<Vec<T>, Error>) ->
 
 fn mutation_audit<T: Float>(precision: &str) {
     let mut seen = BTreeSet::new();
+    let mut wrong_branches = BTreeSet::new();
     for row in fresh_rows(precision) {
         let args = inputs::<T>(&row);
         let result = call(row[0], &args);
@@ -275,6 +276,13 @@ fn mutation_audit<T: Float>(precision: &str) {
                 row[0]
             );
         }
+        // Substituting the unamplified/identity branch must be rejected at a witness
+        // for each API; valid identity-limit rows are intentionally retained.
+        let mut identity = values.clone();
+        identity[index] = T::ONE;
+        if !accepts::<T>(&row, &Ok(identity)) {
+            wrong_branches.insert(row[0]);
+        }
         for wrong in [
             Error::NotFinite,
             Error::NotConverged { steps: 0 },
@@ -292,6 +300,7 @@ fn mutation_audit<T: Float>(precision: &str) {
         }
     }
     assert_eq!(seen.len(), 45);
+    assert_eq!(wrong_branches.len(), 40);
 }
 
 #[test]
