@@ -7,7 +7,10 @@ import csv
 import dataclasses
 import importlib
 import operator
+import os
+import shutil
 import struct
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -172,3 +175,47 @@ def test_keyword_binding() -> None:
     verify(rm.euler_stress(slenderness=Fraction(100), e=200_000) == rm.euler_stress(200_000, 100))
     with pytest.raises(TypeError):
         rm.euler_stress(200_000, e=200_000, slenderness=100)
+
+
+def test_pyo3_forms() -> None:
+    """Given the optional extension, generated forms agree with each native precision."""
+    if not os.environ.get("RICEMATH_STABILITY_PYO3"):
+        pytest.skip("the pyo3 build is not configured")
+    module = importlib.import_module("test_bdd_pyo3_errors").load_pyo3()
+    exports = {name: getattr(module, name) for name in module.__all__}
+    wrapped = _number_forms.wrap_all(exports)
+    numpy = importlib.import_module("numpy")
+    for row in SCALARS:
+        name = row["function"]
+        ratios = example(row["example"])
+        plain = [float(value) for value in ratios]
+        narrow = [numpy.float32(value) for value in plain]
+        verify(bits(wrapped[name](*ratios)) == bits(exports[name](*plain)))
+        verify(bits(wrapped[name](*plain)) == bits(exports[name](*plain)))
+        verify(bits(wrapped[name](*narrow)) == bits(exports[name + "_f32"](*narrow)))
+
+
+def test_standalone_pyo3_ratio(tmp_path: Path) -> None:
+    """Given only the extension, a ratio call uses its embedded C exports."""
+    extension = os.environ.get("RICEMATH_STABILITY_PYO3")
+    if not extension:
+        pytest.skip("the pyo3 build is not configured")
+    package = tmp_path / "pyrmathstability"
+    shutil.copytree(ROOT / "python/pyrmathstability", package)
+    shutil.copyfile(extension, package / "_native_pyo3.abi3.so")
+    env = os.environ | {"PYTHONPATH": str(tmp_path)}
+    env.pop("RICEMATH_STABILITY_LIB", None)
+    command = (
+        "from fractions import Fraction; import pyrmathstability as p; "
+        "print(p.BACKEND, p.amplification_uniform_load(Fraction(0)))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", command],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    verify(result.stdout.strip() == "pyo3 1.0")
