@@ -69,12 +69,19 @@ fn complete_check_finds_new_function_and_open_cell() {
         )
     );
     let text = fs::read_to_string(&source).unwrap();
-    fs::write(&source, format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n")).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
     let (ok, message) = number_forms_tool(&root, &["--check"]);
     assert!(!ok && message.contains("a.tsv: is old"), "{message}");
     assert!(number_forms_tool(&root, &["--write", "a"]).0);
     let (ok, message) = number_forms_tool(&root, &["--check"]);
-    assert!(!ok && message.contains("twice: replace the `?`"), "{message}");
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
     fs::remove_dir_all(&root).unwrap();
 }
 
@@ -137,7 +144,7 @@ fn native_f32_forms_replay_the_original_fixtures() {
 #[test]
 fn language_pages_skip_only_declared_generated_forms() {
     // Given generated forms, when language pages read exports, then handwritten names remain.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let generator = root.join("tools/gen_kotlin.py");
     assert!(
         generator.is_file() || !root.join(".git").exists(),
@@ -146,7 +153,7 @@ fn language_pages_skip_only_declared_generated_forms() {
     if !generator.is_file() {
         return;
     }
-    let output = std::process::Command::new("python3")
+    let output = Command::new("python3")
         .args([
             "-I",
             "-c",
