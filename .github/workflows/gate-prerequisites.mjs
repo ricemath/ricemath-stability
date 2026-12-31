@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ const gate = readFileSync(gatePath, 'utf8');
 const tools = [
   'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go',
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker',
+  'mkoctfile', 'node', 'npm', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker',
   'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
   'x86_64-w64-mingw32-gcc', 'gofmt', 'gfortran', 'fpm', 'cobc', 'gprbuild',
   'gnatformat', 'gnatcheck', 'gnatprove', 'qemu-aarch64', 'aarch64-linux-gnu-gcc',
@@ -378,8 +378,16 @@ test('gate-setup.sh fetches every Cargo.lock of the repository', () => {
 });
 
 test('gate scripts never skip a missing tool', () => {
-  const scripts = [gate, ...['kotlin', 'php', 'swift', 'vb'].map((language) =>
-    readFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), 'utf8'))];
+  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
+  const partFolder = new URL('../../tools/gate.d/', import.meta.url);
+  const scripts = [gate,
+    ...['kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+      'tools/lint.sh', 'tools/python/sdist_install_check.sh', 'r/check.sh',
+      'fortran/run.sh', 'cobol/run.sh', 'csharp/pack.sh'].map((path) =>
+      readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')),
+    ...readdirSync(partFolder).filter((path) => path.endsWith('.sh')).map((path) =>
+      readFileSync(new URL(path, partFolder), 'utf8')),
+  ];
   for (const script of scripts) assert.doesNotMatch(script, /SKIPPED/);
 });
 
