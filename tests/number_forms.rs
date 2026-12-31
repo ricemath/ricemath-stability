@@ -55,6 +55,15 @@ fn native_f32_forms_replay_the_original_fixtures() {
 #[test]
 fn language_pages_skip_only_declared_generated_forms() {
     // Given generated forms, when language pages read exports, then handwritten names remain.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let generator = root.join("tools/gen_kotlin.py");
+    assert!(
+        generator.is_file() || !root.join(".git").exists(),
+        "missing page generator"
+    );
+    if !generator.is_file() {
+        return;
+    }
     let output = std::process::Command::new("python3")
         .args([
             "-I",
@@ -86,7 +95,7 @@ with tempfile.TemporaryDirectory() as folder:
         assert reader() == ['hand_f32', 'hand_ratio', 'plain'], name
 ",
         ])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .current_dir(root)
         .output()
         .unwrap();
     assert!(
