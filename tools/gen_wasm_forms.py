@@ -42,6 +42,7 @@ def outputs() -> dict[str, str]:
         + json.dumps(metadata, indent=2)
         + ";\n",
         "wasm/js/number-forms.d.ts": BANNER
+        + "export const NUMBER_FORMS: ReadonlyArray<readonly [string, readonly string[], boolean, boolean]>;\n"
         + "/** Signed 64-bit numerator and nonzero signed 64-bit denominator. */\n"
         + "export interface Ratio { readonly num: bigint; readonly den: bigint; }\n"
         + "/** Integer or ratio; mixed inputs are accepted. */\n"

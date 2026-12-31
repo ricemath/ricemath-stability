@@ -20,7 +20,7 @@ for (const precision of [m.f64, m.f32]) {
   assert.deepEqual(members, Object.keys(precision).filter((n) => n !== 'call').sort(), 'Functions');
   assert.equal(typeof precision.call, 'function');
 }
-assert.match(declarations, /export interface Precision extends Functions extends NumberForms\s*\{[^}]*\bcall\(/);
+assert.match(declarations, /export interface Precision extends Functions\s*\{[^}]*\bcall\(/);
 const pkg = JSON.parse(read('package.json'));
 assert.equal(Object.hasOwn(pkg, 'private'), false, 'the npm package is publishable');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
