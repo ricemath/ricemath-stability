@@ -125,3 +125,11 @@ reproduces 342 rows; `--bindings` passes 342 C/Python and wasm components plus
 Go/cgo values and error payloads after local builds. Focused Clippy, rustfmt,
 Ruff, bibliography, specs and fixture MANIFEST checks pass. The full gate was
 not run, as required by the launcher; it remains a merge-test obligation.
+
+Retained package-generator lint finding: repaired. The stale-bundle diagnostic
+is assigned to a variable before raising `SystemExit`, preserving its text and
+failure behavior. `ruff check --config tools/lint/ruff-baseline.toml tools tests`
+and `python3 -I tools/lint/check_lints.py` pass without a new exception or a
+baseline change. `python3 -I tools/sverif/package_specs.py --check` confirms all
+27 contracts match. A temporary-root check confirms a matching bundle passes,
+a stale bundle raises the original diagnostic, and neither check writes output.
