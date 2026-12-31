@@ -51,3 +51,43 @@ fn native_f32_forms_replay_the_original_fixtures() {
     // Given native f32 inputs, when the plain generic form runs, then original fixtures pass.
     common::replay::<f32, _>("euler_load", "-", replay::<f32>);
 }
+
+#[test]
+fn language_pages_skip_only_declared_generated_forms() {
+    // Given generated forms, when language pages read exports, then handwritten names remain.
+    let output = std::process::Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import importlib
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd() / 'tools'))
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    (root / 'src').mkdir()
+    names = ['plain', 'plain_ratio', 'plain_f32', 'hand_ratio', 'hand_f32']
+    (root / 'src/lib.rs').write_text('pub use sample::{' + ', '.join(names) + '};\n')
+    readers = []
+    for name in ['gen_kotlin', 'gen_swift', 'gen_php']:
+        module = importlib.import_module(name)
+        module.ROOT = root
+        reader = module.root_functions if name == 'gen_php' else lambda m=module: m.lib_names(root)
+        assert reader() == sorted(names), name
+        readers.append((name, reader))
+    (root / 'src/generated').mkdir()
+    (root / 'src/generated/sample.rs').write_text(
+        'pub fn plain_ratio() {}\npub fn plain_f32() {}\n'
+    )
+    for name, reader in readers:
+        assert reader() == ['hand_f32', 'hand_ratio', 'plain'], name
+"#,
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
