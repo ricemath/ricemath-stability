@@ -343,6 +343,7 @@ mod ex_worked_plate_stress {
 
 /// A README example: its module name, and a function that runs the module copy.
 type Example = (&'static str, fn() -> Result<(), Error>);
+type WorkedExample = (&'static str, fn() -> Result<(), Error>, &'static str);
 
 fn examples() -> Vec<Example> {
     vec![
@@ -404,7 +405,7 @@ fn worked_page_rust_examples_run_and_match_results() -> Result<(), Box<dyn core:
             Ok(code.trim_end())
         })
         .collect::<Result<_, Box<dyn core::error::Error>>>()?;
-    let expected: [(&str, fn() -> Result<(), Error>, &str); 3] = [
+    let expected: [WorkedExample; 3] = [
         (
             "worked_euler_load",
             ex_worked_euler_load::main,
