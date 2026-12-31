@@ -50,6 +50,11 @@ fn documentation_contracts() {
             normalized.contains("dimensionless") || normalized.contains("units"),
             "{name}: units"
         );
+        assert!(doc.contains("# References"), "{name}: citation section");
+        assert!(
+            doc.contains("locator missing") && doc.contains("not read"),
+            "{name}: honest unread citation"
+        );
         for fragment in contract_fragments(name) {
             assert!(
                 normalized.contains(fragment),
@@ -438,4 +443,66 @@ fn invalid_result_audit<T: Float>(precision: &str) {
 fn wrong_error_kinds_and_arguments_are_rejected() {
     invalid_result_audit::<f64>("f64");
     invalid_result_audit::<f32>("f32");
+}
+
+#[test]
+fn evidence_matches_frozen_spec_signatures() {
+    let mut declared = BTreeSet::new();
+    for spec in specs() {
+        for name in field(&spec, "items")
+            .trim_matches(['[', ']'])
+            .split(',')
+            .map(str::trim)
+        {
+            let signature = format!("pub fn {name}<T: Float>");
+            if !spec.contains(&signature) || name.ends_with("_u") || name.ends_with("_propagate") {
+                continue;
+            }
+            declared.insert(name.to_string());
+        }
+    }
+    for precision in ["f64", "f32"] {
+        let present: BTreeSet<_> = fresh_rows(precision)
+            .map(|row| row[0].to_string())
+            .collect();
+        assert_eq!(present, declared, "{precision}: implemented plain specs");
+    }
+}
+
+#[test]
+fn fresh_bounds_follow_fixture_policy() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for precision in ["f64", "f32"] {
+        let mut factors: BTreeMap<String, f64> = BTreeMap::new();
+        for folder in ["tests/fixtures", "tests/data"] {
+            for entry in std::fs::read_dir(root.join(folder)).unwrap() {
+                let path = entry.unwrap().path();
+                if path.extension().is_none_or(|ext| ext != "tsv")
+                    || path.file_stem().unwrap().to_str().unwrap().contains("f32")
+                        != (precision == "f32")
+                {
+                    continue;
+                }
+                for line in std::fs::read_to_string(path).unwrap().lines() {
+                    let fields: Vec<_> = line.split('\t').collect();
+                    if line.starts_with('#') || fields.len() != 10 || fields[5] != "-" {
+                        continue;
+                    }
+                    let k: f64 = fields[8].parse().unwrap();
+                    let factor = factors.entry(fields[0].to_string()).or_insert(16.0);
+                    *factor = factor.max(k);
+                }
+            }
+        }
+        for row in fresh_rows(precision).filter(|row| !row[0].contains("amplification")) {
+            let mut expected = factors[row[0]];
+            if row[0] == "g_for_k_sway" {
+                let k: f64 = row[3].split(',').next().unwrap().parse().unwrap();
+                // Subtracting one loses relative precision in proportion to 1/|K-1|.
+                expected *= (1.0 / (k - 1.0).abs()).max(1.0);
+            }
+            let actual: f64 = row[6].parse().unwrap();
+            assert_eq!(actual.to_bits(), expected.to_bits(), "{}", row.join("\t"));
+        }
+    }
 }
