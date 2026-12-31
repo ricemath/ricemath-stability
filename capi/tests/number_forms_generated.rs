@@ -26,8 +26,7 @@ fn euler_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_euler_load_i64(200_000_000_000, 0, 4, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_load::<f32>(200e9_f32, 8e-6_f32, 4.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -53,8 +52,7 @@ fn euler_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_euler_stress_i64(200_000, 100, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_stress::<f32>(200_000.0_f32, 100.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -80,8 +78,7 @@ fn euler_slenderness_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_euler_slenderness_i64(200_000, 250, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_slenderness::<f32>(200_000.0_f32, 250.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -107,8 +104,7 @@ fn secant_max_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_secant_max_stress_i64(100, 200_000, 80, 0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_max_stress::<f32>(100.0_f32, 200_000.0_f32, 80.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -134,8 +130,7 @@ fn secant_yield_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_secant_yield_stress_i64(250, 200_000, 100, 0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_yield_stress::<f32>(250.0_f32, 200_000.0_f32, 100.0_f32, 0.25_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -161,8 +156,7 @@ fn johnson_transition_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_johnson_transition_i64(250, 200_000, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::johnson_transition::<f32>(250.0_f32, 200_000.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -188,8 +182,7 @@ fn johnson_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_johnson_stress_i64(250, 200_000, 80, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::johnson_stress::<f32>(250.0_f32, 200_000.0_f32, 80.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -215,8 +208,7 @@ fn rankine_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_rankine_stress_i64(250, 200_000, 100, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::rankine_stress::<f32>(250.0_f32, 200_000.0_f32, 100.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -242,8 +234,7 @@ fn k_braced_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_k_braced_i64(1, 1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = alignment::k_braced::<f32>(1.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -269,8 +260,7 @@ fn k_sway_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_k_sway_i64(1, 1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = alignment::k_sway::<f32>(1.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -296,8 +286,7 @@ fn torsional_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_torsional_load_i64(160_000, 80_000, 2, 0, 3_000, 4, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = torsional::torsional_load::<f32>(2.0 * 80_000.0_f32, 80_000.0_f32, 2.0_f32, 0.0_f32, 3_000.0_f32, 4.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -323,8 +312,7 @@ fn flexural_torsional_symmetric_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_flexural_torsional_symmetric_i64(5, 5, 1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = torsional::flexural_torsional_symmetric::<f32>(5.0_f32, 5.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -350,8 +338,7 @@ fn flexural_torsional_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_flexural_torsional_load_i64(3, 5, 4, 0, 0, 2, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = torsional::flexural_torsional_load::<f32>(3.0_f32, 5.0_f32, 4.0_f32, 0.0_f32, 0.0_f32, 2.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -377,8 +364,7 @@ fn ltb_moment_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_ltb_moment_i64(200_000, 80_000, 1_000_000, 10_000, 10_000_000_000, 3_000, 1, 1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = ltb::ltb_moment::<f32>(2e5_f32, 8e4_f32, 1e6_f32, 1e4_f32, 1e10_f32, 3000.0_f32, 1.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -404,8 +390,7 @@ fn ltb_length_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_ltb_length_i64(200_000, 80_000, 1_000_000, 10_000, 10_000_000_000, 1_000_000, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = ltb::ltb_length::<f32>(2e5_f32, 8e4_f32, 1e6_f32, 1e4_f32, 1e10_f32, 1e6_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -431,8 +416,7 @@ fn plate_k_compression_forms() {
     let mut whole = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_plate_k_compression_i64(1, &raw mut whole[0], &raw mut whole[1], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = plate::plate_k_compression::<f32>(1.0_f32);
     let mut small = [7.5_f32; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -458,8 +442,7 @@ fn plate_k_biaxial_forms() {
     let mut whole = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_plate_k_biaxial_i64(1, 0, &raw mut whole[0], &raw mut whole[1], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = plate::plate_k_biaxial::<f32>(1.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -485,8 +468,7 @@ fn plate_critical_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_plate_critical_stress_i64(4, 200_000, 0, 2, 200, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = plate::plate_critical_stress::<f32>(4.0_f32, 200_000.0_f32, 0.3_f32, 2.0_f32, 200.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -512,8 +494,7 @@ fn amplification_uniform_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_amplification_uniform_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::amplification_uniform_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -539,8 +520,7 @@ fn amplification_point_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_amplification_point_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::amplification_point_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -566,8 +546,7 @@ fn amplification_end_moments_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_amplification_end_moments_i64(0, -1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::amplification_end_moments::<f32>(0.05_f32, -1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -593,8 +572,7 @@ fn stepped_column_factor_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_stepped_column_factor_i64(200, 3, 1, 1, 3, 2, 1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::stepped_column_factor::<f32>(200.0_f32, 3.0_f32, 1.0_f32, 1.0_f32, 3.0_f32, 2.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -620,8 +598,7 @@ fn euler_load_foundation_forms() {
     let mut whole = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_euler_load_foundation_i64(200_000_000_000, 0, 4, 0, &raw mut whole[0], &raw mut whole[1], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = euler::euler_load_foundation::<f32>(200e9_f32, 8e-6_f32, 4.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -647,8 +624,7 @@ fn secant_max_stress_unequal_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_secant_max_stress_unequal_i64(100, 200_000, 80, 0, 0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_max_stress_unequal::<f32>(100.0_f32, 200_000.0_f32, 80.0_f32, -0.3_f32, 0.3_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -674,8 +650,7 @@ fn secant_yield_stress_unequal_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_secant_yield_stress_unequal_i64(250, 200_000, 80, -1, 1, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = secant::secant_yield_stress_unequal::<f32>(250.0_f32, 200_000.0_f32, 80.0_f32, -1.0_f32, 1.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -701,8 +676,7 @@ fn g_for_k_braced_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_g_for_k_braced_i64(1, 5, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = alignment::g_for_k_braced::<f32>(0.8_f32, 5.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -728,8 +702,7 @@ fn g_for_k_sway_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_g_for_k_sway_i64(2, 5, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = alignment::g_for_k_sway::<f32>(2.0_f32, 5.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -755,8 +728,7 @@ fn stability_functions_forms() {
     let mut whole = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_stability_functions_i64(0, &raw mut whole[0], &raw mut whole[1], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = alignment::stability_functions::<f32>(0.0_f32);
     let mut small = [7.5_f32; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -782,8 +754,7 @@ fn amplification_fixed_uniform_end_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_amplification_fixed_uniform_end_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::amplification_fixed_uniform_end::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -809,8 +780,7 @@ fn amplification_fixed_uniform_mid_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_amplification_fixed_uniform_mid_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::amplification_fixed_uniform_mid::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -836,8 +806,7 @@ fn amplification_fixed_point_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_amplification_fixed_point_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::amplification_fixed_point_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -863,8 +832,7 @@ fn deflection_amplification_uniform_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_deflection_amplification_uniform_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::deflection_amplification_uniform_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -890,8 +858,7 @@ fn deflection_amplification_point_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_deflection_amplification_point_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::deflection_amplification_point_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -917,8 +884,7 @@ fn deflection_amplification_fixed_uniform_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_deflection_amplification_fixed_uniform_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::deflection_amplification_fixed_uniform_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -944,8 +910,7 @@ fn deflection_amplification_fixed_point_load_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_deflection_amplification_fixed_point_load_i64(0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = beamcolumn::deflection_amplification_fixed_point_load::<f32>(0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -971,8 +936,7 @@ fn tangent_modulus_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_tangent_modulus_i64(200_000, 250, 5, 0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::tangent_modulus::<f32>(200_000.0_f32, 250.0_f32, 5.0_f32, 0.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -998,8 +962,7 @@ fn tangent_modulus_stress_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_tangent_modulus_stress_i64(200_000, 250, 5, 100, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = johnson::tangent_modulus_stress::<f32>(200_000.0_f32, 250.0_f32, 5.0_f32, 100.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -1025,8 +988,7 @@ fn ltb_moment_monosymmetric_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_ltb_moment_monosymmetric_i64(200_000, 80_000, 1_000_000, 10_000, 10_000_000_000, 0, 3_000, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = ltb::ltb_moment_monosymmetric::<f32>(2e5_f32, 8e4_f32, 1e6_f32, 1e4_f32, 1e10_f32, 0.0_f32, 3000.0_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -1052,8 +1014,7 @@ fn plate_k_compression_clamped_forms() {
     let mut whole = [7.5_f64; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_plate_k_compression_clamped_i64(1, &raw mut whole[0], &raw mut whole[1], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = plate::plate_k_compression_clamped::<f32>(1.0_f32);
     let mut small = [7.5_f32; 2];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
@@ -1079,8 +1040,7 @@ fn plate_k_compression_free_edge_forms() {
     let mut whole = [7.5_f64; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.
     let code_whole = unsafe { rm_stability_plate_k_compression_free_edge_i64(20, 0, &raw mut whole[0], null_mut()) };
-    assert_eq!((code_whole, bits(&whole)),
-        (code_plain_int, bits(&plain_int)));
+    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));
     let core = plate::plate_k_compression_free_edge::<f32>(20.0_f32, 0.3_f32);
     let mut small = [7.5_f32; 1];
     // SAFETY: the outputs are separate writable values; a null detail is allowed.

@@ -226,8 +226,7 @@ def test_of(e: Export) -> str:
         text.extend((
             run(e.name, [plain_int], "plain_int"),
             run(f"{e.name}_i64", [f"{i:_}" for i in ints], "whole"),
-            "    assert_eq!((code_whole, bits(&whole)),\n"
-            "        (code_plain_int, bits(&plain_int)));\n"))
+            "    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));\n"))
     one = ", ".join(plain_literal(a, "_f32") for a in e.example)
     text.extend((
         f"    let core = {e.module}::{e.core}::<f32>({one});\n"
