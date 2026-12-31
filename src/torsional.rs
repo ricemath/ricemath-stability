@@ -688,3 +688,8 @@ pub fn torsional_load_propagate<T: Float>(
 ) -> Result<Propagated<T, 6>, UncertainError> {
     torsional_load_uncertainty(values, deviations, correlation, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/torsional.rs"]
+mod forms;
+pub use forms::*;

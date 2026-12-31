@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+plate_k_compression	yes	native	yes	rounded	yes		1.0_f64	
+plate_k_biaxial	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+plate_critical_stress	yes	native	yes	rounded	yes		4.0_f64, 200_000.0, 0.3, 2.0, 200.0	
+plate_k_compression_clamped	yes	native	yes	rounded	yes		1.0_f64	
+plate_k_compression_free_edge	yes	native	yes	rounded	yes		20.0_f64, 0.3	

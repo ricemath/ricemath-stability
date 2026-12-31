@@ -1452,3 +1452,8 @@ fn deflection_amplification_fixed_point_load_uncertainty<T: Float>(
         full_gradient,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/beamcolumn.rs"]
+mod forms;
+pub use forms::*;

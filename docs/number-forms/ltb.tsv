@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ltb_moment	yes	native	yes	rounded	yes		2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0	
+ltb_length	yes	native	yes	rounded	yes		?	
+ltb_moment_monosymmetric	yes	native	yes	rounded	yes		2e5_f64, 8e4, 1e6, 1e4, 1e10, 0.0, 3000.0	

@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+euler_load	yes	native	yes	rounded	yes		200e9_f64, 8e-6, 4.0	
+stepped_column_factor	yes	native	yes	rounded	yes		200.0_f64, 3.0, 1.0, 1.0, 3.0, 2.0, 1.0	
+euler_load_foundation	yes	native	yes	rounded	yes		200e9_f64, 8e-6, 4.0, 0.0	
+euler_stress	yes	native	yes	rounded	yes		200_000.0_f64, 100.0	
+euler_slenderness	yes	native	yes	rounded	yes		200_000.0_f64, 250.0	

@@ -1109,6 +1109,11 @@ pub fn plate_critical_stress_propagate<T: Float>(
     plate_critical_stress_uncertainty(values, deviations, correlation, true)
 }
 
+#[rustfmt::skip]
+#[path = "generated/plate.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::smaller;

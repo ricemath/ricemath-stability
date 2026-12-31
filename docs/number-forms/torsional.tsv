@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+torsional_load	yes	native	yes	rounded	yes		2.0 * 80_000.0_f64, 80_000.0, 2.0, 0.0, 3_000.0, 4.0	
+flexural_torsional_symmetric	yes	native	yes	rounded	yes		5.0_f64, 5.0, 1.0	
+flexural_torsional_load	yes	native	yes	rounded	yes		3.0_f64, 5.0, 4.0, 0.0, 0.0, 2.0	

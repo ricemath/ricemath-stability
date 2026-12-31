@@ -343,6 +343,11 @@ pub fn euler_slenderness<T: Float>(e: T, stress: T) -> Result<T, Error> {
     finite(T::PI * (e.sqrt() / stress.sqrt()))
 }
 
+#[rustfmt::skip]
+#[path = "generated/euler.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{euler_load, euler_load_foundation, euler_slenderness, euler_stress};
