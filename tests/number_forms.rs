@@ -1,8 +1,15 @@
 //! Exact input forms preserve plain results, input errors and native f32 evaluation.
 mod common;
+#[path = "tool_present/mod.rs"]
+mod tool_present;
 
 use common::Case;
-use ricemath_stability::{Error, Float, Fraction, euler_load_ratio, euler_stress_ratio};
+use ricemath_stability::{
+    Error, ExactNumber, Float, Fraction, euler_load_ratio, euler_stress_ratio,
+};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 
 fn replay<T: Float>(case: &Case) -> Result<Vec<T>, Error> {
     Ok(vec![ricemath_stability::euler_load(
@@ -10,6 +17,72 @@ fn replay<T: Float>(case: &Case) -> Result<Vec<T>, Error> {
         case.arg(1),
         case.arg(2),
     )?])
+}
+
+fn number_forms_tool(root: &Path, args: &[&str]) -> (bool, String) {
+    let output = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/gen_number_forms.py"))
+        .args(args)
+        .output();
+    match output {
+        Ok(run) => (
+            run.status.success(),
+            String::from_utf8_lossy(&[run.stdout, run.stderr].concat()).into_owned(),
+        ),
+        Err(error) => (false, error.to_string()),
+    }
+}
+
+#[test]
+fn complete_check_finds_new_function_and_open_cell() {
+    // Given a module list, when a function or cell is missing, then complete check identifies it.
+    let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !here.join("tools").is_dir() {
+        eprintln!("SKIP: tools/ is not in packaged crate");
+        return;
+    }
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::create_dir_all(root.join("tools")).unwrap();
+    fs::copy(
+        here.join("tools/gen_number_forms.py"),
+        root.join("tools/gen_number_forms.py"),
+    )
+    .unwrap();
+    let source = root.join("src/a.rs");
+    fs::write(
+        &source,
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n",
+    )
+    .unwrap();
+    assert!(number_forms_tool(&root, &["--write", "a"]).0);
+    assert_eq!(
+        number_forms_tool(&root, &["--check"]),
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
+    );
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        format!("{text}\npub fn twice(x: f64) -> f64 {{}}\n"),
+    )
+    .unwrap();
+    let (ok, message) = number_forms_tool(&root, &["--check"]);
+    assert!(!ok && message.contains("a.tsv: is old"), "{message}");
+    assert!(number_forms_tool(&root, &["--write", "a"]).0);
+    let (ok, message) = number_forms_tool(&root, &["--check"]);
+    assert!(
+        !ok && message.contains("twice: replace the `?`"),
+        "{message}"
+    );
+    fs::remove_dir_all(&root).unwrap();
 }
 
 #[test]
@@ -47,6 +120,22 @@ fn invalid_exact_inputs_name_the_argument() {
 }
 
 #[test]
+fn integers_that_f64_cannot_hold_are_refused() {
+    // Given exact integer inputs, when converted, then only exactly representable values pass.
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(Fraction::to_float)
+    );
+    assert_eq!((1, 0).to_f64(), None);
+}
+
+#[test]
 fn native_f32_forms_replay_the_original_fixtures() {
     // Given native f32 inputs, when the plain generic form runs, then original fixtures pass.
     common::replay::<f32, _>("euler_load", "-", replay::<f32>);
@@ -55,7 +144,7 @@ fn native_f32_forms_replay_the_original_fixtures() {
 #[test]
 fn language_pages_skip_only_declared_generated_forms() {
     // Given generated forms, when language pages read exports, then handwritten names remain.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let generator = root.join("tools/gen_kotlin.py");
     assert!(
         generator.is_file() || !root.join(".git").exists(),
@@ -64,7 +153,7 @@ fn language_pages_skip_only_declared_generated_forms() {
     if !generator.is_file() {
         return;
     }
-    let output = std::process::Command::new("python3")
+    let output = Command::new("python3")
         .args([
             "-I",
             "-c",

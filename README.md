@@ -1066,7 +1066,9 @@ Inputs must be finite. Moduli, effective lengths and positive section properties
 
 ## Number types
 
-Every function accepts `f32` or `f64` through the sealed trait `Float`. All arguments of a call use the same type. Select the type with a suffix, for example `200_000.0_f64` or `200_000.0_f32`. The `f32` type is smaller and less exact. Use `f64` when you are not sure.
+Each function `name` takes `f64`. `name_f32` takes `f32` and rounds each input one time before calculation. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when the function uses only addition, subtraction, multiplication, division, and whole powers without cases; other ratio forms give the plain `f64` result. An integer that `f64` cannot hold is an error, not a rounded input. See `docs/number-forms.tsv` for the list.
+
+For example, `euler_load(200_000.0_f64, 8.0, 4.0)` gives `986960.4401089358`; `euler_load_f32(200_000.0_f32, 8.0, 4.0)` gives about `986960.44`. `euler_load_u` takes measured inputs and gives a measured result. `euler_load_ratio(200_000_i64, 8_i64, 4_i64)` gives the same `f64` result because Euler's formula contains pi.
 
 `VERSION` is the package version, as a string.
 
