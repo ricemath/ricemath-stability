@@ -2,8 +2,8 @@
 """Generate Python number dispatch and typing from the shared list; --check writes nothing."""
 
 import csv
-import runpy
 import json
+import runpy
 import sys
 from pathlib import Path
 
@@ -18,13 +18,18 @@ def outputs() -> dict[Path, str]:
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
         rows = {row["function"]: row for row in csv.DictReader(source, delimiter="\t")}
     specs = []
-    stubs = [HEADER, (PACKAGE / "_stub.pyi").read_text(encoding="utf-8")]
+    stubs = [
+        HEADER,
+        (PACKAGE / "_stub.pyi")
+        .read_text(encoding="utf-8")
+        .replace("Protocol, TypeAlias", "Protocol, TypeAlias, overload"),
+    ]
     for name, params, count in table:
         row = rows[name]
         if row["ratio"] not in {"rounded", "-"}:
             message = f"{name}: add an exact-result C transport before exposing this form"
             raise ValueError(message)
-        specs.append(f"    {name!r}: ({row['f32'] != '-'}, {row['ratio'] != '-'}),\n")
+        specs.append(f"    {json.dumps(name)}: ({row['f32'] != '-'}, {row['ratio'] != '-'}),\n")
         result = "FoundationResult" if "foundation" in name else "StabilityFunctions"
         if name.startswith("plate_"):
             result = "PlateResult"
@@ -41,7 +46,22 @@ def outputs() -> dict[Path, str]:
                     declaration = f"def {name}{suffix}(\n{args}) -> {out}: ..."
                 stubs.append(f"@overload\n{declaration}\n")
     metadata = HEADER + '"""Number forms supported by the scalar Python binding."""\n\n'
-    metadata += "FORMS = {\n" + "".join(specs) + "}\n"
+    metadata += (
+        "from typing import Any\n\nfrom ._forms import wrap\nfrom ._table import TABLE\n\nFORMS = {\n"
+        + "".join(specs)
+        + "}\n"
+    )
+    metadata += "\n\ndef wrap_all(exports: dict[str, Any]) -> dict[str, Any]:\n"
+    metadata += '    """Create the listed functions with the shared dispatch factory."""\n'
+    metadata += "    wrapped = dict(exports)\n"
+    metadata += "    for name, params, count in TABLE:\n"
+    metadata += "        f32, ratio = FORMS[name]\n"
+    metadata += '        narrow = exports.get(name + "_f32") if f32 else None\n'
+    metadata += "        spec = (name, params, int(count))\n"
+    metadata += "        wrapped[name] = wrap(spec, exports[name], narrow, ratio=ratio)\n"
+    metadata += "        if narrow is not None:\n"
+    metadata += '            wrapped[name + "_f32"] = wrap(spec, narrow, None, ratio=False)\n'
+    metadata += "    return wrapped\n"
     return {PACKAGE / "_number_forms.py": metadata, PACKAGE / "__init__.pyi": "".join(stubs)}
 
 

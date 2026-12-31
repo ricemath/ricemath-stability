@@ -8,10 +8,6 @@ from collections.abc import Callable, Sequence
 from fractions import Fraction
 from importlib import import_module
 from inspect import Parameter, Signature
-from typing import Any
-
-from ._number_forms import FORMS
-from ._table import TABLE
 
 
 class Ratio(ct.Structure):
@@ -89,17 +85,3 @@ def wrap(
         return plain(*converted)
 
     return call
-
-
-def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
-    """Install only the forms in the generated shared-list metadata."""
-    wrapped = dict(exports)
-    for name, params, count in TABLE:
-        f32, ratio = FORMS[name]
-        narrow = exports.get(name + "_f32") if f32 else None
-        wrapped[name] = wrap((name, params, int(count)), exports[name], narrow, ratio=ratio)
-        if narrow is not None:
-            wrapped[name + "_f32"] = wrap(
-                (name, params, int(count)), narrow, None, ratio=False
-            )
-    return wrapped

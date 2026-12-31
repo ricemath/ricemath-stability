@@ -3,7 +3,7 @@
 from builtins import float as f
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any, Protocol, TypeAlias
+from typing import Any, Protocol, TypeAlias, overload
 
 from ._native import Detail
 
