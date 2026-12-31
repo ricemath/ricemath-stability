@@ -311,6 +311,36 @@ mod ex_amplification_end_moments {
     }
 }
 
+mod ex_worked_euler_load {
+    use ricemath_stability::{Error, euler_load};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let load = euler_load(200_000.0_f64, 1.0e6, 3000.0)?;
+        println!("critical load = {load:.1} N");
+        Ok(())
+    }
+}
+
+mod ex_worked_k_braced {
+    use ricemath_stability::{Error, k_braced};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let factor = k_braced(1.0_f64, 1.0)?;
+        println!("K = {factor:.4}");
+        Ok(())
+    }
+}
+
+mod ex_worked_plate_stress {
+    use ricemath_stability::{Error, plate_critical_stress};
+
+    pub(crate) fn main() -> Result<(), Error> {
+        let stress = plate_critical_stress(4.0_f64, 200_000.0, 0.3, 10.0, 400.0)?;
+        println!("critical stress = {stress:.2} N/mm²");
+        Ok(())
+    }
+}
+
 /// A README example: its module name, and a function that runs the module copy.
 type Example = (&'static str, fn() -> Result<(), Error>);
 
@@ -355,6 +385,34 @@ fn examples() -> Vec<Example> {
             ex_amplification_end_moments::main,
         ),
     ]
+}
+
+#[test]
+fn worked_page_rust_examples_run_and_match_results() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page_path = root.join("docs/pages/examples.md");
+    if !page_path.exists() {
+        eprintln!("docs/pages is absent in unpacked crate; skipping page example check");
+        return Ok(());
+    }
+    let page = std::fs::read_to_string(page_path)?;
+    let programs: Vec<_> = page.split("```rust\n").skip(1).map(|part| {
+        let (code, _) = part.split_once("```").ok_or("unclosed Rust block")?;
+        Ok(code.trim_end())
+    }).collect::<Result<_, Box<dyn core::error::Error>>>()?;
+    let expected: [(&str, fn() -> Result<(), Error>, &str); 3] = [
+        ("worked_euler_load", ex_worked_euler_load::main, "critical load = 219324.5 N"),
+        ("worked_k_braced", ex_worked_k_braced::main, "K = 0.6992"),
+        ("worked_plate_stress", ex_worked_plate_stress::main, "critical stress = 37.66 N/mm²"),
+    ];
+    assert_eq!(programs.len(), expected.len(), "one Rust example per worked task");
+    for ((name, run, shown), code) in expected.into_iter().zip(programs) {
+        assert_eq!(module_copy(name).ok_or(name)?, code, "{name} differs from its tested copy");
+        take_output();
+        run()?;
+        assert_eq!(take_output().trim_end(), shown, "{name}");
+    }
+    Ok(())
 }
 
 /// Return the text of module `ex_<name>` of this file, without its indent and its braces.
