@@ -26,13 +26,13 @@ function temporary(run) {
   }
 }
 
-function runGate({ missingTool, missingTarget, rustupFails = false, failure } = {}) {
+function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = false, failure } = {}) {
   return temporary((home) => {
     const bin = join(home, 'bin');
     mkdirSync(bin);
     symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
     for (const tool of tools) {
-      if (tool === missingTool) continue;
+      if (tool === missingTool || missingTools.includes(tool)) continue;
       let body = 'exit 0';
       if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
       if (tool === 'rustup') {
@@ -55,6 +55,15 @@ function assertFailure(result, message) {
   assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
+
+test('all missing tools are named together before any checks run', () => {
+  const result = runGate({ missingTools: ['gcc', 'node', 'ruff'] });
+  assert.equal(result.status, 1);
+  for (const tool of ['gcc', 'node', 'ruff']) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+  }
+  assert.doesNotMatch(result.stdout, /==|GATE GREEN/);
+});
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
