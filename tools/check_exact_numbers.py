@@ -133,12 +133,13 @@ def _is_tuple_index(code: str, start: int) -> bool:
 def _decimal_value(match: re.Match[str]) -> Fraction | None:
     """Return the value of a decimal literal, or None when the token is not one."""
     suffix = match.group("suffix") or ""
+    plain = (match.group("frac"), match.group("exp")) == (None, None)
     if suffix and not (suffix[0] == "f" and suffix[1:] in ("32", "64")):
-        if match.group("frac") is None and match.group("exp") is None:
+        if plain:
             return None
         if suffix[0] != "f":
             return None
-    if match.group("frac") is None and match.group("exp") is None and not suffix:
+    if plain and not suffix:
         return None
     digits = match.group("digits") + (match.group("frac") or "")
     digits = digits.replace("_", "")
