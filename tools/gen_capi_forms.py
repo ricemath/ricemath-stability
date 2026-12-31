@@ -21,6 +21,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = 2**63
+SAFE = "    // SAFETY: the outputs are separate writable values; a null detail is allowed.\n"
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
        ast.Div: operator.truediv}
 
@@ -107,7 +108,9 @@ def rust_export(e: Export, form: str) -> str:
     names = ", ".join(f'"{n}"' for n in [*e.args, *outs(e)])
     given = ", ".join(f"({a}.num, {a}.den)" if form == "ratio" else a for a in e.args)
     conv = ".map(|v| [v])" if e.kind == "value" else ""
-    return f"""/// `{e.name}` with {"ratios" if form == "ratio" else "integers of 64 bits"} for the real inputs.
+    what = "ratios" if form == "ratio" else "integers of 64 bits"
+    outs_text = ", ".join(outs(e))
+    return f"""/// `{e.name}` with {what} for the real inputs.
 /// Each ratio is rounded once to `f64`; an integer that `f64` cannot hold is an error, not rounded.
 ///
 /// # Safety
@@ -116,7 +119,7 @@ def rust_export(e: Export, form: str) -> str:
 /// overlap another argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn {name}({params}) -> i32 {{
-    let result = call(&[{names}], [{", ".join(outs(e))}], || {e.module}::{e.core}_ratio({given}){conv});
+    let result = call(&[{names}], [{outs_text}], || {e.module}::{e.core}_ratio({given}){conv});
     finish(result, detail)
 }}
 """
@@ -206,9 +209,10 @@ def test_of(e: Export) -> str:
 
     def run(fn: str, args: list[str], var: str) -> str:
         outputs = call_out.format(v=var)
+        joined = ", ".join(args)
         return (f"    let mut {var} = [7.5_f64; {n}];\n"
-                f"    // SAFETY: the outputs are separate writable values; a null detail is allowed.\n"
-                f"    let code_{var} = unsafe {{ {fn}({', '.join(args)}, {outputs}, null_mut()) }};\n")
+                + SAFE
+                + f"    let code_{var} = unsafe {{ {fn}({joined}, {outputs}, null_mut()) }};\n")
 
     plain = ", ".join(plain_literal(a, "_f64") for a in e.example)
     plain_int = ", ".join(f"{i:_}.0_f64" for i in ints)
@@ -220,16 +224,18 @@ def test_of(e: Export) -> str:
     if e.integer:
         text.append(run(e.name, [plain_int], "plain_int"))
         text.append(run(f"{e.name}_i64", [f"{i:_}" for i in ints], "whole"))
-        text.append("    assert_eq!((code_whole, bits(&whole)), (code_plain_int, bits(&plain_int)));\n")
+        text.append("    assert_eq!((code_whole, bits(&whole)),\n"
+                    "        (code_plain_int, bits(&plain_int)));\n")
     one = ", ".join(plain_literal(a, "_f32") for a in e.example)
     text.append(f"    let core = {e.module}::{e.core}::<f32>({one});\n"
                 f"    let mut small = [7.5_f32; {n}];\n"
-                f"    // SAFETY: the outputs are separate writable values; a null detail is allowed.\n"
-                f"    let code_small = unsafe {{ {e.name}_f32({one}, "
+                + SAFE
+                + f"    let code_small = unsafe {{ {e.name}_f32({one}, "
                 + ", ".join(f"&raw mut small[{i}]" for i in range(n)) + ", null_mut()) };\n")
     text.append("    assert_eq!(code_small == 0, core.is_ok());\n")
+    expected = "[v]" if e.kind == "value" else "v"
     text.append("    if let Ok(v) = core {\n"
-                f"        assert_eq!(small.map(f32::to_bits), {'[v]' if e.kind == 'value' else 'v'}.map(f32::to_bits));\n"
+                f"        assert_eq!(small.map(f32::to_bits), {expected}.map(f32::to_bits));\n"
                 "    }\n}\n")
     return "".join(text)
 
