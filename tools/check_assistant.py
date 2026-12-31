@@ -76,8 +76,9 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {k: simple(v) for k, v in dataclasses.asdict(value).items()}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
