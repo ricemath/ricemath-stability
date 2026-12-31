@@ -133,3 +133,7 @@ and `python3 -I tools/lint/check_lints.py` pass without a new exception or a
 baseline change. `python3 -I tools/sverif/package_specs.py --check` confirms all
 27 contracts match. A temporary-root check confirms a matching bundle passes,
 a stale bundle raises the original diagnostic, and neither check writes output.
+The unpacked archive again passes `mw-test --full tests/sverif.rs` (37 passed,
+zero ignored), including both retained audit regressions. Default and no_std
+repository runs also pass all 37 tests; workspace and SIMD Clippy pass with
+warnings denied. The full gate remains reserved for merge tests.
