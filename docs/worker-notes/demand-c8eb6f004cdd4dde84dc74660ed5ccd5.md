@@ -10,3 +10,5 @@ All 40 binding example/coverage and bigint boundary tests pass; fixing declarati
 Native replay passes all 3119 fixture rows bit-for-bit; clippy, TypeScript, ruff and lint-baseline checks pass. Package tests need a writable temporary npm cache; corrected the README declaration parser for inherited forms.
 
 Packaged npm and README tests pass (13 tests); 120 precision members match declarations, and generated-file drift and diff-whitespace checks pass. Whole gate remains reserved for merge tests.
+
+Complete: generated 80 forms, declarations, package inclusion, documentation and focused tests. All 21 focused Node tests pass, 3119 fixture rows match bits, all requested lint commands pass; whole gate is left to merge tests as required.
