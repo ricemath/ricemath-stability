@@ -13,8 +13,13 @@ VBA in Office (Excel macros) is not covered by this page. Use the [Excel page](h
 
 ## Install
 
-You need the .NET SDK 10 or newer, Rust with `cargo`, and a copy of this repository. The package is not on NuGet.
-Build the C library, then add a project reference to the assembly project:
+You need the .NET SDK 10 or newer. Add the package:
+
+```sh
+dotnet add package RiceMath.Stability --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. You need Rust with `cargo` and a copy of this repository. Build the C library, then add a project reference to the assembly project:
 
 ```sh
 cargo build --release -p ricemath-stability-capi

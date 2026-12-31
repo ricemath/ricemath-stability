@@ -10,15 +10,13 @@ Use one unit system for all inputs. Angles are in radians.
 
 ## Install
 
-You need the .NET 10 SDK or later. The assembly is `RiceMath.Stability`. Build it from the source (steps below), or add it from NuGet when the package is there.
-
-When the package is on NuGet, this command installs it:
+You need the .NET 10 SDK or later. Add the package:
 
 ```sh
 dotnet add package RiceMath.Stability --version 0.1.2
 ```
 
-Until then, build it from the source. Run these commands in a copy of this repository:
+If the registry does not have this version, build it from the source. Run these commands in a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-stability-capi
@@ -30,27 +28,6 @@ export RICEMATH_STABILITY_LIB=/path/to/ricemath-stability/target/release/librice
 The environment variable `RICEMATH_STABILITY_LIB` names the C library. On macOS the file ends in `.dylib`. On Windows it is `ricemath_stability_capi.dll`.
 
 The NuGet package holds the C library for these platforms, built by `.github/workflows/nuget.yml` on real runners:
-
-| rid | Platform |
-| --- | --- |
-| `linux-x64` | Linux, x86-64 |
-| `linux-arm64` | Linux, ARM64 |
-| `osx-x64` | macOS, Intel |
-| `osx-arm64` | macOS, Apple silicon |
-| `win-x64` | Windows, x86-64 |
-| `win-arm64` | Windows, ARM64 |
-
-Every platform of this list is built. For any other platform, build the C library yourself and set `RICEMATH_STABILITY_LIB`.
-
-The assembly calls the C library `ricemath_stability_capi`. The loader looks for it in this order:
-
-1. The file that the environment variable `RICEMATH_STABILITY_LIB` names (a full path).
-2. The library that the package holds, in `runtimes/<rid>/native/` next to your program.
-3. The system search path.
-
-The file name is `libricemath_stability_capi.so` on Linux, `libricemath_stability_capi.dylib` on macOS
-and `ricemath_stability_capi.dll` on Windows. If none works, the error names the variable
-`RICEMATH_STABILITY_LIB` and the file name that it expected.
 
 ## Example
 
