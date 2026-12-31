@@ -60,8 +60,8 @@ mod tests {
 
     #[test]
     fn euler_load_batch_forms() {
-        assert_eq!(euler_load_batch_ratio(&[200_000_i64, 200_000_i64], &[1_000_000_i64, 1_000_000_i64], &[3_000_i64, -1_i64], &mut out, &mut [0.0; 64]), super::super::euler_load_batch(&[200_000.0, 200_000.0], &[1_000_000.0, 1_000_000.0], &[3_000.0, -1.0], &mut out));
-        let big = euler_load_batch_ratio(&[9_007_199_254_740_993_i64, 200_000_i64], &[1_000_000_i64, 1_000_000_i64], &[3_000_i64, -1_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(euler_load_batch_ratio(&[200_000_i64], &[1_000_000_i64], &[3_000_i64], &mut out, &mut [0.0; 64]), super::super::euler_load_batch(&[200_000.0], &[1_000_000.0], &[3_000.0], &mut out));
+        let big = euler_load_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_000_i64], &[3_000_i64], &mut out, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("e")));
     }
 

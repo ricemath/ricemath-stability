@@ -6,6 +6,12 @@
 
 ricemath-stability tells you when a slim part under load stops being stable. Give it sizes, material values and loads, and it gives back the force, stress or length at which the part buckles.
 
+## Number types
+
+Each function `name` takes `f64`. `name_f32` takes `f32` and rounds each input one time before calculation. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when the function uses only addition, subtraction, multiplication, division, and whole powers without cases; otherwise it gives the plain `f64` result. An integer that `f64` cannot hold is an error. The list is in `docs/number-forms.tsv`.
+
+For example, `euler_load(200_000.0_f64, 8.0, 4.0)` gives `986960.4401089358`; `euler_load_f32(200_000.0_f32, 8.0, 4.0)` gives about `986960.44`. `euler_load_u` returns a measured result. `euler_load_ratio(200_000_i64, 8_i64, 4_i64)` gives the same `f64` result because Euler's formula contains pi.
+
 [Buckling](https://en.wikipedia.org/wiki/Buckling) is a sudden sideways bend or twist of a part under push, even when the material is still strong. A thin ruler that you push on its ends does this. The library has no design rules and no safety factors: it gives the pure physical values.
 
 **What you can do with it:**

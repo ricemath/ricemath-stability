@@ -2,7 +2,7 @@
 mod common;
 
 use common::Case;
-use ricemath_stability::{Error, Float, Fraction, euler_load_ratio, euler_stress_ratio};
+use ricemath_stability::{Error, ExactNumber, Float, Fraction, euler_load_ratio, euler_stress_ratio};
 
 fn replay<T: Float>(case: &Case) -> Result<Vec<T>, Error> {
     Ok(vec![ricemath_stability::euler_load(
@@ -44,6 +44,19 @@ fn invalid_exact_inputs_name_the_argument() {
         euler_load_ratio(-1_i32, 1_u32, 1_i64),
         ricemath_stability::euler_load(-1.0_f64, 1.0, 1.0)
     );
+}
+
+#[test]
+fn integers_that_f64_cannot_hold_are_refused() {
+    // Given exact integer inputs, when converted, then only exactly representable values pass.
+    let limit = 9_007_199_254_740_992_i64;
+    assert_eq!(limit.to_f64(), Some(9_007_199_254_740_992.0));
+    assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+    assert_eq!(u64::MAX.to_f64(), None);
+    assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
+    assert_eq!(7_u32.to_f64(), Some(7.0));
+    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(Fraction::to_float));
+    assert_eq!((1, 0).to_f64(), None);
 }
 
 #[test]

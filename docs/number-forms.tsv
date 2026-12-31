@@ -1,0 +1,46 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+alignment	k_braced	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+alignment	k_sway	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+alignment	g_for_k_braced	yes	native	yes	rounded	yes		0.8_f64, 5.0	
+alignment	g_for_k_sway	yes	native	yes	rounded	yes		2.0_f64, 5.0	
+alignment	stability_functions	yes	native	yes	rounded	yes		0.0_f64	
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	batch_force_scalar	-	-	-	-	-			no real number
+batch	euler_load_batch	yes	native	-	rounded	yes		&[2e5], &[1e6], &[3000.0], &mut out	batch functions use caller-provided output slices
+batch	euler_stress_batch	yes	native	-	rounded	yes		&[2e5], &[100.0], &mut out	batch functions use caller-provided output slices
+batch	euler_slenderness_batch	yes	native	-	rounded	yes		&[2e5], &[250.0], &mut out	batch functions use caller-provided output slices
+beamcolumn	amplification_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	amplification_point_load	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	amplification_end_moments	yes	native	yes	rounded	yes		0.05_f64, -1.0	
+beamcolumn	amplification_fixed_uniform_end	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	amplification_fixed_uniform_mid	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	amplification_fixed_point_load	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	deflection_amplification_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	deflection_amplification_point_load	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	deflection_amplification_fixed_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
+beamcolumn	deflection_amplification_fixed_point_load	yes	native	yes	rounded	yes		0.0_f64	
+euler	euler_load	yes	native	yes	rounded	yes		200e9_f64, 8e-6, 4.0	
+euler	stepped_column_factor	yes	native	yes	rounded	yes		200.0_f64, 3.0, 1.0, 1.0, 3.0, 2.0, 1.0	
+euler	euler_load_foundation	yes	native	yes	rounded	yes		200e9_f64, 8e-6, 4.0, 0.0	
+euler	euler_stress	yes	native	yes	rounded	yes		200_000.0_f64, 100.0	
+euler	euler_slenderness	yes	native	yes	rounded	yes		200_000.0_f64, 250.0	
+johnson	johnson_transition	yes	native	yes	rounded	yes		250.0_f64, 200_000.0	
+johnson	johnson_stress	yes	native	yes	rounded	yes		250.0_f64, 200_000.0, 80.0	
+johnson	rankine_stress	yes	native	yes	rounded	yes		250.0_f64, 200_000.0, 100.0	
+johnson	tangent_modulus	yes	native	yes	rounded	yes		200_000.0_f64, 250.0, 5.0, 0.0	
+johnson	tangent_modulus_stress	yes	native	yes	rounded	yes		200_000.0_f64, 250.0, 5.0, 100.0	
+ltb	ltb_moment	yes	native	yes	rounded	yes		2e5_f64, 8e4, 1e6, 1e4, 1e10, 3000.0, 1.0, 1.0	
+ltb	ltb_length	yes	native	yes	rounded	yes		2e5_f64, 8e4, 1e6, 1e4, 1e10, 1e6	
+ltb	ltb_moment_monosymmetric	yes	native	yes	rounded	yes		2e5_f64, 8e4, 1e6, 1e4, 1e10, 0.0, 3000.0	
+plate	plate_k_compression	yes	native	yes	rounded	yes		1.0_f64	
+plate	plate_k_biaxial	yes	native	yes	rounded	yes		1.0_f64, 0.0	
+plate	plate_critical_stress	yes	native	yes	rounded	yes		4.0_f64, 200_000.0, 0.3, 2.0, 200.0	
+plate	plate_k_compression_clamped	yes	native	yes	rounded	yes		1.0_f64	
+plate	plate_k_compression_free_edge	yes	native	yes	rounded	yes		20.0_f64, 0.3	
+secant	secant_max_stress	yes	native	yes	rounded	yes		100.0_f64, 200_000.0, 80.0, 0.0	
+secant	secant_yield_stress	yes	native	yes	rounded	yes		250.0_f64, 200_000.0, 100.0, 0.25	
+secant	secant_max_stress_unequal	yes	native	yes	rounded	yes		100.0_f64, 200_000.0, 80.0, -0.3, 0.3	
+secant	secant_yield_stress_unequal	yes	native	yes	rounded	yes		250.0_f64, 200_000.0, 80.0, -1.0, 1.0	
+torsional	torsional_load	yes	native	yes	rounded	yes		2.0 * 80_000.0_f64, 80_000.0, 2.0, 0.0, 3_000.0, 4.0	
+torsional	flexural_torsional_symmetric	yes	native	yes	rounded	yes		5.0_f64, 5.0, 1.0	
+torsional	flexural_torsional_load	yes	native	yes	rounded	yes		3.0_f64, 5.0, 4.0, 0.0, 0.0, 2.0	
