@@ -1,0 +1,1 @@
+- Add the `_ratio` and `_i64` forms to the C library (optional header `ricemath_stability_forms.h`), written by `tools/gen_capi_forms.py` from `docs/number-forms.tsv`, with a page section, tests and a gate check.
