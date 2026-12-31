@@ -531,7 +531,8 @@ async def run_program(
     """Run a local binding adapter with a bounded duration and checked status."""
     executable = shutil.which(args[0])
     if executable is None:
-        raise SystemExit(f"MISSING TOOL: {args[0]}")
+        message = f"MISSING TOOL: {args[0]}"
+        raise SystemExit(message)
     child = await asyncio.create_subprocess_exec(
         executable, *args[1:], cwd=cwd, env=os.environ | (env or {}),
         stdin=asyncio.subprocess.PIPE if data is not None else None,

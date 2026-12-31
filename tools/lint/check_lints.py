@@ -245,10 +245,8 @@ def check_r5(root: pathlib.Path) -> list[str]:
     ruff = shutil.which("ruff")
     py = [str(p.relative_to(root)) for p in files(root, (".py",))
           if p.relative_to(root).parts[0] in ("tools", "tests")]
-    if not ruff:
-        return ["MISSING TOOL: ruff"]
-    if not py:
-        return []
+    if not ruff or not py:
+        return ["MISSING TOOL: ruff"] if not ruff else []
     out, err = asyncio.run(run_ruff(ruff, root, py))
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])

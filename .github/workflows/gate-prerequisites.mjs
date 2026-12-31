@@ -383,6 +383,30 @@ test('gate scripts never skip a missing tool', () => {
   for (const script of scripts) assert.doesNotMatch(script, /SKIPPED/);
 });
 
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${language} gate fails when ${tool} is absent`, () => {
+    temporary((directory) => {
+      symlinkSync('/usr/bin/dirname', join(directory, 'dirname'));
+      const script = fileURLToPath(new URL(`../../${language}/gate.sh`, import.meta.url));
+      const result = spawnSync('/bin/bash', [script], {
+        env: { PATH: directory }, encoding: 'utf8', timeout: 1000,
+      });
+      assertFailure(result, tool);
+    });
+  });
+}
+
+test('fresh binding replay fails when its program is absent', () => {
+  const script = fileURLToPath(new URL('../../tools/sverif/fresh_points.py', import.meta.url));
+  const result = spawnSync('python3', ['-I', '-c', `
+import asyncio, runpy, sys
+sys.argv = [${JSON.stringify(script)}, '--bindings']
+module = runpy.run_path(sys.argv[0], run_name='gate_test')
+asyncio.run(module['run_program'](['missing-gate-regression-program']))
+`], { encoding: 'utf8', timeout: 1000 });
+  assertFailure(result, 'missing-gate-regression-program');
+});
+
 test('XLL and harness link the compiler runtime statically', () => {
   const start = gate.indexOf('XLL_CC=');
   const end = gate.indexOf('step "XLL: clang-tidy and cppcheck"', start);
