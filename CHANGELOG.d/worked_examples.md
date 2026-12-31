@@ -1,0 +1,1 @@
+- Docs: add three runnable worked examples for column load, braced effective length and plate stress. The gate checks each Python result, and Rust tests check the Rust copies.

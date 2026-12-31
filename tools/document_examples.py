@@ -14,8 +14,8 @@ def check(text: str) -> list[str]:
     """Run every Python block and return output or structure faults."""
     blocks = re.findall(r"```python\n(.*?)```", text, flags=re.DOTALL)
     shown = re.findall(r"```text\n(.*?)```", text, flags=re.DOTALL)
-    if len(blocks) != 3 or len(shown) != len(blocks):
-        return ["expected three Python and result blocks"]
+    if len(blocks) < 3 or len(shown) != len(blocks):
+        return ["expected at least three Python blocks and matching result blocks"]
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(ROOT / "python")
     faults = []
@@ -30,7 +30,7 @@ def check(text: str) -> list[str]:
                 text=True,
                 timeout=10,
             )
-        except subprocess.CalledProcessError as error:
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             faults.append(f"example {index}: program failed: {error.stderr.strip()}")
             continue
         if result.stdout != expected or result.stderr:
@@ -55,7 +55,7 @@ def main() -> int:
     faults = check(text)
     if faults:
         raise SystemExit("worked examples: " + "; ".join(faults))
-    print("worked examples: 3 Python blocks match")
+    print(f"worked examples: {len(re.findall(chr(96) * 3 + 'python\\n', text))} Python blocks match")
     return 0
 
 

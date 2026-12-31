@@ -1,10 +1,10 @@
 # Worked examples
 
-These examples show how stability calculations answer common questions with one consistent unit system.
+These examples use consistent units and show elastic mechanics results.
 
-## Find a column's critical load
+## Check a pinned column load
 
-A pinned steel column is 3000 mm long. Its elastic modulus is 200000 N/mm² and its second moment of area is 1000000 mm⁴.
+A straight pinned column is 3000 mm long. Its elastic modulus is 200000 N/mm² and its second moment of area is 1000000 mm⁴.
 
 ```rust
 use ricemath_stability::{Error, euler_load};
@@ -19,7 +19,7 @@ fn main() -> Result<(), Error> {
 ```python
 import pyrmathstability as rm
 
-load = rm.euler_load(200000.0, 1000000.0, 3000.0)
+load = rm.euler_load(200_000.0, 1.0e6, 3000.0)
 print(f"critical load = {load:.1f} N")
 ```
 
@@ -27,11 +27,11 @@ print(f"critical load = {load:.1f} N")
 critical load = 219324.5 N
 ```
 
-This value is the elastic load where the column starts to buckle sideways.
+This load is the elastic value at which the ideal pinned column starts to buckle.
 
-## Find a braced frame column's effective length factor
+## Find a braced frame effective length
 
-Both column ends connect to beams with stiffness ratios of 1.0. The braced frame model gives a dimensionless factor for the column's effective length.
+A braced column has equal end stiffness ratios of 1.0. The result is a dimensionless effective length factor.
 
 ```rust
 use ricemath_stability::{Error, k_braced};
@@ -54,11 +54,11 @@ print(f"K = {factor:.4f}")
 K = 0.7743
 ```
 
-Multiply this factor by the column length before using it as effective length.
+Use this factor to convert the member length to its effective length for the stated frame model.
 
-## Estimate a plate's critical compression stress
+## Check a simply supported plate stress
 
-A simply supported plate has a 400 mm width and 10 mm thickness. Use elastic modulus 200000 N/mm², Poisson ratio 0.3 and coefficient 4.
+A simply supported plate has width 400 mm and thickness 10 mm. Its elastic modulus is 200000 N/mm² and Poisson ratio is 0.3.
 
 ```rust
 use ricemath_stability::{Error, plate_critical_stress};
@@ -73,7 +73,7 @@ fn main() -> Result<(), Error> {
 ```python
 import pyrmathstability as rm
 
-stress = rm.plate_critical_stress(4.0, 200000.0, 0.3, 10.0, 400.0)
+stress = rm.plate_critical_stress(4.0, 200_000.0, 0.3, 10.0, 400.0)
 print(f"critical stress = {stress:.2f} N/mm²")
 ```
 
@@ -81,4 +81,4 @@ print(f"critical stress = {stress:.2f} N/mm²")
 critical stress = 451.90 N/mm²
 ```
 
-Compare this elastic stress with the stress in the plate to judge when buckling begins.
+This is the elastic stress at plate buckling for the stated edge support and geometry.
