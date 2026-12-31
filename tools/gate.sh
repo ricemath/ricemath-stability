@@ -284,6 +284,9 @@ python3 -I tools/check_fixtures.py
 step "each public item is in a spec, each spec names a module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "Number forms: f64, f32, uncertain, ratio and integer"
+python3 -I tools/gen_number_forms.py --check
+
 step "source register: every public function has an entry, a method section and a true read state (standard-library check)"
 python3 -I tests/bibliography/check_failures.py
 python3 -I tools/bibliography.py --check
