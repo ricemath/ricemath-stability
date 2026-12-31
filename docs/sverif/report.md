@@ -23,6 +23,14 @@ it does not certify every arbitrary property/truncation inequality. D7.4:
 targeted wrong-value/mode/error substitution audits using the actual fresh
 replay predicate. No exhaustive cargo-mutants run is claimed.
 
+Focused validation of this repair: `mw-test --full tests/sverif.rs` and its
+`--no-default-features` variant pass all 37 tests with zero ignored tests.
+The 18 original affected module targets pass. Clippy with warnings denied,
+rustfmt, Ruff, bibliography, spec and fixture-integrity checks pass.
+`python3 -B -I tools/sverif/fresh_points.py --check` independently reproduces
+342 rows. After local release builds, `--bindings` passes C/Python and wasm
+replay of all 342 components plus Go/cgo replay and reachable error payloads.
+
 All prior report entries below are historical. Pinned-environment and absent
 upstream-text comparisons remain unavailable for the reasons in followups.md.
 Full gate certification is reserved for merge tests by the launcher.

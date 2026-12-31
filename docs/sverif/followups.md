@@ -106,3 +106,10 @@ are outside that independent checklist, rather than silently counted as audited.
   successful gate evidence remains historical; this repair adds no skip or
   weakened check. Cargo-mutants exhaustiveness similarly needs its own tool run;
   the local targeted mutation evidence above does not impersonate that run.
+
+Validation evidence for this disposition: 37 verification tests pass in both
+feature modes; all 18 original module test targets pass. Independent `--check`
+reproduces 342 rows; `--bindings` passes 342 C/Python and wasm components plus
+Go/cgo values and error payloads after local builds. Focused Clippy, rustfmt,
+Ruff, bibliography, specs and fixture MANIFEST checks pass. The full gate was
+not run, as required by the launcher; it remains a merge-test obligation.
