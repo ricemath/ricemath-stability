@@ -33,7 +33,7 @@ test('every form uses its registry example and preserves plain calls', () => {
   for (const row of rows.filter((r) => m.functionNames.includes(r.function))) {
     const name = camel(row.function);
     // These registry examples are scalar decimal literals, including Rust suffixes.
-    const args = row.example.split(',').map((s) => Number(s.trim().replace(/_/g, '').replace(/f64$/, '')));
+    const args = row.example.split(',').map((s) => s.split('*').map((v) => Number(v.trim().replace(/_/g, '').replace(/f64$/, ''))).reduce((a, b) => a * b, 1));
     assert.ok(args.every(Number.isFinite), row.function);
     for (const p of [m.f64, m.f32]) {
       if (row.f32 !== '-') {
@@ -41,8 +41,10 @@ test('every form uses its registry example and preserves plain calls', () => {
       }
       if (row.ratio !== '-') {
         const ratios = args.map((v, i) => {
-          const scale = 10n ** BigInt(Math.max(0, (String(v).split('.')[1] ?? '').length));
-          const num = BigInt(Math.round(v * Number(scale)));
+          const [mantissa, exponent = '0'] = String(v).split('e');
+          const digits = (mantissa.split('.')[1] ?? '').length - Number(exponent);
+          const scale = 10n ** BigInt(Math.max(0, digits));
+          const num = BigInt(mantissa.replace('.', '')) * 10n ** BigInt(Math.max(0, -digits));
           return i % 2 === 0 && scale === 1n ? num : { num, den: scale };
         });
         assert.deepEqual(p[name + 'Ratio'](...ratios), m.f64[name](...args), name);
