@@ -6,8 +6,9 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout.
-Run the commands from the repository root. You need a Rust toolchain and a C compiler.
+Install the `ricemath-stability-capi` package for your platform from the project release archives.
+If the registry does not have this version, build it from the source. Run the commands from the
+repository root. You need a Rust toolchain and a C compiler.
 
 ```sh
 cargo build --release -p ricemath-stability-capi
@@ -1009,7 +1010,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the C library is new. It is a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout.
+- The C library is a static and a shared library with a header file. It has every function for `f32` and `f64`. Build it from a checkout.
 - 0.1.1 and 0.1.0: no C release.
 
 ## Help

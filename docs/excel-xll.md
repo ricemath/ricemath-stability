@@ -4,9 +4,9 @@
 
 ricemath-stability is a library of small calculations for slim parts that can bend, twist or buckle. Buckling means that a part under push suddenly bends away, even when the material is still strong. A thin ruler that you push on its ends does this. Engineers who design columns, beams, steel frames and thin plates need these numbers. So do students and people who write tools for them. You give the library sizes, material values and loads, and it gives back a force, a stress or a length. For example, you give the stiffness of a steel column and its length, and `euler_load` tells you the force at which the column starts to bend sideways. The library has no design rules and no safety factors: it gives the pure physical values.
 
-This page is about the Excel functions `STABILITY.<NAME>`. You type them in a cell as a formula. This repository has one route today: an XLL add-in for 64-bit Excel for Windows. An XLL is a file that adds worksheet functions to desktop Excel. The XLL calls the C library. It is not signed and is in no registry.
+This page is about the Excel functions `STABILITY.<NAME>`. You type them in a cell as a formula. This repository has one route today: an XLL add-in for 64-bit Excel for Windows. An XLL is a file that adds worksheet functions to desktop Excel. The XLL calls the C library.
 
-An Office add-in (the web route) would also serve Excel on the web and on Mac. This repository has no Office add-in today. Choose the XLL. If an Office add-in appears later, it will use the same names, so load only one route at a time. This page is the one page for all functions.
+An Office add-in (the web route) also serves Excel on the web and on Mac. Choose either the Office add-in or the XLL, and load only one route at a time because both use the same names. This page is the one page for all functions.
 
 ## Install
 
@@ -677,7 +677,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. Only changes that a Excel user can see are listed.
 
-- **Unreleased:** Excel wrapper around the C library, with all 21 functions. Build it from a checkout. It is in no package registry.
+- Excel wrapper around the C library, with all 21 functions. Build it from a checkout.
 - **0.1.1 and 0.1.0 (2026-12-08):** no Excel package. These releases hold the Rust crate, which the C library wraps. The 21 functions were in the first release.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).

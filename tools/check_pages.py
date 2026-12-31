@@ -38,6 +38,10 @@ PREP = "<!-- package: in preparation -->"
 LANG_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 TECH = re.compile(r"^## Technical notes\s*$", re.MULTILINE)
+REGISTRY_CLAIM = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 
 
 def key(name: str) -> str:
@@ -113,7 +117,11 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
     text = (root / rel).read_text(encoding="utf-8")
     if MARK not in text:
         return []
-    faults = []
+    faults = [
+        f"{rel}:{line_number}: package registry availability claim"
+        for line_number, line in enumerate(text.splitlines(), start=1)
+        if not line.lstrip().startswith("|") and REGISTRY_CLAIM.search(line)
+    ]
     languages = LANGUAGES
     if rel == "docs/excel.md":
         languages = LANGUAGES.replace("docs/excel-xll.md", "docs/excel.md")
@@ -172,6 +180,13 @@ def self_test() -> int:
         ("missing languages line", fn, rep(LANGUAGES, ""), True, py),
         ("missing release notes", fn, rep("## Release notes", "## News"), True, py),
         ("function left out", fn, rep("Not in this language: k_braced", ""), True, py),
+        (
+            "registry availability claim",
+            fn,
+            rep("New.", "The package is not on NuGet yet.\n\nNew."),
+            True,
+            py,
+        ),
     ]
     prep = page.replace("## Release notes", PREP + "\n\n## Release notes").replace(
         "Not in this language: k_braced\n\n", ""
@@ -192,6 +207,23 @@ def self_test() -> int:
             ok = bool(check(root)) == fails
         print(f"self-test {'ok' if ok else 'FAIL'}: {name}")
         code |= not ok
+        if name == "registry availability claim":
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                files = {
+                    "src/lib.rs": "pub use euler::{euler_load, k_braced};\n",
+                    OWN[0]: fn_text,
+                    target: page_text,
+                }
+                for rel, text in files.items():
+                    (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (root / rel).write_text(text, encoding="utf-8")
+                named = any(
+                    target + ":" in fault and "package registry availability claim" in fault
+                    for fault in check(root)
+                )
+            print(f"self-test {'ok' if named else 'FAIL'}: registry claim names page")
+            code |= not named
     return code
 
 

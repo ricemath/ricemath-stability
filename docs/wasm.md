@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-stability-wasm`, not published) builds a WebAssembly
+The workspace member `wasm/` (crate `ricemath-stability-wasm`) builds a WebAssembly
 module with a plain C ABI. It has no import and no wasm-bindgen. It uses the error codes and the detail
 record of the C library (`capi/`, see `docs/c-api.md`).
 
@@ -22,8 +22,10 @@ Run this command in your project:
 npm install @ricemath/stability
 ```
 
+If the registry does not have this version, build it from the source:
+
 The npm page is <https://www.npmjs.com/package/@ricemath/stability>.
-To build the module from the source, see the next section.
+Follow the build steps in the next section.
 
 ## Build
 

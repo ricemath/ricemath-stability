@@ -10,15 +10,13 @@ Use one unit system for all inputs. Angles are in radians.
 
 ## Install
 
-You need the .NET 10 SDK or later. The assembly is `RiceMath.Stability`. Build it from the source (steps below), or add it from NuGet when the package is there.
-
-When the package is on NuGet, this command installs it:
+You need the .NET 10 SDK or later. Add the package:
 
 ```sh
 dotnet add package RiceMath.Stability --version 0.1.2
 ```
 
-Until then, build it from the source. Run these commands in a copy of this repository:
+If the registry does not have this version, build it from the source. Run these commands in a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-stability-capi

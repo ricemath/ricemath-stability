@@ -10,7 +10,13 @@ code is applied. The library is written in Ada and does not call Rust or C.
 
 ## Install
 
-The crate is not in the Alire index yet. Make a copy of the repository, then point Alire at the folder `ada/`. Use the crate name of `ada/alire.toml`:
+Install with Alire:
+
+```sh
+alr with ricemath_stability
+```
+
+If the registry does not have this version, build it from the source. Make a copy of the repository, then point Alire at the folder `ada/`:
 
 ```sh
 alr with ricemath_stability --use=/path/to/ricemath-stability/ada

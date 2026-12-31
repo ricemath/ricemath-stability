@@ -373,7 +373,7 @@ Not in this language: batch_force_scalar, batch_kernel, euler_load_batch, euler_
 
 ## Release notes
 
-0.1.2: Kotlin layer over the Java package, with named and default arguments, `Double`, `Float` and `Measured` forms and results with field names. It is not on a package index: build it from the source.
+0.1.2: Kotlin layer over the Java package, with named and default arguments, `Double`, `Float` and `Measured` forms and results with field names.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
