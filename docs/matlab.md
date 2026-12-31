@@ -1509,7 +1509,7 @@ Not in this language: euler_load_batch, euler_stress_batch, euler_slenderness_ba
 
 Newest first. Only changes that a MATLAB and Octave user can see are listed.
 
-- **Unreleased:** MATLAB and Octave wrapper around the C library, with all 21 functions. Build it from a checkout. It is in no package registry.
+- MATLAB and Octave wrapper around the C library, with all 21 functions. Build it from a checkout.
 - **0.1.1 and 0.1.0 (2026-12-08):** no MATLAB and Octave package. These releases hold the Rust crate, which the C library wraps. The 21 functions were in the first release.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-stability/blob/main/CHANGELOG.md).
