@@ -26,10 +26,10 @@ def outputs() -> dict[str, str]:
             raise ValueError(message)
         names = arguments.split()
         metadata.append([member, names, row["f32"] != "-", row["ratio"] != "-"])
-        for column, suffix, input_type in [
+        for column, suffix, input_type in (
             ("f32", "F32", "number"),
             ("ratio", "Ratio", "RatioInput"),
-        ]:
+        ):
             if row[column] == "-":
                 continue
             args = ", ".join(f"{n}: {input_type}" for n in names)
