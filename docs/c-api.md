@@ -6,8 +6,9 @@ ricemath-stability is a library of small calculations for slim parts that can be
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout.
-Run the commands from the repository root. You need a Rust toolchain and a C compiler.
+Install the `ricemath-stability-capi` package for your platform from the project release archives.
+If the registry does not have this version, build it from the source. Run the commands from the
+repository root. You need a Rust toolchain and a C compiler.
 
 ```sh
 cargo build --release -p ricemath-stability-capi
