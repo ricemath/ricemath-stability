@@ -1,0 +1,1 @@
+- Add exact ratio and integer input forms for alignment, beam-column, Euler, Johnson, lateral-torsional, plate, secant and torsional functions; retain native generic f32 evaluation.
