@@ -7,7 +7,10 @@ use std::process::Command;
 
 fn run(dir: &Path, program: &str, args: &[&str], path: &str, fail: bool) -> (bool, String) {
     let mut cmd = Command::new(program);
-    cmd.args(args).current_dir(dir).env("PATH", path).env("HOME", dir);
+    cmd.args(args)
+        .current_dir(dir)
+        .env("PATH", path)
+        .env("HOME", dir);
     cmd.env_remove("RICEMATH_JS_TOOLS");
     if fail {
         cmd.env("FAKE_LINT_FAIL", "1");
@@ -46,7 +49,11 @@ fn lint_script_selects_and_reports() {
     let fake = "#!/bin/sh\n[ -z \"${FAKE_LINT_FAIL-}\" ]\n";
     for name in ["cc", "c++", "node", "tsc"] {
         write(&bin.join(name), fake);
-        Command::new("chmod").arg("+x").arg(bin.join(name)).status().expect("chmod");
+        Command::new("chmod")
+            .arg("+x")
+            .arg(bin.join(name))
+            .status()
+            .expect("chmod");
     }
     let path = format!("{}:/usr/bin:/bin", bin.display());
     let git = |args: &[&str]| {
@@ -55,7 +62,16 @@ fn lint_script_selects_and_reports() {
     };
     git(&["init", "-q"]);
     git(&["-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"]);
-    git(&["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "-m",
+        "x",
+    ]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
 
     // A clean branch names no language.
@@ -76,7 +92,27 @@ fn lint_script_selects_and_reports() {
     assert!(out.contains("lint: capi has findings"), "{out}");
 
     // A tool that is not installed is an error, not a skip.
-    let (ok, out) = run(&repo, "sh", &["tools/lint.sh", "wasm"], "/usr/bin:/bin", false);
+    let small = tmp.join("small");
+    fs::create_dir_all(&small).expect("mkdir");
+    for name in [
+        "sh", "git", "mktemp", "grep", "sort", "cut", "rm", "cat", "touch", "dirname", "sed",
+        "tee", "test",
+    ] {
+        let found = ["/usr/bin", "/bin"]
+            .iter()
+            .map(|d| Path::new(d).join(name))
+            .find(|p| p.exists());
+        if let Some(found) = found {
+            std::os::unix::fs::symlink(found, small.join(name)).expect("link");
+        }
+    }
+    let (ok, out) = run(
+        &repo,
+        "sh",
+        &["tools/lint.sh", "wasm"],
+        &small.display().to_string(),
+        false,
+    );
     assert!(!ok, "{out}");
     assert!(out.contains("lint: wasm has findings"), "{out}");
     let _ = fs::remove_dir_all(&tmp);
