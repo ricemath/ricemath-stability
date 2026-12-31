@@ -141,6 +141,12 @@ fn contract_fragments(name: &str) -> &[&str] {
         "secant_yield_stress_unequal" => {
             &["positive", "|ecc_a| <= ecc_b", "ecc_b >= 0", "Euler stress"]
         }
+        _ => mechanical_fragments(name),
+    }
+}
+
+fn mechanical_fragments(name: &str) -> &[&str] {
+    match name {
         "torsional_load" => &["shear modulus", "warping constant", "may be zero", "force"],
         "flexural_torsional_symmetric" => &["smaller root", "(0, 1]", "force units"],
         "flexural_torsional_load" => &["smallest root", "r0² > x0² + y0²", "signed", "force units"],
@@ -198,7 +204,7 @@ fn citation_contracts() {
             .next()
             .unwrap();
         for citation in citations.split("  - source:").skip(1) {
-            assert!(!citation.lines().next().unwrap().trim().is_empty());
+            assert_ne!(citation.lines().next().unwrap().trim(), "");
             let locator = citation
                 .lines()
                 .find_map(|l| l.trim().strip_prefix("locator:"))
@@ -209,7 +215,7 @@ fn citation_contracts() {
                 .unwrap()
                 .trim();
             assert!(["none", "via", "direct"].contains(&read));
-            assert!(!locator.trim().is_empty());
+            assert_ne!(locator.trim(), "");
             if read == "none" {
                 assert!(
                     locator.contains("missing") || locator.contains("values only"),
@@ -234,7 +240,7 @@ pub(super) fn accepts<T: Float>(row: &[&str], result: &Result<Vec<T>, Error>) ->
     let bound = k * T::EPSILON.to_f64() * o.abs();
     y.is_finite()
         && (y - o).abs() <= bound
-        && (index == 0 || row[0] == "stability_functions" || y == o)
+        && (index == 0 || row[0] == "stability_functions" || y.to_bits() == o.to_bits())
         && (row[5] == "-" || {
             let x: f64 = row[5].parse().unwrap();
             (y - x).abs() <= bound + (x - o).abs()
@@ -367,22 +373,69 @@ fn independent_x_evidence_per_component() {
             for entry in std::fs::read_dir(root.join(folder)).unwrap() {
                 let path = entry.unwrap().path();
                 if path.extension().is_none_or(|ext| ext != "tsv")
-                    || path.file_stem().unwrap().to_str().unwrap().contains("f32") != (precision == "f32") {
+                    || path.file_stem().unwrap().to_str().unwrap().contains("f32")
+                        != (precision == "f32")
+                {
                     continue;
                 }
                 for line in std::fs::read_to_string(path).unwrap().lines() {
                     let fields: Vec<_> = line.split('\t').collect();
-                    if !line.starts_with("#") && !line.starts_with("function\t") && fields.len() == 10 && fields[5] == "-" && fields[9] != "-" {
+                    if !line.starts_with("#")
+                        && !line.starts_with("function\t")
+                        && fields.len() == 10
+                        && fields[5] == "-"
+                        && fields[9] != "-"
+                    {
                         x_evidence.insert((fields[0].to_string(), fields[4].to_string()));
                     }
                 }
             }
         }
         for row in fresh_rows(precision) {
-            if row[5] != "-" { x_evidence.insert((row[0].to_string(), row[2].to_string())); }
+            if row[5] != "-" {
+                x_evidence.insert((row[0].to_string(), row[2].to_string()));
+            }
         }
         for row in fresh_rows(precision) {
-            assert!(x_evidence.contains(&(row[0].to_string(), row[2].to_string())), "{precision}: {} component {} lacks X", row[0], row[2]);
+            assert!(
+                x_evidence.contains(&(row[0].to_string(), row[2].to_string())),
+                "{precision}: {} component {} lacks X",
+                row[0],
+                row[2]
+            );
         }
     }
+}
+
+fn invalid_result_audit<T: Float>(precision: &str) {
+    let mut seen = BTreeSet::new();
+    for row in fresh_rows(precision) {
+        if !seen.insert(row[0]) {
+            continue;
+        }
+        for (index, name) in arguments(row[0]).iter().enumerate() {
+            let mut args = inputs::<T>(&row);
+            args[index] = T::from_f64(f64::NAN);
+            let matches = |result: &Result<Vec<T>, Error>| matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name);
+            assert!(matches(&call(row[0], &args)), "{} argument {name}", row[0]);
+            for wrong in [
+                Ok(vec![T::ONE]),
+                Err(Error::NotFinite),
+                Err(Error::NotConverged { steps: 0 }),
+                Err(Error::InvalidInput {
+                    name: "wrong",
+                    reason: "must be finite",
+                }),
+            ] {
+                assert!(!matches(&wrong), "{}: wrong error accepted", row[0]);
+            }
+        }
+    }
+    assert_eq!(seen.len(), 40);
+}
+
+#[test]
+fn wrong_error_kinds_and_arguments_are_rejected() {
+    invalid_result_audit::<f64>("f64");
+    invalid_result_audit::<f32>("f32");
 }

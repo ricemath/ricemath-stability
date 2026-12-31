@@ -417,8 +417,14 @@ def main() -> None:
         "x: route X numpy float64 or -\n"
         "function\tprec\tindex\targs\to\tx\tk\n")
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
-    out.write_text(head + "\n".join(rows) + "\n")
-    print(f"{len(rows)} rows")
+    if "--check" in sys.argv:
+        if rows != ["\t".join(row) for row in binding_rows()]:
+            message = "fresh rows differ: regenerate tools/sverif/fresh_points.py"
+            raise SystemExit(message)
+        print(f"{len(rows)} rows independently reproduced")
+    else:
+        out.write_text(head + "\n".join(rows) + "\n")
+        print(f"{len(rows)} rows")
 
 
 def generate_rows(seen64: set, k64: dict, seen32: set, k32: dict) -> list[str]:
