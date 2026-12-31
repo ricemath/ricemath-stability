@@ -1,0 +1,40 @@
+How much force makes a straight slender column buckle?	euler_load
+What compressive stress makes a slender column buckle?	euler_stress
+What length to radius ratio gives a chosen buckling stress?	euler_slenderness
+When will a column resting on continuous springs buckle?	euler_load_foundation
+What load multiplier buckles a cantilever with two different segments?	stepped_column_factor
+What is the largest stress in a column with an offset load?	secant_max_stress
+What average stress causes first yield in an eccentrically loaded column?	secant_yield_stress
+What is the maximum column stress with unequal end eccentricities?	secant_max_stress_unequal
+What average stress causes first yield with unequal end eccentricities?	secant_yield_stress_unequal
+Where do the short and long column stress curves meet?	johnson_transition
+What is the parabolic failure stress of a short column?	johnson_stress
+What column stress blends yielding and elastic buckling through reciprocal stresses?	rankine_stress
+What is the tangent stiffness of a nonlinear material at a given stress?	tangent_modulus
+What is the inelastic column buckling stress for a nonlinear material?	tangent_modulus_stress
+What effective length factor applies to a braced frame column?	k_braced
+What effective length factor applies to an unbraced frame column?	k_sway
+What end restraint gives a target effective length in a braced frame?	g_for_k_braced
+What end restraint gives a target effective length in an unbraced frame?	g_for_k_sway
+What are the end rotation stiffness coefficients of a compressed member?	stability_functions
+What axial force makes an open section twist?	torsional_load
+What force causes coupled buckling of a singly symmetric column?	flexural_torsional_symmetric
+What force causes coupled buckling of an unsymmetric column?	flexural_torsional_load
+What bending moment makes a doubly symmetric beam fall sideways and twist?	ltb_moment
+How far apart can lateral beam supports be for a chosen moment?	ltb_length
+What is the buckling moment of a monosymmetric beam?	ltb_moment_monosymmetric
+What is the buckling coefficient of a simply supported plate?	plate_k_compression
+What is the buckling coefficient for a plate compressed in two directions?	plate_k_biaxial
+What stress buckles a thin plate of known thickness?	plate_critical_stress
+What is the buckling coefficient with clamped unloaded plate edges?	plate_k_compression_clamped
+What is the buckling coefficient of a plate with a free edge?	plate_k_compression_free_edge
+How much does compression magnify the moment of a pinned beam under distributed load?	amplification_uniform_load
+How much does compression magnify the moment of a pinned beam under a central point load?	amplification_point_load
+How much does compression magnify the largest moment from pinned member end moments?	amplification_end_moments
+How much does compression magnify the support moment under fixed uniform loading?	amplification_fixed_uniform_end
+How much does compression magnify the midspan moment under fixed uniform loading?	amplification_fixed_uniform_mid
+How much does compression magnify the moment of a fixed beam under a central point load?	amplification_fixed_point_load
+How much does compression magnify pinned beam deflection under a distributed load?	deflection_amplification_uniform_load
+How much does compression magnify pinned beam deflection under a central point load?	deflection_amplification_point_load
+How much does compression magnify fixed beam deflection under a distributed load?	deflection_amplification_fixed_uniform_load
+How much does compression magnify fixed beam deflection under a central point load?	deflection_amplification_fixed_point_load
