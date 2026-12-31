@@ -59,7 +59,7 @@ fn language_pages_skip_only_declared_generated_forms() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import importlib
 import sys
 import tempfile
@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as folder:
     )
     for name, reader in readers:
         assert reader() == ['hand_f32', 'hand_ratio', 'plain'], name
-"#,
+",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
