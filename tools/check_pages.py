@@ -117,10 +117,11 @@ def check_page(root: Path, rel: str, names: list[str], plain: dict[str, str]) ->
     text = (root / rel).read_text(encoding="utf-8")
     if MARK not in text:
         return []
-    faults = []
-    for line_number, line in enumerate(text.splitlines(), start=1):
-        if not line.lstrip().startswith("|") and REGISTRY_CLAIM.search(line):
-            faults.append(f"{rel}:{line_number}: package registry availability claim")
+    faults = [
+        f"{rel}:{line_number}: package registry availability claim"
+        for line_number, line in enumerate(text.splitlines(), start=1)
+        if not line.lstrip().startswith("|") and REGISTRY_CLAIM.search(line)
+    ]
     languages = LANGUAGES
     if rel == "docs/excel.md":
         languages = LANGUAGES.replace("docs/excel-xll.md", "docs/excel.md")
