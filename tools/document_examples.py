@@ -30,7 +30,7 @@ def check(text: str) -> list[str]:
                 text=True,
                 timeout=10,
             )
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        except subprocess.CalledProcessError as error:
             faults.append(f"example {index}: program failed: {error.stderr.strip()}")
             continue
         if result.stdout != expected or result.stderr:
@@ -55,7 +55,8 @@ def main() -> int:
     faults = check(text)
     if faults:
         raise SystemExit("worked examples: " + "; ".join(faults))
-    print(f"worked examples: {len(re.findall(chr(96) * 3 + 'python\\n', text))} Python blocks match")
+    count = len(re.findall(r"```python\n", text))
+    print(f"worked examples: {count} Python blocks match")
     return 0
 
 
