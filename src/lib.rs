@@ -28,6 +28,8 @@
 //!
 //! The module docs hold the method of each function.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_stability::{
 //!     amplification_end_moments, euler_load, flexural_torsional_load, johnson_stress, k_braced,
@@ -67,6 +69,7 @@ mod batch;
 mod dual;
 mod error;
 mod float;
+mod number;
 mod simd;
 mod solve;
 
@@ -87,6 +90,7 @@ pub use batch::{
 };
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of every function of the modules.
 pub use alignment::{k_braced, k_sway};

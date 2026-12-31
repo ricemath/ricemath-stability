@@ -1,0 +1,1 @@
+- Users can now pass integers (i32, u32, i64, u64), exact ratios (Fraction, or an (i64, i64) pair) and integers that f64 cannot hold exactly are refused, not rounded (new `ExactNumber` trait).
