@@ -21,7 +21,8 @@ def main() -> None:
     output = ROOT / "tests/sverif/generated/specs.yaml"
     if "--check" in sys.argv:
         if output.read_text() != content:
-            raise SystemExit("packaged specs differ: run tools/sverif/package_specs.py")
+            message = "packaged specs differ: run tools/sverif/package_specs.py"
+            raise SystemExit(message)
         print(f"packaged specs: {len(texts)} contracts match repository")
     else:
         output.write_text(content)
