@@ -4,8 +4,8 @@ The package includes tests/** but only a subset of spec/. This generated copy
 lets the same audit inspect every contract without Python at test runtime.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 

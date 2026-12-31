@@ -5,6 +5,16 @@ Current repair evidence (STAB-SVERIF-FIX-OPEN-FINDINGS): the dispositions in
 No grade is assigned by this repair. New audit tests live in
 `tests/sverif/audit.rs`, included by `tests/sverif.rs`.
 
+Packaged-audit repair: the two retained review failures were reproduced by
+running the audit tests in the unpacked pre-repair Cargo archive. Only the
+original twenty-one APIs' specs were packaged. The audit now reads generated
+spec text shipped under `tests/sverif/generated/`, verifies it against every
+locally available spec, and still audits all forty plain APIs. A standard-library
+generator and gate part check the complete bundle against repository specs.
+The unpacked repaired archive passes all 37 verification tests; the contract
+audits need no external tool at runtime. The complete gate remains reserved
+for merge tests under the run instructions.
+
 The documentation audit exposed missing units in later APIs; the affected
 rustdoc now names dimensionless quantities or consistent stress/force/length
 units and the missing input meanings. The mutation audit exposed fresh f32

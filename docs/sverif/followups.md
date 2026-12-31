@@ -34,6 +34,18 @@ finding and historical SKIPPED/no statement; they do not assign a verification g
 The checklist freezes the forty plain APIs. Later measured-number and ratio APIs
 are outside that independent checklist, rather than silently counted as audited.
 
+- Packaged-audit review findings: repaired. The standalone Cargo package carries
+  only the original spec subset, which made `audit::documentation_contracts`
+  panic and `audit::evidence_matches_frozen_spec_signatures` compare forty APIs
+  against twenty-one. Both failures were reproduced in an unpacked pre-repair
+  archive. `tools/sverif/package_specs.py` now generates the complete implemented
+  spec text under `tests/sverif/generated/specs.yaml`, included in the package.
+  The audit checks every available spec against that bundle before using all
+  bundled contracts. `python3 -I tools/sverif/package_specs.py --check` checks
+  the full repository correspondence in a new gate part. The repaired unpacked
+  archive passes `mw-test --full tests/sverif.rs`, including both retained
+  regressions, without loading Python or another tool for the contract audits.
+  No package-file allowance or audit coverage was weakened.
 - F1: repaired previously; `tests/sverif.rs::f1_inverse_alignment_argument_order`
   checks the first invalid argument in both precisions.
 - F2: repaired previously; `tests/sverif.rs::f2_johnson_transition_intermediate_overflow`
