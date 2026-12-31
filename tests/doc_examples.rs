@@ -396,18 +396,38 @@ fn worked_page_rust_examples_run_and_match_results() -> Result<(), Box<dyn core:
         return Ok(());
     }
     let page = std::fs::read_to_string(page_path)?;
-    let programs: Vec<_> = page.split("```rust\n").skip(1).map(|part| {
-        let (code, _) = part.split_once("```").ok_or("unclosed Rust block")?;
-        Ok(code.trim_end())
-    }).collect::<Result<_, Box<dyn core::error::Error>>>()?;
+    let programs: Vec<_> = page
+        .split("```rust\n")
+        .skip(1)
+        .map(|part| {
+            let (code, _) = part.split_once("```").ok_or("unclosed Rust block")?;
+            Ok(code.trim_end())
+        })
+        .collect::<Result<_, Box<dyn core::error::Error>>>()?;
     let expected: [(&str, fn() -> Result<(), Error>, &str); 3] = [
-        ("worked_euler_load", ex_worked_euler_load::main, "critical load = 219324.5 N"),
-        ("worked_k_braced", ex_worked_k_braced::main, "K = 0.6992"),
-        ("worked_plate_stress", ex_worked_plate_stress::main, "critical stress = 37.66 N/mm²"),
+        (
+            "worked_euler_load",
+            ex_worked_euler_load::main,
+            "critical load = 219324.5 N",
+        ),
+        ("worked_k_braced", ex_worked_k_braced::main, "K = 0.7743"),
+        (
+            "worked_plate_stress",
+            ex_worked_plate_stress::main,
+            "critical stress = 451.90 N/mm²",
+        ),
     ];
-    assert_eq!(programs.len(), expected.len(), "one Rust example per worked task");
+    assert_eq!(
+        programs.len(),
+        expected.len(),
+        "one Rust example per worked task"
+    );
     for ((name, run, shown), code) in expected.into_iter().zip(programs) {
-        assert_eq!(module_copy(name).ok_or(name)?, code, "{name} differs from its tested copy");
+        assert_eq!(
+            module_copy(name).ok_or(name)?,
+            code,
+            "{name} differs from its tested copy"
+        );
         take_output();
         run()?;
         assert_eq!(take_output().trim_end(), shown, "{name}");

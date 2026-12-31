@@ -51,7 +51,7 @@ print(f"K = {factor:.4f}")
 ```
 
 ```text
-K = 0.6992
+K = 0.7743
 ```
 
 Multiply this factor by the column length before using it as effective length.
@@ -78,7 +78,7 @@ print(f"critical stress = {stress:.2f} N/mm²")
 ```
 
 ```text
-critical stress = 37.66 N/mm²
+critical stress = 451.90 N/mm²
 ```
 
 Compare this elastic stress with the stress in the plate to judge when buckling begins.
