@@ -13,9 +13,12 @@ const tools = [
   'gofumpt', 'goimports', 'golangci-lint', 'mh_lint', 'mh_metric', 'mh_style',
   'mkoctfile', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'podchecker',
   'prove', 'python3', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc', 'wine',
-  'x86_64-w64-mingw32-gcc',
+  'x86_64-w64-mingw32-gcc', 'gofmt', 'gfortran', 'fpm', 'cobc', 'gprbuild',
+  'gnatformat', 'gnatcheck', 'gnatprove', 'qemu-aarch64', 'aarch64-linux-gnu-gcc',
+  'java', 'javac', 'javadoc', 'jar', 'dotnet', 'maturin', 'eslint', 'prettier',
+  'kotlinc', 'php', 'swift', 'pkg-config',
 ];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 
 function temporary(run) {
   const directory = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
@@ -30,11 +33,14 @@ function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = 
   return temporary((home) => {
     const bin = join(home, 'bin');
     mkdirSync(bin);
+    for (const module of ['@types/node', 'typescript-eslint']) {
+      mkdirSync(join(home, '.local/share/ricemath-js-tools/node_modules', module), { recursive: true });
+    }
     symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
     for (const tool of tools) {
       if (tool === missingTool || missingTools.includes(tool)) continue;
       let body = 'exit 0';
-      if (tool === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
+      if (tool === 'cargo') body = '[ "$2" = --version ] && exit 0\necho "unexpected cargo invocation" >&2\nexit 73';
       if (tool === 'rustup') {
         body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
       }
@@ -52,7 +58,7 @@ function runGate({ missingTool, missingTools = [], missingTarget, rustupFails = 
 function assertFailure(result, message) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(`MISSING TOOL: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
@@ -67,24 +73,26 @@ test('all missing tools are named together before any checks run', () => {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, () => {
-    assertFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+    assertFailure(runGate({ missingTool: tool }), tool);
   });
 }
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, () => {
     assertFailure(runGate({ missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`);
+      `Rust target ${target}`);
   });
 }
 test('rustup failure is reported', () => {
-  assertFailure(runGate({ rustupFails: true }), 'cannot list installed Rust targets');
+  assertFailure(runGate({ rustupFails: true }), 'rustup target list --installed');
 });
 for (const [tool, argument, message] of [
-  ['perl', '-MFFI::Platypus', 'required Perl module FFI::Platypus is missing'],
-  ['perl', '-MTest2::V0', 'required Perl module Test2::V0 is missing'],
-  ['python3', '-c', 'required Python module pytest is missing'],
-  ['cargo', 'fmt', 'required Rust component rustfmt is missing'],
-  ['cargo', 'clippy', 'required Rust component clippy is missing'],
+  ['perl', '-MFFI::Platypus', 'Perl module FFI::Platypus'],
+  ['perl', '-MTest2::V0', 'Perl module Test2::V0'],
+  ['python3', '-c', 'Python module pytest'],
+  ['cargo', 'fmt', 'Rust component fmt'],
+  ['cargo', 'clippy', 'Rust component clippy'],
+  ['Rscript', '-e', 'R package testthat'],
+  ['php', '-r', 'PHP extension ffi'],
 ]) {
   test(message, () => {
     assertFailure(runGate({ failure: { tool, body: `[ "$1" != '${argument}' ]` } }), message);
@@ -369,12 +377,10 @@ test('gate-setup.sh fetches every Cargo.lock of the repository', () => {
   assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
-test('only declared optional tool and target skip paths exist', () => {
-  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|rustup target list.*grep/);
-  const skipped = gate.split('\n').filter((line) => line.includes('SKIPPED'));
-  for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|ARM64 NEON|(gprbuild|gnatformat|gnatcheck|gnatprove|aunit)/);
-  }
+test('gate scripts never skip a missing tool', () => {
+  const scripts = [gate, ...['kotlin', 'php', 'swift', 'vb'].map((language) =>
+    readFileSync(new URL(`../../${language}/gate.sh`, import.meta.url), 'utf8'))];
+  for (const script of scripts) assert.doesNotMatch(script, /SKIPPED/);
 });
 
 test('XLL and harness link the compiler runtime statically', () => {
@@ -439,7 +445,7 @@ for (const wineStatus of [0, 2]) {
   });
 }
 
-// Given missing ARM64 tools, the optional step skips once and the gate can end green.
+// Given missing ARM64 tools, the step fails and cannot end green.
 for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 'clippy-fails']) {
   test(`ARM64 NEON gate step: ${missing ?? 'all tools present'}`, () => {
     const start = gate.indexOf('step "ARM64 NEON:');
@@ -461,7 +467,7 @@ for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 
         writeFileSync(file, `#!/bin/bash\n${body}\n`);
         chmodSync(file, 0o755);
       }
-      const script = `set -euo pipefail\nstep() { :; }\nJ='-j 2'\n${gate.slice(start, end)}\necho 'GATE GREEN'`;
+      const script = `set -euo pipefail\nstep() { :; }\nfail() { echo \"$*\" >&2; exit 1; }\nJ='-j 2'\n${gate.slice(start, end)}\necho 'GATE GREEN'`;
       const result = spawnSync('/bin/bash', ['-c', script], {
         env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
       });
@@ -469,10 +475,13 @@ for (const missing of ['target', 'qemu-aarch64', 'aarch64-linux-gnu-gcc', null, 
       if (missing === 'clippy-fails') {
         assert.equal(result.status, 29);
         assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+      } else if (missing) {
+        assert.equal(result.status, 1, result.stderr);
+        assert.match(result.stderr, /MISSING TOOL:/);
+        assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
       } else {
         assert.equal(result.status, 0, result.stderr);
         assert.ok(result.stdout.endsWith('GATE GREEN\n'));
-        assert.equal((result.stdout.match(/SKIPPED:/g) ?? []).length, missing ? 1 : 0);
         const commands = result.stdout.split('\n').filter((line) => line.startsWith('cargo '));
         assert.equal(commands.length, missing === 'target' ? 0 : missing ? 2 : 4);
         if (!missing) {
