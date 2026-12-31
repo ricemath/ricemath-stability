@@ -181,6 +181,9 @@ pub fn ltb_length<T: Float>(e: T, g: T, iy: T, j: T, cw: T, m: T) -> Result<T, E
 /// `a = beta_x/2`, `c = cw/iy + g*j/py`, then `py*(a + sqrt(a*a+c))` for nonnegative `a`;
 /// for negative `a`, use `py*c/(sqrt(a*a+c)-a)` to avoid cancellation.
 ///
+/// Use consistent units: `e` and `g` are stress; `iy` and `j` have length to the fourth power,
+/// `cw` length to the sixth power, and `beta_x` and `l` length. The result is force times length.
+///
 /// # Usage
 ///
 /// Call it for an I-section with unequal flanges. Set `beta_x` to zero for a doubly symmetric
