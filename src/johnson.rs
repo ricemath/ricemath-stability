@@ -258,6 +258,9 @@ fn power<T: Float>(base: T, exponent: T) -> T {
 /// `e` and `sigma_02` are finite and positive; `n` is finite and greater than one;
 /// `sigma` is finite and nonnegative. Units must be consistent.
 ///
+/// `e`, `sigma_02`, `sigma` and the returned modulus use the same stress units. `sigma_02` is the
+/// 0.2 percent proof stress of the supplied curve; the exponent `n` is dimensionless.
+///
 /// # Usage
 ///
 /// Call it to get `E_t` at a known stress `sigma`. It equals `e` at zero stress and falls as the
@@ -307,6 +310,9 @@ pub fn tangent_modulus<T: Float>(e: T, sigma_02: T, n: T, sigma: T) -> Result<T,
 ///
 /// `e` and `sigma_02` are finite and positive; `n` is finite and greater than one;
 /// `slenderness` is finite and positive. The increasing root equation has one root.
+///
+/// `e`, `sigma_02` and the returned stress use the same stress units. `sigma_02` is the
+/// 0.2 percent proof stress of the supplied curve; `n` and `slenderness = L_eff/r` are dimensionless.
 ///
 /// # Usage
 ///

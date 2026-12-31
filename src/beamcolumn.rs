@@ -49,6 +49,8 @@ use crate::float::Float;
 /// `p = P / P_e` must be finite and in `[0, 1)`. The stable evaluation is
 /// `(sin(u/2) / (u/2))^2 / cos(u)`.
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 ///
 /// Use for the moment amplification of a pinned elastic member under uniform
@@ -106,6 +108,8 @@ pub fn amplification_uniform_load<T: Float>(p: T) -> Result<T, Error> {
 /// `u = (pi / 2) sqrt(p)` and limit 1 at zero load.
 ///
 /// `p = P / P_e` must be finite and in `[0, 1)`.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 ///
@@ -165,6 +169,8 @@ pub fn amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 /// `beta > cos(2u)` (an interior maximum), and 1 otherwise.
 /// `p = P / P_e` must be finite in `[0, 1)`; `beta` must be finite in `[-1, 1]`.
 /// Inputs are checked in that order.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 ///
@@ -238,6 +244,8 @@ fn check_p<T: Float>(p: T) -> Result<(), Error> {
 }
 
 /// End-moment amplification `3 (sin(u) - u cos(u)) / (u^2 sin(u))` for fixed ends.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// End-moment baseline: `q L^2 / 12`; `p = P / P_e` uses pinned Euler, finite in `[0, 4)`.
 /// Set `u = (pi/2) sqrt(p)`; for `u <= 1` use `3 sum / (sin(u)/u)` with
@@ -269,6 +277,8 @@ pub fn amplification_fixed_uniform_end<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, false)
 }
 /// Mid-span amplification `6 (u - sin(u)) / (u^2 sin(u))` for fixed ends.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Mid-span baseline: `q L^2 / 24`; `p = P / P_e` uses pinned Euler, finite in `[0, 4)`.
 /// Set `u = (pi/2) sqrt(p)`; for `u <= 1` return `6 sum / (sin(u)/u)`
@@ -295,6 +305,8 @@ pub fn amplification_fixed_uniform_mid<T: Float>(p: T) -> Result<T, Error> {
     fixed_uniform(p, true)
 }
 /// End and mid-span amplification `tan(u/2) / (u/2)` for a central point load.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Both moment baselines: `F L / 8`; `p = P / P_e` uses pinned Euler, finite in `[0, 4)`.
 /// Evaluate `u = (pi/2) sqrt(p)`, then `h = u * 0.5`, then `tan(h) / h`.
@@ -365,6 +377,8 @@ fn fixed_uniform<T: Float>(p: T, mid: bool) -> Result<T, Error> {
 }
 
 /// Exact mid-span deflection amplification `24 (sec(u) - 1 - u^2/2) / (5 u^4)`.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Zero returns 1. Divide mid-span deflection by the beam value `5 q L^4 / (384 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 1)`; `u = (pi/2) sqrt(p)`.
@@ -398,6 +412,8 @@ pub fn deflection_amplification_uniform_load<T: Float>(p: T) -> Result<T, Error>
 }
 
 /// Exact mid-span deflection amplification `3 (tan(u) - u) / u^3`.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Zero returns 1. Divide mid-span deflection by the beam value `Q L^3 / (48 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 1)`; `u = (pi/2) sqrt(p)`.
@@ -431,6 +447,8 @@ pub fn deflection_amplification_point_load<T: Float>(p: T) -> Result<T, Error> {
 }
 
 /// Exact mid-span deflection amplification `12 (2 u tan(u/2) - u^2) / u^4`.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Zero returns 1. Divide mid-span deflection by the beam value `q L^4 / (384 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 4)`; `u = (pi/2) sqrt(p)`.
@@ -464,6 +482,8 @@ pub fn deflection_amplification_fixed_uniform_load<T: Float>(p: T) -> Result<T, 
 }
 
 /// Exact mid-span deflection amplification `12 (2 tan(u/2) - u) / u^3`.
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Zero returns 1. Divide mid-span deflection by the beam value `Q L^3 / (192 E I)`.
 /// `p = P / P_e` uses pinned Euler load, finite in `[0, 4)`; `u = (pi/2) sqrt(p)`.
@@ -699,6 +719,8 @@ fn amplification_end_moments_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`amplification_end_moments`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// `p = P / P_e` and `beta` are dimensionless. The maximum moment moves from the end to the span where `beta = cos(2u)`; the result is continuous there, so a nominal point within two standard deviations of that seam gives the `near_limit` warning with the larger one-sided standard deviation. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -733,6 +755,8 @@ pub fn amplification_end_moments_u<T: Float>(
 
 /// First-order uncertainty for [`amplification_end_moments`] with the full gradient.
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
 /// correlation matrix (identity when `None`). The gradient holds the partial derivative of every
@@ -763,6 +787,8 @@ pub fn amplification_end_moments_propagate<T: Float>(
 
 /// First-order uncertainty for [`amplification_uniform_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -790,6 +816,8 @@ pub fn amplification_uniform_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`amplification_uniform_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -840,6 +868,8 @@ fn amplification_uniform_load_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`amplification_point_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -866,6 +896,8 @@ pub fn amplification_point_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`amplification_point_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -916,6 +948,8 @@ fn amplification_point_load_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`amplification_fixed_uniform_end`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -943,6 +977,8 @@ pub fn amplification_fixed_uniform_end_u<T: Float>(
 }
 
 /// First-order uncertainty for [`amplification_fixed_uniform_end`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -993,6 +1029,8 @@ fn amplification_fixed_uniform_end_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`amplification_fixed_uniform_mid`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -1020,6 +1058,8 @@ pub fn amplification_fixed_uniform_mid_u<T: Float>(
 }
 
 /// First-order uncertainty for [`amplification_fixed_uniform_mid`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -1070,6 +1110,8 @@ fn amplification_fixed_uniform_mid_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`amplification_fixed_point_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -1097,6 +1139,8 @@ pub fn amplification_fixed_point_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`amplification_fixed_point_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -1147,6 +1191,8 @@ fn amplification_fixed_point_load_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`deflection_amplification_uniform_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -1174,6 +1220,8 @@ pub fn deflection_amplification_uniform_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`deflection_amplification_uniform_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -1224,6 +1272,8 @@ fn deflection_amplification_uniform_load_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`deflection_amplification_point_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -1251,6 +1301,8 @@ pub fn deflection_amplification_point_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`deflection_amplification_point_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -1301,6 +1353,8 @@ fn deflection_amplification_point_load_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`deflection_amplification_fixed_uniform_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -1328,6 +1382,8 @@ pub fn deflection_amplification_fixed_uniform_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`deflection_amplification_fixed_uniform_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
@@ -1378,6 +1434,8 @@ fn deflection_amplification_fixed_uniform_load_uncertainty<T: Float>(
 
 /// First-order uncertainty for [`deflection_amplification_fixed_point_load`].
 ///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 /// The load ratio `p = P / P_e` is dimensionless; its standard deviation is too. One `Measured` argument for each real input, in the plain argument order.
 /// A two-standard-deviation interval that leaves the input range gives the `near_limit` warning
@@ -1405,6 +1463,8 @@ pub fn deflection_amplification_fixed_point_load_u<T: Float>(
 }
 
 /// First-order uncertainty for [`deflection_amplification_fixed_point_load`] with the full gradient.
+///
+/// The input load ratio and returned amplification are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 /// Takes arrays of values and standard deviations in the plain argument order and an optional
