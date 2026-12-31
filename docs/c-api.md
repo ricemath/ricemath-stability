@@ -989,6 +989,24 @@ section above. They take flat arrays, an optional correlation matrix and an opti
 - The results are elastic mechanics values. They are not design strengths.
 - Calls keep no shared state. They may run on any thread at the same time.
 
+Each function with real inputs has four forms. The plain function and `_f32` are in `ricemath_stability.h`.
+`_ratio` and `_i64` are in the optional header `ricemath_stability_forms.h`, which includes the plain header.
+
+- **`double`:** `rm_stability_euler_load(2e11, 8e-6, 4.0, &out, 0)` gives `out` = 986960.4401089358.
+- **`float`:** `rm_stability_euler_load_f32(2e11f, 8e-6f, 4.0f, &out, 0)` takes and gives `float`.
+- **Ratio:** `rm_ratio` is `{ int64_t num; int64_t den; }`. `rm_stability_euler_load_ratio(a, b, c, &out, 0)` with
+  `a = {200000000000, 1}`, `b = {1, 125000}` and `c = {4, 1}` gives the same `double` as the plain call.
+  Each ratio is rounded one time to `double`. A denominator of 0 gives an error code.
+- **Integer:** `rm_stability_euler_load_i64(200000000000, 1, 4, &out, 0)` takes an `int64_t` for each real input.
+  Use it for whole numbers above 2^53. C changes an `int64_t` to `double` with no message, and the low digits are lost.
+  `_i64` gives an error for an integer that `double` cannot hold, for example 2^53 + 1, and it never rounds it.
+  An `int32_t` goes into `_i64` with no loss.
+
+The result of `_ratio` and `_i64` is a `double`, the same as the plain function, because each of these functions
+rounds its result. A function whose list row has `-` for a form has no such form here. Today each function of the
+C library has all four forms. The functions with a list, a structure or an array as input (the `batch` functions)
+are not in the C library, so they have none of these forms in C.
+
 ## Accuracy
 
 The results come from the Rust crate. The project compared them with mpmath, a library for numbers with many
