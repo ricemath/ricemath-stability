@@ -180,7 +180,13 @@ def self_test() -> int:
         ("missing languages line", fn, rep(LANGUAGES, ""), True, py),
         ("missing release notes", fn, rep("## Release notes", "## News"), True, py),
         ("function left out", fn, rep("Not in this language: k_braced", ""), True, py),
-        ("registry availability claim", fn, rep("New.", "The package is not on NuGet yet.\n\nNew."), True, py),
+        (
+            "registry availability claim",
+            fn,
+            rep("New.", "The package is not on NuGet yet.\n\nNew."),
+            True,
+            py,
+        ),
     ]
     prep = page.replace("## Release notes", PREP + "\n\n## Release notes").replace(
         "Not in this language: k_braced\n\n", ""
@@ -212,7 +218,10 @@ def self_test() -> int:
                 for rel, text in files.items():
                     (root / rel).parent.mkdir(parents=True, exist_ok=True)
                     (root / rel).write_text(text, encoding="utf-8")
-                named = any(target + ":" in fault and "package registry availability claim" in fault for fault in check(root))
+                named = any(
+                    target + ":" in fault and "package registry availability claim" in fault
+                    for fault in check(root)
+                )
             print(f"self-test {'ok' if named else 'FAIL'}: registry claim names page")
             code |= not named
     return code
