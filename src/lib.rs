@@ -85,9 +85,8 @@ pub mod plate;
 pub mod torsional;
 
 pub use batch::{
-    BatchError, batch_force_scalar, batch_kernel, euler_load_batch, euler_load_batch_ratio,
-    euler_slenderness_batch, euler_slenderness_batch_ratio, euler_stress_batch,
-    euler_stress_batch_ratio,
+    BatchError, batch_force_scalar, batch_kernel, euler_load_batch, euler_slenderness_batch,
+    euler_stress_batch,
 };
 pub use error::Error;
 pub use float::Float;

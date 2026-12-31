@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
 batch_force_scalar	-	-	-	-	-			no real number
-euler_load_batch	yes	native	-	rounded	yes		&[2e5], &[1e6], &[3000.0], &mut out	batch functions use caller-provided output slices
-euler_stress_batch	yes	native	-	rounded	yes		&[2e5], &[100.0], &mut out	batch functions use caller-provided output slices
-euler_slenderness_batch	yes	native	-	rounded	yes		&[2e5], &[250.0], &mut out	batch functions use caller-provided output slices
+euler_load_batch	yes	native	-	-	-		&[2e5], &[1e6], &[3000.0], &mut [0.0; 1]	no exact ratio form for per-lane results
+euler_stress_batch	yes	native	-	-	-		&[2e5], &[100.0], &mut [0.0; 1]	no exact ratio form for per-lane results
+euler_slenderness_batch	yes	native	-	-	-		&[2e5], &[250.0], &mut [0.0; 1]	no exact ratio form for per-lane results

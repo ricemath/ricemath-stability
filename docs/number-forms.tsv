@@ -6,9 +6,9 @@ alignment	g_for_k_sway	yes	native	yes	rounded	yes		2.0_f64, 5.0
 alignment	stability_functions	yes	native	yes	rounded	yes		0.0_f64	
 batch	batch_kernel	-	-	-	-	-			no real number
 batch	batch_force_scalar	-	-	-	-	-			no real number
-batch	euler_load_batch	yes	native	-	rounded	yes		&[2e5], &[1e6], &[3000.0], &mut out	batch functions use caller-provided output slices
-batch	euler_stress_batch	yes	native	-	rounded	yes		&[2e5], &[100.0], &mut out	batch functions use caller-provided output slices
-batch	euler_slenderness_batch	yes	native	-	rounded	yes		&[2e5], &[250.0], &mut out	batch functions use caller-provided output slices
+batch	euler_load_batch	yes	native	-	-	-		&[2e5], &[1e6], &[3000.0], &mut [0.0; 1]	no exact ratio form for per-lane results
+batch	euler_stress_batch	yes	native	-	-	-		&[2e5], &[100.0], &mut [0.0; 1]	no exact ratio form for per-lane results
+batch	euler_slenderness_batch	yes	native	-	-	-		&[2e5], &[250.0], &mut [0.0; 1]	no exact ratio form for per-lane results
 beamcolumn	amplification_uniform_load	yes	native	yes	rounded	yes		0.0_f64	
 beamcolumn	amplification_point_load	yes	native	yes	rounded	yes		0.0_f64	
 beamcolumn	amplification_end_moments	yes	native	yes	rounded	yes		0.05_f64, -1.0	
