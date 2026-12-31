@@ -13,6 +13,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import field, fields, make_dataclass
 from importlib import import_module
+from itertools import starmap
 from numbers import Real
 from typing import Any, cast
 
@@ -166,7 +167,7 @@ def measured_call(
     if set(bound) != set(names):
         raise error
     inputs = [bound[n] for n in names]
-    marks = [classify(n, x) for n, x in zip(names, inputs, strict=True)]
+    marks = list(starmap(classify, zip(names, inputs, strict=True)))
     if not any(marks):
         raise error
     size = len(names)
@@ -226,7 +227,7 @@ def wrap(
 
 def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
     """Wrap every function of the C table that is present in exports."""
-    wrapped = dict(exports)
+    wrapped = exports.copy()
     for name, params, count in TABLE:
         result_type = FoundationResult if "foundation" in name else StabilityFunctions
         if name.startswith("plate_"):
