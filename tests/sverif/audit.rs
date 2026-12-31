@@ -5,12 +5,24 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 fn specs() -> Vec<String> {
+    let bundled: Vec<String> = include_str!("generated/specs.yaml")
+        .split("\n---\n")
+        .skip(1)
+        .map(str::to_string)
+        .collect();
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    std::fs::read_dir(root.join("spec"))
+    for current in std::fs::read_dir(root.join("spec"))
         .unwrap()
         .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
         .filter(|text| text.contains("status: implemented"))
-        .collect()
+    {
+        assert!(
+            bundled.contains(&current),
+            "{}: regenerate tools/sverif/package_specs.py",
+            field(&current, "name")
+        );
+    }
+    bundled
 }
 
 fn field<'a>(text: &'a str, key: &str) -> &'a str {
