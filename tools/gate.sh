@@ -1063,5 +1063,7 @@ done
 step "user pages: function sections, plain words, languages line, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+step "worked examples: run Python blocks and compare printed results"
+python3 -I tools/document_examples.py
 
 printf '\nGATE GREEN\n'
