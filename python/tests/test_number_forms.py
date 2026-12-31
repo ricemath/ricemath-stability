@@ -12,11 +12,10 @@ import shutil
 import struct
 import subprocess
 import sys
-from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
+from typing import TYPE_CHECKING, cast
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -25,6 +24,9 @@ import pytest
 from pyrmathstability import _forms, _number_forms
 from pyrmathstability._functions import FUNCTIONS
 from pyrmathstability._table import TABLE
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 @pytest.mark.parametrize("value", [2**53 + 1, Fraction(2**53 + 1)])
@@ -35,7 +37,7 @@ def test_rounded_integer_loss(value: int | Fraction) -> None:
 
 
 @pytest.mark.parametrize("value", [True, False])
-def test_bool_refused(value: bool) -> None:
+def test_bool_refused(value: int) -> None:
     """Given a bool, when bound to a real input, then refuse the call."""
     with pytest.raises(TypeError):
         rm.euler_stress(200_000.0, value)
@@ -81,7 +83,7 @@ def example(text: str) -> list[Fraction]:
     clean = "(" + clean + ",)"
     if not isinstance(tree.body, ast.Tuple):
         message = f"not an argument tuple: {text}"
-        raise ValueError(message)
+        raise TypeError(message)
     return [value(node) for node in tree.body.elts]
 
 
@@ -109,7 +111,7 @@ def test_coverage() -> None:
         verify(callable(getattr(rm, name + "_f32")) == (row["f32"] != "-"))
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=operator.itemgetter("function"))
 def test_every_form_example(row: dict[str, str]) -> None:
     """Given each listed example, all supported types agree with their plain native form."""
     name = row["function"]
@@ -126,7 +128,7 @@ def test_every_form_example(row: dict[str, str]) -> None:
     else:
         position = next((i for i, value in enumerate(fractions) if value.denominator == 1), None)
         if position is not None:
-            mixed: list[Fraction | int] = list(fractions)
+            mixed: list[Fraction | int] = [*fractions]
             mixed[position] = int(mixed[position])
             verify(bits(function(*mixed)) == expected)
     numpy = importlib.import_module("numpy")
@@ -139,7 +141,7 @@ def test_every_form_example(row: dict[str, str]) -> None:
 def test_every_rounded_form_rejects_loss(name: str) -> None:
     """Given each rounded binding, an integer above exact binary64 precision is refused."""
     row = next(row for row in SCALARS if row["function"] == name)
-    values: list[Fraction | int] = list(example(row["example"]))
+    values: list[Fraction | int] = [*example(row["example"])]
     values[0] = 2**53 + 1
     for args in (values, [values[0], *(float(value) for value in values[1:])]):
         with pytest.raises((ValueError, OverflowError)):
