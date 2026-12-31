@@ -1,5 +1,33 @@
 # SVERIF verification report
 
+Current repair evidence (STAB-SVERIF-FIX-OPEN-FINDINGS): the dispositions in
+`docs/sverif/followups.md` supersede historical open-finding summaries below.
+No grade is assigned by this repair. New audit tests live in
+`tests/sverif/audit.rs`, included by `tests/sverif.rs`.
+
+The documentation audit exposed missing units in later APIs; the affected
+rustdoc now names dimensionless quantities or consistent stress/force/length
+units and the missing input meanings. The mutation audit exposed fresh f32
+amplification bounds that admitted zero or doubled answers. Fresh bounds now
+come from the independent numpy float mirror at each rounded tuple under PLAN
+D10, instead of multiplying an already conditioned fixture maximum by pole
+sensitivity again. Core and binding numerical implementations are unchanged.
+Fresh X now also covers inverse alignment and both stability-function outputs.
+
+D6.1/D6.2: `audit::documentation_contracts`, `citation_contracts`, and
+`python3 -I tools/bibliography.py --check`. D7.2: spec inventory, component O/X
+coverage and component property audits, both precisions. D7.3: discriminating
+bounds and fixture-policy audits plus independent generator reproduction.
+The narrower scope of that tolerance evidence is explicit in followups.md;
+it does not certify every arbitrary property/truncation inequality. D7.4:
+targeted wrong-value/mode/error substitution audits using the actual fresh
+replay predicate. No exhaustive cargo-mutants run is claimed.
+
+All prior report entries below are historical. Pinned-environment and absent
+upstream-text comparisons remain unavailable for the reasons in followups.md.
+Full gate certification is reserved for merge tests by the launcher.
+
+
 Coverage follow-up (2026-12-07): the audit below is a historical record; this paragraph and the follow-up evidence supersede its coverage and ignored-test statements. No core or binding implementation changes are included.
 
 `tests/sverif.rs` now runs ten tests with zero ignored tests. Given all 40 APIs and both types, `fresh_f64` / `fresh_f32` replay 340 independently generated component rows; `special_value_matrix_f64` / `special_value_matrix_f32` substitute NaN, positive/negative infinity, positive/negative zero, positive/negative minimum subnormal, minimum normal and maximum finite in every argument. Nonfinite inputs assert complete InvalidInput name/reason, finite inputs outside independently stated domains assert the argument name, and successful calls must return finite components. Valid extreme finite inputs can still report overflow, infeasible geometry or root exhaustion; this matrix does not claim an independent numerical oracle for every extreme. `reachable_error_payloads` asserts InvalidInput name/reason, NotFinite, and NotConverged steps=0 in both types. `infeasible_inverse_payloads` asserts complete infeasible-K errors. Both F1/F2 regressions present in this base pass. Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: ten passed, zero ignored, 1.25 s.

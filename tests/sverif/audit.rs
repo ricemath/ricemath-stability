@@ -385,7 +385,7 @@ fn independent_x_evidence_per_component() {
                 }
                 for line in std::fs::read_to_string(path).unwrap().lines() {
                     let fields: Vec<_> = line.split('\t').collect();
-                    if !line.starts_with("#")
+                    if !line.starts_with('#')
                         && !line.starts_with("function\t")
                         && fields.len() == 10
                         && fields[5] == "-"
