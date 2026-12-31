@@ -53,7 +53,7 @@ FORMS = {
 
 def wrap_all(exports: dict[str, Any]) -> dict[str, Any]:
     """Create the listed functions with the shared dispatch factory."""
-    wrapped = dict(exports)
+    wrapped = exports.copy()
     for name, params, count in TABLE:
         f32, ratio = FORMS[name]
         narrow = exports.get(name + "_f32") if f32 else None

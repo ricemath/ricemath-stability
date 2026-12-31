@@ -56,7 +56,7 @@ def outputs() -> dict[Path, str]:
     )
     metadata += "\n\ndef wrap_all(exports: dict[str, Any]) -> dict[str, Any]:\n"
     metadata += '    """Create the listed functions with the shared dispatch factory."""\n'
-    metadata += "    wrapped = dict(exports)\n"
+    metadata += "    wrapped = exports.copy()\n"
     metadata += "    for name, params, count in TABLE:\n"
     metadata += "        f32, ratio = FORMS[name]\n"
     metadata += '        narrow = exports.get(name + "_f32") if f32 else None\n'
