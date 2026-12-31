@@ -37,7 +37,30 @@ javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
 jar --create --file ricemath-stability.jar -C build/classes .
 ```
 
-Run Java with `--enable-native-access=ALL-UNNAMED`. The jar then holds the C library for each platform, so you install no C library.
+Run your program with the jar on the class path, `--enable-native-access=ALL-UNNAMED`, and the system property that names the C library:
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Dricemath.stability.lib=/path/to/ricemath-stability/target/release/libricemath_stability_capi.so -cp ricemath-stability.jar:. Example
+```
+
+For an installation from the registry, the jar holds the C library for each platform, so you install no C library.
+
+Platforms in the jar:
+
+| Platform | Jar entry |
+|---|---|
+| Linux, x86_64 | `native/linux-x86_64/libricemath_stability_capi.so` |
+| Linux, aarch64 | `native/linux-aarch64/libricemath_stability_capi.so` |
+| macOS, x86_64 | `native/macos-x86_64/libricemath_stability_capi.dylib` |
+| macOS, aarch64 | `native/macos-aarch64/libricemath_stability_capi.dylib` |
+| Windows, x86_64 | `native/windows-x86_64/ricemath_stability_capi.dll` |
+
+The loader tries the property `-Dricemath.stability.lib` (an absolute path), then
+`RICEMATH_STABILITY_LIB`, then the jar entry `native/<os>-<arch>/<file>`, then
+`java.library.path` and the system library path.
+A jar entry is written to a private temporary folder of the process, loaded, and removed at the end.
+If the jar holds no library for your platform, the error names the platform and the property
+`ricemath.stability.lib`. Then set the property to a C library of the same architecture as the JVM.
 
 ## Example
 
