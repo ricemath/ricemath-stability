@@ -76,7 +76,7 @@ are outside that independent checklist, rather than silently counted as audited.
   no automatic comparison can infer their intended mathematical statement.
 - F4 / D7.4: repaired the missing local wrong-result audit.
   `audit::wrong_results_are_rejected` substitutes zero, NaN, sign reversal,
-  doubled values, adjacent integer modes and error results in each component
+  doubled values, identity-branch witnesses, adjacent integer modes and error results in each component
   and both precisions. `wrong_error_kinds_and_arguments_are_rejected` substitutes
   success, different error kinds and wrong argument names for every invalid
   argument. The same numerical predicate is used by `fresh_f64`/`fresh_f32`.
