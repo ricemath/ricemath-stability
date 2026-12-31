@@ -1,6 +1,6 @@
 # SVERIF verification report
 
-Current repair evidence (STAB-SVERIF-FIX-OPEN-FINDINGS): the dispositions in
+Historical repair evidence (STAB-SVERIF-FIX-OPEN-FINDINGS): the dispositions in
 `docs/sverif/followups.md` supersede historical open-finding summaries below.
 No grade is assigned by this repair. New audit tests live in
 `tests/sverif/audit.rs`, included by `tests/sverif.rs`.
@@ -130,4 +130,24 @@ New tests `binding_replay_cgo` and `binding_replay_python` in `tests/sverif.rs`:
 Closed by the R3-1 probes, which all pass: D2.19, D3.11 to D3.21, D4.4, D4.7, D4.12, D4.13, D4.14, D4.16, D4.18. D5.10, D5.12, D5.13 stay yes. D7.7 is yes: the gate is green.
 F4 stays open (grade B) for D6.1, D6.2, D7.2, D7.3 and D7.4: no row has done the per-item documentation, citation, tolerance and mutation audit. Follow-ups: SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2. No code was changed in this row.
 
-SVERIF: B 2026-12-07 d0da056
+Historical grade: B 2026-12-07 d0da056
+
+## Independent recheck, 2026-12-31
+
+Base inspected: `048bf65407f4b42188bb3a40f0d6b466ec01d90a`.
+The current statement table and findings below supersede the historical audit above.
+The checklist remains frozen to forty plain APIs and 45 output components per precision.
+Measured-number, ratio, SIMD and later APIs are outside that checklist.
+This recheck changes no production code, fixture, oracle or task plan.
+
+Focused verification: `mw-test --full tests/sverif.rs` exits zero: 37 passed,
+zero failed, zero ignored, 0.55 seconds of test execution. This first run lacks
+the release C library; the two binding tests return early with SKIPPED messages.
+Their harness status alone is not binding evidence.
+
+`python3 -I tools/sverif/package_specs.py --check` reports 27 matching contracts.
+`python3 -I tools/bibliography.py --check` reports `bibliography: ok`.
+`python3 -I tools/check_specs.py` reports 27 implemented specs, 132 items, all consistent.
+`python3 -I tools/check_fixtures.py` reports five files matching MANIFEST.
+
+The final dispositions and statement table follow after the remaining focused checks.
