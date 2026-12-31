@@ -50,6 +50,12 @@ fn documentation_contracts() {
             normalized.contains("dimensionless") || normalized.contains("units"),
             "{name}: units"
         );
+        for fragment in contract_fragments(name) {
+            assert!(
+                normalized.contains(fragment),
+                "{name}: missing contract {fragment}"
+            );
+        }
         for arg in arguments(name) {
             assert!(doc.contains(arg), "{name}: missing input {arg}");
         }
@@ -74,6 +80,110 @@ fn documentation_contracts() {
                 "{name}: result components"
             );
         }
+    }
+}
+
+fn contract_fragments(name: &str) -> &[&str] {
+    match name {
+        "euler_load" => &[
+            "modulus",
+            "second moment",
+            "effective length",
+            "positive",
+            "force",
+        ],
+        "euler_stress" => &["modulus", "slenderness", "positive", "stress"],
+        "euler_slenderness" => &["modulus", "target", "positive", "dimensionless"],
+        "euler_load_foundation" => &["nonnegative", "positive", "[P_cr, m]", "half-wave"],
+        "stepped_column_factor" => &["fixed", "free", "positive", "dimensionless"],
+        "johnson_transition" => &["yield stress", "modulus", "positive", "dimensionless"],
+        "johnson_stress" | "rankine_stress" => &["yield", "modulus", "nonnegative", "stress units"],
+        "tangent_modulus" => &[
+            "greater than one",
+            "nonnegative",
+            "proof stress",
+            "stress units",
+        ],
+        "tangent_modulus_stress" => &[
+            "greater than one",
+            "positive",
+            "proof stress",
+            "stress units",
+        ],
+        "k_braced" => &["end ratios", "positive", "(1/2, 1)", "dimensionless"],
+        "k_sway" => &["end ratios", "positive", "greater than 1", "dimensionless"],
+        "g_for_k_braced" => &[
+            "(1/2, 1)",
+            "greater than 0",
+            "end restraint",
+            "dimensionless",
+        ],
+        "g_for_k_sway" => &[
+            "greater than 1",
+            "greater than 0",
+            "end restraint",
+            "dimensionless",
+        ],
+        "stability_functions" => &["[s, s c]", "[4, 2]", "[0, 4)", "dimensionless"],
+        "secant_max_stress" => &[
+            "average stress",
+            "nonnegative",
+            "Euler",
+            "eccentricity ratio",
+        ],
+        "secant_yield_stress" => &["average stress", "strictly positive", "excludes `ecc = 0`"],
+        "secant_max_stress_unequal" => &[
+            "sigma >= 0",
+            "|ecc_a| <= ecc_b",
+            "below Euler",
+            "Stress units",
+        ],
+        "secant_yield_stress_unequal" => {
+            &["positive", "|ecc_a| <= ecc_b", "ecc_b >= 0", "Euler stress"]
+        }
+        "torsional_load" => &["shear modulus", "warping constant", "may be zero", "force"],
+        "flexural_torsional_symmetric" => &["smaller root", "(0, 1]", "force units"],
+        "flexural_torsional_load" => &["smallest root", "r0² > x0² + y0²", "signed", "force units"],
+        "ltb_moment" | "ltb_length" => &[
+            "warping constant",
+            "torsion constant",
+            "cw >= 0",
+            "force times length",
+        ],
+        "ltb_moment_monosymmetric" => &[
+            "larger flange",
+            "nonnegative",
+            "beta_x",
+            "force times length",
+        ],
+        "plate_k_compression" => &[
+            "alpha = a / b",
+            "positive",
+            "[k, m]",
+            "tie",
+            "dimensionless",
+        ],
+        "plate_k_biaxial" => &["at most 2", "transverse tension", "[k, m]", "tie"],
+        "plate_critical_stress" => &["(-1, 0.5]", "Poisson", "thickness", "width", "stress units"],
+        "plate_k_compression_clamped" => &[
+            "clamped unloaded",
+            "positive",
+            "[k, m]",
+            "ties",
+            "dimensionless",
+        ],
+        "plate_k_compression_free_edge" => &[
+            "[0, 1/2]",
+            "positive",
+            "Poisson",
+            "dimensionless",
+            "lowest root",
+        ],
+        "amplification_end_moments" => {
+            &["[-1, 1]", "M_A / M_B", "interior maximum", "dimensionless"]
+        }
+        _ if name.contains("amplification") => &["[0,", "P / P_e", "dimensionless", "NotFinite"],
+        _ => panic!("unaudited contract {name}"),
     }
 }
 
@@ -110,7 +220,7 @@ fn citation_contracts() {
     }
 }
 
-fn accepts<T: Float>(row: &[&str], result: &Result<Vec<T>, Error>) -> bool {
+pub(super) fn accepts<T: Float>(row: &[&str], result: &Result<Vec<T>, Error>) -> bool {
     let Ok(values) = result else {
         return false;
     };
@@ -202,6 +312,27 @@ fn evidence_per_component() {
                 1
             };
             assert_eq!(indices.len(), count, "{precision}: {name}");
+        }
+    }
+}
+
+// PLAN D10 bounds come from oracle/mirror data, never results of the crate.
+#[test]
+fn fresh_tolerances_are_discriminating() {
+    for precision in ["f64", "f32"] {
+        let eps = if precision == "f32" {
+            f64::from(f32::EPSILON)
+        } else {
+            f64::EPSILON
+        };
+        for row in fresh_rows(precision) {
+            let k: f64 = row[6].parse().unwrap();
+            assert!(k.is_finite() && k >= 16.0);
+            // A bound admitting a zero or doubled result proves no relative accuracy.
+            assert!(k * eps < 1.0, "{}: vacuous bound", row.join("\t"));
+            if row[0].contains("amplification") {
+                assert_eq!(k.log2().fract(), 0.0, "D10 power of two");
+            }
         }
     }
 }
