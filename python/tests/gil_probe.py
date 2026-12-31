@@ -14,4 +14,4 @@ def gil_enabled() -> bool:
 
 before = gil_enabled()
 importlib.import_module("pyrmathstability")
-sys.stdout.write(json.dumps({"before": before, "after": gil_enabled()}))
+sys.stdout.write(json.dumps({"before": before, "after": gil_enabled()}) + "\n")
