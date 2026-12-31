@@ -105,7 +105,7 @@ def rust_export(e: Export, form: str) -> str:
     params = ", ".join([f"{a}: {ptype}" for a in e.args]
                        + [f"{o}: *mut f64" for o in outs(e)]
                        + ["detail: *mut RmStabilityErrorDetail"])
-    names = ", ".join(f'"{n}"' for n in [*e.args, *outs(e)])
+    names = ", ".join(f'"{n}"' for n in (*e.args, *outs(e)))
     given = ", ".join(f"({a}.num, {a}.den)" if form == "ratio" else a for a in e.args)
     conv = ".map(|v| [v])" if e.kind == "value" else ""
     what = "ratios" if form == "ratio" else "integers of 64 bits"
@@ -219,20 +219,23 @@ def test_of(e: Export) -> str:
     text = [f"#[test]\nfn {e.core}_forms() {{\n"]
     text.append(run(e.name, [plain], "want"))
     if e.ratio:
-        text.append(run(f"{e.name}_ratio", [ratio_literal(v) for v in values], "ratio"))
-        text.append("    assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));\n")
+        text.extend((
+            run(f"{e.name}_ratio", [ratio_literal(v) for v in values], "ratio"),
+            "    assert_eq!((code_ratio, bits(&ratio)), (code_want, bits(&want)));\n"))
     if e.integer:
-        text.append(run(e.name, [plain_int], "plain_int"))
-        text.append(run(f"{e.name}_i64", [f"{i:_}" for i in ints], "whole"))
-        text.append("    assert_eq!((code_whole, bits(&whole)),\n"
-                    "        (code_plain_int, bits(&plain_int)));\n")
+        text.extend((
+            run(e.name, [plain_int], "plain_int"),
+            run(f"{e.name}_i64", [f"{i:_}" for i in ints], "whole"),
+            "    assert_eq!((code_whole, bits(&whole)),\n"
+            "        (code_plain_int, bits(&plain_int)));\n"))
     one = ", ".join(plain_literal(a, "_f32") for a in e.example)
-    text.append(f"    let core = {e.module}::{e.core}::<f32>({one});\n"
-                f"    let mut small = [7.5_f32; {n}];\n"
-                + SAFE
-                + f"    let code_small = unsafe {{ {e.name}_f32({one}, "
-                + ", ".join(f"&raw mut small[{i}]" for i in range(n)) + ", null_mut()) };\n")
-    text.append("    assert_eq!(code_small == 0, core.is_ok());\n")
+    text.extend((
+        f"    let core = {e.module}::{e.core}::<f32>({one});\n"
+        f"    let mut small = [7.5_f32; {n}];\n"
+        + SAFE
+        + f"    let code_small = unsafe {{ {e.name}_f32({one}, "
+        + ", ".join(f"&raw mut small[{i}]" for i in range(n)) + ", null_mut()) };\n",
+        "    assert_eq!(code_small == 0, core.is_ok());\n"))
     expected = "[v]" if e.kind == "value" else "v"
     text.append("    if let Ok(v) = core {\n"
                 f"        assert_eq!(small.map(f32::to_bits), {expected}.map(f32::to_bits));\n"
