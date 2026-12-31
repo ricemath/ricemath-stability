@@ -1,7 +1,7 @@
 //! Independent verification of fresh rounded oracle inputs and contract regressions.
-mod common;
 #[path = "sverif/audit.rs"]
 mod audit;
+mod common;
 use ricemath_stability::{self as r, Error, Float};
 macro_rules! dispatch {
     ($(($name:literal, $path:path, $shape:ident, [$($arg:ident),+]));+;) => {
