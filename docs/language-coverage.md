@@ -32,5 +32,4 @@ list `tools/language_gaps.txt` names it, and the list only becomes shorter.
 | python | `*_i64` | the forms of this language come with its own task |
 | r | `*_ratio` | the forms of this language come with its own task |
 | r | `*_i64` | the forms of this language come with its own task |
-| wasm | `*_ratio` | the forms of this language come with its own task |
-| wasm | `*_i64` | the forms of this language come with its own task |
+| wasm | `*_i64` | JavaScript uses the same `Ratio` method for bigint integers and ratios; a separate integer method would duplicate that signature |

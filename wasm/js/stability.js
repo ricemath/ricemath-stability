@@ -1,6 +1,8 @@
 // JavaScript wrapper of the ricemath-stability WebAssembly module (see docs/wasm.md).
-// It computes nothing: every number comes from the module. `load()` with no argument reads
+// Mechanics are evaluated by the module. `load()` with no argument reads
 // the packaged file stability.wasm next to this file (Node: node:fs/promises, browser: fetch).
+
+import { installNumberForms } from './number-forms-runtime.js';
 
 /**
  * Status codes: the kinds of the C library and the status of a wrong call.
@@ -333,5 +335,7 @@ export async function load(source) {
   const bad = STATUS.BAD_CALL;
   const f64 = precision(instance, 'rm_stability_wasm_call', functionNames, bad);
   const f32 = precision(instance, 'rm_stability_wasm_call_f32', functionNames, bad);
+  installNumberForms(f64, f32, (input, reason) =>
+    new StabilityError(bad, 'bad_call', { input, reason }));
   return { version, exports: instance.exports, functionNames, f64, f32 };
 }

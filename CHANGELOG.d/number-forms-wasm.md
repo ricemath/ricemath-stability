@@ -1,0 +1,2 @@
+- Generate JavaScript F32 and bigint/ratio forms and TypeScript declarations from the number-form registry; test coverage, examples and conversion boundaries.
+- Reconcile JavaScript number-form coverage with the generated bindings and document bigint integer dispatch through Ratio.
