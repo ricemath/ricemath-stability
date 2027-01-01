@@ -263,14 +263,15 @@ def self_test() -> int:
             (["tools/gate.d/20-language-functions.sh"], None),
             (["tools/gate.d/30-lint.sh"], None),
             (["tools/lint/ruff.toml"], {"python"}),
-            (["tools/language_gaps/go.tsv"], {"go"}),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/clang-tidy.yaml"], None),
             (["AGENTS.md"], {"pages"}),
             (["README.md", "perl/a.pm"], {"pages", "perl"}),
             (["docs/guide/x.md"], {"pages"}),
             (["docs/perl.md"], {"perl"}),
             (["docs/x.md", "tools/unknown.py"], None),
             (["unknown.file"], None),
-            (["java/a.java"], {"java"}),
+            (["java/a.java"], {"java", "kotlin"}),
             (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
@@ -287,7 +288,13 @@ def self_test() -> int:
         short, left_out = shorten(text, {marker})
         if not valid(short) or not left_out:
             errors.append(f"{marker}: the shorter gate is not valid or leaves nothing out")
-        if any(language(title) for title in left_out if language(title) is None):
+        if any(language(title) is None and not CORE.match(title) for title in left_out) and (
+            marker == "pages"
+            and any(
+                language(t) is None and not CORE.match(t) and not TOGETHER.search(t)
+                for t in left_out
+            )
+        ):
             errors.append(f"{marker}: a step without a language is left out")
     core = shorten(text, {"rust"})[1]
     if any(CORE.match(t) for t in core):
