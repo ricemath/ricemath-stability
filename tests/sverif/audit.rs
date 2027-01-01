@@ -902,10 +902,15 @@ fn check_bound_derivations(tsv: &str, markdown: &str, followups: &str) -> Result
             "Result",
         ] {
             let prefix = format!("- {label}: ");
-            if !section.lines().any(|l| {
-                l.strip_prefix(&prefix)
-                    .is_some_and(|s| !s.trim().is_empty())
-            }) {
+            if section
+                .lines()
+                .filter(|l| {
+                    l.strip_prefix(&prefix)
+                        .is_some_and(|s| !s.trim().is_empty())
+                })
+                .count()
+                != 1
+            {
                 return Err(fail("missing statement, bound, estimate or result"));
             }
         }
@@ -1094,7 +1099,7 @@ fn supported_property_bounds_are_no_wider_than_permitted() {
             }
             "0" => assert_eq!(tokens, rust_tokens("<= 0.0"), "{}", evidence_key(&columns)),
             "16 eps * simple" => {
-                assert!(columns[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"))
+                assert!(columns[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"));
             }
             _ => {}
         }
