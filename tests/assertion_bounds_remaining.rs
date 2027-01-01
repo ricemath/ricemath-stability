@@ -1,6 +1,8 @@
 //! F4-T, remaining nine suites: the assertion bound records are complete, traceable and reviewed.
 //! Given/When/Then tests use bundled review documents and the packaged suite sources.
 
+mod common;
+
 use std::collections::BTreeMap;
 
 // Sources are compiled into this test so missing package inputs fail at build time.
@@ -199,14 +201,12 @@ fn remaining_nine_suites_have_reviewed_estimates() {
 #[test]
 fn remaining_nine_suites_resolve_excess_tolerances() {
     let recs = records();
-    for (suite, func, n) in [("plate_clamped", "properties", "3")] {
-        let r = recs
-            .iter()
-            .find(|r| r[0] == format!("tests/{suite}.rs") && r[1] == func && r[2] == n)
-            .unwrap();
-        assert!(r[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"));
-        assert_eq!(r[5], "16 eps * simple");
-    }
+    let r = recs
+        .iter()
+        .find(|r| r[0] == "tests/plate_clamped.rs" && r[1] == "properties" && r[2] == "3")
+        .unwrap();
+    assert!(r[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"));
+    assert_eq!(r[5], "16 eps * simple");
 }
 
 /// Given the changed records, when they are read, then they hold no placeholder.
@@ -215,4 +215,8 @@ fn remaining_review_preserves_project_safeguards() {
     for r in records() {
         assert!(!r.iter().any(|f| f.contains("TODO") || f.contains("TBD")));
     }
+    let report = common::replay::<f64, _>("plate_k_compression", "-", |c| {
+        Ok(ricemath_stability::plate::plate_k_compression(c.arg(0))?.to_vec())
+    });
+    assert!(report.rows > 0);
 }
