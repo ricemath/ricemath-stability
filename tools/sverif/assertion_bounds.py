@@ -450,11 +450,11 @@ DATA_ROWS = {
     ("secant_unequal", "rows_and_properties", 2): "O",
     ("secant_unequal", "rows_and_properties", 3): "X",
 }
-for _file, _o, _x in [
+for _file, _o, _x in (
     ("beamcolumn_fixed", 2, 3), ("beamcolumn_deflection", 2, 3),
     ("tangent_modulus", 5, 6), ("ltb_mono", 2, 3),
     ("plate_clamped", 6, 7), ("plate_free", 6, 7),
-]:
+):
     DATA_ROWS[(_file, "replay", _o)] = "O"
     DATA_ROWS[(_file, "replay", _x)] = "X"
 
