@@ -9,7 +9,10 @@ const SUITES: [(&str, &str); 9] = [
     ("tests/secant.rs", include_str!("secant.rs")),
     ("tests/johnson.rs", include_str!("johnson.rs")),
     ("tests/alignment.rs", include_str!("alignment.rs")),
-    ("tests/alignment_inverse.rs", include_str!("alignment_inverse.rs")),
+    (
+        "tests/alignment_inverse.rs",
+        include_str!("alignment_inverse.rs"),
+    ),
     ("tests/torsional.rs", include_str!("torsional.rs")),
     ("tests/ltb.rs", include_str!("ltb.rs")),
     ("tests/plate.rs", include_str!("plate.rs")),
@@ -75,7 +78,8 @@ fn macros(text: &str) -> Vec<(String, usize, String)> {
 type Record = Vec<String>;
 
 fn records() -> Vec<Record> {
-    RECORDS.lines()
+    RECORDS
+        .lines()
         .map(|l| l.split('\t').map(str::to_owned).collect())
         .collect()
 }
@@ -117,12 +121,10 @@ fn first_nine_suites_have_complete_records() {
 fn first_nine_suites_have_traceable_bounds() {
     let mut text = BTreeMap::new();
     for r in records() {
-        let all = text
-            .entry(r[0].clone())
-            .or_insert_with(|| {
-                let (_, source) = SUITES.iter().find(|(path, _)| *path == r[0]).unwrap();
-                macros(source)
-            });
+        let all = text.entry(r[0].clone()).or_insert_with(|| {
+            let (_, source) = SUITES.iter().find(|(path, _)| *path == r[0]).unwrap();
+            macros(source)
+        });
         let n: usize = r[2].parse().unwrap();
         let (_, _, body) = all.iter().find(|(f, k, _)| *f == r[1] && *k == n).unwrap();
         assert!(
