@@ -47,8 +47,8 @@ fn slenderness_inverts_stress() {
 fn doubling_the_length_quarters_the_load() {
     let p1 = euler_load(2e5_f64, 1e6, 3000.0).unwrap();
     let p2 = euler_load(2e5_f64, 1e6, 6000.0).unwrap();
-    assert!((p1 - 4.0 * p2).abs() <= 4.0 * f64::EPSILON * p1);
+    assert!((p1 - 4.0 * p2).abs() <= 0.0);
     let s1 = euler_stress(2e5_f32, 50.0).unwrap();
     let s2 = euler_stress(2e5_f32, 100.0).unwrap();
-    assert!((s1 - 4.0 * s2).abs() <= 4.0 * f32::EPSILON * s1);
+    assert!((s1 - 4.0 * s2).abs() <= 0.0);
 }
