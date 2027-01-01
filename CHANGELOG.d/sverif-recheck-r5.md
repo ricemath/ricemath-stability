@@ -1,0 +1,1 @@
+- Independently rechecked all 67 property, root-residual and truncation assertion sites after R5; retained grade B with explicit unresolved numerical budgets and oracle/source/merge-test limits.
