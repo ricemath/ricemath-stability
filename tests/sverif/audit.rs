@@ -825,19 +825,22 @@ fn combined_inventory() -> String {
 
 #[test]
 fn assertion_inventory_covers_all_eighteen_suites() {
-    let inventory = combined_inventory();
+    let bundled = combined_inventory();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // The published package carries evidence copies; a checkout audits its public list.
+    let inventory = if root.join("tools/sverif/assertion_bounds.py").exists() {
+        std::fs::read_to_string(root.join(ASSERTION_LIST)).unwrap()
+    } else {
+        bundled.clone()
+    };
     assert_eq!(
         check_assertion_inventory(&VALIDATION_SUITES, &inventory),
         Ok(())
     );
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    // The package carries the evidence copies; the checkout must also match its public list.
-    if root.join(ASSERTION_LIST).exists() {
-        assert_eq!(
-            std::fs::read_to_string(root.join(ASSERTION_LIST)).unwrap(),
-            inventory
-        );
-    }
+    assert_eq!(
+        inventory, bundled,
+        "{ASSERTION_LIST}: regenerate tools/sverif/assertion_bounds.py"
+    );
 }
 
 #[test]
@@ -967,7 +970,7 @@ fn assertion_derivations_cover_combined_inventory() {
         Ok(())
     );
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if root.join("docs/sverif/assertion_bounds.md").exists() {
+    if root.join("tools/sverif/assertion_bounds.py").exists() {
         let markdown =
             std::fs::read_to_string(root.join("docs/sverif/assertion_bounds.md")).unwrap();
         let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
