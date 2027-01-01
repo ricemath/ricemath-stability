@@ -85,5 +85,5 @@ def wrap(
         return plain(*converted)
 
     # Keep the documented link to the native function under the measured and form layers.
-    setattr(call, "__wrapped__", getattr(plain, "__wrapped__", plain))  # noqa: B010
+    call.__dict__["__wrapped__"] = getattr(plain, "__wrapped__", plain)
     return call
