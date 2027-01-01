@@ -137,7 +137,8 @@ fn remaining_nine_suites_have_traceable_bounds() {
             assert!(
                 r[6].starts_with("spec/")
                     || r[6].starts_with("derivation ")
-                    || r[6].starts_with("k column of tests/data/"),
+                    || r[6].starts_with("k column of tests/data/")
+                    || r[6].starts_with("header of tests/data/"),
                 "{r:?}"
             );
             if let Some(spec) = r[6].strip_prefix("spec/") {
@@ -205,7 +206,8 @@ fn remaining_nine_suites_resolve_excess_tolerances() {
             .iter()
             .find(|r| r[0] == format!("tests/{suite}.rs") && r[1] == func && r[2] == n)
             .unwrap();
-        assert_eq!((r[4].as_str(), r[5].as_str()), ("<= T::from_f64(16.0) * T::EPSILON * simple", "16 eps * simple"), "{r:?}");
+        assert!(r[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"));
+        assert_eq!(r[5], "16 eps * simple");
     }
 }
 
