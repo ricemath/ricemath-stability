@@ -22,5 +22,8 @@ fn gnatprove_uses_one_to_eight_fixed_jobs() {
         .find_map(|arg| arg.strip_prefix("-j"))
         .and_then(|value| value.parse::<u8>().ok())
         .expect("gnatprove has a numeric fixed job count");
-    assert!((1..=8).contains(&jobs), "gnatprove job count must be from 1 to 8");
+    assert!(
+        (1..=8).contains(&jobs),
+        "gnatprove job count must be from 1 to 8"
+    );
 }
