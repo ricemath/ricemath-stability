@@ -3,3 +3,4 @@ Record each assertion and document supported bounds or keyed missing estimates.
 Add focused Rust audit coverage and run affected tests through the available focused runner.
 The full gate is reserved for merge testing by the session instructions.
 Read D7.3, F4-T and the existing generator; identified local data-row readers and first-batch package snapshots to preserve.
+Added the remaining-suite Rust audit before generated evidence; its initial build is expected to fail because the new bundled inventory is absent. Reviewing a basic-arithmetic plate identity for a justified tighter bound.
