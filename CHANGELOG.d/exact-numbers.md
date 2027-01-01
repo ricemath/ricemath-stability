@@ -1,0 +1,2 @@
+- The exact-number check (`tools/check_exact_numbers.py`) covers 15 source files listed in `tools/exact_scope.txt`.
+- Not in the scope, with refused literals: src/johnson.rs (6), src/plate.rs (3), src/uncertain.rs (2), src/alignment.rs (1).
