@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write docs/sverif/assertion_bounds.tsv and .md for the first nine suites (F4-T).
 
 The test text is the source of truth for the bound column; the tables below hold only
@@ -6,8 +5,9 @@ the review judgement. Run: python3 -B -I tools/sverif/assertion_bounds.py [--che
 """
 import re
 import sys
+from pathlib import Path
 
-FILES = "euler secant johnson alignment alignment_inverse torsional ltb plate beamcolumn".split()
+FILES = ["euler", "secant", "johnson", "alignment", "alignment_inverse", "torsional", "ltb", "plate", "beamcolumn"]
 NA = "no estimate found"
 P, RR, TR, EX = "property", "root residual", "truncation", "exact"
 # (kind, statement) for each numeric assertion that is not a data row bound or not numeric.
@@ -62,7 +62,6 @@ D = {
 def macros(text):
     fn = None
     n = 0
-    pos = 0
     out = []
     for m in re.finditer(r'\bfn\s+(\w+)|\b(assert(?:_eq|_ne)?!)\s*\(', text):
         if m.group(1):
@@ -94,7 +93,7 @@ def bound_of(macro, body):
 def classify(f, fn, n, macro, body):
     if "matches!(" in body or ".is_ok()" in body or "fields.len()" in body:
         return "not numeric"
-    if ".rows" in body or body.startswith("rows >") or body.startswith("errors >"):
+    if ".rows" in body or body.startswith(("rows >", "errors >")):
         return "not numeric"
     if f == "alignment_inverse" and fn == "run" and n == 3:
         return "data row bound"
@@ -107,7 +106,7 @@ def classify(f, fn, n, macro, body):
 def rows():
     res = []
     for f in FILES:
-        text = open(f"tests/{f}.rs").read()
+        text = Path(f"tests/{f}.rs").read_text()
         for fn, n, macro, body in macros(text):
             kind = classify(f, fn, n, macro, body)
             b = bound_of(macro, body)
@@ -144,10 +143,10 @@ def main():
         md += [f"## {f}:{x[1]}:{x[2]}\n", f"- Kind: {x[3]}", f"- Statement: {st}", f"- Bound in the test: `{x[4]}`",
                f"- Estimate: {est}", f"- Result: {res}\n"]
     if "--check" in sys.argv:
-        ok = open("docs/sverif/assertion_bounds.tsv").read() == tsv and open("docs/sverif/assertion_bounds.md").read() == "\n".join(md) + "\n"
+        ok = Path("docs/sverif/assertion_bounds.tsv").read_text() == tsv and Path("docs/sverif/assertion_bounds.md").read_text() == "\n".join(md) + "\n"
         sys.exit(0 if ok else 1)
-    open("docs/sverif/assertion_bounds.tsv", "w").write(tsv)
-    open("docs/sverif/assertion_bounds.md", "w").write("\n".join(md) + "\n")
+    Path("docs/sverif/assertion_bounds.tsv").write_text(tsv)
+    Path("docs/sverif/assertion_bounds.md").write_text("\n".join(md) + "\n")
     for x in r:
         if x[5] == NA:
             print(f"{x[0][6:-3]}:{x[1]}:{x[2]}")
