@@ -87,8 +87,10 @@ def calculations() -> str:
     ]
     names = ("Pinned uniform", "Pinned point", "Fixed point/uniform")
     for name, remainder, coefficient in zip(names, remainders, coefficients, strict=True):
-        values.append((name + " first omitted z-squared coefficient", coefficient))
-        values.append((name + " full reference remainder", remainder))
+        values.extend((
+            (name + " first omitted z-squared coefficient", coefficient),
+            (name + " full reference remainder", remainder),
+        ))
     for bits in (23, 52):
         eps = mp.mpf(2)**(-bits)
         unit = eps / 2
