@@ -1,0 +1,2 @@
+- Check complete Python typing overloads in the signature regression so wrapped parameter lines are tested.
+- Keep the Python pyo3 regression tests clean under refurb with direct text conversion and environment mapping updates.

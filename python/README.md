@@ -1496,11 +1496,65 @@ The [Python documentation](https://github.com/ricemath/ricemath-stability/blob/m
 
 ## Number types
 
-Arguments are numbers (`float` or `int`). You can give them by position or by keyword.
-Every scalar result is a Python `float`.
-Functions without a suffix calculate in 64-bit floats (C `double`).
-Functions with the `_f32` suffix round the inputs to 32-bit floats (C `float`).
-They return the 32-bit result as an exact Python `float`.
+Give arguments by position or by keyword. The same function name selects a form from
+the types of its real arguments:
+
+- All `float`: calculate in 64-bit floats, with the same result bits as before.
+- All `int` or `fractions.Fraction`: use the checked ratio form. Each numerator and
+  denominator must fit a signed 64-bit integer. These mechanics formulas have rounded
+  results, so they return Python floats or the existing result objects. There is no exact
+  result form in this package's current list; an exact result form would return `Fraction`.
+- A `float` beside an `int` or `Fraction`: convert to the plain form. An integer that a
+  float cannot represent exactly raises `ValueError` (or `OverflowError` outside its range).
+  This includes `2**53 + 1`, also when written as a Fraction with denominator 1.
+- All `numpy.float32`: calculate in 32-bit floats. The package checks for an already loaded
+  numpy module and never imports numpy itself. Mixed float precisions use the plain form.
+
+`bool` is refused with `TypeError`. A Fraction with denominator zero raises
+`ZeroDivisionError` when it is made, before a library call. A ratio too large for the C
+transport raises `OverflowError`. The `_f32` names still round inputs to 32-bit floats and
+return the 32-bit result as an exact Python `float`; inputs above that range give an error.
+
+```python
+from fractions import Fraction
+import pyrmathstability as rm
+
+print(rm.amplification_uniform_load(0.0))  # plain float
+print(rm.amplification_uniform_load(0))  # checked integer
+print(rm.amplification_uniform_load(Fraction(0, 1)))  # checked ratio
+print(rm.amplification_uniform_load_f32(0.0))  # explicit f32
+```
+
+Output:
+
+```text
+1.0
+1.0
+1.0
+1.0
+```
+
+When numpy is installed, the automatic 32-bit call is:
+
+```python
+import numpy as np
+import pyrmathstability as rm
+
+print(rm.amplification_uniform_load(np.float32(0)))
+```
+
+Output:
+
+```text
+1.0
+```
+
+The binding accepts scalar inputs and returns fixed result objects. It has no array
+input API: `euler_load_batch`, `euler_stress_batch` and `euler_slenderness_batch` have no
+Python forms because the binding cannot carry their slices and output buffers.
+`batch_kernel` and `batch_force_scalar` are Rust execution controls with no real arguments;
+they also have no Python forms. Every other function in the shared list has plain, f32,
+integer and rounded ratio forms here. Measured inputs are described below.
 
 ## Measured inputs
 

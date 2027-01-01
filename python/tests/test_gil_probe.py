@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright 2026 Kevin J. Rice
 """Check that the import of the package does not turn the GIL on (gil_used = false)."""
 
