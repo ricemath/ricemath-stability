@@ -1060,7 +1060,21 @@ fn check_recorded_test_bounds(sources: &[(&str, &str)], tsv: &str) -> Result<(),
             ));
         };
         let recorded = rust_tokens(columns[4]);
-        if recorded.is_empty() || !actual.windows(recorded.len()).any(|part| part == recorded) {
+        let mut depth = 0;
+        let diagnostic = actual
+            .iter()
+            .position(|token| {
+                match token.as_str() {
+                    "(" | "[" | "{" => depth += 1,
+                    ")" | "]" | "}" => depth -= 1,
+                    _ => {}
+                }
+                token == "," && depth == 0
+            })
+            .unwrap_or(actual.len());
+        if recorded.is_empty()
+            || !(actual.ends_with(&recorded) || actual[..diagnostic].ends_with(&recorded))
+        {
             return Err(inventory_error(
                 &key.0,
                 &key.1,
@@ -1079,7 +1093,7 @@ fn assertion_test_bounds_match_source() {
         Ok(())
     );
     let tsv = "tests/example.rs\tsample\t1\tproperty\t<= 4.0 * eps\t4 eps\torigin";
-    for changed in ["8.0", "40.0"] {
+    for changed in ["8.0", "40.0", "4.0 * eps * 2.0 / eps"] {
         let source = format!("fn sample() {{ assert!((x-y).abs() <= {changed} * eps); }}");
         assert!(check_recorded_test_bounds(&[("tests/example.rs", &source)], tsv).is_err());
     }
@@ -1116,13 +1130,21 @@ fn supported_property_bounds_are_no_wider_than_permitted() {
         match columns[5] {
             "0" if columns[0] == "tests/plate_clamped.rs" => {
                 assert_eq!(columns[1..3], ["properties", "4"]);
-                assert!(
-                    columns[4].contains("m.floor().to_f64().to_bits() == m.to_f64().to_bits()")
+                assert_eq!(
+                    tokens,
+                    rust_tokens(
+                        "m >= T::ONE && m.floor().to_f64().to_bits() == m.to_f64().to_bits()"
+                    )
                 );
             }
             "0" => assert_eq!(tokens, rust_tokens("<= 0.0"), "{}", evidence_key(&columns)),
             "16 eps * simple" => {
-                assert!(columns[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"));
+                assert_eq!(
+                    tokens,
+                    rust_tokens(
+                        "(v * v - simple).abs() <= T::from_f64(16.0) * T::EPSILON * simple"
+                    )
+                );
             }
             _ => {}
         }
