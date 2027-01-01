@@ -496,7 +496,7 @@ def classify_remaining(f: str, fn: str, n: int, macro: str, body: str) -> str:
         return "data row bound"
     if (f, fn, n) in S:
         return S[(f, fn, n)][0]
-    metadata = ('Err(', '"', 'count', '.len()', 'rows', 'run::<')
+    metadata = ("Err(", '"', "count", ".len()", "rows", "run::<")
     if any(word in body for word in metadata):
         return "not numeric"
     if macro != "assert!":
