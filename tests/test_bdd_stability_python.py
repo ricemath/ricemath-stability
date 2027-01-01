@@ -12,6 +12,7 @@ import sys
 import time
 import warnings
 from importlib import import_module
+from itertools import starmap
 from pathlib import Path
 from typing import Any, Protocol, cast
 from unittest import TestCase
@@ -144,14 +145,14 @@ def test_python_measured_arguments() -> None:
         plain = getattr(rm, name)(*values)
         for position in range(len(values)):
             # One measured input in this position, the rest plain.
-            args: list[Any] = list(values)
+            args: list[Any] = values.copy()
             args[position] = Lin(values[position], devs[position])
             out = first(getattr(rm, name)(*args))
             nominal = first(plain)
             verify(
                 out.nominal == nominal, f"{name} {position}: {out.nominal} != {nominal}"
             )
-        every = [Lin(v, d) for v, d in zip(values, devs, strict=True)]
+        every = list(starmap(Lin, zip(values, devs, strict=True)))
         out = first(getattr(rm, name)(*every))
         verify(out.nominal == first(plain), name)
         verify(abs(out.std_dev - sigma) <= TOLERANCE * max(abs(sigma), 1e-300), name)
@@ -185,7 +186,7 @@ def test_python_correlation_survives_calls() -> None:
     x = Lin(200000.0, 20.0)
     a, b = rm.euler_load(x, 8.0, 4.0), rm.euler_load(x, 8.0, 4.0)
     same = a - b
-    verify(same.nominal == 0.0 and same.std_dev == 0.0)
+    verify(same.nominal == same.std_dev == 0.0)
     c = rm.euler_load(x, 9.0, 4.0)
     combined = a - c
     expected = abs(math.pi**2 * (8.0 - 9.0) / 16.0) * 20.0
