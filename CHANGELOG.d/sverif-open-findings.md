@@ -1,0 +1,2 @@
+- Repair verification gaps with per-API documentation/citation audits, O/X/component coverage checks, and wrong-value, mode and error-result detection for both float types. Document units and missing later-API input meanings.
+- Tighten fresh amplification reference bounds using the independent float mirror at each rounded tuple: remove double-counted pole conditioning that admitted zero or doubled f32 answers. Add independent X values for inverse alignment and both stability-function components. Core numerical results are unchanged.

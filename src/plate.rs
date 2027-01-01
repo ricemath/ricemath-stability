@@ -300,6 +300,9 @@ fn smaller<T: Float>(k0: T, m0: T, k1: T, m1: T) -> Result<[T; 2], Error> {
 /// Candidate modes bracket the single minimum near `alpha/m=0.66`; ties keep smaller `m`.
 /// libm evaluates tanh in double precision, rounded to `T`.
 ///
+/// `alpha = a/b`, `k` and `m` are dimensionless. The aspect ratio must be finite and positive.
+/// The result is `[k, m]`, with the integer half-wave count stored as a float. Trigonometric arguments use radians.
+///
 /// # Usage
 ///
 /// Call it for a plate with simply supported loaded edges and clamped unloaded edges. Use `k` in

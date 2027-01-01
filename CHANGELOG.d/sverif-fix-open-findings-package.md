@@ -1,0 +1,1 @@
+- Repair standalone-package verification: bundle generated spec text with the tests so the documentation and signature audits retain all forty APIs when only the original specs are packaged; reject stale bundled contracts in repository checks.

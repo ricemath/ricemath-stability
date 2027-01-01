@@ -173,6 +173,10 @@ pub fn stepped_column_factor<T: Float>(
 /// `k_f` is foundation force per length per deflection. The result is `[P_cr, m]`, with `m`
 /// represented as a float. For `k_f = 0`, this gives the Euler load and one half wave.
 ///
+/// `e` is stress, `i` length to the fourth power, `l` length, and `k_f` force per length squared.
+/// `e`, `i`, and `l` must be finite and positive; `k_f` finite and nonnegative.
+/// Use consistent units; the output load has force units and `m` is dimensionless.
+///
 /// # Usage
 ///
 /// Call it for a column of length `l` that rests on a continuous elastic support. Read `m` as the

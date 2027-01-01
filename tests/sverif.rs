@@ -1,4 +1,6 @@
 //! Independent verification of fresh rounded oracle inputs and contract regressions.
+#[path = "sverif/audit.rs"]
+mod audit;
 mod common;
 use ricemath_stability::{self as r, Error, Float};
 macro_rules! dispatch {
@@ -100,7 +102,6 @@ fn fresh<T: Float>(precision: &str) {
         let index: usize = f[2].parse().unwrap();
         let y = values[index].to_f64();
         let o: f64 = f[4].parse().unwrap();
-        let k: f64 = f[6].parse().unwrap();
         if index > 0 && f[0] != "stability_functions" {
             assert_eq!(y, o, "integer mode: {line}");
         }
@@ -120,18 +121,7 @@ fn fresh<T: Float>(precision: &str) {
                 "existing fixture tuple: {line}"
             );
         }
-        let bound = k * T::EPSILON.to_f64() * o.abs();
-        assert!(
-            y.is_finite() && (y - o).abs() <= bound,
-            "{line}: actual={y:e} bound={bound:e}"
-        );
-        if f[5] != "-" {
-            let x: f64 = f[5].parse().unwrap();
-            assert!(
-                (y - x).abs() <= bound + (x - o).abs(),
-                "{line}: actual={y:e}"
-            );
-        }
+        assert!(audit::accepts::<T>(&f, &Ok(values)), "{line}: actual={y:e}");
         count += 1;
     }
     assert!(count >= 160);

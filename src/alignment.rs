@@ -220,6 +220,8 @@ pub fn k_sway<T: Float>(ga: T, gb: T) -> Result<T, Error> {
 /// `InvalidInput` `"k"` when `k` is not finite or not in `(1/2, 1)`, or when the result is not
 /// finite and greater than 0. `InvalidInput` `"gb"` when `gb` is not finite and greater than 0.
 ///
+/// `k`, `gb` and the returned end restraint are dimensionless. Trigonometric arguments use radians.
+///
 /// # Usage
 ///
 /// Use it in design to find the end restraint that gives a target `K`; the reverse of [`k_braced`].
@@ -270,6 +272,8 @@ pub fn g_for_k_braced<T: Float>(k: T, gb: T) -> Result<T, Error> {
 ///
 /// `InvalidInput` `"k"` when `k` is not finite or not greater than 1, or when the result is
 /// not finite and greater than 0. `InvalidInput` `"gb"` when `gb` is not finite and greater than 0.
+///
+/// `k`, `gb` and the returned end restraint are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 ///
@@ -360,6 +364,8 @@ fn fun_g<T: Float>(w: T) -> T {
 /// # Errors
 ///
 /// `InvalidInput` `"p"` when `p` is not finite or not in `[0, 4)`.
+///
+/// The input load ratio and both returned stiffness functions are dimensionless. Trigonometric arguments use radians.
 ///
 /// # Usage
 ///

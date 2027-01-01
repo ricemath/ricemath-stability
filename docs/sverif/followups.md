@@ -1,28 +1,45 @@
-KEY_TAIL: SVERIF-FIX-R4-1-DOC-AND-CITATION-AUDIT
-TITLE: Audit public docs and citations against each spec
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Findings: F4 (D6.1, D6.2). Turn on ignored tests: none. Add a test in tests/sverif.rs that reads each implemented spec and the rustdoc of its public items, and checks units (radians for angles), input meanings, accepted endpoints, output components, error conditions and the citation with source, locator and read status. A mismatch found in src/ is recorded as a finding, not fixed.
-Files it may change: tests/sverif.rs, docs/sverif/report.md
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each implemented spec and its public items, when the new doc audit test in tests/sverif.rs runs, then every item names units, endpoints, outputs and errors that agree with its spec, or the test is ignored and names a new finding.
-2. Given each public item, when the audit reads its citation, then it has source, locator and read status, and no item with read status none has an equation or page number.
-3. Given docs/sverif/report.md, when it is read, then D6.1 and D6.2 are yes with the test name, or still open with the finding id.
+# SVERIF follow-ups after independent recheck
 
-KEY_TAIL: SVERIF-FIX-R4-2-ASSERTION-AND-MUTATION-AUDIT
-TITLE: Audit test evidence, tolerances and wrong-result detection
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Findings: F4 (D7.2, D7.3, D7.4). Turn on ignored tests: none. Add tests in tests/sverif.rs that list, for each spec function and both types, the O, X and P evidence of every output component; that check each assertion tolerance against the tolerance of its route; and that call each public function with a swapped formula, mode, error or branch result through a local wrapper and show that the relevant assertion fails. Change no line of src/.
-Files it may change: tests/sverif.rs, docs/sverif/report.md
-Limits: tests only.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given every function and output component named by a spec, when the evidence test runs, then each has O, X where available, and P evidence for f64 and f32.
-2. Given every numerical assertion of the validation tests, when the tolerance test runs, then no tolerance is wider than its spec or fixture route permits and no expected value comes from the tested code.
-3. Given a wrong formula, mode, error or branch result swapped in for a public result, when the relevant assertions run on it, then each wrong result is detected.
-4. Given docs/sverif/report.md, when it is read, then D7.2, D7.3 and D7.4 are yes with the test names, or still open with the finding id.
+Date: 2026-12-31. Base: `048bf65407f4b42188bb3a40f0d6b466ec01d90a`.
+Grade B. These are remaining verification obligations, not edits to a task plan.
+The executed commands and closed findings are in `report.md`.
+
+## F4-T — B — independent tolerance review remains open
+
+Given every numerical assertion for the forty frozen APIs, when its expected
+value and tolerance are reviewed independently, then each bound is traced to
+its applicable spec, fixture policy or analytical property/truncation estimate.
+Record every assertion location and the supporting derivation. The fresh TSV
+bound audits and independent regeneration pass, but do not inspect every
+property/root-residual/truncation inequality. Do not mark D7.3 wholly yes from
+those narrower tests. No production repair is authorized by this recheck.
+
+## F4-L1 — B — pinned-environment reproduction limit
+
+Given the already named pinned oracle environment, when the non-writing
+`python3 -B -I tools/sverif/fresh_points.py --check` runs in that environment,
+then record its versions and whether it reproduces all 342 supported rows.
+The local versions reproduce those rows; the pinned environment is unavailable
+offline. Preserve the two explicit unsupported free-edge point exclusions.
+
+## F4-L2 — B — approved upstream-source comparison limit
+
+Given an approved, lawfully available upstream mechanics text and inventory,
+when the comparison runs, then record source, locator, read status, compared
+functions and exclusions. Those inputs are absent. Repository oracle agreement
+is not complete upstream coverage. Paid design standards and GPL/LGPL sources
+cannot be used to close this limit; it retains grade B under the owner rules.
+No source or locator is invented, and no prohibited source is requested.
+
+## F4-L3 — B — merge-test certification remains outstanding
+
+Given this head, when merge tests run the declared project gate, then require
+exit zero and the last line `GATE GREEN`. Record current-head results for any
+coverage and applicable runtime checks; old-head results are historical only.
+The launcher prohibits whole-gate and coverage runs during this author session.
+No gate step, pause control or runtime service is changed. The local targeted
+mutation checks pass; exhaustive source-mutation coverage is not claimed.
+
+The doc/citation audit, per-component evidence inventory, targeted wrong-result
+checks, original boundary probes, local oracle reproduction, and fresh binding
+replays passed the independent focused recheck. They need no new repair row.
