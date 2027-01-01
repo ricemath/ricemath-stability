@@ -10,12 +10,11 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
 
 ## Commands and results
 
-- **V1:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs -- --nocapture`:
+- **V1:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs`:
   45 passed, zero failed, zero ignored, 15.95 seconds after native release
   artifacts were built. Both native binding tests execute; missing artifacts
   are failures. The initial run failed those two tests and passed 43; the
   cause was the absent C release library, not a numerical failure.
-  The final non-writing rerun is recorded below.
 - **V2:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs --no-default-features`:
   45 passed, zero failed, zero ignored, 1.26 seconds (10 seconds including compilation). The flag makes missing C
   libraries or binding tools a failure instead of an early-return skip.
@@ -26,7 +25,7 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
   running the check: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; precision 200 bits.
   They differ from pinned mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1, so F4-L1
   remains LIMIT B. Nothing was installed or downloaded.
-- **V4:** `python3 -I tools/sverif/fresh_points.py --bindings` after native
+- **V4:** `python3 -B -I tools/sverif/fresh_points.py --bindings` after native
   and wasm release builds: exits zero; C/Python each replay 342 components,
   wasm replays 342 components, and Go/cgo fresh replay and reachable payloads pass.
   The builds use `nice -n 10 cargo build --offline --locked -j 2 --release`
