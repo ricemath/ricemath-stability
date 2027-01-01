@@ -5,3 +5,5 @@ The full gate is reserved for merge testing by the session instructions.
 Read D7.3, F4-T and the existing generator; identified local data-row readers and first-batch package snapshots to preserve.
 Added the remaining-suite Rust audit before generated evidence; its initial build is expected to fail because the new bundled inventory is absent. Reviewing a basic-arithmetic plate identity for a justified tighter bound.
 Extended the generator with keyed statements and explicit O/X row sites. Derived a 16-epsilon envelope for the clamped-to-simple plate algebraic identity; other unsupported bounds remain open rather than receiving invented constants.
+The new audit failed on the untightened identity and absent keyed follow-ups, as intended; corrected those records and tightened the assertion. The focused runner requires --full to retain explicit Rust targets and already supplies offline/locked flags.
+The combined generator now checks 216 records, preserving the first-batch bundled inventory. Running all nine affected validation suites and both assertion audits with the focused runner.

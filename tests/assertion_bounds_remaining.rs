@@ -8,9 +8,18 @@ const SUITES: [(&str, &str); 9] = [
     ("tests/foundation.rs", include_str!("foundation.rs")),
     ("tests/stepped_column.rs", include_str!("stepped_column.rs")),
     ("tests/secant_unequal.rs", include_str!("secant_unequal.rs")),
-    ("tests/beamcolumn_fixed.rs", include_str!("beamcolumn_fixed.rs")),
-    ("tests/beamcolumn_deflection.rs", include_str!("beamcolumn_deflection.rs")),
-    ("tests/tangent_modulus.rs", include_str!("tangent_modulus.rs")),
+    (
+        "tests/beamcolumn_fixed.rs",
+        include_str!("beamcolumn_fixed.rs"),
+    ),
+    (
+        "tests/beamcolumn_deflection.rs",
+        include_str!("beamcolumn_deflection.rs"),
+    ),
+    (
+        "tests/tangent_modulus.rs",
+        include_str!("tangent_modulus.rs"),
+    ),
     ("tests/ltb_mono.rs", include_str!("ltb_mono.rs")),
     ("tests/plate_clamped.rs", include_str!("plate_clamped.rs")),
     ("tests/plate_free.rs", include_str!("plate_free.rs")),
@@ -196,9 +205,7 @@ fn remaining_nine_suites_have_reviewed_estimates() {
 #[test]
 fn remaining_nine_suites_resolve_excess_tolerances() {
     let recs = records();
-    for (suite, func, n) in [
-        ("plate_clamped", "properties", "3"),
-    ] {
+    for (suite, func, n) in [("plate_clamped", "properties", "3")] {
         let r = recs
             .iter()
             .find(|r| r[0] == format!("tests/{suite}.rs") && r[1] == func && r[2] == n)
