@@ -24,6 +24,25 @@ caller-type epsilons by the basic-arithmetic derivation in assertion_bounds.md.
 No production-code defect was identified. Missing error estimates below keep
 D7.3 open; the inventory alone does not close the independent bound review.
 
+Assertion coverage is repaired: `audit::assertion_inventory_covers_all_eighteen_suites`
+checks all 216 macro sites by file, function and ordinal, including text/count
+assertions. Missing, extra, duplicate and displaced keys and empty numeric
+fields have in-memory regression cases. `audit::assertion_test_bounds_match_source`
+rejects stale recorded predicates; `audit::supported_property_bounds_are_no_wider_than_permitted`
+checks the supported envelopes from both reviews.
+`audit::assertion_derivations_cover_combined_inventory` checks every keyed
+property/root-residual/truncation statement, estimate and prescribed result
+in both the packaged review and the combined document, and requires every
+missing estimate below to remain in this section.
+Proving command: `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs -- audit::`.
+The eighteen validation suites also pass through the focused Rust runner.
+`RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs` passes all 45 tests
+in 12.26 seconds, including both binding replays after the C library is built.
+The two assertion-review suites pass all ten tests; focused clippy is clean.
+The mathematical estimates listed below stay open; no unsupported tolerance
+was tightened, no tolerance widened, no check removed and no production result
+changed. Whole-gate certification remains the separate merge-test obligation.
+
 Assertions with `no estimate found` (key `file:function:number`; no tolerance was
 widened, no check deleted, and the bound stays as the test has it; no input was
 measured in permitted-bound units because no permitted bound exists):
