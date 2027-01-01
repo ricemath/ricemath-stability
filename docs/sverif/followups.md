@@ -42,6 +42,9 @@ in both the packaged review and the combined document, and requires every
 missing estimate below to remain in this section.
 Proving command: `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs -- audit::`.
 The eighteen validation suites also pass through the focused Rust runner.
+`RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs` passes all 45 tests
+in 12.26 seconds, including both binding replays after the C library is built.
+The two assertion-review suites pass all ten tests; focused clippy is clean.
 The mathematical estimates listed below stay open; no unsupported tolerance
 was tightened, no tolerance widened, no check removed and no production result
 changed. Whole-gate certification remains the separate merge-test obligation.
