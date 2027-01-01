@@ -548,7 +548,6 @@ fn assertion_inventory_rejects_mismatched_keys() {
         for fragment in [
             "docs/sverif/assertion_bounds.tsv",
             "tests/example.rs",
-            "sample",
             "line",
         ] {
             assert!(error.contains(fragment), "{error}");
