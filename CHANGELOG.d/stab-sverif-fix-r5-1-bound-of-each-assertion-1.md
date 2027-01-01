@@ -1,0 +1,1 @@
+F4-T, first nine suites: added `docs/sverif/assertion_bounds.tsv` and `.md` (from `tools/sverif/assertion_bounds.py`) and `tests/assertion_bounds_first.rs`. Tightened four test bounds to exact zero (`euler` doubling, `alignment` symmetry). No result of any function changes.
