@@ -237,7 +237,7 @@ def rows() -> list:
     return res
 
 def main() -> None:
-    """Write or check the two documents."""
+    """Write or check the review documents and their standalone package copies."""
     r = rows()
     tsv = "".join("\t".join(x) + "\n" for x in r)
     md = ["# Assertion bounds of the first nine suites (F4-T)\n",
@@ -274,13 +274,26 @@ def main() -> None:
             f"- Bound in the test: `{x[4]}`",
             f"- Estimate: {est}", f"- Result: {res}\n",
         ]
+    followups = Path("docs/sverif/followups.md").read_text()
+    f4t = "## F4-T" + followups.split("## F4-T", 1)[1].split("\n## ", 1)[0]
+    markdown = "\n".join(md) + "\n"
+    outputs = {
+        Path("docs/sverif/assertion_bounds.tsv"): tsv,
+        Path("docs/sverif/assertion_bounds.md"): markdown,
+        Path("tests/sverif/generated/assertion_bounds.tsv"): tsv,
+        Path("tests/sverif/generated/assertion_bounds.md"): markdown,
+        Path("tests/sverif/generated/assertion_bounds_followups.md"): f4t,
+    }
     if "--check" in sys.argv:
-        same_tsv = Path("docs/sverif/assertion_bounds.tsv").read_text() == tsv
-        same_md = Path("docs/sverif/assertion_bounds.md").read_text() == "\n".join(md) + "\n"
-        ok = same_tsv and same_md
-        sys.exit(0 if ok else 1)
-    Path("docs/sverif/assertion_bounds.tsv").write_text(tsv)
-    Path("docs/sverif/assertion_bounds.md").write_text("\n".join(md) + "\n")
+        stale = [str(path) for path, text in outputs.items()
+                 if not path.is_file() or path.read_text() != text]
+        if stale:
+            sys.exit("assertion bound evidence differs: " + ", ".join(stale)
+                     + "; run tools/sverif/assertion_bounds.py")
+        print(f"assertion bounds: {len(r)} records and package evidence match repository")
+        return
+    for path, text in outputs.items():
+        path.write_text(text)
     for x in r:
         if x[5] == NA:
             print(f"{x[0][6:-3]}:{x[1]}:{x[2]}")

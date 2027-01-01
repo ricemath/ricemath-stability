@@ -1,0 +1,1 @@
+- Make the first nine suites' assertion-bound audit run in the standalone Cargo package by generating bundled review evidence under tests/. Check the copies against the repository documents in the gate; keep the supported bounds and unresolved F4-T findings unchanged.

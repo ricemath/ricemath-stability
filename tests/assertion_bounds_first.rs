@@ -1,20 +1,24 @@
 //! F4-T, first nine suites: the assertion bound records are complete, traceable and reviewed.
-//! Given/When/Then tests read only repository files (tests/*.rs and docs/sverif/).
+//! Given/When/Then tests use bundled review documents and the packaged suite sources.
 
 use std::collections::BTreeMap;
-use std::fs;
 
-const SUITES: [&str; 9] = [
-    "euler",
-    "secant",
-    "johnson",
-    "alignment",
-    "alignment_inverse",
-    "torsional",
-    "ltb",
-    "plate",
-    "beamcolumn",
+// Sources are compiled into this test so missing package inputs fail at build time.
+const SUITES: [(&str, &str); 9] = [
+    ("tests/euler.rs", include_str!("euler.rs")),
+    ("tests/secant.rs", include_str!("secant.rs")),
+    ("tests/johnson.rs", include_str!("johnson.rs")),
+    ("tests/alignment.rs", include_str!("alignment.rs")),
+    ("tests/alignment_inverse.rs", include_str!("alignment_inverse.rs")),
+    ("tests/torsional.rs", include_str!("torsional.rs")),
+    ("tests/ltb.rs", include_str!("ltb.rs")),
+    ("tests/plate.rs", include_str!("plate.rs")),
+    ("tests/beamcolumn.rs", include_str!("beamcolumn.rs")),
 ];
+const RECORDS: &str = include_str!("sverif/generated/assertion_bounds.tsv");
+const REVIEW: &str = include_str!("sverif/generated/assertion_bounds.md");
+const FOLLOWUPS: &str = include_str!("sverif/generated/assertion_bounds_followups.md");
+const SPECS: &str = include_str!("sverif/generated/specs.yaml");
 const KINDS: [&str; 6] = [
     "data row bound",
     "property",
@@ -71,9 +75,7 @@ fn macros(text: &str) -> Vec<(String, usize, String)> {
 type Record = Vec<String>;
 
 fn records() -> Vec<Record> {
-    fs::read_to_string("docs/sverif/assertion_bounds.tsv")
-        .unwrap()
-        .lines()
+    RECORDS.lines()
         .map(|l| l.split('\t').map(str::to_owned).collect())
         .collect()
 }
@@ -91,12 +93,11 @@ fn first_nine_suites_have_complete_records() {
         assert!(by_key.insert(key, r).is_none(), "duplicate {r:?}");
     }
     let mut total = 0;
-    for s in SUITES {
-        let path = format!("tests/{s}.rs");
-        for (f, n, body) in macros(&fs::read_to_string(&path).unwrap()) {
+    for (path, source) in SUITES {
+        for (f, n, body) in macros(source) {
             total += 1;
             let r = by_key
-                .get(&(path.clone(), f.clone(), n))
+                .get(&(path.to_owned(), f.clone(), n))
                 .unwrap_or_else(|| panic!("no record {path} {f} {n}"));
             if body.contains("matches!(") || body.contains(".rows") || body.contains("fields.len()")
             {
@@ -118,7 +119,10 @@ fn first_nine_suites_have_traceable_bounds() {
     for r in records() {
         let all = text
             .entry(r[0].clone())
-            .or_insert_with(|| macros(&fs::read_to_string(&r[0]).unwrap()));
+            .or_insert_with(|| {
+                let (_, source) = SUITES.iter().find(|(path, _)| *path == r[0]).unwrap();
+                macros(source)
+            });
         let n: usize = r[2].parse().unwrap();
         let (_, _, body) = all.iter().find(|(f, k, _)| *f == r[1] && *k == n).unwrap();
         assert!(
@@ -139,11 +143,12 @@ fn first_nine_suites_have_traceable_bounds() {
             );
             if let Some(spec) = r[6].strip_prefix("spec/") {
                 let name = spec.split(' ').next().unwrap();
-                assert!(
-                    fs::read_to_string(format!("spec/{name}"))
-                        .unwrap()
-                        .contains("validation:")
-                );
+                let module = name.strip_suffix(".yaml").unwrap();
+                let contract = SPECS
+                    .split("\n---\n")
+                    .find(|spec| spec.lines().any(|line| line == format!("name: {module}")))
+                    .unwrap_or_else(|| panic!("missing bundled spec {name}"));
+                assert!(contract.contains("validation:"));
             }
         }
     }
@@ -153,8 +158,8 @@ fn first_nine_suites_have_traceable_bounds() {
 /// then it has one result, and each missing estimate has a keyed F4-T entry.
 #[test]
 fn first_nine_suites_have_reviewed_estimates() {
-    let doc = fs::read_to_string("docs/sverif/assertion_bounds.md").unwrap();
-    let follow = fs::read_to_string("docs/sverif/followups.md").unwrap();
+    let doc = REVIEW;
+    let follow = FOLLOWUPS;
     let (_, f4t) = follow.split_once("## F4-T").unwrap();
     let f4t = f4t.split("\n## ").next().unwrap();
     let mut reviewed = 0;
