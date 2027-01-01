@@ -1,0 +1,1 @@
+| tools/gate_scope.py rules | dev-001 | MIT OR Apache-2.0 | own repository family | the rules of `tools/gate_scope.py` of ricemath-psychro (tests-only, per-language gate parts, pages) are ported; only the rule ideas are used, with the language list and step titles of this library |

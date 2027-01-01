@@ -287,8 +287,12 @@ def self_test() -> int:
     for marker in ("rust", "pages"):
         short, left_out = shorten(text, {marker})
         if not valid(short) or not left_out:
-            errors.append(f"{marker}: the shorter gate is not valid or leaves nothing out")
-        if any(language(title) is None and not CORE.match(title) for title in left_out) and (
+            errors.append(
+                f"{marker}: the shorter gate is not valid or leaves nothing out"
+            )
+        if any(
+            language(title) is None and not CORE.match(title) for title in left_out
+        ) and (
             marker == "pages"
             and any(
                 language(t) is None and not CORE.match(t) and not TOGETHER.search(t)
