@@ -1,0 +1,2 @@
+- Enforce the F4-T assertion inventory against all eighteen Rust validation suites by file, function and ordinal, rejecting missing, extra and duplicate records and incomplete numeric evidence.
+- Check recorded bounds against source predicates and link the combined bound derivations to keyed unresolved F4-T entries. The existing supported tighter bounds are retained; production results are unchanged and missing mathematical estimates remain open.
