@@ -1,57 +1,57 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-amplification_end_moments_f32: ada excel excel-xll java matlab wasm
+amplification_end_moments_f32: ada excel excel-xll java matlab
 amplification_end_moments_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_end_moments_propagate: ada excel excel-xll java matlab perl r
 amplification_end_moments_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_end_moments_u: ada cobol csharp excel-xll java matlab perl r wasm
-amplification_fixed_point_load_f32: ada excel excel-xll go java matlab wasm
+amplification_fixed_point_load_f32: ada excel excel-xll go java matlab
 amplification_fixed_point_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_fixed_point_load_propagate: ada excel excel-xll java matlab perl r
 amplification_fixed_point_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_fixed_point_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-amplification_fixed_uniform_end_f32: ada excel excel-xll go java matlab wasm
+amplification_fixed_uniform_end_f32: ada excel excel-xll go java matlab
 amplification_fixed_uniform_end_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_fixed_uniform_end_propagate: ada excel excel-xll java matlab perl r
 amplification_fixed_uniform_end_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_fixed_uniform_end_u: ada cobol csharp excel-xll java matlab perl r wasm
-amplification_fixed_uniform_mid_f32: ada excel excel-xll go java matlab wasm
+amplification_fixed_uniform_mid_f32: ada excel excel-xll go java matlab
 amplification_fixed_uniform_mid_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_fixed_uniform_mid_propagate: ada excel excel-xll java matlab perl r
 amplification_fixed_uniform_mid_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_fixed_uniform_mid_u: ada cobol csharp excel-xll java matlab perl r wasm
-amplification_point_load_f32: ada excel excel-xll java matlab wasm
+amplification_point_load_f32: ada excel excel-xll java matlab
 amplification_point_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_point_load_propagate: ada excel excel-xll java matlab perl r
 amplification_point_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_point_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-amplification_uniform_load_f32: ada excel excel-xll java matlab wasm
+amplification_uniform_load_f32: ada excel excel-xll java matlab
 amplification_uniform_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_uniform_load_propagate: ada excel excel-xll java matlab perl r
 amplification_uniform_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 amplification_uniform_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-deflection_amplification_fixed_point_load_f32: ada excel excel-xll go java matlab wasm
+deflection_amplification_fixed_point_load_f32: ada excel excel-xll go java matlab
 deflection_amplification_fixed_point_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_fixed_point_load_propagate: ada excel excel-xll java matlab perl r
 deflection_amplification_fixed_point_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_fixed_point_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-deflection_amplification_fixed_uniform_load_f32: ada excel excel-xll go java matlab wasm
+deflection_amplification_fixed_uniform_load_f32: ada excel excel-xll go java matlab
 deflection_amplification_fixed_uniform_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_fixed_uniform_load_propagate: ada excel excel-xll java matlab perl r
 deflection_amplification_fixed_uniform_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_fixed_uniform_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-deflection_amplification_point_load_f32: ada excel excel-xll go java matlab wasm
+deflection_amplification_point_load_f32: ada excel excel-xll go java matlab
 deflection_amplification_point_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_point_load_propagate: ada excel excel-xll java matlab perl r
 deflection_amplification_point_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_point_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-deflection_amplification_uniform_load_f32: ada excel excel-xll go java matlab wasm
+deflection_amplification_uniform_load_f32: ada excel excel-xll go java matlab
 deflection_amplification_uniform_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_uniform_load_propagate: ada excel excel-xll java matlab perl r
 deflection_amplification_uniform_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 deflection_amplification_uniform_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-euler_load_f32: ada excel excel-xll java matlab wasm
+euler_load_f32: ada excel excel-xll java matlab
 euler_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-euler_load_foundation_f32: ada excel excel-xll go java matlab wasm
+euler_load_foundation_f32: ada excel excel-xll go java matlab
 euler_load_foundation_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 euler_load_foundation_propagate: ada excel excel-xll java matlab perl r
 euler_load_foundation_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
@@ -59,64 +59,64 @@ euler_load_foundation_u: ada cobol csharp excel-xll java matlab perl r wasm
 euler_load_propagate: ada excel excel-xll java matlab perl r
 euler_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 euler_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-euler_slenderness_f32: ada excel excel-xll java matlab wasm
+euler_slenderness_f32: ada excel excel-xll java matlab
 euler_slenderness_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 euler_slenderness_propagate: ada excel excel-xll java matlab perl r
 euler_slenderness_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 euler_slenderness_u: ada cobol csharp excel-xll java matlab perl r wasm
-euler_stress_f32: ada excel excel-xll java matlab wasm
+euler_stress_f32: ada excel excel-xll java matlab
 euler_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 euler_stress_propagate: ada excel excel-xll java matlab perl r
 euler_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 euler_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
-flexural_torsional_load_f32: ada excel excel-xll java matlab wasm
+flexural_torsional_load_f32: ada excel excel-xll java matlab
 flexural_torsional_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 flexural_torsional_load_propagate: ada excel excel-xll java matlab perl r
 flexural_torsional_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 flexural_torsional_load_u: ada cobol csharp excel-xll java matlab perl r wasm
-flexural_torsional_symmetric_f32: ada excel excel-xll java matlab wasm
+flexural_torsional_symmetric_f32: ada excel excel-xll java matlab
 flexural_torsional_symmetric_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 flexural_torsional_symmetric_propagate: ada excel excel-xll java matlab perl r
 flexural_torsional_symmetric_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 flexural_torsional_symmetric_u: ada cobol csharp excel-xll java matlab perl r wasm
-g_for_k_braced_f32: ada excel excel-xll go java matlab wasm
+g_for_k_braced_f32: ada excel excel-xll go java matlab
 g_for_k_braced_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 g_for_k_braced_propagate: ada excel excel-xll java matlab perl r
 g_for_k_braced_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 g_for_k_braced_u: ada cobol csharp excel-xll java matlab perl r wasm
-g_for_k_sway_f32: ada excel excel-xll go java matlab wasm
+g_for_k_sway_f32: ada excel excel-xll go java matlab
 g_for_k_sway_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 g_for_k_sway_propagate: ada excel excel-xll java matlab perl r
 g_for_k_sway_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 g_for_k_sway_u: ada cobol csharp excel-xll java matlab perl r wasm
-johnson_stress_f32: ada excel excel-xll java matlab wasm
+johnson_stress_f32: ada excel excel-xll java matlab
 johnson_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 johnson_stress_propagate: ada excel excel-xll java matlab perl r
 johnson_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 johnson_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
-johnson_transition_f32: ada excel excel-xll java matlab wasm
+johnson_transition_f32: ada excel excel-xll java matlab
 johnson_transition_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 johnson_transition_propagate: ada excel excel-xll java matlab perl r
 johnson_transition_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 johnson_transition_u: ada cobol csharp excel-xll java matlab perl r wasm
-k_braced_f32: ada excel excel-xll java matlab wasm
+k_braced_f32: ada excel excel-xll java matlab
 k_braced_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 k_braced_propagate: ada excel excel-xll java matlab perl r
 k_braced_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 k_braced_u: ada cobol csharp excel-xll java matlab perl r wasm
-k_sway_f32: ada excel excel-xll java matlab wasm
+k_sway_f32: ada excel excel-xll java matlab
 k_sway_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 k_sway_propagate: ada excel excel-xll java matlab perl r
 k_sway_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 k_sway_u: ada cobol csharp excel-xll java matlab perl r wasm
-ltb_length_f32: ada excel excel-xll java matlab wasm
+ltb_length_f32: ada excel excel-xll java matlab
 ltb_length_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 ltb_length_propagate: ada excel excel-xll java matlab perl r
 ltb_length_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 ltb_length_u: ada cobol csharp excel-xll java matlab perl r wasm
-ltb_moment_f32: ada excel excel-xll java matlab wasm
+ltb_moment_f32: ada excel excel-xll java matlab
 ltb_moment_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-ltb_moment_monosymmetric_f32: ada excel excel-xll go java matlab wasm
+ltb_moment_monosymmetric_f32: ada excel excel-xll go java matlab
 ltb_moment_monosymmetric_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 ltb_moment_monosymmetric_propagate: ada excel excel-xll java matlab perl r
 ltb_moment_monosymmetric_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
@@ -124,24 +124,24 @@ ltb_moment_monosymmetric_u: ada cobol csharp excel-xll java matlab perl r wasm
 ltb_moment_propagate: ada excel excel-xll java matlab perl r
 ltb_moment_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 ltb_moment_u: ada cobol csharp excel-xll java matlab perl r wasm
-plate_critical_stress_f32: ada excel excel-xll java matlab wasm
+plate_critical_stress_f32: ada excel excel-xll java matlab
 plate_critical_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_critical_stress_propagate: ada excel excel-xll java matlab perl r
 plate_critical_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_critical_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
-plate_k_biaxial_f32: ada excel excel-xll java matlab wasm
+plate_k_biaxial_f32: ada excel excel-xll java matlab
 plate_k_biaxial_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_k_biaxial_propagate: ada excel excel-xll java matlab perl r
 plate_k_biaxial_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_k_biaxial_u: ada cobol csharp excel-xll java matlab perl r wasm
-plate_k_compression_clamped_f32: ada excel excel-xll go java matlab wasm
+plate_k_compression_clamped_f32: ada excel excel-xll go java matlab
 plate_k_compression_clamped_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_k_compression_clamped_propagate: ada excel excel-xll java matlab perl r
 plate_k_compression_clamped_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_k_compression_clamped_u: ada cobol csharp excel-xll java matlab perl r wasm
-plate_k_compression_f32: ada excel excel-xll java matlab wasm
+plate_k_compression_f32: ada excel excel-xll java matlab
 plate_k_compression_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-plate_k_compression_free_edge_f32: ada excel excel-xll go java matlab wasm
+plate_k_compression_free_edge_f32: ada excel excel-xll go java matlab
 plate_k_compression_free_edge_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_k_compression_free_edge_propagate: ada excel excel-xll java matlab perl r
 plate_k_compression_free_edge_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
@@ -149,52 +149,52 @@ plate_k_compression_free_edge_u: ada cobol csharp excel-xll java matlab perl r w
 plate_k_compression_propagate: ada excel excel-xll java matlab perl r
 plate_k_compression_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 plate_k_compression_u: ada cobol csharp excel-xll java matlab perl r wasm
-rankine_stress_f32: ada excel excel-xll java matlab wasm
+rankine_stress_f32: ada excel excel-xll java matlab
 rankine_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rankine_stress_propagate: ada excel excel-xll java matlab perl r
 rankine_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 rankine_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
-secant_max_stress_f32: ada excel excel-xll java matlab wasm
+secant_max_stress_f32: ada excel excel-xll java matlab
 secant_max_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_max_stress_propagate: ada excel excel-xll java matlab perl r
 secant_max_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_max_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
-secant_max_stress_unequal_f32: ada excel excel-xll go java matlab wasm
+secant_max_stress_unequal_f32: ada excel excel-xll go java matlab
 secant_max_stress_unequal_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_max_stress_unequal_propagate: ada excel excel-xll java matlab perl r
 secant_max_stress_unequal_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_max_stress_unequal_u: ada cobol csharp excel-xll java matlab perl r wasm
-secant_yield_stress_f32: ada excel excel-xll java matlab wasm
+secant_yield_stress_f32: ada excel excel-xll java matlab
 secant_yield_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_yield_stress_propagate: ada excel excel-xll java matlab perl r
 secant_yield_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_yield_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
-secant_yield_stress_unequal_f32: ada excel excel-xll go java matlab wasm
+secant_yield_stress_unequal_f32: ada excel excel-xll go java matlab
 secant_yield_stress_unequal_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_yield_stress_unequal_propagate: ada excel excel-xll java matlab perl r
 secant_yield_stress_unequal_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 secant_yield_stress_unequal_u: ada cobol csharp excel-xll java matlab perl r wasm
-stability_functions_f32: ada excel excel-xll go matlab wasm
+stability_functions_f32: ada excel excel-xll go matlab
 stability_functions_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 stability_functions_propagate: ada excel excel-xll go java matlab perl r
 stability_functions_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 stability_functions_u: ada cobol excel-xll go java matlab perl r wasm
-stepped_column_factor_f32: ada excel excel-xll go java matlab wasm
+stepped_column_factor_f32: ada excel excel-xll go java matlab
 stepped_column_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 stepped_column_factor_propagate: ada excel excel-xll java matlab perl r
 stepped_column_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 stepped_column_factor_u: ada cobol csharp excel-xll java matlab perl r wasm
-tangent_modulus_f32: ada excel excel-xll go java matlab wasm
+tangent_modulus_f32: ada excel excel-xll go java matlab
 tangent_modulus_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 tangent_modulus_propagate: ada excel excel-xll java matlab perl r
 tangent_modulus_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
-tangent_modulus_stress_f32: ada excel excel-xll go java matlab wasm
+tangent_modulus_stress_f32: ada excel excel-xll go java matlab
 tangent_modulus_stress_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 tangent_modulus_stress_propagate: ada excel excel-xll java matlab perl r
 tangent_modulus_stress_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 tangent_modulus_stress_u: ada cobol csharp excel-xll java matlab perl r wasm
 tangent_modulus_u: ada cobol csharp excel-xll java matlab perl r wasm
-torsional_load_f32: ada excel excel-xll java matlab wasm
+torsional_load_f32: ada excel excel-xll java matlab
 torsional_load_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 torsional_load_propagate: ada excel excel-xll java matlab perl r
 torsional_load_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm

@@ -23,6 +23,26 @@ function requireBinding(member: string, available: typeof bound, documentation =
   );
 }
 
+function requirePlainBindings(members: readonly string[], available: typeof bound): void {
+  // Excel exposes the plain functions; wasm number forms have their own registry coverage.
+  for (const member of members.filter(
+    (name) => name !== "call" && !name.endsWith("F32") && !name.endsWith("Ratio"),
+  )) {
+    requireBinding(member, available);
+  }
+}
+
+await test("number forms do not require Excel bindings, but each plain member does", (): void => {
+  const members = ["call", "johnsonTransition", "johnsonTransitionF32", "johnsonTransitionRatio"];
+  requirePlainBindings(members, bound);
+  assert.throws(() => {
+    requirePlainBindings(members, {});
+  }, /f64\.johnsonTransition/);
+  assert.throws(() => {
+    requirePlainBindings([...members, "newPlainFunction"], bound);
+  }, /f64\.newPlainFunction/);
+});
+
 await test("a missing custom function fails and names the wrapper member", (): void => {
   assert.throws(() => {
     requireBinding("johnsonTransition", {});
@@ -52,9 +72,7 @@ await test("every bound f64 fixture result has equal bits or the mapped Excel er
   assert.ok(wasm, "RICEMATH_STABILITY_WASM is not set");
   const module = await load(readFileSync(wasm));
   setEngine(module);
-  for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
-    requireBinding(member, bound);
-  }
+  requirePlainBindings(Object.keys(module.f64), bound);
   const source = fixtures();
   const rows = results(path);
   assert.equal(rows.length, [...source.keys()].filter((key) => !key.includes("_f32.tsv:")).length);

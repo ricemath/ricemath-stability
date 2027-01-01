@@ -13,6 +13,9 @@
   },
   "files": [
     "stability.js",
+    "number-forms.js",
+    "number-forms.d.ts",
+    "number-forms-runtime.js",
     "stability.d.ts",
     "stability.wasm",
     "README.md",

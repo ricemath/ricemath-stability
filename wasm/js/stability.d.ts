@@ -1,4 +1,6 @@
-// Declarations of stability.js (written by hand).
+// Declarations of stability.js; number forms are generated.
+import type { NumberForms } from './number-forms.js';
+export type { Ratio, RatioInput } from './number-forms.js';
 
 /** Status codes: the kinds of the C library and the status of a wrong call. */
 export const STATUS: Readonly<{
@@ -73,7 +75,7 @@ export type UncertainPair = readonly [UncertainOutput | null, UncertainOutput | 
 };
 
 /** The members of a precision object, one per function of the module. */
-export interface Functions {
+export interface Functions extends NumberForms {
   eulerLoad(e: number, i: number, l_eff: number): number;
   eulerLoad(e: number | Measured, i: number | Measured, l_eff: number | Measured): Uncertain;
   steppedColumnFactor(e: number, i1: number, l1: number, n1: number, i2: number, l2: number, n2: number): number;
