@@ -637,7 +637,7 @@ def main() -> None:
     followups = Path("docs/sverif/followups.md").read_text()
     f4t = "## F4-T" + followups.split("## F4-T", 1)[1].split("\n## ", 1)[0]
     markdown = "\n".join(md) + "\n"
-    first_markdown = markdown.split("## foundation:", 1)[0]
+    first_markdown = markdown.split("## foundation:", 1)[0].rstrip() + "\n"
     markdown = append_second_batch_notes(markdown)
     first_tsv = "".join("\t".join(x) + "\n" for x in r if x[0][6:-3] not in REMAINING)
     remaining_tsv = "".join("\t".join(x) + "\n" for x in r if x[0][6:-3] in REMAINING)
