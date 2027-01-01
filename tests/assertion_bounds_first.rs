@@ -98,7 +98,8 @@ fn first_nine_suites_have_complete_records() {
             let r = by_key
                 .get(&(path.clone(), f.clone(), n))
                 .unwrap_or_else(|| panic!("no record {path} {f} {n}"));
-            if body.contains("matches!(") || body.contains(".rows") || body.contains("fields.len()") {
+            if body.contains("matches!(") || body.contains(".rows") || body.contains("fields.len()")
+            {
                 assert_eq!(r[3], "not numeric", "{path} {f} {n}");
             }
             if body.contains("to_bits") {
@@ -115,12 +116,18 @@ fn first_nine_suites_have_complete_records() {
 fn first_nine_suites_have_traceable_bounds() {
     let mut text = BTreeMap::new();
     for r in records() {
-        let all = text.entry(r[0].clone()).or_insert_with(|| {
-            macros(&fs::read_to_string(&r[0]).unwrap())
-        });
+        let all = text
+            .entry(r[0].clone())
+            .or_insert_with(|| macros(&fs::read_to_string(&r[0]).unwrap()));
         let n: usize = r[2].parse().unwrap();
         let (_, _, body) = all.iter().find(|(f, k, _)| *f == r[1] && *k == n).unwrap();
-        assert!(body.contains(r[4].as_str()), "{} {} {n}: {}", r[0], r[1], r[4]);
+        assert!(
+            body.contains(r[4].as_str()),
+            "{} {} {n}: {}",
+            r[0],
+            r[1],
+            r[4]
+        );
         if r[5] == NONE {
             assert!(r[6].starts_with("none found;"), "{r:?}");
         } else if r[3] != "not numeric" {
@@ -132,7 +139,11 @@ fn first_nine_suites_have_traceable_bounds() {
             );
             if let Some(spec) = r[6].strip_prefix("spec/") {
                 let name = spec.split(' ').next().unwrap();
-                assert!(fs::read_to_string(format!("spec/{name}")).unwrap().contains("validation:"));
+                assert!(
+                    fs::read_to_string(format!("spec/{name}"))
+                        .unwrap()
+                        .contains("validation:")
+                );
             }
         }
     }
