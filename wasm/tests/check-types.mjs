@@ -13,8 +13,9 @@ const declared = names(declarations, /^export\s+(?:const|let|var|class|function)
 assert.deepEqual(values, Object.keys(js).sort(), 'JavaScript value exports');
 assert.deepEqual(declared, values, 'declared value exports');
 const m = await js.load(readFileSync(process.argv[2]));
-const body = declarations.match(/export interface Functions\s*\{([^}]+)\}/)[1];
-const members = [...new Set(names(body, /^\s+(\w+)\(/gm))].sort();
+const body = declarations.match(/export interface Functions extends NumberForms\s*\{([^}]+)\}/)[1];
+const forms = read('number-forms.d.ts');
+const members = [...new Set(names(body + forms, /^\s+(\w+)\(/gm))].sort();
 for (const precision of [m.f64, m.f32]) {
   assert.deepEqual(members, Object.keys(precision).filter((n) => n !== 'call').sort(), 'Functions');
   assert.equal(typeof precision.call, 'function');

@@ -811,11 +811,53 @@ A panic in the module appears as a `WebAssembly.RuntimeError`.
 
 ## Number types
 
-- `f64` uses JavaScript numbers directly.
-- `f32` rounds each input to `f32` and calculates in `f32`. It returns each result as a JavaScript number.
-- Use one consistent unit system. Give angles in radians.
-- The results are elastic mechanics values. They are not design strengths.
-- Use one module instance for each thread.
+Plain calls on `m.f64` use JavaScript `number` values. Calls on `m.f32` round
+inputs and calculate in single precision. Both return JavaScript numbers.
+The same members also have `F32` and `Ratio` endings on either object.
+
+`F32` takes numbers, applies `Math.fround` to each input, and evaluates in
+single precision. Each output is a single-precision number. Inputs or results
+that overflow single precision throw `StabilityError`.
+
+```js
+console.log(m.f64.amplificationUniformLoadF32(0));
+```
+
+Prints:
+
+```text
+1
+```
+
+`Ratio` accepts a `bigint` integer or a `{ num, den }` record with bigint parts
+for each input. These forms can be mixed in one call. Each part must fit a signed
+64-bit integer, and a denominator must be nonzero. A whole number that cannot be
+represented exactly as a JavaScript number throws `StabilityError`, including
+`9007199254740993n` (2^53 + 1). A nonintegral ratio is rounded once to double
+precision before the plain double-precision calculation. Ratio calls on `m.f32`
+also evaluate in double precision. All current ratio results are numbers or
+frozen pairs of numbers; none of the current registry entries has an exact
+ratio result. The declarations export `Ratio` and `RatioInput` types.
+
+```js
+console.log(m.f64.amplificationEndMomentsRatio(0n, { num: -1n, den: 1n }));
+```
+
+Prints:
+
+```text
+1
+```
+
+The array functions `euler_load_batch`, `euler_stress_batch` and
+`euler_slenderness_batch` have no JavaScript forms: this binding has no batch
+input or caller-owned output buffer interface. `batch_kernel` and
+`batch_force_scalar` have no real-number forms in the registry and are not
+exported by this binding. Every scalar-input function in this package has both
+forms, including functions that return a pair.
+
+Use one consistent unit system and give angles in radians. The results are
+elastic mechanics values. Use one module instance for each thread.
 
 ## Accuracy
 
