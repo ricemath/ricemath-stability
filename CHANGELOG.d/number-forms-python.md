@@ -1,0 +1,1 @@
+- Python selects checked integer and Fraction inputs and native numpy.float32 calculations at the existing function names; generated stubs and coverage follow the shared number-form list.

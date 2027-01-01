@@ -138,7 +138,7 @@ def backend(tmp_path: pathlib.Path, *, with_pyo3: bool) -> str:
         folder / "pyrmathstability",
         ignore=shutil.ignore_patterns("__pycache__"),
     )
-    env = dict(os.environ, PYTHONPATH=str(folder), PYTHONDONTWRITEBYTECODE="1")
+    env = os.environ | {"PYTHONPATH": str(folder), "PYTHONDONTWRITEBYTECODE": "1"}
     if with_pyo3:
         shutil.copy(os.environ["RICEMATH_STABILITY_PYO3"], folder / "pyrmathstability")
         env["RICEMATH_STABILITY_LIB"] = str(folder / "no-such-library.so")
