@@ -16,7 +16,7 @@ const reviewed = [...review.matchAll(/^\| ([a-z_]+:[a-z_]+:\d+) \|/gm)]
 assert.equal(keys.length, 67);
 assert.equal(new Set(reviewed).size, reviewed.length, 'duplicate keyed review');
 assert.deepEqual([...reviewed].sort(), [...keys].sort(), 'missing or extra review');
-const open = [...report.matchAll(/\*\*(F4-(?:T|L\d)) — (?:OPEN|LIMIT) ([A-F])/g)];
+const open = [...report.matchAll(/\*\*(F\d+(?:-[A-Z]\d*)?) — (?:OPEN|LIMIT) ([A-F])/g)];
 assert.equal(open.length, 4);
 for (const [, id] of open) assert.ok(followups.includes(`## ${id}`), id);
 const lowestGrade = (grades) => grades.sort().at(-1) ?? 'A';

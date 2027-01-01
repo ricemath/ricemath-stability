@@ -11,13 +11,15 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
 ## Commands and results
 
 - **V1:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs`:
-  45 passed, zero failed, zero ignored, 15.95 seconds after native release
-  artifacts were built. Both native binding tests execute; missing artifacts
+  Final run: 45 passed, zero failed, zero ignored, 1.25 seconds after native
+  release artifacts were built (the first successful artifact-enabled run took
+  15.95 seconds). Both native binding tests execute; missing artifacts
   are failures. The initial run failed those two tests and passed 43; the
   cause was the absent C release library, not a numerical failure.
 - **V2:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs --no-default-features`:
-  45 passed, zero failed, zero ignored, 1.26 seconds (10 seconds including compilation). The flag makes missing C
-  libraries or binding tools a failure instead of an early-return skip.
+  45 passed, zero failed, zero ignored, 1.26 seconds (10 seconds including
+  compilation). `RICEMATH_REPO_TESTS=1` makes missing C libraries or binding
+  tools a failure instead of an early-return skip.
 - **V3:** `python3 -B -I tools/sverif/fresh_points.py --check`:
   exits zero, `342 rows independently reproduced`. This recomputes tuples,
   independent references and bounds; it does not rewrite the committed TSV.
@@ -62,9 +64,9 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
 - **V11:** `node tools/sverif/recheck_report.mjs`:
   `R5 report: B; 67 keyed recalculations; 4 open findings/limits; versions and exclusions explicit`.
 
-The preceding recheck's first default/no_std runs had no release C library. Their two binding tests
-returned early, despite reporting harness success. Those historical runs are not accepted
-as binding evidence. Current V1/V2 with built artifacts and V4 supersede those skips.
+The preceding recheck's first default/no_std runs had no release C library.
+Their two binding tests returned early, despite reporting harness success.
+Those historical runs are not accepted as binding evidence. Current V1/V2 with built artifacts and V4 supersede those skips.
 The isolated interpreter imports mpmath successfully, so the alternate oracle
 interpreter is unnecessary.
 
@@ -164,8 +166,8 @@ The following parts remain open or limited, and prevent grade A:
   current-head evidence. No new gate skip or weaker check is introduced.
 
 V3 also reports two SKIPPED free-edge tuples: alpha=0.173, nu=0.4999 and their
-f32-rounded tuple `(0.17299999296665192, 0.4999000132083893)`. Their lowest root lies outside the oracle interval. Neither
-is counted among the 342 passing rows. Supported free-edge endpoint probes pass;
+f32-rounded tuple `(0.17299999296665192, 0.4999000132083893)`. Their lowest
+root lies outside the oracle interval. Neither is counted among the 342 passing rows. Supported free-edge endpoint probes pass;
 this documented interval limit is retained, not silently extrapolated.
 
 `node tools/sverif/recheck_report.mjs` checks all 67 keys against the TSV,
