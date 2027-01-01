@@ -703,8 +703,8 @@ fn rust_tokens(text: &str) -> Vec<String> {
     tokens
 }
 
-fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
-    let mut keys = BTreeSet::new();
+fn assertion_sites(sources: &[(&str, &str)]) -> BTreeMap<AssertionKey, Vec<String>> {
+    let mut keys = BTreeMap::new();
     for (file, source) in sources {
         let tokens = rust_tokens(source);
         let mut function = String::new();
@@ -730,11 +730,29 @@ fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
                 && tokens.get(index + 1).is_some_and(|next| next == "!")
             {
                 ordinal += 1;
-                keys.insert(((*file).to_owned(), function.clone(), ordinal));
+                let body = tokens.iter().skip(index + 3);
+                let mut depth = 1;
+                let mut arguments = Vec::new();
+                for token in body {
+                    if ["(", "[", "{"].contains(&token.as_str()) {
+                        depth += 1;
+                    } else if [")", "]", "}"].contains(&token.as_str()) {
+                        depth -= 1;
+                    }
+                    if depth == 0 {
+                        break;
+                    }
+                    arguments.push(token.clone());
+                }
+                keys.insert(((*file).to_owned(), function.clone(), ordinal), arguments);
             }
         }
     }
     keys
+}
+
+fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
+    assertion_sites(sources).into_keys().collect()
 }
 
 fn inventory_error(file: &str, function: &str, ordinal: usize, problem: &str) -> String {
@@ -988,5 +1006,92 @@ fn assertion_derivations_reject_incomplete_or_untracked_reviews() {
         markdown.replace("no estimate found\n", "passed\n"),
     ] {
         assert!(check_bound_derivations(tsv, &malformed, followups).is_err());
+    }
+}
+
+fn check_recorded_test_bounds(sources: &[(&str, &str)], tsv: &str) -> Result<(), String> {
+    let sites = assertion_sites(sources);
+    for line in tsv.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        let key = (
+            columns[0].to_owned(),
+            columns[1].to_owned(),
+            columns[2].parse().unwrap(),
+        );
+        let Some(actual) = sites.get(&key) else {
+            return Err(inventory_error(
+                &key.0,
+                &key.1,
+                key.2,
+                "missing source assertion",
+            ));
+        };
+        let recorded = rust_tokens(columns[4]);
+        if recorded.is_empty() || !actual.windows(recorded.len()).any(|part| part == recorded) {
+            return Err(inventory_error(
+                &key.0,
+                &key.1,
+                key.2,
+                "test bound differs from source assertion",
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn assertion_test_bounds_match_source() {
+    assert_eq!(
+        check_recorded_test_bounds(&VALIDATION_SUITES, &combined_inventory()),
+        Ok(())
+    );
+    let tsv = "tests/example.rs\tsample\t1\tproperty\t<= 4.0 * eps\t4 eps\torigin";
+    for changed in ["8.0", "40.0"] {
+        let source = format!("fn sample() {{ assert!((x-y).abs() <= {changed} * eps); }}");
+        assert!(check_recorded_test_bounds(&[("tests/example.rs", &source)], tsv).is_err());
+    }
+    assert!(
+        check_recorded_test_bounds(
+            &[(
+                "tests/example.rs",
+                "fn sample() { assert!((x-y).abs() <= 4.0 * eps); }"
+            )],
+            tsv
+        )
+        .is_ok()
+    );
+}
+
+#[test]
+fn supported_property_bounds_are_no_wider_than_permitted() {
+    let inventory = combined_inventory();
+    for line in inventory.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        if !["property", "root residual", "truncation"].contains(&columns[3])
+            || columns[5] == "no estimate found"
+        {
+            continue;
+        }
+        // These are the complete independently supported envelopes from the two reviews.
+        // Bind each to its source predicate; unknown envelopes require an explicit new review.
+        let tokens = rust_tokens(columns[4]);
+        match columns[5] {
+            "0" if columns[0] == "tests/plate_clamped.rs" => {
+                assert_eq!(columns[1..3], ["properties", "4"]);
+                assert!(
+                    columns[4].contains("m.floor().to_f64().to_bits() == m.to_f64().to_bits()")
+                );
+            }
+            "0" => assert_eq!(tokens, rust_tokens("<= 0.0"), "{}", evidence_key(&columns)),
+            "16 eps * simple" => {
+                assert!(columns[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"))
+            }
+            _ => assert!(
+                false,
+                "{}: review the new supported envelope {}",
+                evidence_key(&columns),
+                columns[5]
+            ),
+        }
     }
 }
