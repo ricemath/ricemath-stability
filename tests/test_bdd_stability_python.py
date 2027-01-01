@@ -5,9 +5,9 @@ Run with PYTHONPATH=python and RICEMATH_STABILITY_LIB set to the C library. The 
 a small local linear type; the reference rows come from tests/data/uncertain_reference.tsv.
 """
 
+import ast
 import inspect
 import math
-import re
 import sys
 import time
 import warnings
@@ -253,11 +253,17 @@ def test_python_unavailable_outputs() -> None:
 def test_python_signatures_and_examples() -> None:
     """The stub lists the plain signature first; both pages show both calls side by side."""
     stub = (ROOT / "python/pyrmathstability/__init__.pyi").read_text()
+    declarations = ast.parse(stub).body
     for name in ("euler_load", "plate_k_compression", "euler_load_f32"):
-        found = [m.start() for m in re.finditer(rf"def {name}\(", stub)]
+        # Parse complete overloads so line wrapping cannot hide parameter annotations.
+        found = [
+            ast.unparse(node)
+            for node in declarations
+            if isinstance(node, ast.FunctionDef) and node.name == name
+        ]
         verify(len(found) == 2, name)
-        verify("Measured" not in stub[found[0] : stub.index("\n", found[0])], name)
-        verify("Measured" in stub[found[1] : stub.index("\n", found[1])], name)
+        verify("Measured" not in found[0], name)
+        verify("Measured" in found[1], name)
     for page in ("python/README.md", "docs/python.md"):
         text = (ROOT / page).read_text()
         index = text.index("## Measured inputs")
