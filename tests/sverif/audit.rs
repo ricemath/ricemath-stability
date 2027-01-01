@@ -541,6 +541,8 @@ fn assertion_inventory_rejects_mismatched_keys() {
         row(1) + &row(2) + &row(3),
         row(1) + &row(1),
         row(1) + &row(3),
+        row(1) + &row(2).replace("sample", "displaced"),
+        row(1) + &row(0),
     ] {
         let error = check_assertion_inventory(&source, &tsv).unwrap_err();
         for fragment in [
@@ -654,6 +656,23 @@ fn skip_raw_literal(chars: &mut core::iter::Peekable<core::str::Chars<'_>>) {
     }
 }
 
+// An apostrophe can introduce a lifetime; only consume a complete character literal.
+fn skip_character_literal(chars: &mut core::iter::Peekable<core::str::Chars<'_>>) -> bool {
+    let mut tail = chars.clone();
+    if tail.next() == Some('\\') {
+        while let Some(ch) = tail.next() {
+            if ch == '\'' {
+                *chars = tail;
+                return true;
+            }
+        }
+    } else if tail.next() == Some('\'') {
+        *chars = tail;
+        return true;
+    }
+    false
+}
+
 // Ignore comments and literals before recognizing Rust identifiers and punctuation.
 // Retain literal tokens so adjacent source tokens never merge across a literal.
 fn rust_tokens(text: &str) -> Vec<String> {
@@ -682,6 +701,8 @@ fn rust_tokens(text: &str) -> Vec<String> {
             }
         } else if c == 'r' && matches!(chars.peek(), Some('"' | '#')) {
             skip_raw_literal(&mut chars);
+            tokens.push("literal".to_owned());
+        } else if c == '\'' && skip_character_literal(&mut chars) {
             tokens.push("literal".to_owned());
         } else if c == '"' {
             while let Some(ch) = chars.next() {
@@ -851,7 +872,7 @@ fn assertion_scanner_ignores_comments_and_literals() {
         fn first<T>() { let callbacks: [fn(T); 0] = []; let s = "fn bad() { assert!(false); }";
             let raw = r###"fn also_bad() { assert!(false) }"###;
             assert! { true }; assert_eq!("}", "}"); }
-        fn second() { assert_ne!(1, 2); }
+        fn second<'a>() { let _: &'a str; let quote = '\"'; let brace = '{'; assert_ne!(1, 2); }
     "####;
     assert_eq!(
         assertion_keys(&[("test", source)]),
