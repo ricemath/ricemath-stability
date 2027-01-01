@@ -8,6 +8,21 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "docs/sverif/recheck_calculations.md"
 
 
+def braced(x: float, a: float, b: float) -> float:
+    """Evaluate the printed braced equation, independently of its root solver."""
+    return a*b*x*x/4 + (a+b)/2*(1-x/mp.tan(x)) + 2*mp.tan(x/2)/x-1
+
+
+def sway(x: float, a: float, b: float) -> float:
+    """Evaluate the printed sway equation."""
+    return (a*b*x*x-36)/(6*(a+b))-x/mp.tan(x)
+
+
+def gamma(n: int, unit: float) -> float:
+    """Bound a chain of n normal rounded operations."""
+    return n*unit/(1-n*unit)
+
+
 def calculations() -> str:
     """Calculate reference terms, not certified total floating error bounds."""
     mp.mp.dps = 80
@@ -27,12 +42,6 @@ def calculations() -> str:
     g = mp.mpf(1) / 10**9
     end_terms = (g / 2, 4 * g / p**2, g / 3, g / 3 - 48 * g / p**2)
     # Check the asymptotics against independent roots of the printed equations.
-    def braced(x, a, b):
-        return a*b*x*x/4 + (a+b)/2*(1-x/mp.tan(x)) + 2*mp.tan(x/2)/x-1
-
-    def sway(x, a, b):
-        return (a*b*x*x-36)/(6*(a+b))-x/mp.tan(x)
-
     roots = (
         mp.findroot(lambda x: braced(x, g, g), (2*p*(1-g), 2*p*(1-2*g))),
         mp.findroot(lambda x: braced(x, 1/g, 1/g), (p+4*g/p, p+5*g/p)),
@@ -83,10 +92,8 @@ def calculations() -> str:
     for bits in (23, 52):
         eps = mp.mpf(2)**(-bits)
         unit = eps / 2
-        def gamma(n, unit=unit):
-            return n*unit/(1-n*unit)
-
-        budget = (gamma(21)+gamma(5))/(1-gamma(5))*(1+unit)/(1-unit)**2
+        budget = (gamma(21, unit)+gamma(5, unit))/(1-gamma(5, unit))
+        budget *= (1+unit)/(1-unit)**2
         assert budget < 16*eps
         label = f"Clamped arithmetic envelope / epsilon, f{32 if bits == 23 else 64}"
         values.append((label, budget/eps))
