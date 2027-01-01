@@ -558,3 +558,182 @@ fn assertion_inventory_requires_numeric_evidence() {
     }
     assert!(check_assertion_inventory(&source, "tests/example.rs\tsample\t1\tnot numeric\t\t\t").is_ok());
 }
+
+const ASSERTION_LIST: &str = "docs/sverif/assertion_bounds.tsv";
+const VALIDATION_SUITES: [(&str, &str); 18] = [
+    ("tests/euler.rs", include_str!("../euler.rs")),
+    ("tests/secant.rs", include_str!("../secant.rs")),
+    ("tests/johnson.rs", include_str!("../johnson.rs")),
+    ("tests/alignment.rs", include_str!("../alignment.rs")),
+    ("tests/alignment_inverse.rs", include_str!("../alignment_inverse.rs")),
+    ("tests/torsional.rs", include_str!("../torsional.rs")),
+    ("tests/ltb.rs", include_str!("../ltb.rs")),
+    ("tests/plate.rs", include_str!("../plate.rs")),
+    ("tests/beamcolumn.rs", include_str!("../beamcolumn.rs")),
+    ("tests/foundation.rs", include_str!("../foundation.rs")),
+    ("tests/stepped_column.rs", include_str!("../stepped_column.rs")),
+    ("tests/secant_unequal.rs", include_str!("../secant_unequal.rs")),
+    ("tests/beamcolumn_fixed.rs", include_str!("../beamcolumn_fixed.rs")),
+    ("tests/beamcolumn_deflection.rs", include_str!("../beamcolumn_deflection.rs")),
+    ("tests/tangent_modulus.rs", include_str!("../tangent_modulus.rs")),
+    ("tests/ltb_mono.rs", include_str!("../ltb_mono.rs")),
+    ("tests/plate_clamped.rs", include_str!("../plate_clamped.rs")),
+    ("tests/plate_free.rs", include_str!("../plate_free.rs")),
+];
+
+type AssertionKey = (String, String, usize);
+
+// Ignore comments and literals before recognizing Rust identifiers and punctuation.
+// Retain literal tokens so adjacent source tokens never merge across a literal.
+fn rust_tokens(text: &str) -> Vec<String> {
+    let mut chars = text.chars().peekable();
+    let mut tokens = Vec::new();
+    while let Some(c) = chars.next() {
+        if c.is_whitespace() {
+            continue;
+        }
+        if c == '/' && chars.peek() == Some(&'/') {
+            chars.by_ref().take_while(|ch| *ch != '\n').for_each(drop);
+        } else if c == '/' && chars.peek() == Some(&'*') {
+            chars.next();
+            let mut depth = 1;
+            while let Some(ch) = chars.next() {
+                if ch == '/' && chars.peek() == Some(&'*') {
+                    chars.next();
+                    depth += 1;
+                } else if ch == '*' && chars.peek() == Some(&'/') {
+                    chars.next();
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                }
+            }
+        } else if c == 'r' && matches!(chars.peek(), Some('"' | '#')) {
+            let mut hashes = 0;
+            while chars.peek() == Some(&'#') {
+                chars.next();
+                hashes += 1;
+            }
+            if chars.next() == Some('"') {
+                while let Some(ch) = chars.next() {
+                    if ch == '"' {
+                        let mut tail = chars.clone();
+                        if (0..hashes).all(|_| tail.next() == Some('#')) {
+                            chars = tail;
+                            break;
+                        }
+                    }
+                }
+            }
+            tokens.push("literal".to_owned());
+        } else if c == '"' {
+            while let Some(ch) = chars.next() {
+                if ch == '\\' {
+                    chars.next();
+                } else if ch == '"' {
+                    break;
+                }
+            }
+            tokens.push("literal".to_owned());
+        } else if c.is_alphanumeric() || c == '_' {
+            let mut token = c.to_string();
+            while chars.peek().is_some_and(|ch| ch.is_alphanumeric() || *ch == '_') {
+                token.push(chars.next().unwrap());
+            }
+            tokens.push(token);
+        } else {
+            tokens.push(c.to_string());
+        }
+    }
+    tokens
+}
+
+fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
+    let mut keys = BTreeSet::new();
+    for (file, source) in sources {
+        let tokens = rust_tokens(source);
+        let mut function = String::new();
+        let mut ordinal = 0;
+        for (index, token) in tokens.iter().enumerate() {
+            if token == "fn" {
+                function = tokens.get(index + 1).unwrap().clone();
+                ordinal = 0;
+            }
+            if ["assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne"]
+                .contains(&token.as_str())
+                && tokens.get(index + 1).is_some_and(|next| next == "!")
+            {
+                ordinal += 1;
+                keys.insert(((*file).to_owned(), function.clone(), ordinal));
+            }
+        }
+    }
+    keys
+}
+
+fn inventory_error(file: &str, function: &str, ordinal: usize, problem: &str) -> String {
+    format!("{ASSERTION_LIST}: {file}:{function}:{ordinal}: {problem}; add the missing/complete line or remove the extra/duplicate line")
+}
+
+fn check_assertion_inventory(sources: &[(&str, &str)], tsv: &str) -> Result<(), String> {
+    let expected = assertion_keys(sources);
+    let mut seen = BTreeSet::new();
+    for line in tsv.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        let file = columns.first().copied().unwrap_or("missing file");
+        let function = columns.get(1).copied().unwrap_or("missing function");
+        let ordinal = columns.get(2).and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+        let error = |problem| inventory_error(file, function, ordinal, problem);
+        if columns.len() != 7 || ordinal == 0 {
+            return Err(error("expected seven fields and a positive ordinal"));
+        }
+        let key = (file.to_owned(), function.to_owned(), ordinal);
+        if !expected.contains(&key) || !seen.insert(key) {
+            return Err(error("unmatched or duplicate assertion key"));
+        }
+        let kind = columns.get(3).unwrap().trim();
+        if !["data row bound", "property", "root residual", "truncation", "exact", "not numeric"].contains(&kind) {
+            return Err(error("unknown assertion kind"));
+        }
+        if kind != "not numeric" && columns.iter().skip(4).any(|s| s.trim().is_empty()) {
+            return Err(error("numeric test bound, permitted bound and origin must be nonempty"));
+        }
+    }
+    if let Some((file, function, ordinal)) = expected.difference(&seen).next() {
+        return Err(inventory_error(file, function, *ordinal, "missing assertion key"));
+    }
+    Ok(())
+}
+
+fn combined_inventory() -> String {
+    [include_str!("generated/assertion_bounds.tsv"), include_str!("generated/assertion_bounds_remaining.tsv")].concat()
+}
+
+#[test]
+fn assertion_inventory_covers_all_eighteen_suites() {
+    let inventory = combined_inventory();
+    assert_eq!(check_assertion_inventory(&VALIDATION_SUITES, &inventory), Ok(()));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // The package carries the evidence copies; the checkout must also match its public list.
+    if root.join(ASSERTION_LIST).exists() {
+        assert_eq!(std::fs::read_to_string(root.join(ASSERTION_LIST)).unwrap(), inventory);
+    }
+}
+
+#[test]
+fn assertion_scanner_ignores_comments_and_literals() {
+    let source = r####"
+        // fn false_name() { assert!(false); }
+        /* outer /* assert_eq!(0, 1); */ fn ignored() {} */
+        fn first<T>() { let s = "fn bad() { assert!(false); }";
+            let raw = r###"fn also_bad() { assert!(false) }"###;
+            assert! { true }; assert_eq!("}", "}"); }
+        fn second() { assert_ne!(1, 2); }
+    "####;
+    assert_eq!(assertion_keys(&[("test", source)]), BTreeSet::from([
+        ("test".into(), "first".into(), 1),
+        ("test".into(), "first".into(), 2),
+        ("test".into(), "second".into(), 1),
+    ]));
+}
