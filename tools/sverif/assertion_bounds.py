@@ -406,7 +406,7 @@ def main() -> None:
         Path("tests/sverif/generated/assertion_bounds.tsv"): first_tsv,
         Path("tests/sverif/generated/assertion_bounds.md"): first_markdown,
         Path("tests/sverif/generated/assertion_bounds_remaining.tsv"): remaining_tsv,
-        Path("tests/sverif/generated/assertion_bounds_remaining.md"): markdown,
+        Path("tests/sverif/generated/assertion_bounds_remaining.md"): "# Remaining nine suites (F4-T)\n\n## foundation:" + markdown.split("## foundation:", 1)[1],
         Path("tests/sverif/generated/assertion_bounds_followups.md"): f4t,
     }
     if "--check" in sys.argv:

@@ -84,7 +84,7 @@ tests/plate_clamped.rs	replay	7	data row bound	(y - number(9)).abs() <= bound + 
 tests/plate_clamped.rs	replay	8	not numeric	counts.iter().all(|n| *n >= 7)	not numeric	spec/plate_clamped.yaml validation route P (fixture row and error counts, error names, input checks)
 tests/plate_clamped.rs	properties	1	property	k >= T::from_f64(6.97)	no estimate found	none found; F4-T entry plate_clamped:properties:1 in docs/sverif/followups.md
 tests/plate_clamped.rs	properties	2	property	k > simple	no estimate found	none found; F4-T entry plate_clamped:properties:2 in docs/sverif/followups.md
-tests/plate_clamped.rs	properties	3	property	(v * v - simple).abs() <= T::from_f64(32.0) * T::EPSILON * simple	16 eps * simple	derivation plate_clamped:properties:3 in docs/sverif/assertion_bounds.md
+tests/plate_clamped.rs	properties	3	property	(v * v - simple).abs() <= T::from_f64(16.0) * T::EPSILON * simple	16 eps * simple	derivation plate_clamped:properties:3 in docs/sverif/assertion_bounds.md
 tests/plate_clamped.rs	properties	4	property	m >= T::ONE && m.floor().to_f64().to_bits() == m.to_f64().to_bits()	0	derivation plate_clamped:properties:4 in docs/sverif/assertion_bounds.md
 tests/plate_clamped.rs	properties	5	truncation	long < square && long < T::from_f64(6.98)	no estimate found	none found; F4-T entry plate_clamped:properties:5 in docs/sverif/followups.md
 tests/plate_clamped.rs	properties	6	not numeric	matches!( plate_k_compression_clamped(T::TWO / T::EPSILON), Err(Error::NotConverged { .. }) )	not numeric	spec/plate_clamped.yaml validation route P (fixture row and error counts, error names, input checks)

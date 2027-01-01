@@ -481,7 +481,7 @@ A missing estimate is kept in `followups.md` under F4-T with its key `file:funct
 
 - Kind: property
 - Statement: Replacing the clamped root by pi/2 gives (alpha/m+m/alpha)^2, the simply supported coefficient for the selected m.
-- Bound in the test: `(v * v - simple).abs() <= T::from_f64(32.0) * T::EPSILON * simple`
+- Bound in the test: `(v * v - simple).abs() <= T::from_f64(16.0) * T::EPSILON * simple`
 - Estimate: Put x=alpha/m, h=rounded pi/2, and use the same rounded x on both paths. The constants obey PI=2h exactly in f32 and f64, so pi cancels algebraically. For positive normal arithmetic set u=eps/2 and gamma_n=n*u/(1-n*u). The reference computes (x+1/x)^2 with relative error bounded by gamma_5. The alternative computes q=h/x (one rounding), q*q (three accumulated), h*h (one), their positive sum (at most four), division by PI*q (at most seven including q and product), then the final square (at most fifteen). Binary factors of two are exact. Thus, relative to the rounded reference simple, the difference is at most (gamma_15+gamma_5)/(1-gamma_5). For eps<=2^-23 this is less than 16 eps; the final subtraction and positive bound products still fit within that envelope. The shared x rounding cancels in the identity. No transcendental evaluation, root residual or truncation term enters this identity. All sampled intermediates are normal. The former bound was 32 eps * simple; it is tightened by a factor of two to this 16 eps envelope, with eps of T (including f32).
 - Result: as tight as the estimate
 

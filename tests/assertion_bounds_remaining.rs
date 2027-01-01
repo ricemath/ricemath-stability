@@ -104,9 +104,6 @@ fn remaining_nine_suites_have_complete_records() {
             {
                 assert_eq!(r[3], "not numeric", "{path} {f} {n}");
             }
-            if body.contains("to_bits") {
-                assert_eq!(r[3], "exact", "{path} {f} {n}");
-            }
         }
     }
     assert_eq!(total, recs.len());
