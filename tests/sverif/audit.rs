@@ -527,3 +527,34 @@ fn fresh_bounds_follow_fixture_policy() {
         }
     }
 }
+
+#[test]
+fn assertion_inventory_rejects_mismatched_keys() {
+    let source = [("tests/example.rs", "fn sample() { assert!(true); assert_eq!(1, 1); }")];
+    let row = |n| format!("tests/example.rs\tsample\t{n}\tnot numeric\t\t\t\n");
+    assert!(check_assertion_inventory(&source, &(row(1) + &row(2))).is_ok());
+    for tsv in [row(1), row(1) + &row(2) + &row(3), row(1) + &row(1), row(1) + &row(3)] {
+        let error = check_assertion_inventory(&source, &tsv).unwrap_err();
+        for fragment in ["docs/sverif/assertion_bounds.tsv", "tests/example.rs", "sample", "line"] {
+            assert!(error.contains(fragment), "{error}");
+        }
+        assert!(error.contains("add") || error.contains("remove"), "{error}");
+    }
+}
+
+#[test]
+fn assertion_inventory_requires_numeric_evidence() {
+    let source = [("tests/example.rs", "fn sample() { assert!(true); }")];
+    for kind in ["data row bound", "property", "root residual", "truncation", "exact"] {
+        let complete = ["tests/example.rs", "sample", "1", kind, "0", "0", "derivation"];
+        assert!(check_assertion_inventory(&source, &complete.join("\t")).is_ok());
+        for empty in 4..7 {
+            let mut fields = complete;
+            fields[empty] = "  ";
+            let error = check_assertion_inventory(&source, &fields.join("\t")).unwrap_err();
+            assert!(error.contains("numeric"), "{error}");
+            assert!(error.contains("add"), "{error}");
+        }
+    }
+    assert!(check_assertion_inventory(&source, "tests/example.rs\tsample\t1\tnot numeric\t\t\t").is_ok());
+}
