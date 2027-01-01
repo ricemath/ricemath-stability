@@ -710,7 +710,11 @@ fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
         let mut function = String::new();
         let mut ordinal = 0;
         for (index, token) in tokens.iter().enumerate() {
-            if token == "fn" {
+            if token == "fn"
+                && tokens
+                    .get(index + 1)
+                    .is_some_and(|name| name.starts_with(|c: char| c.is_alphabetic() || c == '_'))
+            {
                 function = tokens.get(index + 1).unwrap().clone();
                 ordinal = 0;
             }
@@ -818,7 +822,7 @@ fn assertion_scanner_ignores_comments_and_literals() {
     let source = r####"
         // fn false_name() { assert!(false); }
         /* outer /* assert_eq!(0, 1); */ fn ignored() {} */
-        fn first<T>() { let s = "fn bad() { assert!(false); }";
+        fn first<T>() { let callbacks: [fn(T); 0] = []; let s = "fn bad() { assert!(false); }";
             let raw = r###"fn also_bad() { assert!(false) }"###;
             assert! { true }; assert_eq!("}", "}"); }
         fn second() { assert_ne!(1, 2); }
