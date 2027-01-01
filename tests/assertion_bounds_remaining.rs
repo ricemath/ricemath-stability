@@ -118,7 +118,7 @@ fn remaining_nine_suites_have_complete_records() {
     assert_eq!(total, recs.len());
 }
 
-/// Given the records, when bounds are checked, then the recorded bound is in the assertion
+/// Given the records, when bounds are checked, then the complete recorded predicate matches the assertion
 /// and the permitted bound has an origin.
 #[test]
 fn remaining_nine_suites_have_traceable_bounds() {
@@ -130,13 +130,7 @@ fn remaining_nine_suites_have_traceable_bounds() {
         });
         let n: usize = r[2].parse().unwrap();
         let (_, _, body) = all.iter().find(|(f, k, _)| *f == r[1] && *k == n).unwrap();
-        assert!(
-            body.contains(r[4].as_str()),
-            "{} {} {n}: {}",
-            r[0],
-            r[1],
-            r[4]
-        );
+        assert_eq!(body, &r[4], "{} {} {n}", r[0], r[1]);
         if r[5] == NONE {
             assert!(r[6].starts_with("none found;"), "{r:?}");
         } else if r[3] != "not numeric" {
