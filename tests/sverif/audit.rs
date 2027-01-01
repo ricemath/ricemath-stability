@@ -530,12 +530,25 @@ fn fresh_bounds_follow_fixture_policy() {
 
 #[test]
 fn assertion_inventory_rejects_mismatched_keys() {
-    let source = [("tests/example.rs", "fn sample() { assert!(true); assert_eq!(1, 1); }")];
+    let source = [(
+        "tests/example.rs",
+        "fn sample() { assert!(true); assert_eq!(1, 1); }",
+    )];
     let row = |n| format!("tests/example.rs\tsample\t{n}\tnot numeric\t\t\t\n");
     assert!(check_assertion_inventory(&source, &(row(1) + &row(2))).is_ok());
-    for tsv in [row(1), row(1) + &row(2) + &row(3), row(1) + &row(1), row(1) + &row(3)] {
+    for tsv in [
+        row(1),
+        row(1) + &row(2) + &row(3),
+        row(1) + &row(1),
+        row(1) + &row(3),
+    ] {
         let error = check_assertion_inventory(&source, &tsv).unwrap_err();
-        for fragment in ["docs/sverif/assertion_bounds.tsv", "tests/example.rs", "sample", "line"] {
+        for fragment in [
+            "docs/sverif/assertion_bounds.tsv",
+            "tests/example.rs",
+            "sample",
+            "line",
+        ] {
             assert!(error.contains(fragment), "{error}");
         }
         assert!(error.contains("add") || error.contains("remove"), "{error}");
@@ -545,8 +558,22 @@ fn assertion_inventory_rejects_mismatched_keys() {
 #[test]
 fn assertion_inventory_requires_numeric_evidence() {
     let source = [("tests/example.rs", "fn sample() { assert!(true); }")];
-    for kind in ["data row bound", "property", "root residual", "truncation", "exact"] {
-        let complete = ["tests/example.rs", "sample", "1", kind, "0", "0", "derivation"];
+    for kind in [
+        "data row bound",
+        "property",
+        "root residual",
+        "truncation",
+        "exact",
+    ] {
+        let complete = [
+            "tests/example.rs",
+            "sample",
+            "1",
+            kind,
+            "0",
+            "0",
+            "derivation",
+        ];
         assert!(check_assertion_inventory(&source, &complete.join("\t")).is_ok());
         for empty in 4..7 {
             let mut fields = complete;
@@ -556,7 +583,10 @@ fn assertion_inventory_requires_numeric_evidence() {
             assert!(error.contains("add"), "{error}");
         }
     }
-    assert!(check_assertion_inventory(&source, "tests/example.rs\tsample\t1\tnot numeric\t\t\t").is_ok());
+    assert!(
+        check_assertion_inventory(&source, "tests/example.rs\tsample\t1\tnot numeric\t\t\t")
+            .is_ok()
+    );
 }
 
 const ASSERTION_LIST: &str = "docs/sverif/assertion_bounds.tsv";
@@ -565,19 +595,40 @@ const VALIDATION_SUITES: [(&str, &str); 18] = [
     ("tests/secant.rs", include_str!("../secant.rs")),
     ("tests/johnson.rs", include_str!("../johnson.rs")),
     ("tests/alignment.rs", include_str!("../alignment.rs")),
-    ("tests/alignment_inverse.rs", include_str!("../alignment_inverse.rs")),
+    (
+        "tests/alignment_inverse.rs",
+        include_str!("../alignment_inverse.rs"),
+    ),
     ("tests/torsional.rs", include_str!("../torsional.rs")),
     ("tests/ltb.rs", include_str!("../ltb.rs")),
     ("tests/plate.rs", include_str!("../plate.rs")),
     ("tests/beamcolumn.rs", include_str!("../beamcolumn.rs")),
     ("tests/foundation.rs", include_str!("../foundation.rs")),
-    ("tests/stepped_column.rs", include_str!("../stepped_column.rs")),
-    ("tests/secant_unequal.rs", include_str!("../secant_unequal.rs")),
-    ("tests/beamcolumn_fixed.rs", include_str!("../beamcolumn_fixed.rs")),
-    ("tests/beamcolumn_deflection.rs", include_str!("../beamcolumn_deflection.rs")),
-    ("tests/tangent_modulus.rs", include_str!("../tangent_modulus.rs")),
+    (
+        "tests/stepped_column.rs",
+        include_str!("../stepped_column.rs"),
+    ),
+    (
+        "tests/secant_unequal.rs",
+        include_str!("../secant_unequal.rs"),
+    ),
+    (
+        "tests/beamcolumn_fixed.rs",
+        include_str!("../beamcolumn_fixed.rs"),
+    ),
+    (
+        "tests/beamcolumn_deflection.rs",
+        include_str!("../beamcolumn_deflection.rs"),
+    ),
+    (
+        "tests/tangent_modulus.rs",
+        include_str!("../tangent_modulus.rs"),
+    ),
     ("tests/ltb_mono.rs", include_str!("../ltb_mono.rs")),
-    ("tests/plate_clamped.rs", include_str!("../plate_clamped.rs")),
+    (
+        "tests/plate_clamped.rs",
+        include_str!("../plate_clamped.rs"),
+    ),
     ("tests/plate_free.rs", include_str!("../plate_free.rs")),
 ];
 
@@ -638,7 +689,10 @@ fn rust_tokens(text: &str) -> Vec<String> {
             tokens.push("literal".to_owned());
         } else if c.is_alphanumeric() || c == '_' {
             let mut token = c.to_string();
-            while chars.peek().is_some_and(|ch| ch.is_alphanumeric() || *ch == '_') {
+            while chars
+                .peek()
+                .is_some_and(|ch| ch.is_alphanumeric() || *ch == '_')
+            {
                 token.push(chars.next().unwrap());
             }
             tokens.push(token);
@@ -660,8 +714,15 @@ fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
                 function = tokens.get(index + 1).unwrap().clone();
                 ordinal = 0;
             }
-            if ["assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne"]
-                .contains(&token.as_str())
+            if [
+                "assert",
+                "assert_eq",
+                "assert_ne",
+                "debug_assert",
+                "debug_assert_eq",
+                "debug_assert_ne",
+            ]
+            .contains(&token.as_str())
                 && tokens.get(index + 1).is_some_and(|next| next == "!")
             {
                 ordinal += 1;
@@ -673,7 +734,9 @@ fn assertion_keys(sources: &[(&str, &str)]) -> BTreeSet<AssertionKey> {
 }
 
 fn inventory_error(file: &str, function: &str, ordinal: usize, problem: &str) -> String {
-    format!("{ASSERTION_LIST}: {file}:{function}:{ordinal}: {problem}; add the missing/complete line or remove the extra/duplicate line")
+    format!(
+        "{ASSERTION_LIST}: {file}:{function}:{ordinal}: {problem}; add the missing/complete line or remove the extra/duplicate line"
+    )
 }
 
 fn check_assertion_inventory(sources: &[(&str, &str)], tsv: &str) -> Result<(), String> {
@@ -683,7 +746,10 @@ fn check_assertion_inventory(sources: &[(&str, &str)], tsv: &str) -> Result<(), 
         let columns: Vec<_> = line.split('\t').collect();
         let file = columns.first().copied().unwrap_or("missing file");
         let function = columns.get(1).copied().unwrap_or("missing function");
-        let ordinal = columns.get(2).and_then(|s| s.parse::<usize>().ok()).unwrap_or(0);
+        let ordinal = columns
+            .get(2)
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(0);
         let error = |problem| inventory_error(file, function, ordinal, problem);
         if columns.len() != 7 || ordinal == 0 {
             return Err(error("expected seven fields and a positive ordinal"));
@@ -693,31 +759,57 @@ fn check_assertion_inventory(sources: &[(&str, &str)], tsv: &str) -> Result<(), 
             return Err(error("unmatched or duplicate assertion key"));
         }
         let kind = columns.get(3).unwrap().trim();
-        if !["data row bound", "property", "root residual", "truncation", "exact", "not numeric"].contains(&kind) {
+        if ![
+            "data row bound",
+            "property",
+            "root residual",
+            "truncation",
+            "exact",
+            "not numeric",
+        ]
+        .contains(&kind)
+        {
             return Err(error("unknown assertion kind"));
         }
         if kind != "not numeric" && columns.iter().skip(4).any(|s| s.trim().is_empty()) {
-            return Err(error("numeric test bound, permitted bound and origin must be nonempty"));
+            return Err(error(
+                "numeric test bound, permitted bound and origin must be nonempty",
+            ));
         }
     }
     if let Some((file, function, ordinal)) = expected.difference(&seen).next() {
-        return Err(inventory_error(file, function, *ordinal, "missing assertion key"));
+        return Err(inventory_error(
+            file,
+            function,
+            *ordinal,
+            "missing assertion key",
+        ));
     }
     Ok(())
 }
 
 fn combined_inventory() -> String {
-    [include_str!("generated/assertion_bounds.tsv"), include_str!("generated/assertion_bounds_remaining.tsv")].concat()
+    [
+        include_str!("generated/assertion_bounds.tsv"),
+        include_str!("generated/assertion_bounds_remaining.tsv"),
+    ]
+    .concat()
 }
 
 #[test]
 fn assertion_inventory_covers_all_eighteen_suites() {
     let inventory = combined_inventory();
-    assert_eq!(check_assertion_inventory(&VALIDATION_SUITES, &inventory), Ok(()));
+    assert_eq!(
+        check_assertion_inventory(&VALIDATION_SUITES, &inventory),
+        Ok(())
+    );
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     // The package carries the evidence copies; the checkout must also match its public list.
     if root.join(ASSERTION_LIST).exists() {
-        assert_eq!(std::fs::read_to_string(root.join(ASSERTION_LIST)).unwrap(), inventory);
+        assert_eq!(
+            std::fs::read_to_string(root.join(ASSERTION_LIST)).unwrap(),
+            inventory
+        );
     }
 }
 
@@ -731,9 +823,166 @@ fn assertion_scanner_ignores_comments_and_literals() {
             assert! { true }; assert_eq!("}", "}"); }
         fn second() { assert_ne!(1, 2); }
     "####;
-    assert_eq!(assertion_keys(&[("test", source)]), BTreeSet::from([
-        ("test".into(), "first".into(), 1),
-        ("test".into(), "first".into(), 2),
-        ("test".into(), "second".into(), 1),
-    ]));
+    assert_eq!(
+        assertion_keys(&[("test", source)]),
+        BTreeSet::from([
+            ("test".into(), "first".into(), 1),
+            ("test".into(), "first".into(), 2),
+            ("test".into(), "second".into(), 1),
+        ])
+    );
+}
+
+fn evidence_key(columns: &[&str]) -> String {
+    format!(
+        "{}:{}:{}",
+        columns[0]
+            .trim_start_matches("tests/")
+            .trim_end_matches(".rs"),
+        columns[1],
+        columns[2]
+    )
+}
+
+fn check_bound_derivations(tsv: &str, markdown: &str, followups: &str) -> Result<(), String> {
+    for line in tsv.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        if !["property", "root residual", "truncation"].contains(&columns[3]) {
+            continue;
+        }
+        let key = evidence_key(&columns);
+        let fail = |problem| {
+            format!(
+                "docs/sverif/assertion_bounds.md: {key}: {problem}; add or repair the keyed derivation and F4-T line"
+            )
+        };
+        let heading = format!("## {key}\n");
+        if markdown.matches(&heading).count() != 1 {
+            return Err(fail("expected exactly one derivation"));
+        }
+        let section = markdown
+            .split_once(&heading)
+            .unwrap()
+            .1
+            .split("\n## ")
+            .next()
+            .unwrap();
+        for label in [
+            "Kind",
+            "Statement",
+            "Bound in the test",
+            "Estimate",
+            "Result",
+        ] {
+            let prefix = format!("- {label}: ");
+            if !section.lines().any(|l| {
+                l.strip_prefix(&prefix)
+                    .is_some_and(|s| !s.trim().is_empty())
+            }) {
+                return Err(fail("missing statement, bound, estimate or result"));
+            }
+        }
+        if !section
+            .lines()
+            .any(|l| l == format!("- Bound in the test: `{}`", columns[4]))
+        {
+            return Err(fail("derivation and inventory test bounds differ"));
+        }
+        let result = section
+            .lines()
+            .find_map(|l| l.strip_prefix("- Result: "))
+            .unwrap();
+        if result == "no estimate found" {
+            if columns[5] != result || !followups.contains(&format!("`{key}`")) {
+                return Err(fail("missing estimate must remain by key in F4-T"));
+            }
+        } else if result == "as tight as the estimate" {
+            if columns[5] == "no estimate found" {
+                return Err(fail("unsupported permitted bound"));
+            }
+        } else if let Some(factor) = result.strip_prefix("wider than the estimate by the factor ") {
+            if factor.parse::<f64>().is_err()
+                || !followups.contains(&format!("`{key}`"))
+                || !followups.contains("permitted-bound units")
+            {
+                return Err(fail(
+                    "wider bound needs a numerical factor and a measured F4-T finding",
+                ));
+            }
+        } else {
+            return Err(fail("unknown review result"));
+        }
+    }
+    Ok(())
+}
+
+fn combined_derivations() -> String {
+    [
+        include_str!("generated/assertion_bounds.md"),
+        include_str!("generated/assertion_bounds_remaining.md"),
+    ]
+    .concat()
+}
+
+#[test]
+fn assertion_derivations_cover_combined_inventory() {
+    assert_eq!(
+        check_bound_derivations(
+            &combined_inventory(),
+            &combined_derivations(),
+            include_str!("generated/assertion_bounds_followups.md")
+        ),
+        Ok(())
+    );
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if root.join("docs/sverif/assertion_bounds.md").exists() {
+        let markdown =
+            std::fs::read_to_string(root.join("docs/sverif/assertion_bounds.md")).unwrap();
+        let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+        let f4t = followups
+            .split("## F4-T")
+            .nth(1)
+            .unwrap()
+            .split("\n## ")
+            .next()
+            .unwrap();
+        assert_eq!(
+            check_bound_derivations(&combined_inventory(), &markdown, f4t),
+            Ok(())
+        );
+        assert_eq!(
+            format!("## F4-T{f4t}"),
+            include_str!("generated/assertion_bounds_followups.md")
+        );
+    }
+}
+
+#[test]
+fn assertion_derivations_reject_incomplete_or_untracked_reviews() {
+    let tsv = "tests/example.rs\tsample\t1\tproperty\t<= 4 eps\tno estimate found\torigin";
+    let markdown = "## example:sample:1\n\n- Kind: property\n- Statement: x=y\n- Bound in the test: `<= 4 eps`\n- Estimate: No caller-type enclosure found.\n- Result: no estimate found\n";
+    let followups = "`example:sample:1`";
+    assert!(check_bound_derivations(tsv, markdown, followups).is_ok());
+    assert!(check_bound_derivations(tsv, markdown, "").is_err());
+    for label in [
+        "Kind",
+        "Statement",
+        "Bound in the test",
+        "Estimate",
+        "Result",
+    ] {
+        let incomplete = markdown
+            .lines()
+            .filter(|line| !line.starts_with(&format!("- {label}:")))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(check_bound_derivations(tsv, &incomplete, followups).is_err());
+    }
+    for malformed in [
+        String::new(),
+        markdown.repeat(2),
+        markdown.replace("no estimate found\n", "passed\n"),
+    ] {
+        assert!(check_bound_derivations(tsv, &malformed, followups).is_err());
+    }
 }
