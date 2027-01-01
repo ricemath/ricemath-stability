@@ -1,8 +1,18 @@
-# SVERIF follow-ups after independent recheck
+# SVERIF follow-ups after the independent R5 recheck
 
-Date: 2026-12-31. Base: `048bf65407f4b42188bb3a40f0d6b466ec01d90a`.
-Grade B. These are remaining verification obligations, not edits to a task plan.
-The executed commands and closed findings are in `report.md`.
+Date: 2027-01-01. Inspected base: `99044dbb77ddc50f3c4baef4a79eb87df3224c98`.
+Grade B: F4-T and F4-L1/L2/L3 remain open. No production repair was made.
+
+The new independent calculation is in `recheck_bounds.md`, with reproducible
+80-digit calculations in `recheck_calculations.md`. All 67 requested sites
+were recalculated: six supported envelopes agree; the 61 keyed missing total
+bounds below remain open. The new estimates include finite-step, implicit-root,
+pole-distance and integer-mode contributions; none supplies an unproved libm
+or branch error budget. The following F4-T inventory record is preserved exactly
+because the packaged assertion audit compares it with generated evidence.
+It records remaining obligations, not newly authorized changes or a task plan.
+All 45 sverif tests pass with required binding artifacts in std and no_std;
+all eighteen validation suites and all fresh binding replays also pass.
 
 ## F4-T — B — independent tolerance review remains open
 
@@ -118,32 +128,32 @@ Second-batch assertions with `no estimate found` (same disposition as above):
 - `plate_free:properties:3`
 - `plate_free:properties:4`
 
-## F4-L1 — B — pinned-environment reproduction limit
+## F4-L1 — B — pinned oracle environment is unavailable
 
-Given the already named pinned oracle environment, when the non-writing
-`python3 -B -I tools/sverif/fresh_points.py --check` runs in that environment,
-then record its versions and whether it reproduces all 342 supported rows.
-The local versions reproduce those rows; the pinned environment is unavailable
-offline. Preserve the two explicit unsupported free-edge point exclusions.
+Given the named pinned oracle environment, when its isolated interpreter prints
+mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 and runs
+`python3 -B -I tools/sverif/fresh_points.py --check`, then record reproduction
+of all 342 supported rows. This recheck instead printed mpmath 1.3.0, numpy
+2.3.5 and scipy 1.16.3, and reproduced 342 rows with exit zero. That does not
+close pinned reproduction. Install and download nothing in this task.
+Keep the exclusions `(0.173, 0.4999)` and
+`(0.17299999296665192, 0.4999000132083893)` explicit and outside the pass count.
 
-## F4-L2 — B — approved upstream-source comparison limit
+## F4-L2 — B — approved source text and upstream inventory are absent
 
-Given an approved, lawfully available upstream mechanics text and inventory,
-when the comparison runs, then record source, locator, read status, compared
-functions and exclusions. Those inputs are absent. Repository oracle agreement
-is not complete upstream coverage. Paid design standards and GPL/LGPL sources
-cannot be used to close this limit; it retains grade B under the owner rules.
-No source or locator is invented, and no prohibited source is requested.
+Given an approved public academic paper, government publication or work with
+an MIT/Apache-2.0-compatible licence and an upstream function inventory, when
+comparison is possible, then record the read source, actual locator, functions
+and exclusions. The repository has neither the required mechanics text nor
+that inventory. Paid standards and GPL/LGPL material cannot close this limit
+under the owner decision. No source, locator or complete coverage is invented;
+this limit cannot be closed by a numerical repair in this repository.
 
-## F4-L3 — B — merge-test certification remains outstanding
+## F4-L3 — B — current-head merge certification is outstanding
 
-Given this head, when merge tests run the declared project gate, then require
-exit zero and the last line `GATE GREEN`. Record current-head results for any
-coverage and applicable runtime checks; old-head results are historical only.
-The launcher prohibits whole-gate and coverage runs during this author session.
-No gate step, pause control or runtime service is changed. The local targeted
-mutation checks pass; exhaustive source-mutation coverage is not claimed.
-
-The doc/citation audit, per-component evidence inventory, targeted wrong-result
-checks, original boundary probes, local oracle reproduction, and fresh binding
-replays passed the independent focused recheck. They need no new repair row.
+Given this head, when merge tests run `tools/gate.sh`, then require exit zero
+and final line `GATE GREEN`. D7.7 is SKIPPED locally because the final launcher
+instruction explicitly prohibits whole-gate execution here. Coverage and full
+runtime/mutation certification remain separate merge obligations. Focused
+verification, tool presence or a gate result from an older commit is not a
+substitute. No gate step, pause control or service was changed.

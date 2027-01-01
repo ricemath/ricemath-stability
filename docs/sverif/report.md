@@ -1,7 +1,7 @@
 # SVERIF verification report
 
-Independent recheck: 2026-12-31.
-Base inspected: `048bf65407f4b42188bb3a40f0d6b466ec01d90a`.
+Independent recheck after R5: 2027-01-01.
+Base inspected: `99044dbb77ddc50f3c4baef4a79eb87df3224c98`.
 Grade **B**, the lowest grade of the open findings and limits below.
 This report supersedes the historical repair dispositions and earlier rechecks.
 The checklist in `dod.md` is unchanged: forty plain APIs, both precisions,
@@ -11,17 +11,21 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
 ## Commands and results
 
 - **V1:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs -- --nocapture`:
-  37 passed, zero failed, zero ignored, 1.49 seconds. Both native binding
-  tests execute after the release build; missing artifacts/tools are failures.
-  An earlier artifact-enabled run also passed all 37 tests in 19.39 seconds,
-  including the initial Go compilation.
+  45 passed, zero failed, zero ignored, 15.95 seconds after native release
+  artifacts were built. Both native binding tests execute; missing artifacts
+  are failures. The initial run failed those two tests and passed 43; the
+  cause was the absent C release library, not a numerical failure.
+  The final non-writing rerun is recorded below.
 - **V2:** `RICEMATH_REPO_TESTS=1 mw-test --full tests/sverif.rs --no-default-features`:
-  37 passed, zero failed, zero ignored, 1.86 seconds. The flag makes missing C
+  45 passed, zero failed, zero ignored, 1.26 seconds (10 seconds including compilation). The flag makes missing C
   libraries or binding tools a failure instead of an early-return skip.
 - **V3:** `python3 -B -I tools/sverif/fresh_points.py --check`:
   exits zero, `342 rows independently reproduced`. This recomputes tuples,
   independent references and bounds; it does not rewrite the committed TSV.
-  Local versions: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; precision 200 bits.
+  Versions printed by the same isolated `python3 -B -I` interpreter before
+  running the check: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; precision 200 bits.
+  They differ from pinned mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1, so F4-L1
+  remains LIMIT B. Nothing was installed or downloaded.
 - **V4:** `python3 -I tools/sverif/fresh_points.py --bindings` after native
   and wasm release builds: exits zero; C/Python each replay 342 components,
   wasm replays 342 components, and Go/cgo fresh replay and reachable payloads pass.
@@ -38,7 +42,7 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
   `tests/{euler,secant,johnson,alignment,alignment_inverse,torsional,ltb,plate,
   beamcolumn,foundation,stepped_column,secant_unequal,beamcolumn_fixed,
   beamcolumn_deflection,tangent_modulus,ltb_mono,plate_clamped,plate_free}.rs`:
-  exits zero, all selected targets pass, five seconds including compilation.
+  exits zero, all eighteen selected targets pass, 16 seconds including compilation.
 - **V8:** Package-generator regression, evaluated with `runpy.run_path` and a
   temporary root: matching bundle passes; stale bundle raises exactly
   `packaged specs differ: run tools/sverif/package_specs.py`; both check paths
@@ -48,9 +52,20 @@ surfaces are outside that frozen checklist. No implementation is corrected here.
   1 baseline exceptions`. `ruff check --config tools/lint/ruff-baseline.toml
   tools tests`: `All checks passed!`. No lint exception is added.
 
-The first default/no_std runs had no release C library. Their two binding tests
-returned early, despite reporting harness success. Those runs are not accepted
-as binding evidence. V1/V2 with built artifacts and V4 supersede those skips.
+- **V10:** `python3 -B -I tools/sverif/recheck_estimates.py --check`:
+  `independent R5 calculations: all analytical cross-checks pass`. The 80-digit
+  independent supplement [recheck_calculations.md](recheck_calculations.md)
+  checks secant/Johnson truncation terms, all four alignment endpoint leading
+  terms against separately solved characteristic equations, the nearest-integer
+  foundation correction, fixed-end/deflection Taylor remainders and both
+  caller-type clamped arithmetic envelopes. It calls no crate or binding and
+  reads none of the old recorded estimates. Its own checks are below one second.
+- **V11:** `node tools/sverif/recheck_report.mjs`:
+  `R5 report: B; 67 keyed recalculations; 4 open findings/limits; versions and exclusions explicit`.
+
+The preceding recheck's first default/no_std runs had no release C library. Their two binding tests
+returned early, despite reporting harness success. Those historical runs are not accepted
+as binding evidence. Current V1/V2 with built artifacts and V4 supersede those skips.
 The isolated interpreter imports mpmath successfully, so the alternate oracle
 interpreter is unnecessary.
 
@@ -91,7 +106,7 @@ it is not a new gate or whole-surface certification.
 | D6.3, D6.4, D6.5 | yes for F3 regressions | Both `f3_*` tests, V1/V2; policy and f32 example presence plus current PLAN Later text. Full rustdoc execution remains a gate obligation. |
 | D7.1 | yes | V3 independent regeneration and V6 MANIFEST check; committed fixture and oracle files are unchanged. |
 | D7.2 | yes for frozen APIs | `audit::evidence_per_component`, `evidence_matches_frozen_spec_signatures`, `independent_x_evidence_per_component`, `component_properties_both_types`, V1/V2; 45 components per precision. |
-| D7.3 | partial, OPEN B | Fresh route bounds reproduce in V3; `fresh_tolerances_are_discriminating` and `fresh_bounds_follow_fixture_policy` pass. No exhaustive independent audit of every property/truncation tolerance exists: F4-T. |
+| D7.3 | partial, OPEN B | V10 independently recalculates all 67 property/root-residual/truncation sites; six supported envelopes agree, 61 total numerical budgets remain missing. The 216-site inventory and all fresh-bound audits pass; inventory coverage does not close F4-T. |
 | D7.4 | yes for targeted substitutions | `audit::wrong_results_are_rejected`, `wrong_error_kinds_and_arguments_are_rejected`, V1/V2: zero, NaN, sign, doubled value, identity branch, adjacent mode and error substitutions. No exhaustive source-mutation claim. |
 | D7.5 | yes, limits explicit | Zero ignored verification tests. Actual initial binding skips, oracle exclusions, missing source/environment checks and deferred gate/coverage are disclosed here. |
 | D7.6 | yes for focused verification | V1/V2 and all V7 targets finish under one minute per test; no task-plan, Petri-net, fixture or oracle changes, and no board reads. |
@@ -119,12 +134,16 @@ missing local oracle import, clamped determinant generation and fresh binding
 replay are closed within the scopes recorded in the statement table.
 The following parts remain open or limited, and prevent grade A:
 
-- **F4-T — OPEN B, D7.3:** `tests/sverif/audit.rs` bound tests inspect fresh TSV factors, not
-  every numerical assertion in the validation tests. Their passing result and
-  V3 reproduction close the repaired vacuous amplification-bound defect only.
-  Property, root-residual and truncation inequalities still need a per-assertion
-  independent mathematical review. The repair's own disposition expressly
-  excludes those inequalities. No universal tolerance pass is inferred.
+- **F4-T — OPEN B, D7.3:** the R5 inventory repair is independently verified:
+  all 216 assertion sites match source and packaged evidence, and the eighteen
+  validation suites pass (V7). All 67 requested property/root-residual/truncation
+  sites have a new keyed calculation in [recheck_bounds.md](recheck_bounds.md).
+  Six supported bounds agree; 61 sites still lack a certified total numerical
+  error bound. Every new or differing partial estimate is identified per key.
+  V10 independently recomputes the quantitative terms and checks them against
+  high-precision formulas. Passing the numerical checks does not close the
+  missing caller-arithmetic, libm, branch and root enclosures. No assertion,
+  implementation or generated R5 bound inventory is changed.
 - **F4-L1 — LIMIT B, pinned oracle reproduction:** installed versions differ
   from mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 named in the earlier report.
   V3 proves local independent reproduction only. The pinned environment is not
@@ -146,19 +165,22 @@ The following parts remain open or limited, and prevent grade A:
   current-head evidence. No new gate skip or weaker check is introduced.
 
 V3 also reports two SKIPPED free-edge tuples: alpha=0.173, nu=0.4999 and their
-f32-rounded tuple. Their lowest root lies outside the oracle interval. Neither
+f32-rounded tuple `(0.17299999296665192, 0.4999000132083893)`. Their lowest root lies outside the oracle interval. Neither
 is counted among the 342 passing rows. Supported free-edge endpoint probes pass;
 this documented interval limit is retained, not silently extrapolated.
 
-The report consistency check reads all explicit OPEN/LIMIT grades, takes the
-lowest grade, and compares it with the final SVERIF line. It also verifies
-that each open finding ID appears in the rewritten follow-ups. Result:
-`report consistency: B; 4 open findings/limits; follow-ups match`.
+`node tools/sverif/recheck_report.mjs` checks all 67 keys against the TSV,
+rejects duplicates, computes the lowest OPEN/LIMIT grade, checks the inspected
+base/date, versions and excluded tuples, and requires each open ID in follow-ups.
+It failed before the report update on the historical final line; its passing
+result is recorded in V11. D7.7 remains SKIPPED, not a local GATE GREEN claim.
 
-## Packaged-audit review findings
+## Historical packaged-audit evidence (retained)
 
-V5 checks the complete generated bundle against all 27 implemented repository
-specs. V8 independently verifies matching/stale/no-write generator behavior.
+V5 freshly checks the complete generated bundle against all 27 implemented
+repository specs; V8 freshly checks matching/stale/no-write generator behavior.
+The archive execution below is retained evidence from the preceding recheck,
+not an archive build or run of this inspected base.
 **CLOSED — packaged spec inventory/contract regressions:** a new local archive
 from `cargo package --offline --locked --allow-dirty --no-verify -p
 ricemath-stability` was extracted under `target/sverif-recheck/`.
@@ -177,4 +199,4 @@ those were invocation failures, not passing tests. The extracted archive lacks
 release binding artifacts, so its two binding early returns certify nothing;
 repository V1/V2 and V4 provide the actual binding evidence.
 
-SVERIF: B 2026-12-31 048bf65407f4b42188bb3a40f0d6b466ec01d90a
+SVERIF: B 2027-01-01 99044dbb77ddc50f3c4baef4a79eb87df3224c98
