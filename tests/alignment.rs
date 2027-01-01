@@ -33,13 +33,13 @@ fn symmetric_in_the_two_ends() {
         let braced_ab = k_braced(ga, gb).unwrap();
         let braced_ba = k_braced(gb, ga).unwrap();
         assert!(
-            (braced_ab - braced_ba).abs() <= 4.0 * f64::EPSILON,
+            (braced_ab - braced_ba).abs() <= 0.0,
             "{ga} {gb} braced {braced_ab} {braced_ba}"
         );
         let sway_ab = k_sway(ga, gb).unwrap();
         let sway_ba = k_sway(gb, ga).unwrap();
         assert!(
-            (sway_ab - sway_ba).abs() <= 4.0 * f64::EPSILON,
+            (sway_ab - sway_ba).abs() <= 0.0,
             "{ga} {gb} sway {sway_ab} {sway_ba}"
         );
     }
