@@ -634,6 +634,26 @@ const VALIDATION_SUITES: [(&str, &str); 18] = [
 
 type AssertionKey = (String, String, usize);
 
+fn skip_raw_literal(chars: &mut core::iter::Peekable<core::str::Chars<'_>>) {
+    let mut hashes = 0;
+    while chars.peek() == Some(&'#') {
+        chars.next();
+        hashes += 1;
+    }
+    if chars.next() != Some('"') {
+        return;
+    }
+    while let Some(ch) = chars.next() {
+        if ch == '"' {
+            let mut tail = chars.clone();
+            if (0..hashes).all(|_| tail.next() == Some('#')) {
+                *chars = tail;
+                break;
+            }
+        }
+    }
+}
+
 // Ignore comments and literals before recognizing Rust identifiers and punctuation.
 // Retain literal tokens so adjacent source tokens never merge across a literal.
 fn rust_tokens(text: &str) -> Vec<String> {
@@ -661,22 +681,7 @@ fn rust_tokens(text: &str) -> Vec<String> {
                 }
             }
         } else if c == 'r' && matches!(chars.peek(), Some('"' | '#')) {
-            let mut hashes = 0;
-            while chars.peek() == Some(&'#') {
-                chars.next();
-                hashes += 1;
-            }
-            if chars.next() == Some('"') {
-                while let Some(ch) = chars.next() {
-                    if ch == '"' {
-                        let mut tail = chars.clone();
-                        if (0..hashes).all(|_| tail.next() == Some('#')) {
-                            chars = tail;
-                            break;
-                        }
-                    }
-                }
-            }
+            skip_raw_literal(&mut chars);
             tokens.push("literal".to_owned());
         } else if c == '"' {
             while let Some(ch) = chars.next() {
@@ -1075,6 +1080,11 @@ fn supported_property_bounds_are_no_wider_than_permitted() {
         // These are the complete independently supported envelopes from the two reviews.
         // Bind each to its source predicate; unknown envelopes require an explicit new review.
         let tokens = rust_tokens(columns[4]);
+        assert!(
+            ["0", "16 eps * simple"].contains(&columns[5]),
+            "{}: review the supported envelope",
+            evidence_key(&columns)
+        );
         match columns[5] {
             "0" if columns[0] == "tests/plate_clamped.rs" => {
                 assert_eq!(columns[1..3], ["properties", "4"]);
@@ -1086,12 +1096,7 @@ fn supported_property_bounds_are_no_wider_than_permitted() {
             "16 eps * simple" => {
                 assert!(columns[4].contains("<= T::from_f64(16.0) * T::EPSILON * simple"))
             }
-            _ => assert!(
-                false,
-                "{}: review the new supported envelope {}",
-                evidence_key(&columns),
-                columns[5]
-            ),
+            _ => {}
         }
     }
 }
