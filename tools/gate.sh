@@ -1003,9 +1003,9 @@ if command -v gnatcheck >/dev/null 2>&1; then
 else
   fail "MISSING TOOL: gnatcheck"
 fi
-step "Ada: gnatprove level 2, silver"
+step "Ada: gnatprove level 2, silver (8 jobs)"
 if command -v gnatprove >/dev/null 2>&1; then
-  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_stability.gpr --level=2 --mode=silver --report=fail -j0
+  RICEMATH_ADA_OBJ="$ada_obj" gnatprove -P ada/ricemath_stability.gpr --level=2 --mode=silver --report=fail -j8
 else
   fail "MISSING TOOL: gnatprove"
 fi
