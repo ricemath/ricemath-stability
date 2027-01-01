@@ -53,7 +53,7 @@ fn properties<T: Float>() {
         // Replacing the clamped root by pi/2 recovers the simply supported formula.
         let q = T::FRAC_PI_2 / (alpha / simple_m);
         let v = T::TWO * (T::FRAC_PI_2 * T::FRAC_PI_2 + q * q) / (T::PI * q);
-        assert!((v * v - simple).abs() <= T::from_f64(32.0) * T::EPSILON * simple);
+        assert!((v * v - simple).abs() <= T::from_f64(16.0) * T::EPSILON * simple);
         assert!(m >= T::ONE && m.floor().to_f64().to_bits() == m.to_f64().to_bits());
     }
     let [long, _] = plate_k_compression_clamped(T::from_f64(1000.0)).unwrap();

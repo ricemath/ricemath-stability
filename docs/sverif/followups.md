@@ -20,7 +20,15 @@ every assertion and `assertion_bounds.md` has the statement, estimate and result
 of each property, root residual and truncation assertion. Four bounds were
 tightened to 0 (exact derivation; tests pass): euler:doubling_the_length_quarters_the_load:1
 and :2, alignment:symmetric_in_the_two_ends:1 and :2. No code defect was found.
-The suites of the other frozen APIs remain open.
+The remaining nine suites (foundation, stepped_column, secant_unequal,
+beamcolumn_fixed, beamcolumn_deflection, tangent_modulus, ltb_mono,
+plate_clamped, plate_free) now add 108 keyed assertion sites, bringing the
+inventory to 216. Counts are of macro sites per function, not runtime loop
+iterations. The first-batch records and unresolved findings remain intact.
+The plate_clamped:properties:3 identity bound was tightened from 32 to 16
+caller-type epsilons by the basic-arithmetic derivation in assertion_bounds.md.
+No production-code defect was identified. Missing error estimates below keep
+D7.3 open; the inventory alone does not close the independent bound review.
 
 Assertions with `no estimate found` (key `file:function:number`; no tolerance was
 widened, no check deleted, and the bound stays as the test has it; no input was
@@ -60,6 +68,36 @@ measured in permitted-bound units because no permitted bound exists):
 - `plate:biaxial_with_phi_zero_matches_compression:2`
 - `beamcolumn:properties:4`
 - `beamcolumn:equal_end_moments_give_the_secant:1`
+
+Second-batch assertions with `no estimate found` (same disposition as above):
+
+- `foundation:foundation_properties_and_input_errors:2`
+- `foundation:foundation_properties_and_input_errors:3`
+- `foundation:foundation_properties_and_input_errors:4`
+- `stepped_column:properties:1`
+- `stepped_column:properties:2`
+- `secant_unequal:rows_and_properties:8`
+- `secant_unequal:rows_and_properties:9`
+- `beamcolumn_fixed:properties:3`
+- `beamcolumn_fixed:properties:4`
+- `beamcolumn_fixed:properties:5`
+- `beamcolumn_deflection:properties:2`
+- `beamcolumn_deflection:properties:3`
+- `beamcolumn_deflection:properties:4`
+- `tangent_modulus:properties:2`
+- `tangent_modulus:properties:3`
+- `tangent_modulus:properties:4`
+- `ltb_mono:route_p_properties:1`
+- `ltb_mono:route_p_properties:2`
+- `ltb_mono:route_p_properties:3`
+- `plate_clamped:properties:1`
+- `plate_clamped:properties:2`
+- `plate_clamped:properties:5`
+- `plate_clamped:extreme_aspect_ratios_terminate:1`
+- `plate_free:properties:1`
+- `plate_free:properties:2`
+- `plate_free:properties:3`
+- `plate_free:properties:4`
 
 ## F4-L1 — B — pinned-environment reproduction limit
 

@@ -308,4 +308,3 @@ A missing estimate is kept in `followups.md` under F4-T with its key `file:funct
 - Bound in the test: `<= 16.0 * f64::EPSILON * expected`
 - Estimate: No rounding or truncation estimate is recorded for this bound in the spec validation text or the source; none is invented here.
 - Result: no estimate found
-
