@@ -1,4 +1,4 @@
-"""Write docs/sverif/assertion_bounds.tsv and .md for the first nine suites (F4-T).
+"""Write docs/sverif/assertion_bounds.tsv and .md for eighteen suites (F4-T).
 
 The test text is the source of truth for the bound column; the tables below hold only
 the review judgement. Run: python3 -B -I tools/sverif/assertion_bounds.py [--check]
@@ -158,6 +158,89 @@ D = {
  ), "as tight as the estimate", "0"),
 }
 
+# Second batch: explicit keyed statements; estimates do not use production values.
+REMAINING = [
+    "foundation", "stepped_column", "secant_unequal", "beamcolumn_fixed",
+    "beamcolumn_deflection", "tangent_modulus", "ltb_mono", "plate_clamped", "plate_free",
+]
+FILES += REMAINING
+S.update({
+ ("foundation", "foundation_properties_and_input_errors", 2): (P, "P(k_f=1e6) >= P(k_f=1e5), all other inputs fixed."),
+ ("foundation", "foundation_properties_and_input_errors", 3): (P, "P(L=1e8) >= 2 sqrt(k_f E I), allowing relative rounding slack 1e-12."),
+ ("foundation", "foundation_properties_and_input_errors", 4): (TR, "P(L)/(2 sqrt(k_f E I)) tends to 1 as L grows; here L=1e8."),
+ ("stepped_column", "properties", 1): (RR, "For identical segments the characteristic root equals the Euler load of length 2(l1+l2)."),
+ ("stepped_column", "properties", 2): (P, "Increasing either segment inertia increases the first elastic load factor."),
+ ("secant_unequal", "rows_and_properties", 8): (P, "At fixed positive ecc_b, stress is nondecreasing as ecc_a/ecc_b rises from -1 to 1."),
+ ("secant_unequal", "rows_and_properties", 9): (RR, "The inverse of the forward unequal-end stress recovers sigma, for both f32 and f64."),
+ ("beamcolumn_fixed", "properties", 3): (P, "Each fixed-end amplification is finite and strictly increasing on the sampled loads."),
+ ("beamcolumn_fixed", "properties", 4): (P, "The amplification at 4-2 eps exceeds the last sampled value at p=3.9999."),
+ ("beamcolumn_fixed", "properties", 5): (TR, "Fixed uniform end amplification is 1 + pi^2 p/60 + O(p^2) at p=1e-6."),
+ ("beamcolumn_deflection", "properties", 2): (P, "Each deflection amplification is finite and strictly increasing on the sampled loads."),
+ ("beamcolumn_deflection", "properties", 3): (P, "The amplification at limit-2 eps exceeds its value at 0.999 times the limit."),
+ ("beamcolumn_deflection", "properties", 4): (TR, "With z=pi^2 p/4, deflection amplification is 1+c z+O(z^2), c=61/150,2/5,1/10,1/10 respectively, at p=1e-4."),
+ ("tangent_modulus", "properties", 2): (P, "Buckling stress is positive and strictly decreases with slenderness for each sampled exponent."),
+ ("tangent_modulus", "properties", 3): (P, "Tangent-modulus buckling stress is at most the elastic Euler stress."),
+ ("tangent_modulus", "properties", 4): (RR, "The returned stress satisfies sigma=(pi/lambda)^2 E_t(sigma), in the caller type."),
+ ("ltb_mono", "route_p_properties", 1): (P, "At beta_x=0 the monosymmetric moment equals the doubly symmetric moment with k=kw=1."),
+ ("ltb_mono", "route_p_properties", 2): (P, "Positive beta_x increases the critical moment above its beta_x=0 value."),
+ ("ltb_mono", "route_p_properties", 3): (P, "M(beta_x) M(-beta_x)=Py^2 C, C=Cw/Iy+GJ/Py."),
+ ("plate_clamped", "properties", 1): (P, "Clamped plate coefficient k is at least 6.97 at the sampled aspect ratios."),
+ ("plate_clamped", "properties", 2): (P, "Clamped plate coefficient exceeds the simply supported coefficient."),
+ ("plate_clamped", "properties", 3): (P, "Replacing the clamped root by pi/2 gives (alpha/m+m/alpha)^2, the simply supported coefficient for the selected m."),
+ ("plate_clamped", "properties", 4): (P, "The selected half-wave number m is a positive integer exactly representable in T."),
+ ("plate_clamped", "properties", 5): (TR, "At alpha=1000 the clamped coefficient is below the square-plate coefficient and below 6.98."),
+ ("plate_clamped", "extreme_aspect_ratios_terminate", 1): (P, "At alpha=10000 the clamped coefficient is in (6.97,6.98) and m>=10000/0.7."),
+ ("plate_free", "properties", 1): (P, "For each sampled Poisson ratio the free-edge coefficient strictly decreases as alpha grows."),
+ ("plate_free", "properties", 2): (P, "The free-edge coefficient exceeds 1/alpha^2."),
+ ("plate_free", "properties", 3): (P, "The free-edge coefficient is below the simply supported coefficient."),
+ ("plate_free", "properties", 4): (TR, "The free-edge coefficient tends to 6(1-nu)/pi^2 at large alpha; alpha=1e6 stands for the limit."),
+})
+D.update({
+ ("plate_clamped", "properties", 3): ((
+     "Put x=alpha/m, h=rounded pi/2, and use the same rounded x on both paths. "
+     "The constants obey PI=2h exactly in f32 and f64, so pi cancels algebraically. "
+     "For positive normal arithmetic set u=eps/2 and gamma_n=n*u/(1-n*u). "
+     "The reference computes (x+1/x)^2 with relative error bounded by gamma_5. "
+     "The alternative computes q=h/x (one rounding), q*q (three accumulated), "
+     "h*h (one), their positive sum (at most four), division by PI*q "
+     "(at most seven including q and product), then the final square "
+     "(at most fifteen). Binary factors of two are exact. Thus, relative to "
+     "the rounded reference simple, the difference is at most "
+     "(gamma_15+gamma_5)/(1-gamma_5). For eps<=2^-23 this is less than "
+     "16 eps; the final subtraction and positive bound products still fit "
+     "within that envelope. The shared x rounding cancels in the identity. "
+     "No transcendental evaluation, root residual or truncation term enters "
+     "this identity. All sampled intermediates are normal. The former bound "
+     "was 32 eps * simple; it is tightened by a factor of two to this "
+     "16 eps envelope, with eps of T (including f32)."
+ ), "as tight as the estimate", "16 eps * simple"),
+ ("plate_clamped", "properties", 4): ((
+     "The candidate scan starts at max(1,floor(alpha/0.7)) and advances by "
+     "exact unit increments while adjacent integers are representable; "
+     "unrepresentable candidates return NotConverged. Interval narrowing "
+     "also selects integer candidates. For these successful sampled calls "
+     "floor(m)=m, m>=1; conversion f32 to f64 is exact. Error is 0 eps of T; "
+     "there is no truncation term. The existing predicate has zero slack."
+ ), "as tight as the estimate", "0"),
+})
+
+# Only these assertion sites compare data rows; ordinal keys are deliberately explicit.
+DATA_ROWS = {
+    ("foundation", "run", 4): "O",
+    ("stepped_column", "replay", 5): "O",
+    ("stepped_column", "replay", 6): "X-only",
+    ("secant_unequal", "rows_and_properties", 2): "O",
+    ("secant_unequal", "rows_and_properties", 3): "X",
+}
+for _file, _o, _x in [
+    ("beamcolumn_fixed", 2, 3), ("beamcolumn_deflection", 2, 3),
+    ("tangent_modulus", 5, 6), ("ltb_mono", 2, 3),
+    ("plate_clamped", 6, 7), ("plate_free", 6, 7),
+]:
+    DATA_ROWS[(_file, "replay", _o)] = "O"
+    DATA_ROWS[(_file, "replay", _x)] = "X"
+
+
 def macros(text: str) -> list:
     """List every assertion macro as (function, ordinal, macro, body)."""
     fn = None
@@ -193,6 +276,18 @@ def bound_of(macro: str, body: str) -> str:
 
 def classify(f: str, fn: str, n: int, macro: str, body: str) -> str:
     """Return the kind of one assertion."""
+    if f in REMAINING:
+        if (f, fn, n) in DATA_ROWS:
+            return "data row bound"
+        if (f, fn, n) in S:
+            return S[(f, fn, n)][0]
+        if "Err(" in body or '"' in body or "count" in body or ".len()" in body:
+            return "not numeric"
+        if "rows" in body or "run::<" in body:
+            return "not numeric"
+        if macro != "assert!":
+            return EX
+        sys.exit(f"unclassified {f} {fn} {n}")
     if "matches!(" in body or ".is_ok()" in body or "fields.len()" in body:
         return "not numeric"
     if ".rows" in body or body.startswith(("rows >", "errors >")):
@@ -212,8 +307,20 @@ def rows() -> list:
         text = Path(f"tests/{f}.rs").read_text()
         for fn, n, macro, body in macros(text):
             kind = classify(f, fn, n, macro, body)
-            b = bound_of(macro, body)
-            if kind == "data row bound":
+            b = body if f in REMAINING else bound_of(macro, body)
+            route = DATA_ROWS.get((f, fn, n))
+            if route is not None:
+                if route == "X-only":
+                    perm = "1e-12 * abs(oracle)"
+                    org = f"header of tests/data/{f}.tsv and tests/data/{f}_f32.tsv (X bound)"
+                elif route == "O":
+                    perm = "k * EPS * scale of the row"
+                    org = f"k column of tests/data/{f}.tsv and tests/data/{f}_f32.tsv"
+                else:
+                    perm = "k * EPS * scale of the row + abs(x - o)"
+                    org = (f"derivation {f}:{fn}:{n} in docs/sverif/assertion_bounds.md; "
+                           f"k column of tests/data/{f}.tsv and tests/data/{f}_f32.tsv")
+            elif kind == "data row bound":
                 perm, org = "k * EPS * scale of the row", (
                     "k column of tests/data/alignment_inverse.tsv and "
                     "tests/data/alignment_inverse_f32.tsv"
@@ -277,11 +384,29 @@ def main() -> None:
     followups = Path("docs/sverif/followups.md").read_text()
     f4t = "## F4-T" + followups.split("## F4-T", 1)[1].split("\n## ", 1)[0]
     markdown = "\n".join(md) + "\n"
+    first_markdown = markdown.split("## foundation:", 1)[0]
+    for f, fn, n in DATA_ROWS:
+        if DATA_ROWS[(f, fn, n)] != "X":
+            continue
+        markdown += (
+            f"\n## {f}:{fn}:{n}\n\n"
+            "Route X data-row bound: the triangle inequality gives "
+            "|y-x| <= |y-o| + |o-x| <= k eps scale + |o-x|. "
+            "The first term is the k-column bound of the matching input-type row; "
+            "the second is the observed difference of the independent references. "
+            "This does not assert an independent X-to-O accuracy budget. "
+            "The test evaluates the displayed expression in f64 after converting "
+            "the result, using the epsilon of the original caller type.\n"
+        )
+    first_tsv = "".join("\t".join(x) + "\n" for x in r if x[0][6:-3] not in REMAINING)
+    remaining_tsv = "".join("\t".join(x) + "\n" for x in r if x[0][6:-3] in REMAINING)
     outputs = {
         Path("docs/sverif/assertion_bounds.tsv"): tsv,
         Path("docs/sverif/assertion_bounds.md"): markdown,
-        Path("tests/sverif/generated/assertion_bounds.tsv"): tsv,
-        Path("tests/sverif/generated/assertion_bounds.md"): markdown,
+        Path("tests/sverif/generated/assertion_bounds.tsv"): first_tsv,
+        Path("tests/sverif/generated/assertion_bounds.md"): first_markdown,
+        Path("tests/sverif/generated/assertion_bounds_remaining.tsv"): remaining_tsv,
+        Path("tests/sverif/generated/assertion_bounds_remaining.md"): markdown,
         Path("tests/sverif/generated/assertion_bounds_followups.md"): f4t,
     }
     if "--check" in sys.argv:
